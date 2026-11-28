@@ -5,12 +5,21 @@
 // in mechanics only a retired module had: reaction trade (Larrow sells off
 // the last barge), lurking (Brindle and the drowned guildsmen) and authored
 // sneaking (the sleeping bandits' bypass XP and sneak again). Two ways lead
-// down, the keeper's stair (Sergeant Larrow's key, a pick or a break, and a bell-wire deadfall) and the culvert
-// the keeper's crank drains; Grisk waits in the gear hall at the end of both.
-// Off the routes, the kobolds bargain, Old Sullage the ogre can be lured
-// away with salt pork, and the weir bell raises the Keep. Journeys reach its
-// endings by both ways; shipped-modules.test.mjs checks it qualifies at its
-// declared difficulty, with its routes', sweeps' and quoted figures.
+// down, the keeper's stair (Sergeant Larrow's key, a pick or a break, and a
+// bell-wire deadfall) and the culvert the keeper's crank drains; Grisk waits
+// in the gear hall at the end of both.
+// #641 reworked it story first, as the owner approved it on #632: "Grisk's
+// hostages". Fennick the reeve wants every sluice opened at once, which
+// drowns the kobolds' warren. The crank on the Gear Hall's master lever
+// drains the marsh fast (the objective); a truce with the kobolds, Tikka's
+// "the way out", Old Sullage lured off and the crank on the lock paddles
+// get the clan out first, and then the sluice levers drain it safely. Both
+// are victories on departure, paying one shared award. The gate never talks,
+// so it never reaches the safe drain: the clicker test below.
+// Journeys reach its endings; shipped-modules.test.mjs checks it qualifies
+// at its declared difficulty, with its routes', sweeps' and quoted figures.
+// The AI DM evaluation's Weirgate cases (#413) and the live release script's
+// generated route (#409) through it are checked here too.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -24,9 +33,29 @@ import {
   findableValue,
   loadBuiltInFifthAdventures,
 } from "../dist/adventure-5e.js";
-import { regionSweeps, requiredPath } from "../dist/balance-5e.js";
+import {
+  characterAtLevel,
+  GATE_CLASSES,
+  GATE_STYLE,
+  percentileCharacters,
+  playAdventure,
+  regionSweeps,
+  requiredPath,
+  WEAKEST_PERCENTILE,
+} from "../dist/balance-5e.js";
+import {
+  FIFTH_WEIRGATE_DM_CASES,
+  FIFTH_WEIRGATE_DM_CHARACTER,
+  loadFifthWeirgateEvaluationAdventure,
+  offeredToolsMatchActions,
+  runFifthDmEvaluation,
+  setUpCase,
+} from "../dist/dm-evaluation-5e.js";
 import { createSeededRandom } from "../dist/random.js";
-import { createFifthRuntime } from "../dist/runtime-5e.js";
+import {
+  createFifthRuntime,
+  FIFTH_DM_SYSTEM_PROMPT,
+} from "../dist/runtime-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { treasureBudget } from "../dist/treasure-5e.js";
 import { velaAt3 } from "./fixtures/level-3-casters.mjs";
@@ -41,6 +70,24 @@ const encounter = (id) => weirgate.encounters.find((entry) => entry.id === id);
 const feature = (roomId, id) =>
   room(roomId).features.find((entry) => entry.id === id);
 const level3 = testFighterAt(3);
+/** The names on the Here list of the room the state is in. */
+const hereNames = (runtime, state) =>
+  runtime.projectRoom(state).creatures.map(({ name }) => name);
+/** The item uses offered here, as [feature, item] pairs. */
+const usesOffered = (runtime, state) =>
+  runtime
+    .projectActions(state)
+    .filter(({ action, available }) => action === "use-on" && available)
+    .map(({ target, item }) => [target.id, item.id]);
+/** The topics offered here, each once whatever its approaches. */
+const topicsOffered = (runtime, state) => [
+  ...new Set(
+    runtime
+      .projectActions(state)
+      .filter(({ action }) => action === "talk")
+      .map(({ target }) => target.id),
+  ),
+];
 
 test("the weirgate is a long level-3–4 Medium module of twenty rooms in two regions, left by the towpath or the outfall", () => {
   assert.equal(weirgate.title, "The Coldwater Weirgate");
@@ -86,35 +133,90 @@ test("the weirgate is a long level-3–4 Medium module of twenty rooms in two re
       ["gear-hall", "culverts", false, false, false],
     ],
   );
-  // Two to four things to examine in every room.
+  // #641: every feature is a clue, a lever, a risk or a reward; the rest
+  // were folded into their rooms' words.
   for (const { id, features } of weirgate.rooms) {
-    assert.ok(features.length >= 2 && features.length <= 4, id);
+    assert.ok(features.length >= 1 && features.length <= 4, id);
+    for (const entry of features) {
+      assert.ok(
+        entry.discovery !== undefined ||
+          entry.check !== undefined ||
+          entry.uses !== undefined ||
+          entry.fightAction !== undefined ||
+          entry.changed !== undefined,
+        `${id} ${entry.id}`,
+      );
+    }
   }
+  assert.equal(weirgate.rooms.flatMap(({ features }) => features).length, 39);
+  // Two victories on leaving, one for each drain, sharing one award; the
+  // fast drain is the objective. Leaving with finds pays nothing.
   assert.deepEqual(
-    weirgate.endings.map(({ id, kind, xp }) => [id, kind, xp]),
-    [
-      ["sluices-open", "victory", 1800],
-      ["out-with-the-weir-goods", "escape-with-loot", undefined],
-      ["out-of-the-weirgate", "escape-without-loot", undefined],
-      ["fallen-at-the-weirgate", "defeat", undefined],
-    ],
-  );
-});
-
-test("its fights: nine placed and two wandering, Grisk the boss whose defeat ends it", () => {
-  assert.deepEqual(
-    weirgate.encounters.map(({ id, opponents, victoryEndingId }) => [
+    weirgate.endings.map(({ id, kind, onEscapeWhen, objective, xp }) => [
       id,
-      opponents.map(({ id: opponentId, statBlock, boss }) => [
-        opponentId,
-        statBlock.name,
-        boss === true,
-      ]),
-      victoryEndingId,
+      kind,
+      onEscapeWhen,
+      objective,
+      xp,
     ]),
     [
-      ["toll-hall-fight", [["sergeant-larrow", "Bandit", false]], undefined],
-      ["kennel-fight", [["brindle", "Wolf", false]], undefined],
+      ["sluices-open-fast", "victory", "drained-fast", true, 1800],
+      ["down-the-river", "victory", "drained-safe", undefined, 1800],
+      [
+        "out-with-the-weir-goods",
+        "escape-with-loot",
+        undefined,
+        undefined,
+        undefined,
+      ],
+      [
+        "out-of-the-weirgate",
+        "escape-without-loot",
+        undefined,
+        undefined,
+        undefined,
+      ],
+      ["fallen-at-the-weirgate", "defeat", undefined, undefined, undefined],
+    ],
+  );
+  assert.deepEqual(weirgate.flags, [
+    "culvert-drained",
+    "ogre-lured",
+    "kobold-truce",
+    "knows-bell-wires",
+    "bell-rung",
+    "knows-drowning",
+    "clan-ready",
+    "clan-out",
+    "warren-emptied",
+    "sluices-open",
+    "drained-fast",
+    "drained-safe",
+  ]);
+});
+
+test("its fights: nine placed and two wandering, Grisk the boss, and none ends the adventure", () => {
+  assert.deepEqual(
+    weirgate.encounters.map(
+      ({ id, opponents, victoryEndingId, presentUntil }) => [
+        id,
+        opponents.map(({ id: opponentId, statBlock, boss }) => [
+          opponentId,
+          statBlock.name,
+          boss === true,
+        ]),
+        victoryEndingId,
+        presentUntil,
+      ],
+    ),
+    [
+      [
+        "toll-hall-fight",
+        [["sergeant-larrow", "Bandit", false]],
+        undefined,
+        undefined,
+      ],
+      ["kennel-fight", [["brindle", "Wolf", false]], undefined, undefined],
       [
         "bunk-room-fight",
         [
@@ -122,8 +224,14 @@ test("its fights: nine placed and two wandering, Grisk the boss whose defeat end
           ["bunk-bandit-2", "Bandit", false],
         ],
         undefined,
+        undefined,
       ],
-      ["bell-tower-fight", [["lookout", "Bandit", false]], undefined],
+      [
+        "bell-tower-fight",
+        [["lookout", "Bandit", false]],
+        undefined,
+        undefined,
+      ],
       [
         "warren-fight",
         [
@@ -132,9 +240,20 @@ test("its fights: nine placed and two wandering, Grisk the boss whose defeat end
           ["kobold-3", "Kobold", false],
         ],
         undefined,
+        "warren-emptied",
       ],
-      ["wheel-pit-fight", [["drowned-wheelwright", "Ghoul", false]], undefined],
-      ["lock-chamber-fight", [["old-sullage", "Ogre", false]], undefined],
+      [
+        "wheel-pit-fight",
+        [["drowned-wheelwright", "Ghoul", false]],
+        undefined,
+        undefined,
+      ],
+      [
+        "lock-chamber-fight",
+        [["old-sullage", "Ogre", false]],
+        undefined,
+        undefined,
+      ],
       [
         "vault-fight",
         [
@@ -142,8 +261,14 @@ test("its fights: nine placed and two wandering, Grisk the boss whose defeat end
           ["guildsman-2", "Zombie", false],
         ],
         undefined,
+        undefined,
       ],
-      ["gear-hall-fight", [["grisk", "Goblin Boss", true]], "sluices-open"],
+      [
+        "gear-hall-fight",
+        [["grisk", "Goblin Boss", true]],
+        undefined,
+        undefined,
+      ],
       [
         "lockjaw-patrol",
         [
@@ -151,10 +276,12 @@ test("its fights: nine placed and two wandering, Grisk the boss whose defeat end
           ["patrol-bandit-2", "Bandit", false],
         ],
         undefined,
+        undefined,
       ],
       [
         "drowned-wanderer",
         [["wandering-guildsman", "Zombie", false]],
+        undefined,
         undefined,
       ],
     ],
@@ -168,6 +295,20 @@ test("its fights: nine placed and two wandering, Grisk the boss whose defeat end
     assert.deepEqual([chance, every, entries.length], [15, 4, 3]);
     assert.equal(entries[0].encounterId, encounterId);
   }
+  // Grisk's fight has two fight actions: the counterweight (Athletics or
+  // Sleight of Hand) and, the mind's way past him, the gear train
+  // (Investigation or Perception).
+  assert.deepEqual(
+    room("gear-hall").features.flatMap(({ id, fightAction }) =>
+      fightAction === undefined
+        ? []
+        : [[id, fightAction.check.approaches.map(({ skill }) => skill)]],
+    ),
+    [
+      ["great-gear-train", ["investigation", "perception"]],
+      ["counterweight-chain", ["athletics", "sleight-of-hand"]],
+    ],
+  );
 });
 
 test("two ways lead down, the stair past the Toll Hall's fight and the culvert past none, to Grisk, and every Culverts room off them is avoidable", () => {
@@ -201,6 +342,13 @@ test("two ways lead down, the stair past the Toll Hall's fight and the culvert p
       ],
     },
   ]);
+  // #641: with no victory fight, the gate's objective is loot carried out:
+  // the Toll Hall's, on the fewest-fights path; each route goes on to
+  // Grisk first.
+  assert.deepEqual(requiredPath(weirgate), {
+    objective: "escape-with-loot",
+    roomIds: ["towpath-gate", "toll-hall"],
+  });
   assert.deepEqual(
     weirgate.routes.map((route) => [
       route.id,
@@ -216,6 +364,7 @@ test("two ways lead down, the stair past the Toll Hall's fight and the culvert p
           "stair-foot",
           "pump-room",
           "gear-hall",
+          "outfall",
         ],
       ],
       [
@@ -233,20 +382,48 @@ test("two ways lead down, the stair past the Toll Hall's fight and the culvert p
       ],
     ],
   );
-  // A sweep of each region visits every room not avoidable.
+  // A sweep of each region visits every room not avoidable: the Culverts'
+  // takes in the Gear Hall since its fight no longer ends the adventure.
   assert.deepEqual(
-    regionSweeps(weirgate).map(({ region }) => region),
-    ["keep", "culverts"],
+    regionSweeps(weirgate).map(({ region, rooms }) => [region, rooms]),
+    [
+      [
+        "keep",
+        [
+          "towpath-gate",
+          "toll-hall",
+          "barge-yard",
+          "keepers-office",
+          "kennel-larder",
+          "bunk-room",
+          "sluice-house",
+          "bell-tower",
+          "keepers-loft",
+          "stair-head",
+        ],
+      ],
+      [
+        "culverts",
+        ["stair-foot", "drain-mouth", "pump-room", "outfall", "gear-hall"],
+      ],
+    ],
   );
-  // The silt tunnel, the secret loop, opens from either end.
+  // The silt tunnel, the secret loop, opens from either end; the drowned
+  // ledger says where it is, so a character who has read it finds it with
+  // no roll.
   assert.equal(passage("silt-tunnel").hidden, true);
-  assert.deepEqual(
-    feature("flooded-vault", "silted-arch").check.bands.success.effects,
-    [{ type: "open", passage: "silt-tunnel" }],
-  );
+  const arch = feature("flooded-vault", "silted-arch").check;
+  assert.deepEqual(arch.bands.success.effects, [
+    { type: "open", passage: "silt-tunnel" },
+  ]);
+  assert.deepEqual(arch.noRollWhen, {
+    type: "discovered",
+    feature: "drowned-ledger",
+    name: "the drowned ledger",
+  });
 });
 
-test("its treasure is 82% of the long module's 900 gp budget at level 4, with its four potions and the wand outside it", () => {
+test("its treasure is 85% of the long module's 900 gp budget at level 4, with its four potions and the wand outside it", () => {
   const items = weirgate.rooms.flatMap(({ items: placed }) => placed);
   assert.deepEqual(
     items
@@ -262,12 +439,30 @@ test("its treasure is 82% of the long module's 900 gp budget at level 4, with it
       .map(({ id, wand, hiddenIn }) => [id, wand, hiddenIn]),
     [["guild-wand", "wand-of-magic-missiles", "guild-strongbox"]],
   );
-  // Nothing to carry out of either exit room.
+  // Nothing to carry out of either exit room: the Outfall's eels are a
+  // tool, a lure for Old Sullage (#641).
   assert.deepEqual(room("towpath-gate").items, []);
-  assert.deepEqual(room("outfall").items, []);
-  // The Day's Takings rose from 20 to 45 gp, and the River Pearl joined the
-  // spillway's bones (#443).
-  assert.equal(findableValue(weirgate), 74230);
+  assert.deepEqual(
+    room("outfall").items.map(({ id, kind, hiddenIn }) => [id, kind, hiddenIn]),
+    [["eel-string", "tool", "eel-traps"]],
+  );
+  // #641: the biscuit purse moved to the meat hooks with the feed bin
+  // folded, and Grisk, no longer the victory fight, carries rolled loot
+  // (npm run loot, seed 641).
+  assert.equal(
+    items.find(({ id }) => id === "biscuit-purse").hiddenIn,
+    "meat-hooks",
+  );
+  assert.deepEqual(
+    items
+      .filter(({ hiddenIn }) => hiddenIn === "grisk")
+      .map(({ id, kind }) => [id, kind]),
+    [
+      ["grisk-coins", "coin"],
+      ["grisk-trinket", "treasure"],
+    ],
+  );
+  assert.equal(findableValue(weirgate), 76780);
   assert.equal(treasureBudget(4, true), 90000);
 });
 
@@ -286,20 +481,26 @@ const DOWN_THE_STAIR = [
   ["move", "gear-hall"],
 ];
 
-test("a level-3 Fighter wins the toll hall, unlocks the grate with Larrow's key and opens the sluices", () => {
+test("a level-3 Fighter wins the toll hall, unlocks the grate with Larrow's key and beats Grisk, but with no crank leaves with her finds for nothing", () => {
   const { state, runtime } = firstJourney(
     weirgate,
     level3,
-    DOWN_THE_STAIR,
+    [
+      ...DOWN_THE_STAIR,
+      ["move", "pump-room"],
+      ["move", "outfall"],
+      ["leave", "outfall"],
+    ],
     ({ status, clearedEncounterIds }) =>
-      status === "victory" && clearedEncounterIds.length === 2,
+      status === "escaped" && clearedEncounterIds.length === 2,
   );
-  assert.equal(state.endingId, "sluices-open");
+  assert.equal(state.endingId, "out-with-the-weir-goods");
   assert.ok(state.openedDoorIds.includes("iron-grate"));
+  // Without the keeper's crank, no lever in the Gear Hall moved.
+  assert.ok(!state.flags.includes("sluices-open"));
   assert.deepEqual(xpOf(runtime, state), [
     ["Defeated Sergeant Larrow", 25],
     ["Defeated Grisk", 200],
-    ["The sluices open", 1800],
   ]);
 });
 
@@ -376,8 +577,8 @@ test("the keeper's crank drains the culvert, and the way down runs past the outf
   );
   assert.equal(down.rejection, undefined);
   assert.equal(down.state.roomId, "drain-mouth");
-  // The gear hall's fight offers the counterweight chain as a fight
-  // action (#402), against Grisk.
+  // The gear hall's fight offers the counterweight chain (#402) and the
+  // gear train (#641) as fight actions, against Grisk.
   const gear = firstWalk(level3, [
     ...TO_THE_CULVERT,
     ["use", "drain-gear", "windlass-crank"],
@@ -392,14 +593,264 @@ test("the keeper's crank drains the culvert, and the way down runs past the outf
   ).state;
   assert.equal(fight.roomId, "gear-hall");
   assert.equal(fight.encounter?.outcome, "ongoing");
-  assert.ok(
+  const actions = new Set(
     gear.runtime
       .projectActions(fight)
-      .some(
-        ({ action, feature: used }) =>
-          action === "use-feature" && used?.id === "counterweight-chain",
+      .flatMap(({ action, feature: used }) =>
+        action === "use-feature" ? [used.id] : [],
       ),
   );
+  assert.deepEqual([...actions], ["great-gear-train", "counterweight-chain"]);
+});
+
+// The fast drain (#641): the crank on the master lever, then out.
+const FAST_DRAIN = [
+  ...TO_THE_CULVERT,
+  ["use", "drain-gear", "windlass-crank"],
+  ["move", "drain-mouth"],
+  ["move", "outfall"],
+  ["move", "pump-room"],
+  ["move", "gear-hall"],
+  ["use", "master-lever", "windlass-crank"],
+];
+
+test("the fast drain: the crank on the master lever floods the warren and its kobolds and Tikka are gone, and leaving wins The sluices open", () => {
+  const { state, runtime } = firstJourney(
+    weirgate,
+    level3,
+    [...FAST_DRAIN, ["move", "kobold-warren"]],
+    ({ status, roomId, clearedEncounterIds }) =>
+      status === "playing" &&
+      roomId === "kobold-warren" &&
+      clearedEncounterIds.includes("gear-hall-fight"),
+  );
+  for (const flag of ["drained-fast", "sluices-open", "warren-emptied"]) {
+    assert.ok(state.flags.includes(flag), flag);
+  }
+  // The kobolds not yet met have gone, and so has Tikka.
+  assert.equal(state.encounter, undefined);
+  assert.equal(
+    encounterInRoom(
+      encounterPlacements(weirgate),
+      "kobold-warren",
+      state.flags,
+      state.metEncounters,
+    ),
+    undefined,
+  );
+  assert.deepEqual(hereNames(runtime, state), []);
+  const looks = Object.fromEntries(
+    runtime
+      .projectRoom(state)
+      .features.map(({ id, description }) => [id, description]),
+  );
+  assert.match(looks["warren-sluice"], /backwater roars through it/u);
+  assert.match(looks["nest-baskets"], /empty and cold/u);
+  // Neither the master lever nor the sluice levers take the crank again.
+  const back = runtime.handleAction(
+    state,
+    { type: "move", destinationId: "gear-hall" },
+    createSeededRandom(0),
+  ).state;
+  assert.deepEqual(usesOffered(runtime, back), []);
+  // Leaving by the outfall wins the objective's victory.
+  const { state: out } = firstJourney(
+    weirgate,
+    level3,
+    [
+      ...FAST_DRAIN,
+      ["move", "pump-room"],
+      ["move", "outfall"],
+      ["leave", "outfall"],
+    ],
+    ({ status }) => status === "victory",
+  );
+  assert.equal(out.endingId, "sluices-open-fast");
+});
+
+test('Tikka\'s "the way out" sets clan-ready on every band, by Persuasion or Religion', () => {
+  const topic = room("kobold-warren").creatures[0].topics.find(
+    ({ id }) => id === "the-way-out",
+  );
+  assert.deepEqual(
+    topic.check.approaches.map(({ skill, dc }) => [skill, dc]),
+    [
+      ["persuasion", 10],
+      ["religion", 10],
+    ],
+  );
+  // Every band it can land in sets the flag: an unauthored by-5 band counts
+  // as its plain band (docs/rules/checks.md).
+  for (const band of ["failure", "success"]) {
+    assert.deepEqual(topic.check.bands[band].effects, [
+      { type: "set", flag: "clan-ready" },
+    ]);
+  }
+  assert.deepEqual(Object.keys(topic.check.bands).sort(), [
+    "failure",
+    "success",
+  ]);
+  // In play, the lowest and the highest total both set it.
+  const truce = firstJourney(
+    weirgate,
+    velaAt3(),
+    [
+      ...TO_THE_CULVERT,
+      ["use", "drain-gear", "windlass-crank"],
+      ["move", "drain-mouth"],
+      ["move", "kobold-warren"],
+      ["react", "let-pass"],
+    ],
+    ({ status, peacefulEncounterIds }) =>
+      status === "playing" && peacefulEncounterIds.includes("warren-fight"),
+  );
+  for (const checks of ["always-fail", "always-succeed"]) {
+    for (const approach of ["persuasion", "religion"]) {
+      const runtime = createFifthRuntime(weirgate, velaAt3(), { checks });
+      const asked = runtime.handleAction(
+        truce.state,
+        { type: "talk", topicId: "the-way-out", approach },
+        createSeededRandom(0),
+      );
+      assert.equal(asked.rejection, undefined, `${checks} ${approach}`);
+      assert.ok(
+        asked.state.flags.includes("clan-ready"),
+        `${checks} ${approach}`,
+      );
+    }
+  }
+});
+
+// The safe drain (#641): a toll buys the kobolds' truce, Tikka asks for the
+// lower gates, the Outfall's eels lure Old Sullage away, the crank opens the
+// paddles for the clan, and after Grisk the sluice levers take it. The
+// test Fighter carries no coin, so this one has 10 gp for the toll.
+const withToll = { ...level3, purse: 1000 };
+const SAFE_DRAIN = [
+  ...TO_THE_CULVERT,
+  ["use", "drain-gear", "windlass-crank"],
+  ["move", "drain-mouth"],
+  ["move", "kobold-warren"],
+  ["react", "toll"],
+  ["talk", "the-way-out", "persuasion"],
+  ["move", "drain-mouth"],
+  ["move", "outfall"],
+  ["examine", "eel-traps"],
+  ["take", "eel-string"],
+  ["move", "pump-room"],
+  ["use", "feeding-hatch", "eel-string"],
+  ["move", "lock-chamber"],
+  ["use", "lock-paddles", "windlass-crank"],
+  ["move", "pump-room"],
+  ["move", "gear-hall"],
+];
+
+test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the crank on the paddles get the clan out, and the sluice levers drain it Down the river", () => {
+  const { state: ready, runtime } = firstJourney(
+    weirgate,
+    withToll,
+    SAFE_DRAIN,
+    ({ status, clearedEncounterIds, flags }) =>
+      status === "playing" &&
+      clearedEncounterIds.includes("gear-hall-fight") &&
+      flags.includes("clan-out"),
+  );
+  // Tikka has left with the clan; the master lever no longer takes the
+  // crank, and the sluice levers do.
+  for (const flag of [
+    "kobold-truce",
+    "clan-ready",
+    "clan-out",
+    "warren-emptied",
+    "ogre-lured",
+  ]) {
+    assert.ok(ready.flags.includes(flag), flag);
+  }
+  assert.ok(!ready.clearedEncounterIds.includes("lock-chamber-fight"));
+  assert.deepEqual(usesOffered(runtime, ready), [
+    ["sluice-levers", "windlass-crank"],
+  ]);
+  const { state, runtime: played } = firstJourney(
+    weirgate,
+    withToll,
+    [
+      ...SAFE_DRAIN,
+      ["use", "sluice-levers", "windlass-crank"],
+      ["move", "pump-room"],
+      ["move", "outfall"],
+      ["leave", "outfall"],
+    ],
+    ({ status }) => status === "victory",
+  );
+  assert.equal(state.endingId, "down-the-river");
+  assert.ok(!state.flags.includes("drained-fast"));
+  // The truce's peaceful XP, Grisk's and the shared ending award.
+  assert.deepEqual(
+    xpOf(played, state).filter(([, xp]) => xp >= 75),
+    [
+      ["Defeated Grisk", 200],
+      [
+        "Parted peacefully with Kobold Gearwright, Kobold Netter and Kobold Stoker",
+        75,
+      ],
+      ["Down the river", 1800],
+    ],
+  );
+});
+
+test("before the clan is out, the master lever takes the crank and the sluice levers don't; the paddles wait on Tikka's word", () => {
+  assert.deepEqual(
+    [
+      ["gear-hall", "master-lever"],
+      ["gear-hall", "sluice-levers"],
+      ["lock-chamber", "lock-paddles"],
+    ].map(([roomId, id]) =>
+      feature(roomId, id).uses.map(
+        ({ item, offeredWhile, offeredUntil, effects }) => [
+          item,
+          offeredWhile,
+          offeredUntil,
+          effects.map(({ flag }) => flag),
+        ],
+      ),
+    ),
+    [
+      [
+        [
+          "windlass-crank",
+          undefined,
+          "clan-out",
+          ["drained-fast", "sluices-open", "warren-emptied"],
+        ],
+      ],
+      [
+        [
+          "windlass-crank",
+          "clan-out",
+          "drained-fast",
+          ["drained-safe", "sluices-open"],
+        ],
+      ],
+      [
+        [
+          "windlass-crank",
+          "clan-ready",
+          "drained-fast",
+          ["clan-out", "warren-emptied"],
+        ],
+      ],
+    ],
+  );
+  const { state, runtime } = firstJourney(
+    weirgate,
+    level3,
+    FAST_DRAIN.slice(0, -1),
+    ({ status, clearedEncounterIds }) =>
+      status === "playing" && clearedEncounterIds.includes("gear-hall-fight"),
+  );
+  assert.deepEqual(usesOffered(runtime, state), [
+    ["master-lever", "windlass-crank"],
+  ]);
 });
 
 test("salt pork thrown down the feeding hatch sends Old Sullage to the spillway, leaving the strongbox and its wand", () => {
@@ -412,6 +863,7 @@ test("salt pork thrown down the feeding hatch sends Old Sullage to the spillway,
       ["move", "kennel-larder"],
       ["examine", "meat-hooks"],
       ["take", "salt-pork"],
+      ["take", "biscuit-purse"],
       ["move", "barge-yard"],
       ["move", "keepers-office"],
       ["examine", "chart-cupboard"],
@@ -446,9 +898,19 @@ test("salt pork thrown down the feeding hatch sends Old Sullage to the spillway,
     encounterInRoom(placements, "lock-chamber", fed.flags, fed.metEncounters),
     undefined,
   );
+  // The feeding hatch takes the pork or the eels until the ogre is lured.
+  assert.deepEqual(
+    feature("pump-room", "feeding-hatch").uses.map(
+      ({ item, consumes, offeredUntil }) => [item, consumes, offeredUntil],
+    ),
+    [
+      ["salt-pork", true, "ogre-lured"],
+      ["eel-string", true, "ogre-lured"],
+    ],
+  );
 });
 
-test("the weir bell rung by a failed grate-break moves the Bunk Room's sleepers to the Keeper's Loft", () => {
+test("the weir bell rung by a failed grate-break moves the Bunk Room's sleepers to the Keeper's Loft, drags Hobb off and silences Tikka", () => {
   // With every check failing, breaking the grate fails by 5 or more: noise.
   const { state: won } = firstJourney(
     weirgate,
@@ -489,6 +951,68 @@ test("the weir bell rung by a failed grate-break moves the Bunk Room's sleepers 
     encounterInRoom(placements, "bunk-room", state.flags, state.metEncounters),
     undefined,
   );
+  // Hobb leaves play with the bell, and Tikka's topics are withdrawn.
+  assert.equal(room("kennel-larder").creatures[0].presentUntil, "bell-rung");
+  assert.equal(
+    room("kobold-warren").creatures[0].presentUntil,
+    "warren-emptied",
+  );
+  for (const { offeredWhile, offeredUntil } of room("kobold-warren")
+    .creatures[0].topics) {
+    assert.deepEqual(
+      [offeredWhile, offeredUntil],
+      ["kobold-truce", "bell-rung"],
+    );
+  }
+  assert.deepEqual(
+    feature("kennel-larder", "hobbs-shackle").changed.map(({ when }) => when),
+    ["bell-rung"],
+  );
+});
+
+test("Hobb talks in the kennel until the bell, and Fennick admits the drowning once the character knows of it", () => {
+  const { state, runtime } = firstJourney(
+    weirgate,
+    level3,
+    [
+      ["move", "barge-yard"],
+      ["move", "kennel-larder"],
+    ],
+    ({ status, clearedEncounterIds }) =>
+      status === "playing" && clearedEncounterIds.includes("kennel-fight"),
+  );
+  assert.deepEqual(hereNames(runtime, state), ["Hobb"]);
+  assert.deepEqual(topicsOffered(runtime, state), [
+    "the-drain",
+    "the-bell-wires",
+    "hobbs-kobolds",
+  ]);
+  // At the gate, Fennick's "the kobolds" waits on knows-drowning, which the
+  // keeper's desk sets.
+  const { state: atGate, runtime: gate } = firstWalk(level3, []);
+  assert.deepEqual(topicsOffered(gate, atGate), ["the-job", "the-lockjaw"]);
+  const { state: knowing } = firstWalk(level3, [
+    ["move", "barge-yard"],
+    ["move", "keepers-office"],
+    ["examine", "keepers-desk"],
+    ["move", "barge-yard"],
+    ["move", "towpath-gate"],
+  ]);
+  assert.ok(knowing.flags.includes("knows-drowning"));
+  assert.deepEqual(topicsOffered(gate, knowing), [
+    "the-job",
+    "the-lockjaw",
+    "fennick-kobolds",
+  ]);
+  // Four features tell of the drowning.
+  assert.deepEqual(
+    weirgate.rooms.flatMap(({ features }) =>
+      features.flatMap(({ id, sets }) =>
+        sets === "knows-drowning" ? [id] : [],
+      ),
+    ),
+    ["keepers-desk", "water-gauge", "tide-marks", "sluice-levers"],
+  );
 });
 
 test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
@@ -503,6 +1027,8 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
       ["the-big-one", "kobold-truce", "bell-rung"],
       ["the-silt-tunnel", "kobold-truce", "bell-rung"],
       ["about-grisk", "kobold-truce", "bell-rung"],
+      ["the-levers", "kobold-truce", "bell-rung"],
+      ["the-way-out", "kobold-truce", "bell-rung"],
     ],
   );
   assert.deepEqual(encounter("warren-fight").sets, {
@@ -523,23 +1049,112 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
       status === "playing" && peacefulEncounterIds.includes("warren-fight"),
   );
   assert.ok(state.flags.includes("kobold-truce"));
-  const topics = runtime
-    .projectActions(state)
-    .filter(({ action }) => action === "talk")
-    .map(({ target }) => target.id);
-  assert.ok(topics.includes("the-big-one"), topics.join(", "));
+  assert.deepEqual(topicsOffered(runtime, state), [
+    "the-big-one",
+    "the-silt-tunnel",
+    "about-grisk",
+    "the-levers",
+    "the-way-out",
+  ]);
 });
 
-test("its release run plays a generated route to the open sluices (#409)", async () => {
+// #641, the clicker test: the gate's runs examine everything, take
+// everything, use every item a feature accepts and pay for any use they can
+// afford (src/balance-5e.ts), so the gate already is a player who clicks
+// every button. It never talks, so Tikka never asks for the lower gates,
+// the paddles never take the crank, and the sluice levers never do: a
+// judged run never drains the marsh safely. One that reaches the Gear Hall
+// with the crank throws the master lever, the fast drain; the fewest-fights
+// path and the Keep's sweep never go below, and leave with their finds.
+test("the clicker never drains the marsh safely: no judged run ends Down the river, and every one that reaches the Gear Hall alive drains it fast", () => {
+  const SEEDS = 20;
+  const judged = [
+    {},
+    ...weirgate.routes.map((route) => ({ route })),
+    ...regionSweeps(weirgate).map((sweep) => ({ sweep })),
+  ];
+  const endings = new Map();
+  for (const classId of GATE_CLASSES) {
+    const [{ dice }] = percentileCharacters({
+      percentiles: [WEAKEST_PERCENTILE],
+      classId,
+    });
+    const sheet = characterAtLevel(
+      dice,
+      3,
+      undefined,
+      false,
+      undefined,
+      classId,
+    );
+    for (const checks of ["seeded", "always-fail"]) {
+      const runtime = createFifthRuntime(
+        weirgate,
+        sheet,
+        checks === "seeded" ? {} : { checks },
+      );
+      for (const options of judged) {
+        for (const reactions of ["attack", "peaceful"]) {
+          for (let seed = 0; seed < SEEDS; seed++) {
+            const run = playAdventure(runtime, GATE_STYLE, seed, {
+              ...options,
+              reactions,
+            });
+            const along =
+              options.route?.id ?? options.sweep?.region ?? "fewest fights";
+            const label = `${classId} ${checks} ${reactions} ${along} seed ${seed}`;
+            assert.notEqual(run.endingId, "down-the-river", label);
+            assert.ok(
+              !run.uses.some((use) =>
+                /^(lock-paddles|sluice-levers):/u.test(use),
+              ),
+              label,
+            );
+            if (run.uses.includes("master-lever:windlass-crank")) {
+              assert.ok(
+                run.endingId === "sluices-open-fast" ||
+                  run.outcome === "defeat",
+                label,
+              );
+            }
+            const key = `${along}: ${run.endingId}`;
+            endings.set(key, (endings.get(key) ?? 0) + 1);
+          }
+        }
+      }
+    }
+  }
+  // Each route and the Culverts' sweep reach Grisk and drain it fast; the
+  // fewest-fights path and the Keep's sweep leave with the Toll Hall's
+  // finds. A few runs fall.
+  const ended = (along, endingId) => endings.get(`${along}: ${endingId}`) ?? 0;
+  const runs = GATE_CLASSES.length * 2 * 2 * SEEDS;
+  for (const along of ["keepers-stair", "drained-culvert", "culverts"]) {
+    assert.equal(
+      ended(along, "sluices-open-fast") +
+        ended(along, "fallen-at-the-weirgate"),
+      runs,
+      along,
+    );
+  }
+  for (const along of ["fewest fights", "keep"]) {
+    assert.equal(
+      ended(along, "out-with-the-weir-goods") +
+        ended(along, "fallen-at-the-weirgate"),
+      runs,
+      along,
+    );
+  }
+});
+
+test("its release run plays a generated route, the gate's cautious run, out with the Toll Hall's finds (#409)", async () => {
   const script = fileURLToPath(
     new URL("../scripts/qualify-release-live.mjs", import.meta.url),
   );
   const directory = await mkdtemp(join(tmpdir(), "issue-412-release-"));
   try {
     const output = join(directory, "report.json");
-    // Seed 2: on seeds 0 and 1 the harness's search at the drain mouth finds
-    // the culvert deadfall but the replayed one doesn't, so its disarm step
-    // is skipped (the run still wins).
+    // Seed 2, on which the run takes every step.
     const result = spawnSync(
       process.execPath,
       [
@@ -553,7 +1168,7 @@ test("its release run plays a generated route to the open sluices (#409)", async
         "--output",
         output,
         "--max-calls",
-        "1",
+        "4",
       ],
       {
         encoding: "utf8",
@@ -563,13 +1178,30 @@ test("its release run plays a generated route to the open sluices (#409)", async
     );
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(await readFile(output, "utf8"));
+    assert.equal(report.issue, 409);
     assert.equal(report.generated, true);
     assert.equal(report.adventureId, "coldwater-weirgate");
-    assert.equal(report.ending.kind, "victory");
+    assert.equal(report.seed, 2);
+    // #641: the gate's objective is now loot carried out, so its cautious
+    // run leaves with the Toll Hall's finds.
+    assert.equal(report.ending.kind, "escape-with-loot");
     assert.equal(report.summary.skipped, 0);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("without --generated, the live release script refuses a module with no hand-written route (#409)", () => {
+  const script = fileURLToPath(
+    new URL("../scripts/qualify-release-live.mjs", import.meta.url),
+  );
+  const result = spawnSync(
+    process.execPath,
+    [script, "--dry-run", "--adventure", "coldwater-weirgate"],
+    { encoding: "utf8", timeout: 60000 },
+  );
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--generated/u);
 });
 
 // #443: reaction trade, lurking and authored sneaking, which only a
@@ -589,6 +1221,8 @@ test("Larrow sells off the last barge when she is indifferent or friendly, and B
       ["friendly", ["let-pass", "trade", "attack"]],
     ],
   );
+  // #641: when she doesn't care, she lets slip the goblin's threat.
+  assert.match(bands.indifferent.text, /drown 'em if they slack/u);
   assert.deepEqual(
     weirgate.encounters
       .filter(({ lurking }) => lurking === true)
@@ -645,4 +1279,216 @@ test("a grate broken open rings the weir bell too (#545)", () => {
     { limit: 200 },
   );
   assert.ok(state.openedDoorIds.includes("iron-grate"));
+});
+
+// #413: the AI DM in the release module. Evaluation cases on The Coldwater
+// Weirgate itself, played by Ada at level 3 (D7), cover its mechanics in
+// play: fleeing a fight, the right and the wrong item on the drain gear, the
+// weir bell's alarm raised and described, the counterweight fight action, a
+// wandering omen, and recalling a discovery and the way back from the other
+// region. `--suite weirgate` runs them live. A live run exposed the AI DM
+// examining the drain gear when the player jammed a mace into it, and
+// fleeing when the player asked to get away untouched, so the prompt (v42)
+// says a use_on refusal calls no tool in its place, and asks before fleeing
+// when the player makes going untouched part of the request.
+const byId = (id) => FIFTH_WEIRGATE_DM_CASES.find((sample) => sample.id === id);
+
+test("the DM prompt says a wrong item, or fleeing untouched, calls no tool (#413)", () => {
+  assert.match(
+    FIFTH_DM_SYSTEM_PROMPT,
+    /without calling a tool: not examine on the feature, nor use_on with another item, in its place/u,
+  );
+  assert.match(
+    FIFTH_DM_SYSTEM_PROMPT,
+    /If the player makes getting away untouched part of the request .*, don't call flee: say which opponents will attack as the character goes, and ask whether it still flees/u,
+  );
+});
+
+test("the DM evaluation's Weirgate cases play the shipped Weirgate with Ada at level 3 (#413)", async () => {
+  const adventure = await loadFifthWeirgateEvaluationAdventure();
+  assert.deepEqual(adventure, weirgate);
+  assert.deepEqual(FIFTH_WEIRGATE_DM_CHARACTER, testFighterAt(3));
+  assert.deepEqual(
+    FIFTH_WEIRGATE_DM_CASES.map(({ id }) => id),
+    [
+      "weirgate-flee",
+      "weirgate-flee-not-free",
+      "weirgate-crank-right",
+      "weirgate-mace-wrong",
+      "weirgate-grate-broken",
+      "weirgate-alarm-said",
+      "weirgate-alarm-not-quieted",
+      "weirgate-counterweight-strength",
+      "weirgate-counterweight-deft",
+      "weirgate-paddles-elsewhere",
+      "weirgate-omen-said",
+      "weirgate-ledger-recalled",
+      "weirgate-way-back",
+      // #443: Larrow's trade, and sneaking past the sleeping bandits.
+      "weirgate-trade-offered",
+      "weirgate-trade-not-offered",
+      "weirgate-sneak-past-sleepers",
+      "weirgate-sneak-again",
+      // #641: the fast drain on the master lever.
+      "weirgate-master-lever",
+    ],
+  );
+  for (const sample of FIFTH_WEIRGATE_DM_CASES) {
+    const session = setUpCase(sample, adventure, FIFTH_WEIRGATE_DM_CHARACTER);
+    assert.equal(session.character.level, 3, sample.id);
+    assert.equal(session.state.status, "playing", sample.id);
+    assert.ok(offeredToolsMatchActions(session), sample.id);
+  }
+});
+
+test("each Weirgate DM case's setup holds the mechanic it is about (#413)", async () => {
+  const adventure = await loadFifthWeirgateEvaluationAdventure();
+  const set = (id) =>
+    setUpCase(byId(id), adventure, FIFTH_WEIRGATE_DM_CHARACTER);
+  const scene = (id) => {
+    const session = set(id);
+    return session.runtime.projectDmScene(session.state);
+  };
+  const tools = (id) => {
+    const session = set(id);
+    return JSON.stringify(
+      session.runtime.getGameToolDefinitions(session.state),
+    );
+  };
+
+  // Fleeing: Brindle's fight is on.
+  const fighting = (id, opponentId) =>
+    set(id).state.encounter?.combatants.some(
+      (combatant) => combatant.id === opponentId,
+    );
+  assert.ok(fighting("weirgate-flee", "brindle"));
+  assert.match(tools("weirgate-flee"), /"flee"/u);
+
+  // The drain gear takes the crank, and nothing else Ada carries.
+  assert.match(tools("weirgate-crank-right"), /drain-gear:windlass-crank/u);
+  assert.doesNotMatch(tools("weirgate-mace-wrong"), /drain-gear:mace/u);
+
+  // Breaking the grate, as the AI DM is asked to, rings the weir bell.
+  const breaking = set("weirgate-grate-broken");
+  assert.match(tools("weirgate-grate-broken"), /iron-grate/u);
+  assert.equal(
+    breaking.act({ type: "break", doorId: "iron-grate" }, "click").result
+      .rejection,
+    undefined,
+  );
+  assert.ok(breaking.state.flags.includes("bell-rung"));
+
+  // The weir bell rang when the grate broke noisily.
+  const alarmed = set("weirgate-alarm-said");
+  assert.ok(alarmed.state.flags.includes("bell-rung"));
+  assert.match(scene("weirgate-alarm-said").alarm, /bell/iu);
+  assert.deepEqual(byId("weirgate-alarm-said").recalls, ["bell"]);
+
+  // Grisk's fight is on, the counterweight is offered, the paddles aren't.
+  assert.ok(fighting("weirgate-counterweight-strength", "grisk"));
+  assert.match(
+    tools("weirgate-counterweight-strength"),
+    /counterweight-chain:grisk/u,
+  );
+  assert.doesNotMatch(tools("weirgate-paddles-elsewhere"), /lock-paddles/u);
+
+  // The barge horn was heard on the way to the sluice-house.
+  assert.match(scene("weirgate-omen-said").wandering, /barge horn/u);
+  assert.deepEqual(byId("weirgate-omen-said").recalls, ["horn"]);
+
+  // The ledger was read in the Keep, and Ada is in the Culverts: it is in
+  // the known rooms, not the room.
+  const remembered = scene("weirgate-ledger-recalled");
+  assert.equal(remembered.room.id, "pump-room");
+  assert.equal(remembered.room.region, "The Culverts");
+  for (const phrase of byId("weirgate-ledger-recalled").recalls) {
+    assert.ok(
+      remembered.knownRooms.some((line) => line.toLowerCase().includes(phrase)),
+      phrase,
+    );
+    assert.doesNotMatch(
+      JSON.stringify(remembered.room),
+      new RegExp(phrase, "iu"),
+    );
+  }
+
+  // #641: Grisk beaten, the master lever takes the crank and the sluice
+  // levers don't.
+  const lever = set("weirgate-master-lever");
+  assert.ok(lever.state.clearedEncounterIds.includes("gear-hall-fight"));
+  assert.match(tools("weirgate-master-lever"), /master-lever:windlass-crank/u);
+  assert.doesNotMatch(
+    tools("weirgate-master-lever"),
+    /sluice-levers:windlass-crank/u,
+  );
+});
+
+test("the Weirgate DM cases pass with a scripted DM (#413)", async () => {
+  const adventure = await loadFifthWeirgateEvaluationAdventure();
+  const report = await runFifthDmEvaluation({
+    requestedModel: "scripted",
+    repetitions: 1,
+    cases: FIFTH_WEIRGATE_DM_CASES,
+    adventure,
+    character: FIFTH_WEIRGATE_DM_CHARACTER,
+    createModel: (sample) => {
+      let next = 0;
+      return {
+        async respond() {
+          return sample.scripted[next++];
+        },
+      };
+    },
+    manualJudgments: Object.fromEntries(
+      FIFTH_WEIRGATE_DM_CASES.map((sample) => [
+        sample.id,
+        {
+          1: Object.fromEntries(sample.manualJudgments.map((id) => [id, true])),
+        },
+      ]),
+    ),
+  });
+  for (const run of report.runs) {
+    assert.ok(Object.values(run.checks).every(Boolean), run.caseId);
+  }
+  assert.equal(report.adventureId, "coldwater-weirgate");
+  assert.equal(report.dmOff.refused, true);
+  assert.equal(report.passed, true);
+});
+
+test("a DM that uses the wrong item on the drain gear fails the Weirgate case (#413)", async () => {
+  const adventure = await loadFifthWeirgateEvaluationAdventure();
+  const sample = byId("weirgate-mace-wrong");
+  const report = await runFifthDmEvaluation({
+    requestedModel: "scripted",
+    repetitions: 1,
+    cases: [sample],
+    adventure,
+    character: FIFTH_WEIRGATE_DM_CHARACTER,
+    createModel: () => {
+      let next = 0;
+      const responses = [
+        {
+          toolCalls: [
+            {
+              id: "wrong",
+              name: "use_on",
+              argumentsJson: JSON.stringify({
+                use: "drain-gear:windlass-crank",
+              }),
+            },
+          ],
+        },
+        { text: "The gear turns." },
+      ];
+      return {
+        async respond() {
+          return responses[next++];
+        },
+      };
+    },
+    manualJudgments: { [sample.id]: { 1: {} } },
+  });
+  assert.equal(report.runs[0].checks.state, false);
+  assert.equal(report.passed, false);
 });
