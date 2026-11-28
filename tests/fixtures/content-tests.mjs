@@ -9,7 +9,11 @@
 export const CONTENT_TESTS = new Map([
   [
     "tests/hollow-moon-browser.test.mjs",
-    "plays the Hollow Moon expedition through the browser and checks the carried-out treasure",
+    "plays the Hollow Moon expedition through the browser, both victories, and checks the carried-out treasure",
+  ],
+  [
+    "tests/hollow-moon.test.mjs",
+    "the Hollow Moon's gauge: the mended and sold endings rule each other out, and the clicker never mends (#643)",
   ],
   [
     "tests/cinder-mint.test.mjs",

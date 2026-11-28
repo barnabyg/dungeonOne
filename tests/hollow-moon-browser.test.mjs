@@ -28,11 +28,12 @@ test("the four floors hold increasingly valuable caches and monster encounters",
   );
   assert.deepEqual(
     floors.map((rooms) => rooms.length),
-    [8, 8, 8, 8],
+    [6, 8, 6, 8],
   );
+  // No loot on the Wellhead (#643): the first lies behind the spiders.
   assert.deepEqual(
     floors.map((rooms) => findableValue({ rooms })),
-    [28, 4000, 24000, 80000],
+    [0, 4000, 24000, 80000],
   );
   for (const rooms of floors) {
     assert.ok(rooms.some((room) => room.restSite));
@@ -49,12 +50,9 @@ test("the four floors hold increasingly valuable caches and monster encounters",
       }),
     ),
     [
-      [["Giant Rat", "Giant Rat"]],
+      [],
       [["Giant Spider"], ["Giant Spider"]],
-      [
-        ["Wolf", "Dire Wolf"],
-        ["Dire Wolf", "Dire Wolf"],
-      ],
+      [["Dire Wolf", "Wolf", "Wolf"]],
       [["Giant Spider", "Giant Spider"], ["Owlbear"]],
     ],
   );
@@ -101,18 +99,83 @@ async function expedition(t, seed) {
 }
 
 test(
-  "an early retreat from the well keeps only the rats' small change",
+  "an early retreat by the Blind Spout keeps the filter's finds and leaves the moon",
   { timeout: 180000 },
   async (t) => {
     const { page, act, move, leave } = await expedition(t, 24);
-    await move("echo-lip", "gnawed-tithe-box");
+    await move(
+      "echo-lip",
+      "split-basin",
+      "rope-rack",
+      "lip-stair",
+      "drip-landing",
+      "white-seam",
+      "blind-spout",
+      "spider-loom",
+    );
     await fight(page);
-    await act("examine", "chewed-drawer");
-    await act("take", "rat-purse");
-    await move("echo-lip", "well-mouth");
+    await act("examine", "filter");
+    await act("take", "banded-agate");
+    await act("take", "silver-mesh-comb");
+    await move("blind-spout");
     const sheet = await leave("The well keeps its moon");
-    assert.equal(sheet.purse, 28);
-    assert.deepEqual(sheet.treasure, []);
+    assert.equal(sheet.purse, 0);
+    assert.deepEqual(sheet.treasure.map(({ id }) => id).sort(), [
+      `${well}/banded-agate`,
+      `${well}/silver-mesh-comb`,
+    ]);
+  },
+);
+
+test(
+  "the mender reads the model, keeps the float, mends the chain and leaves for The moon at the rim (#643)",
+  { timeout: 240000 },
+  async (t) => {
+    const { page, act, move, leave } = await expedition(t, 24);
+    await move("echo-lip", "split-basin");
+    await act("examine", "cutaway-basin");
+    await move("tilted-gauge", "lip-stair", "drip-landing", "white-seam");
+    await act("examine", "wind-the-lure");
+    await move(
+      "silk-curtain",
+      "chalk-shelf",
+      "siphon-bell",
+      "sluice-stair",
+      "rib-bridge",
+      "high-rib",
+      "daylight-fissure",
+      "chain-stair",
+    );
+    // Not offered before the cup is seen.
+    assert.equal(
+      await actionButton(page, "use-on", "knocking-link").count(),
+      0,
+    );
+    await move("chain-foot", "stillwater-cell");
+    await act("examine", "float-cradle");
+    await act("take", "brass-pilot-float");
+    await move("chain-foot", "moon-dial");
+    // Read the model upstairs: the pivot gives way with no roll.
+    await act("examine", "worn-pivot");
+    await move("balance-tube", "moon-cup");
+    await act("examine", "stone-cup");
+    await act("take", "socket-coral");
+    await move("balance-tube", "moon-dial", "chain-foot", "chain-stair");
+    await act("use-on", "knocking-link");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /chain draws taut/u,
+    );
+    // The bars are down: no way back to the dial.
+    await move("chain-foot");
+    assert.ok(await actionButton(page, "move", "moon-dial").isDisabled());
+    await move("chain-stair", "daylight-fissure");
+    const sheet = await leave("The moon at the rim");
+    assert.equal(sheet.xp, 6500 + 700);
+    assert.deepEqual(
+      sheet.treasure.map(({ id }) => id),
+      [`${well}/socket-coral`],
+    );
   },
 );
 
@@ -133,7 +196,6 @@ for (const walk of ["gauge", "filter"]) {
         await move("silk-curtain", "chalk-shelf", "siphon-bell");
       } else {
         await move(
-          "dry-niche",
           "rope-rack",
           "lip-stair",
           "drip-landing",
@@ -142,12 +204,11 @@ for (const walk of ["gauge", "filter"]) {
           "spider-loom",
         );
         await fight(page);
-        await act("examine", "inner-filter");
+        await act("examine", "filter");
         await act("take", "silver-mesh-comb");
       }
       await move(
         "sluice-stair",
-        "sluice-foot",
         "rib-bridge",
         "high-rib",
         walk === "gauge" ? "daylight-fissure" : "wind-pocket",
@@ -190,7 +251,6 @@ for (const walk of ["gauge", "filter"]) {
           "daylight-fissure",
           "high-rib",
           "rib-bridge",
-          "sluice-foot",
           "sluice-stair",
           "siphon-bell",
           "chalk-shelf",

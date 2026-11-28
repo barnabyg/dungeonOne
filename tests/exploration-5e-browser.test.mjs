@@ -289,8 +289,15 @@ test(
       assert.match(shown.actions, /Go south to Smugglers' Den/);
 
       // Reload after the fight: the same screen, from the saved session.
+      // "Description in history" follows an IntersectionObserver, which
+      // reports after the page has drawn, so wait for it to settle (#524).
       await page.reload();
       await page.locator("#adventure").waitFor({ state: "visible" });
+      await page.locator("#room-history-link").waitFor({
+        state: shown.room.includes("Description in history")
+          ? "visible"
+          : "hidden",
+      });
       assert.deepEqual(await screen(page), shown);
 
       await explore(page, "use", "healing-potion");
