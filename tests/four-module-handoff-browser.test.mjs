@@ -17,7 +17,9 @@
 //   level 3, without a fight.
 // - Scenario 3: the level-4 Fighter Ada (4,100 XP) wins the Coldwater
 //   Weirgate's salt pork from Brindle, drains the culvert with the crank,
-//   lures Old Sullage away with the pork, takes the wand and beats Grisk.
+//   lures Old Sullage away with the pork, takes the wand, beats Grisk,
+//   throws every sluice open with the crank on the master lever (#641)
+//   and leaves by the outfall.
 // - Scenario 4: the level-5 Fighter Ada wins the Thornwood Lodge's kennel
 //   yard and Hesk's spare key, feeds the bear through the serving hatch,
 //   opens Hesk's strongbox on the verderer's horn (#642), takes the King's
@@ -654,10 +656,10 @@ test(
   },
 );
 
-const WEIRGATE_SEED = 188;
+const WEIRGATE_SEED = 189;
 
 test(
-  `four-module handoff 3: a level-4 Fighter lures the Coldwater Weirgate's ogre with salt pork, takes the wand and beats Grisk (seed ${WEIRGATE_SEED})`,
+  `four-module handoff 3: a level-4 Fighter lures the Coldwater Weirgate's ogre with salt pork, takes the wand, beats Grisk and drains the marsh fast (seed ${WEIRGATE_SEED})`,
   { timeout: 180000 },
   async () => {
     const data = levelFourCareerLibrary();
@@ -688,35 +690,41 @@ test(
         ["take", "guild-wand"],
         ["move", "pump-room"],
         ["move", "gear-hall"],
+        ["use", "master-lever", "windlass-crank"],
+        ["move", "pump-room"],
+        ["move", "outfall"],
+        ["leave", "outfall"],
       ],
-      endingId: "sluices-open",
+      endingId: "sluices-open-fast",
     });
-    // Brindle, then Grisk; the lured ogre is never fought.
-    assert.deepEqual(ends, ["32/36", "32/36"]);
+    // Brindle, then Grisk and his gear-goblin (#641); the lured ogre is
+    // never fought.
+    assert.deepEqual(ends, ["31/36", "12/36"]);
     says(log, [
       /Brindle is lying in wait in the Kennel Larder\..*you are surprised/u,
       /Brindle is defeated\./u,
       /You take the Side of Salt Pork\./u,
       /You use the Windlass Crank on the Drain Gear\./u,
       /The way to the Drain Mouth is open\./u,
-      /something huge snores beneath it\./u,
+      /A goblin voice shouts orders somewhere beyond the arch\./u,
       /You use the Side of Salt Pork on the Feeding Hatch\. [^\n]*Heavy steps drag after it toward the spillway/u,
       /The Side of Salt Pork is used up\./u,
       /Lock Chamber — /u,
       /The strongbox holds a gilded seal, a bag of gold and a slim wand of pale wood\./u,
       /You take the Wand of Magic Missiles\./u,
       /Grisk is defeated\./u,
+      /You use the Windlass Crank on the Master Lever\. [^\n]*all the sluices open together/u,
     ]);
     assert.doesNotMatch(log, /Old Sullage attacks/u);
     assert.match(card, /^The sluices open\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Brindle: +50 XP\nDefeated Grisk: +200 XP\nThe sluices open: +1800 XP",
+        "Defeated Brindle: +50 XP\nDefeated Grisk and Greasy Gear-Goblin: +225 XP\nThe sluices open: +1800 XP",
       ),
       card,
     );
     assert.equal(record.session, undefined);
-    assert.deepEqual([record.sheet.level, record.sheet.xp], [4, 6150]);
+    assert.deepEqual([record.sheet.level, record.sheet.xp], [4, 6175]);
     assert.deepEqual(
       record.sheet.magicItems.map(({ wand, charges }) => [wand, charges]),
       [["wand-of-magic-missiles", 7]],

@@ -206,27 +206,33 @@ dagger. No fight is fought in this run.
 ### 3. Level 4: the salt pork and the ogre in the Coldwater Weirgate
 
 ```powershell
-New-Item -ItemType Directory -Force .\.scratch\release-448\weirgate | Out-Null; Copy-Item .\tests\fixtures\libraries\level-4-ada-4100-xp.json .\.scratch\release-448\weirgate\characters.json; npm.cmd run browser -- --seed 188 --characters .\.scratch\release-448\weirgate\characters.json
+New-Item -ItemType Directory -Force .\.scratch\release-448\weirgate | Out-Null; Copy-Item .\tests\fixtures\libraries\level-4-ada-4100-xp.json .\.scratch\release-448\weirgate\characters.json; npm.cmd run browser -- --seed 189 --characters .\.scratch\release-448\weirgate\characters.json
 ```
 
 Ada is a level-4 Fighter with 4,100 XP (36 HP, AC 14) and a mace.
 
 1. Choose Ada and **Start** _The Coldwater Weirgate_.
 2. **Go** Barge Yard, Kennel Larder. Brindle is lying in wait: expect "you
-   are surprised". Ada wins at 32/36. **Examine** Meat Hooks; **Take** the
+   are surprised". Ada wins at 31/36. **Examine** Meat Hooks; **Take** the
    Side of Salt Pork.
 3. **Go** Barge Yard, Lock-Keeper's Office. **Examine** Chart Cupboard;
    **Take** the Windlass Crank.
 4. **Go** Barge Yard, Sluice-House. Press **Use Windlass Crank** on the
    Drain Gear: "The way to the Drain Mouth is open."
-5. **Go** Drain Mouth, Outfall, Pump Room. Something huge snores below.
-   Press **Use Side of Salt Pork** on the Feeding Hatch: heavy steps drag
-   off toward the spillway, and "The Side of Salt Pork is used up."
+5. **Go** Drain Mouth, Outfall, Pump Room. A goblin voice shouts orders
+   beyond the arch. Press **Use Side of Salt Pork** on the Feeding Hatch:
+   heavy steps drag off toward the spillway, and "The Side of Salt Pork is
+   used up."
 6. **Go** Lock Chamber. No fight: the ogre has gone. **Examine** Guild
    Strongbox; **Take** the Wand of Magic Missiles.
-7. **Go** Pump Room, Gear Hall. Grisk fights; Ada wins at 32/36.
-8. Expect **The sluices open**: +50 XP for Brindle, +200 for Grisk, +1,800
-   for the ending. Ada has 6,150 XP and keeps the wand (7 charges).
+7. **Go** Pump Room, Gear Hall. Grisk and his Greasy Gear-Goblin fight; Ada
+   wins at 12/36.
+8. Press **Use Windlass Crank** on the Master Lever (#641): "all the
+   sluices open together". **Go** Pump Room, Outfall, then **Leave** and
+   confirm.
+9. Expect **The sluices open**: +50 XP for Brindle, +225 for Grisk and the
+   gear-goblin, +1,800 for the ending. Ada has 6,175 XP and keeps the wand (7
+   charges).
 
 ### 4. Level 5: feeding the bear and taking the horn in the Thornwood Lodge
 

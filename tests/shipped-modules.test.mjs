@@ -112,8 +112,10 @@ test("leaving any shipped module at its start warns of the objective's award los
       "Out with the Pells' goods",
       300,
     ],
+    // Its objective names the fast drain (#641): draining the marsh
+    // safely, once the kobolds are out, is found in play, never named.
     "coldwater-weirgate": [
-      "Objective not met: Break Grisk's hold on the weirgate's gear hall, so the sluices can open and Fennick's fields drain.",
+      "Objective not met: Fennick, the reeve, wants the flooded marsh drained tonight. Get past the Lockjaw bandits and Grisk the goblin to the gear hall below the weirgate, open its sluices, and get out.",
       "The sluices open",
       1800,
     ],
@@ -376,72 +378,90 @@ const QUOTED_FIGURES = {
       xp: 537,
     },
   },
-  // Long (#412), levels 3–4 since #443: Medium, as the Fighter's 92.5% at
-  // level 3, 94.5% with the gate's 2-point allowance (#556), is under the
-  // 98% Easy needs with its slack, and its 91.0% when every check fails is
-  // 6.0 points over the 85% Medium needs. Its Wizard's 96.0% would have made
-  // it Easy with the allowance, so the dead goblin's vial is broken since
-  // #556.
-  // Three kobolds of 15 ordinary foes are over the cap at level 4, the level
-  // too easy judges; the survival figures are level 3's. Every fight's XP,
-  // the wandering ones' included, and the ending's 1,800 (500 before).
+  // Long (#412), levels 3–4 since #443, reworked story first by #641: the
+  // objective is the fast drain, a victory on leaving (#645), so the
+  // fewest-fights path fetches the crank, fights Larrow and her tollman and
+  // Grisk and his gear-goblin, throws the master lever and leaves. Medium,
+  // as the Cleric's 89.5% there, 91.5% with the gate's 2-point allowance,
+  // is 6.5 points under the 98% Easy needs with its slack and 3.5 over the
+  // 88% Medium needs. The tollman and the gear-goblin joined for #641 so
+  // the module reads Medium honestly (it measured Easy without them). The
+  // dead goblin's vial is broken since #556.
+  // Three kobolds and, for the Fighter and Rogue, the gear-goblin of 17
+  // ordinary foes are over the cap at level 4, the level too easy judges;
+  // Grisk is the boss. The survival figures are level 3's. Every fight's
+  // XP, the wandering ones' included, and the 1,800 both drains share.
   "coldwater-weirgate": {
     fighter: {
-      survival: [3, "mace", 0.925],
-      alwaysFail: [3, 0.91],
-      overCap: ["kobold-1", "kobold-2", "kobold-3"],
-      enemyCount: 15,
-      xp: 25 + 50 + 50 + 25 + 75 + 200 + 450 + 100 + 200 + 50 + 50 + 1800,
+      survival: [3, "mace", 0.95],
+      alwaysFail: [3, 0.935],
+      overCap: ["kobold-1", "kobold-2", "kobold-3", "gear-goblin"],
+      enemyCount: 17,
+      xp:
+        25 +
+        25 +
+        50 +
+        50 +
+        25 +
+        75 +
+        200 +
+        450 +
+        100 +
+        200 +
+        25 +
+        50 +
+        50 +
+        1800,
       routes: [
-        ["keepers-stair", 3, "mace", 0.925],
-        ["drained-culvert", 3, "mace", 0.93],
+        ["keepers-stair", 3, "mace", 0.935],
+        ["drained-culvert", 3, "mace", 0.97],
       ],
       sweeps: [
-        ["keep", 3, "mace", 0.98],
-        ["culverts", 3, "mace", 0.925],
+        ["keep", 3, "mace", 0.915],
+        ["culverts", 3, "mace", 0.95],
       ],
     },
     rogue: {
-      survival: [3, "shortsword", 0.98],
-      alwaysFail: [3, 0.98],
-      overCap: ["kobold-1", "kobold-2", "kobold-3"],
-      xp: 3075,
+      survival: [3, "shortsword-and-dagger", 0.945],
+      alwaysFail: [3, 0.96],
+      overCap: ["kobold-1", "kobold-2", "kobold-3", "gear-goblin"],
+      xp: 3125,
       routes: [
-        ["keepers-stair", 3, "shortsword", 0.98],
-        ["drained-culvert", 3, "shortsword", 0.975],
+        ["keepers-stair", 3, "shortsword", 0.92],
+        ["drained-culvert", 3, "shortsword-and-dagger", 0.955],
       ],
       sweeps: [
-        ["keep", 3, "shortsword-and-dagger", 0.975],
-        ["culverts", 3, "shortsword", 0.98],
+        ["keep", 3, "shortsword", 0.91],
+        ["culverts", 3, "shortsword-and-dagger", 0.945],
       ],
     },
     cleric: {
-      survival: [3, "mace-and-shield", 0.97],
-      alwaysFail: [3, 0.965],
+      survival: [3, "mace-and-shield", 0.895],
+      alwaysFail: [3, 0.865],
       overCap: ["kobold-1", "kobold-2", "kobold-3"],
-      xp: 3075,
+      xp: 3125,
       routes: [
-        ["keepers-stair", 3, "mace-and-shield", 0.97],
-        ["drained-culvert", 3, "mace-and-shield", 0.98],
+        ["keepers-stair", 3, "mace-and-shield", 0.88],
+        ["drained-culvert", 3, "mace-and-shield", 0.93],
       ],
       sweeps: [
-        ["keep", 3, "mace-and-shield", 0.95],
-        ["culverts", 3, "mace-and-shield", 0.97],
+        ["keep", 3, "mace-and-shield", 0.785],
+        ["culverts", 3, "mace-and-shield", 0.895],
       ],
     },
     // The Wizard finds the keeper's wand on its way (#540).
     wizard: {
-      survival: [3, "quarterstaff-and-dagger", 0.93],
-      alwaysFail: [3, 0.94],
+      survival: [3, "quarterstaff-and-dagger", 0.955],
+      alwaysFail: [3, 0.975],
       overCap: ["kobold-1", "kobold-2", "kobold-3"],
-      xp: 3075,
+      xp: 3125,
       routes: [
-        ["keepers-stair", 3, "quarterstaff-and-dagger", 0.93],
-        ["drained-culvert", 3, "quarterstaff-and-dagger", 0.97],
+        ["keepers-stair", 3, "quarterstaff-and-dagger", 0.955],
+        ["drained-culvert", 3, "quarterstaff-and-dagger", 0.99],
       ],
       sweeps: [
-        ["keep", 3, "quarterstaff-and-dagger", 0.93],
-        ["culverts", 3, "quarterstaff-and-dagger", 0.93],
+        ["keep", 3, "quarterstaff-and-dagger", 0.86],
+        ["culverts", 3, "quarterstaff-and-dagger", 0.955],
       ],
     },
   },
@@ -674,6 +694,7 @@ const HOLD_PERSON_FIGURES = {
   // At level 4 since #443 (27.5% each at level 3).
   "coldwater-weirgate": [
     ["sergeant-larrow", 34.3],
+    ["lockjaw-tollman", 34.3],
     ["bunk-bandit-1", 34.3],
     ["bunk-bandit-2", 34.3],
     ["lookout", 34.3],
@@ -881,6 +902,9 @@ test("only bestiary monsters with a treasure type carry loot in the shipped modu
     "coldwater-weirgate/bunk-bandit-1-coins@bunk-bandit-1",
     "coldwater-weirgate/bunk-bandit-2-coins@bunk-bandit-2",
     "coldwater-weirgate/grate-key@sergeant-larrow",
+    // Grisk carries loot since his fight no longer ends the adventure (#641).
+    "coldwater-weirgate/grisk-coins@grisk",
+    "coldwater-weirgate/grisk-trinket@grisk",
     "coldwater-weirgate/kobold-1-coins@kobold-1",
     "coldwater-weirgate/kobold-2-coins@kobold-2",
     "coldwater-weirgate/kobold-3-coins@kobold-3",

@@ -78,7 +78,7 @@ export const CONTENT_TESTS = new Map([
   ],
   [
     "tests/coldwater-weirgate.test.mjs",
-    "the Coldwater Weirgate's content, routes, flags, alarm, bargain, lure, journeys and generated release run",
+    "the Coldwater Weirgate's content, routes, flags, alarm, bargain, lure, both drains, clicker test, journeys, generated release run (#409) and AI DM evaluation cases (#413)",
   ],
   [
     "tests/coldwater-weirgate-browser.test.mjs",
@@ -89,15 +89,7 @@ export const CONTENT_TESTS = new Map([
     "the four-module handoff runs, one per shipped module, through the browser",
   ],
   [
-    "tests/issue-413.test.mjs",
-    "the Coldwater Weirgate's AI DM evaluation cases (#413)",
-  ],
-  [
     "tests/bramblecote-cider-house.test.mjs",
     "the Bramblecote Cider House's content, routes, surrender, journeys and generated release run",
-  ],
-  [
-    "tests/issue-409-live.test.mjs",
-    "the live release script's generated route (#409) through the Coldwater Weirgate",
   ],
 ]);

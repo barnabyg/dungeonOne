@@ -282,19 +282,20 @@ it to another module, or keep a fixture for it in `tests/fixtures/`.
   with bypass XP and sneaking again (Weirgate); surrender and `gives` (Cider
   House); a wandering encounter only on rests (Delve); +1 gear (Lodge); spell
   scrolls (Delve); wands (Weirgate); retries (Lodge); Remarkable Athlete's
-  lever (Lodge); a victory ending on a fight (Weirgate); a fight action that
-  gives a condition lasting more than a turn (Delve); a creature present
-  until a flag (Lodge).
+  lever (Lodge); a fight action that gives a condition lasting more than a
+  turn (Delve); a topic check every band of which sets a flag (Weirgate). A
+  victory ending on a fight is carried by fixtures only since #641
+  (`tests/fixtures/`).
 - **Two modules:** reaction rolls, parley and tolls (Weirgate, Delve); a key
-  carried by an opponent (Cider House, Weirgate; no fixture); a victory on
-  departure (Delve, Lodge); a use that costs coin (Delve, Lodge); a use of an
-  item an opponent carries (Delve, Lodge); an encounter that moves on a flag
-  (Delve, Lodge); an encounter that withdraws on a flag (Delve, Lodge); a
-  topic offered while one flag is set and until another is (Delve,
-  Weirgate); region wandering tables
+  carried by an opponent (Cider House, Weirgate; no fixture); a creature
+  present until a flag (Lodge, Weirgate); a use that costs coin (Delve,
+  Lodge); a use of an item an opponent carries (Delve, Lodge); an encounter
+  that moves on a flag (Delve, Lodge); a topic offered while one flag is set
+  and until another is (Delve, Weirgate); region wandering tables
   (Weirgate, Lodge); talk-only passages (Weirgate, Lodge); alarms (Delve,
   Weirgate); merchant trade (Delve, Lodge).
-- **Three or four:** undead to turn (Delve, Weirgate, Lodge), morale and fled carriers, monster loot, rest sites,
+- **Three or four:** a victory on departure (Delve, Lodge, Weirgate); an
+  encounter that withdraws on a flag (Delve, Lodge, Weirgate); undead to turn (Delve, Weirgate, Lodge), morale and fled carriers, monster loot, rest sites,
   thieves' tools, stuck and locked doors, graded checks, several approaches,
   circumstances, hidden passages with open and close effects, flags, items used
   on features, fight actions, and routes with region sweeps.

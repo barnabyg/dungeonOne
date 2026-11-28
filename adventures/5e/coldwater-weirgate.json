@@ -3,7 +3,7 @@
   "formatVersion": 52,
   "id": "coldwater-weirgate",
   "title": "The Coldwater Weirgate",
-  "objective": "Break Grisk's hold on the weirgate's gear hall, so the sluices can open and Fennick's fields drain.",
+  "objective": "Fennick, the reeve, wants the flooded marsh drained tonight. Get past the Lockjaw bandits and Grisk the goblin to the gear hall below the weirgate, open its sluices, and get out.",
   "recommendedLevels": {
     "min": 3,
     "max": 4
@@ -59,7 +59,14 @@
     "ogre-lured",
     "kobold-truce",
     "knows-bell-wires",
-    "bell-rung"
+    "bell-rung",
+    "knows-drowning",
+    "clan-ready",
+    "clan-out",
+    "warren-emptied",
+    "sluices-open",
+    "drained-fast",
+    "drained-safe"
   ],
   "alarm": {
     "flag": "bell-rung",
@@ -101,7 +108,7 @@
       "id": "towpath-gate",
       "name": "Towpath Gate",
       "at": [1, 1],
-      "description": "The river roars over the weir beside you, and the air smells of tar and wet stone. The towpath ends at a stone gatehouse; a narrower path runs along the slipway to the barge yard.",
+      "description": "The river roars over the weir beside you, and the air smells of tar and wet stone. Three barges sit tied to the mooring posts, low in the water and going nowhere. The towpath ends at a stone gatehouse; a narrower path runs along the slipway to the barge yard.",
       "region": "keep",
       "exit": true,
       "features": [
@@ -112,25 +119,44 @@
           "discovery": "\"Lockjaw tolls: a gold piece a barge, a silver a walker. By order of Sgt Larrow.\" Someone has scratched underneath: \"and the goblin takes half\"."
         },
         {
-          "id": "mooring-posts",
-          "name": "Mooring Posts",
-          "description": "Oak posts worn smooth by ropes. Three barges sit tied up downstream, low in the water and going nowhere."
-        },
-        {
           "id": "gate-arch",
           "name": "Gate Arch",
           "description": "A stone arch carved with a weir and three wavy lines.",
-          "discovery": "The carving's lines show the water falling through the keep and out below it, by a culvert to a riverside outfall."
+          "discovery": "The carving shows the weir from below: the lower lock gates opening onto the river, the water running out through them, and a second line running down by a culvert to an outfall on the bank."
         }
       ],
       "items": [],
-      "creatures": []
+      "creatures": [
+        {
+          "id": "fennick",
+          "name": "Fennick",
+          "description": "Fennick, the reeve of the marsh villages, stamps his boots on the towpath in a mud-caked coat. He has your fee in a purse at his belt, and he keeps looking at the sky.",
+          "topics": [
+            {
+              "id": "the-job",
+              "name": "the job",
+              "reply": "\"Every sluice, all at once, tonight. Not one at a time, not tomorrow. There's frost coming, and the seed's in the flooded barns. Throw them all open and I'll pay you double what the Lockjaw ever took off a barge.\""
+            },
+            {
+              "id": "the-lockjaw",
+              "name": "the Lockjaw",
+              "reply": "\"Larrow's river bandits. They sit in the toll hall and tax every barge, and half of it goes down to the goblin in the gears. Grisk, they call him. He's the one keeps the sluices shut.\""
+            },
+            {
+              "id": "fennick-kobolds",
+              "name": "the kobolds",
+              "reply": "He looks away up the river. \"So you've seen it. Aye, all at once, the backwater goes down the culverts and through their burrow. Vermin. Let the water have them.\"",
+              "offeredWhile": "knows-drowning"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "toll-hall",
       "name": "Toll Hall",
       "at": [1, 0],
-      "description": "Smoke from a brazier hangs under the beams, and the room stinks of cheap ale. A tally-board fills one wall; a chest squats by the stair door.",
+      "description": "Smoke from a peat brazier hangs under the beams, and the room stinks of cheap ale. A tally-board fills one wall; a chest squats by the stair door.",
       "region": "keep",
       "backdrop": "hall",
       "encounterId": "toll-hall-fight",
@@ -144,17 +170,6 @@
             {
               "when": "bell-rung",
               "description": "The chest's lid has been slammed shut in a hurry, but its hasp hangs loose."
-            }
-          ]
-        },
-        {
-          "id": "toll-brazier",
-          "name": "Brazier",
-          "description": "A brazier of glowing peat. A ladle of pitch sits warming on its rim.",
-          "changed": [
-            {
-              "when": "bell-rung",
-              "description": "The brazier has been kicked over in a rush, and peat smoulders across the floor."
             }
           ]
         },
@@ -201,30 +216,24 @@
           "hiddenIn": "sergeant-larrow"
         }
       ],
-      "creatures": []
+      "creatures": [],
+      "presence": {
+        "encounter": "toll-hall-fight",
+        "text": "A broad river-bandit sits drinking her ale by the brazier, and a tollman dices on the chest lid beside her."
+      }
     },
     {
       "id": "barge-yard",
       "name": "Barge Yard",
       "at": [2, 1],
-      "description": "Gulls cry over a cobbled yard open to the sky, slick with river spray. A barge lies beached on its side by the lock gates.",
+      "description": "Gulls cry over a cobbled yard open to the sky, slick with river spray. A stone slipway green with weed runs down into the water beside the lock gates.",
       "region": "keep",
       "features": [
         {
-          "id": "beached-barge",
-          "name": "Beached Barge",
-          "description": "An old barge, stove in and left to rot. Nettles grow through its hold."
-        },
-        {
           "id": "lock-gates",
           "name": "Lock Gates",
-          "description": "Massive oak gates hold back the upper river. Below them, the sluices are barely open.",
-          "discovery": "The sluices below the keep are half shut: the water backs up into the marsh instead of running out to the river."
-        },
-        {
-          "id": "slipway",
-          "name": "Slipway",
-          "description": "A stone ramp into the water, green with weed."
+          "description": "Massive oak gates hold back the upper river. Below them, a chalked board by the gates is headed \"Sluices\".",
+          "discovery": "The keeper's chalk: \"Open one at a time, and the backwater runs out to the river. Opened all at once, it goes down the culverts, not the river.\""
         }
       ],
       "items": [],
@@ -248,12 +257,15 @@
           "id": "keepers-desk",
           "name": "Keeper's Desk",
           "description": "A slope-topped desk with a ledger chained to it.",
-          "discovery": "The last pages are in another hand: \"Drain gear seized again. Crank works it if you lean on it.\" Then: \"Larrow pays the one below, and the one below keeps the sluices shut.\""
+          "discovery": "The last pages are in another hand: \"Drain gear seized again. Crank works it if you lean on it.\" Then: \"Larrow pays the one below, and the one below keeps the sluices shut.\" And last: \"Reeve says all at once. I won't.\"",
+          "sets": "knows-drowning"
         },
         {
           "id": "water-gauge",
           "name": "Water Gauge",
-          "description": "A brass needle on a painted dial. It points well into the red."
+          "description": "A brass needle on a painted dial, its face marked from \"River\" up to \"Marsh\" in red.",
+          "discovery": "Scratched into the brass beside the red: \"One sluice at a time, and warn the little folk.\"",
+          "sets": "knows-drowning"
         }
       ],
       "items": [
@@ -271,7 +283,7 @@
       "id": "kennel-larder",
       "name": "Kennel Larder",
       "at": [3, 1],
-      "description": "Joints of salt meat hang from the beams, and the air reeks of brine and dog. A chain runs from a ring in the wall to a heap of straw.",
+      "description": "Joints of salt meat hang from the beams, and the air reeks of brine and dog. A chain runs from a ring in the wall to a heap of straw, beside a lidded bin of dog biscuit.",
       "region": "keep",
       "backdrop": "cellar",
       "encounterId": "kennel-fight",
@@ -280,18 +292,19 @@
           "id": "meat-hooks",
           "name": "Meat Hooks",
           "description": "Iron hooks hung with salt meat.",
-          "discovery": "One whole side of salt pork hangs within reach, heavy and pungent."
-        },
-        {
-          "id": "feed-bin",
-          "name": "Feed Bin",
-          "description": "A lidded bin of dog biscuit.",
-          "discovery": "Someone has hidden a purse at the bottom of the biscuit."
+          "discovery": "One whole side of salt pork hangs within reach, heavy and pungent, and someone has tucked a purse behind it on the hook."
         },
         {
           "id": "hobbs-shackle",
           "name": "Hobb's Shackle",
-          "description": "A light chain from the wall to a boy's ankle, the skin under it rubbed raw. The pin is only pushed in; he hasn't dared to pull it."
+          "description": "A light chain from the wall to a boy's ankle, the skin under it rubbed raw. The pin is only pushed in; he hasn't dared to pull it.",
+          "discovery": "Fish bones lie picked clean in the straw by the shackle, and small claw marks scratch the drain grate beside it.",
+          "changed": [
+            {
+              "when": "bell-rung",
+              "description": "The light chain lies empty in the straw, its pin pulled. Scuffed heels have dragged a trail to the door."
+            }
+          ]
         }
       ],
       "items": [
@@ -305,12 +318,12 @@
         {
           "id": "biscuit-purse",
           "name": "Biscuit Purse",
-          "description": "A small purse of coins, dusty with crumbs.",
+          "description": "A small purse of coins, greasy from the meat.",
           "kind": "coin",
           "coins": {
             "gp": 15
           },
-          "hiddenIn": "feed-bin"
+          "hiddenIn": "meat-hooks"
         }
       ],
       "creatures": [
@@ -327,11 +340,17 @@
             {
               "id": "the-bell-wires",
               "name": "the bell-wires",
-              "reply": "\"They strung wires on the ways down, so the goblins can't come up quiet. Low, at your shin. Find the wire and follow it to the weight.\"",
+              "reply": "\"They strung wires on the ways down, so the goblins can't come up quiet. Low, at your shin. Find the wire and follow it to the weight. And if the bell goes, Grisk opens the lizards' sluice. He told them so.\"",
               "check": {
                 "approaches": [
-                  { "skill": "persuasion", "dc": 10 },
-                  { "skill": "medicine", "dc": 10 }
+                  {
+                    "skill": "persuasion",
+                    "dc": 10
+                  },
+                  {
+                    "skill": "medicine",
+                    "dc": 10
+                  }
                 ],
                 "bands": {
                   "success": {
@@ -346,8 +365,14 @@
                 }
               },
               "failure": "He looks at the door and shakes his head. \"They'll hear.\""
+            },
+            {
+              "id": "hobbs-kobolds",
+              "name": "the kobolds",
+              "reply": "\"The little lizards? They push fish up the drain to me, nights. Grisk doesn't feed me. They talk, too, if you're kind.\""
             }
-          ]
+          ],
+          "presentUntil": "bell-rung"
         }
       ]
     },
@@ -355,7 +380,7 @@
       "id": "bunk-room",
       "name": "Bunk Room",
       "at": [4, 0],
-      "description": "Snoring fills a low room of hammocks, and it smells of wet wool and spilt beer.",
+      "description": "Canvas hammocks sag across a low room that smells of wet wool and spilt beer. Kit bags hang from the beams.",
       "region": "keep",
       "backdrop": "hall",
       "encounterId": "bunk-room-fight",
@@ -365,16 +390,6 @@
           "name": "Dice Pot",
           "description": "A clay pot on an upturned crate, beside three dice.",
           "discovery": "The pot holds a night's winnings: coin and a milky stone."
-        },
-        {
-          "id": "hammocks",
-          "name": "Hammocks",
-          "description": "Sagging canvas hammocks, most of them empty and stale."
-        },
-        {
-          "id": "kit-bags",
-          "name": "Kit Bags",
-          "description": "Canvas bags of spare shirts, fishhooks and twine."
         }
       ],
       "items": [
@@ -417,13 +432,17 @@
           "hiddenIn": "bunk-bandit-2"
         }
       ],
-      "creatures": []
+      "creatures": [],
+      "presence": {
+        "encounter": "bunk-room-fight",
+        "text": "Snoring rises from two of the hammocks."
+      }
     },
     {
       "id": "sluice-house",
       "name": "Sluice-House",
       "at": [3, 2],
-      "description": "Water thunders through a channel under the floor, and the whole room shakes with it. A great wheel and a smaller gear stand over a grating.",
+      "description": "Water thunders through a channel under the floor, and the whole room shakes with it. A spoked wheel taller than you stands chained fast beside a smaller gear, over a grating.",
       "region": "keep",
       "backdrop": "culvert",
       "features": [
@@ -455,11 +474,6 @@
           ]
         },
         {
-          "id": "sluice-wheel",
-          "name": "Sluice Wheel",
-          "description": "A spoked wheel taller than you, chained fast. The chain runs down through the floor toward the gear hall below."
-        },
-        {
           "id": "floor-grating",
           "name": "Floor Grating",
           "description": "An iron grating over the culvert. Water rushes below it in the dark.",
@@ -474,7 +488,7 @@
       "name": "Bell Tower",
       "at": [4, 0],
       "floor": 1,
-      "description": "Wind whistles through the arrow slits, and the tower smells of pigeons. A great bronze bell hangs under the roof.",
+      "description": "Wind whistles through arrow slits that look out over the towpath and the river, and the tower smells of pigeons. A great bronze bell hangs under the roof.",
       "region": "keep",
       "encounterId": "bell-tower-fight",
       "features": [
@@ -482,7 +496,7 @@
           "id": "weir-bell",
           "name": "Weir Bell",
           "description": "A bronze bell green with age, hung under the roof beams. A ladder climbs to its cradle.",
-          "discovery": "From the bell's cradle you can see over the keep's roof: a culvert mouth below the keep, and an outfall on the riverbank downstream.",
+          "discovery": "From the bell's cradle you can see over the keep's roof: a culvert mouth below the keep, an outfall on the riverbank downstream, and the lower lock gates, the old way from the lock out onto the river.",
           "check": {
             "skill": "athletics",
             "dc": 12,
@@ -518,11 +532,6 @@
           "name": "Lookout's Stool",
           "description": "A three-legged stool and a bundle of sacking.",
           "discovery": "In the sacking are a brass spyglass and a stoppered vial of red liquid."
-        },
-        {
-          "id": "arrow-slits",
-          "name": "Arrow Slits",
-          "description": "Narrow slits looking out over the towpath and the river. Anyone coming along the towpath would be seen."
         }
       ],
       "items": [
@@ -559,26 +568,16 @@
       "name": "Keeper's Loft",
       "at": [2, 0],
       "floor": 1,
-      "description": "A quiet room under the roof, smelling of lavender and dust. A stout door bars from inside.",
+      "description": "A room under the roof, smelling of lavender and dust, with a cot made up neatly and a shuttered window over the flooded marsh. A stout door bars from inside.",
       "region": "keep",
       "backdrop": "hall",
       "restSite": true,
       "features": [
         {
-          "id": "keepers-cot",
-          "name": "Keeper's Cot",
-          "description": "A narrow cot, made up neatly, as if the keeper meant to come back."
-        },
-        {
           "id": "sea-chest",
           "name": "Sea-Chest",
           "description": "A painted sea-chest with a journal on top.",
-          "discovery": "The keeper's journal: \"Something huge sleeps in the lock chamber now, on the guild's strongbox. The goblins feed it through the hatch in the pump room, and it never stirs while it eats.\""
-        },
-        {
-          "id": "shuttered-window",
-          "name": "Shuttered Window",
-          "description": "Through the shutters, the marsh spreads grey and flooded to the horizon."
+          "discovery": "The keeper's journal: \"Something huge sleeps in the lock chamber now, on the guild's strongbox. The goblins feed it through the hatch in the pump room; it goes wherever its meat goes, and never stirs while it eats.\" An older page: \"The guild barges left by the lower gates when the goblins came. I should have gone with them.\""
         }
       ],
       "items": [],
@@ -588,7 +587,7 @@
       "id": "stair-head",
       "name": "Stair Head",
       "at": [0, 1],
-      "description": "Cold air rises from below, smelling of silt and machine oil. An iron grate closes a stair going down.",
+      "description": "Cold air rises from below, smelling of silt and machine oil. An iron grate closes a stair going down, beside an old winch whose rope has long since rotted.",
       "region": "keep",
       "backdrop": "cellar",
       "features": [
@@ -602,12 +601,7 @@
           "id": "bell-line",
           "name": "Bell-Line",
           "description": "A thin cord runs from a small bell on the wall down through the grate.",
-          "discovery": "The cord runs down the stair to a wire strung low across the steps."
-        },
-        {
-          "id": "stair-winch",
-          "name": "Winch",
-          "description": "A rope winch for lowering goods down the stair, its rope long since rotted."
+          "discovery": "The cord runs down the stair to a wire strung low across the steps. A second cord leads off from the bell through the wall, down toward the clank of the gears, to whoever answers the bell down there."
         }
       ],
       "items": [],
@@ -618,24 +612,14 @@
       "name": "Stair Foot",
       "at": [0, 1],
       "floor": -1,
-      "description": "Water drips from the vault, and the clank of gears echoes from somewhere beyond. A goblin lies dead at the foot of the stair.",
+      "description": "Water drips from the vault, and the clank of gears echoes from somewhere beyond. A goblin lies dead at the foot of the stair, and a stone channel carries seepage away toward the pump room.",
       "region": "culverts",
       "features": [
         {
           "id": "dead-goblin",
           "name": "Dead Goblin",
-          "description": "A goblin crushed under a sack of ballast stones, a satchel still on its shoulder.",
-          "discovery": "The satchel holds a broken vial, its red liquid long since soaked away."
-        },
-        {
-          "id": "ballast-sack",
-          "name": "Ballast Sack",
-          "description": "A sack of river stones, burst open. A wire is still tied to its neck."
-        },
-        {
-          "id": "drip-channel",
-          "name": "Drip Channel",
-          "description": "A stone channel carries seepage away along the passage toward the pump room."
+          "description": "A goblin crushed under a burst sack of ballast stones, a satchel still on its shoulder. A wire is tied to the sack's neck.",
+          "discovery": "The goblin tripped its own side's deadfall: the wire at the shin, the sack overhead. Someone strung the stair with a fresh wire and sack after. The satchel holds only a broken vial, its red liquid long since soaked away."
         }
       ],
       "items": [],
@@ -646,7 +630,7 @@
       "name": "Drain Mouth",
       "at": [3, 2],
       "floor": -1,
-      "description": "The drained culvert drips and stinks of mud. Iron rungs climb back up to the sluice-house.",
+      "description": "The culvert floor here is mud and puddles, and it stinks. Iron rungs climb the wall toward the sluice-house above, and through a rusted grille daylight glints off the river.",
       "region": "culverts",
       "features": [
         {
@@ -658,12 +642,9 @@
         {
           "id": "tide-marks",
           "name": "Tide Marks",
-          "description": "Lines of scum on the walls, each higher than the last."
-        },
-        {
-          "id": "drain-grille",
-          "name": "Drain Grille",
-          "description": "A rusted grille. Beyond it, daylight glints off the river."
+          "description": "Lines of scum on the walls, each higher than the last.",
+          "discovery": "The highest mark of all runs level with the top of the low tunnel the clawed prints lead into: when the culverts fill, that tunnel fills first.",
+          "sets": "knows-drowning"
         }
       ],
       "items": [],
@@ -674,7 +655,7 @@
       "name": "Pump Room",
       "at": [1, 1],
       "floor": -1,
-      "description": "The air is dry here, and the room smells of grease. A hand pump stands by a hatch in the floor, and something huge snores beneath it. An arch opens onto a gallery loud with gears.",
+      "description": "The air is dry here, and the room smells of grease. A hand pump that still draws clean water stands by a hatch in the floor, and an arch opens onto a gallery loud with gears.",
       "region": "culverts",
       "restSite": true,
       "features": [
@@ -698,25 +679,28 @@
                   "type": "set",
                   "flag": "ogre-lured"
                 }
+              ],
+              "offeredUntil": "ogre-lured"
+            },
+            {
+              "item": "eel-string",
+              "text": "You drop the string of eels down the chute. They slap onto stone, and something below grunts awake. Heavy steps drag after them toward the spillway, and then comes the sound of chewing.",
+              "consumes": true,
+              "offeredUntil": "ogre-lured",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "ogre-lured"
+                }
               ]
             }
           ]
-        },
-        {
-          "id": "hand-pump",
-          "name": "Hand Pump",
-          "description": "A hand pump that still draws clean water."
         },
         {
           "id": "dry-shelf",
           "name": "Dry Shelf",
           "description": "A shelf above the waterline, stacked with oilcloth bundles.",
           "discovery": "Wrapped in oilcloth are a stoppered vial of red liquid and a slender wand of pale ashwood, its grip worn smooth."
-        },
-        {
-          "id": "gallery-arch",
-          "name": "Gallery Arch",
-          "description": "An arch onto a gallery of turning shafts. A goblin voice shouts orders somewhere beyond."
         }
       ],
       "items": [
@@ -736,29 +720,37 @@
           "hiddenIn": "dry-shelf"
         }
       ],
-      "creatures": []
+      "creatures": [],
+      "presence": {
+        "encounter": "gear-hall-fight",
+        "text": "A goblin voice shouts orders somewhere beyond the arch."
+      }
     },
     {
       "id": "outfall",
       "name": "Outfall",
       "at": [2, 2],
       "floor": -1,
-      "description": "Daylight and fresh air pour in through a broad arch where the culverts empty into the river.",
+      "description": "Daylight and fresh air pour in through a broad stone arch where the culverts empty into the river. You could wade out onto the riverbank from here.",
       "region": "culverts",
       "exit": true,
       "features": [
         {
-          "id": "outfall-arch",
-          "name": "Outfall Arch",
-          "description": "A stone arch at water level. You could wade out onto the riverbank from here."
-        },
-        {
           "id": "eel-traps",
           "name": "Eel Traps",
-          "description": "Wicker eel traps, kobold-made, tied to the arch."
+          "description": "Wicker eel traps, kobold-made, tied to the arch.",
+          "discovery": "A string of fat eels hangs ready, knotted the kobold way. Beside it someone has scratched a tally of catches in small, careful marks, and a little drawing of a boy at the end of a chain with a fish held out to him."
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "eel-string",
+          "name": "String of Eels",
+          "description": "A string of fat river eels, kobold-caught and still wet.",
+          "kind": "tool",
+          "hiddenIn": "eel-traps"
+        }
+      ],
       "creatures": []
     },
     {
@@ -766,7 +758,7 @@
       "name": "Kobold Warren",
       "at": [3, 1],
       "floor": -1,
-      "description": "A warm burrow of baskets and nests smells of fish and smoke. Little clawed hands have built a shrine of gears against the far wall.",
+      "description": "A burrow of baskets and nests smells of fish and smoke. Little clawed hands have built a shrine of gears against the far wall, and a chained sluice gate hangs over the tunnel toward the gears.",
       "region": "culverts",
       "encounterId": "warren-fight",
       "avoidable": true,
@@ -780,12 +772,35 @@
         {
           "id": "nest-baskets",
           "name": "Nest Baskets",
-          "description": "Woven baskets lined with feathers and fish bones."
+          "description": "Woven baskets lined with feathers and fish bones. In one, a clutch of speckled eggs lies wrapped in rags, a warm stone tucked beside them.",
+          "changed": [
+            {
+              "when": "warren-emptied",
+              "description": "Woven baskets lined with feathers and fish bones, empty and cold."
+            }
+          ]
         },
         {
           "id": "prayer-wheel",
           "name": "Tikka's Prayer-Wheel",
-          "description": "A wheel of hammered tin, painted with gears and an ogre with its eyes shut."
+          "description": "A wheel of hammered tin, painted with gears and an ogre with its eyes shut.",
+          "discovery": "Painted round the rim: a kobold drops a fish down a hole, and the sleeping ogre gets up and walks off after it."
+        },
+        {
+          "id": "warren-sluice",
+          "name": "Warren Sluice",
+          "description": "A sluice gate of black oak hangs shut over the tunnel toward the gears, its chain running off through the rock toward the gear hall.",
+          "discovery": "Kobold scratchings cover the gate: a bell, a goblin at a lever, and water pouring down over little figures with their arms up.",
+          "changed": [
+            {
+              "when": "drained-fast",
+              "description": "The sluice gate stands open, and the backwater roars through it into the warren."
+            },
+            {
+              "when": "bell-rung",
+              "description": "The sluice gate has been hauled open from the gears, and water pours through it into the warren."
+            }
+          ]
         }
       ],
       "items": [
@@ -876,11 +891,59 @@
             {
               "id": "about-grisk",
               "name": "Grisk",
-              "reply": "\"Grisk stands under the counterweight when he shouts at us. One day the chain will slip. We pray it will.\"",
+              "reply": "\"Grisk stands under the counterweight when he shouts at us. We have loosened its pin; one day the chain will slip. He takes half of what the Lockjaw take, and when the bell rings he opens our sluice. He says so every day.\"",
+              "offeredWhile": "kobold-truce",
+              "offeredUntil": "bell-rung"
+            },
+            {
+              "id": "the-levers",
+              "name": "the levers",
+              "reply": "\"In the gear hall, one lever throws them all. The water comes here first. Then the river has us.\"",
+              "offeredWhile": "kobold-truce",
+              "offeredUntil": "bell-rung"
+            },
+            {
+              "id": "the-way-out",
+              "name": "the way out",
+              "reply": "She bows low. \"The old way out is the lower lock gates. Open the paddles with the keeper's crank, and we go down the river tonight, all of us.\"",
+              "check": {
+                "approaches": [
+                  {
+                    "skill": "persuasion",
+                    "dc": 10
+                  },
+                  {
+                    "skill": "religion",
+                    "dc": 10
+                  }
+                ],
+                "bands": {
+                  "failure": {
+                    "text": "Behind her, slowly, the clan begins to pack its baskets.",
+                    "effects": [
+                      {
+                        "type": "set",
+                        "flag": "clan-ready"
+                      }
+                    ]
+                  },
+                  "success": {
+                    "text": "She calls the clan to gather their baskets.",
+                    "effects": [
+                      {
+                        "type": "set",
+                        "flag": "clan-ready"
+                      }
+                    ]
+                  }
+                }
+              },
+              "failure": "She hesitates, then nods. \"The lower lock gates. Open the paddles with the crank, and we go.\"",
               "offeredWhile": "kobold-truce",
               "offeredUntil": "bell-rung"
             }
-          ]
+          ],
+          "presentUntil": "warren-emptied"
         }
       ]
     },
@@ -889,26 +952,16 @@
       "name": "Wheel Pit",
       "at": [1, 1],
       "floor": -2,
-      "description": "A great undershot wheel creaks round in black water, and the pit stinks of rot.",
+      "description": "A great undershot wheel creaks round in black water, bones caught in its paddles, and the pit stinks of rot. An iron ladder climbs the pit wall.",
       "region": "culverts",
       "encounterId": "wheel-pit-fight",
       "avoidable": true,
       "features": [
         {
-          "id": "undershot-wheel",
-          "name": "Undershot Wheel",
-          "description": "A slimy wheel turning slowly in the race. Bones are caught in its paddles."
-        },
-        {
           "id": "wheelwrights-bones",
           "name": "Wheelwright's Bones",
           "description": "A skeleton in a leather apron, wedged among the stones.",
           "discovery": "A gold ring still sits on one finger, and a purse lies in the apron."
-        },
-        {
-          "id": "pit-ladder",
-          "name": "Pit Ladder",
-          "description": "An iron ladder bolted to the pit wall, rusted but sound."
         }
       ],
       "items": [
@@ -938,7 +991,7 @@
       "name": "Lock Chamber",
       "at": [1, 0],
       "floor": -1,
-      "description": "A long flooded lock, its walls slick and dripping. The stench of an animal den hangs over everything. Paddle gear stands at the lower gates.",
+      "description": "A long flooded lock, its walls slick and dripping. The stench of an animal den hangs over a heap of sacking, reeds and gnawed bones. Paddle gear stands at the lower gates.",
       "region": "culverts",
       "encounterId": "lock-chamber-fight",
       "avoidable": true,
@@ -946,7 +999,32 @@
         {
           "id": "lock-paddles",
           "name": "Lock Paddles",
-          "description": "Iron paddle gear on the lower gates. Opened, they would let the whole lock rush out at once.",
+          "description": "Iron paddle gear on the lower gates, with a square socket for a crank. Opened, they would let the whole lock rush out and the lower gates swing wide onto the river.",
+          "discovery": "Kobold marks are scratched along the gear: a line of small figures with baskets on their backs, walking out through the open gates.",
+          "changed": [
+            {
+              "when": "clan-out",
+              "description": "The paddles stand wound open, and the lower gates hang wide on the river."
+            }
+          ],
+          "uses": [
+            {
+              "item": "windlass-crank",
+              "text": "The crank fits the socket. You wind the paddles open, and the lock rushes out through the lower gates with a roar. Before the water has settled, the kobolds come: a chattering stream along the lock's edge with their baskets and eggs, Tikka carried among them. At the gates the priestess turns her blind face to you, and then they are gone down the river.",
+              "offeredWhile": "clan-ready",
+              "offeredUntil": "drained-fast",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "clan-out"
+                },
+                {
+                  "type": "set",
+                  "flag": "warren-emptied"
+                }
+              ]
+            }
+          ],
           "fightAction": {
             "once": "adventure",
             "check": {
@@ -998,11 +1076,6 @@
           "name": "Guild Strongbox",
           "description": "A great iron box stamped with the guild's weir, dented where something has slept on it.",
           "discovery": "The strongbox holds a gilded seal, a bag of gold and a slim wand of pale wood."
-        },
-        {
-          "id": "ogres-nest",
-          "name": "Ogre's Nest",
-          "description": "A heap of sacking, reeds and gnawed bones."
         }
       ],
       "items": [
@@ -1050,15 +1123,10 @@
       "name": "Spillway",
       "at": [0, 0],
       "floor": -1,
-      "description": "Water pours over a stone weir into darkness, loud enough to drown your thoughts. Bones lie heaped against the wall.",
+      "description": "Water pours over a lip of worn stone into darkness, loud enough to drown your thoughts. Bones lie heaped against the wall.",
       "region": "culverts",
       "avoidable": true,
       "features": [
-        {
-          "id": "spill-weir",
-          "name": "Spill Weir",
-          "description": "A lip of worn stone where the overflow pours down out of sight."
-        },
         {
           "id": "bone-heap",
           "name": "Bone Heap",
@@ -1083,7 +1151,7 @@
       "name": "Flooded Vault",
       "at": [3, 0],
       "floor": -1,
-      "description": "Knee-deep water fills a vaulted strongroom, and it smells of drowned things. Shapes stand motionless in the dark.",
+      "description": "Knee-deep water fills a vaulted strongroom, and it smells of drowned things.",
       "region": "culverts",
       "encounterId": "vault-fight",
       "avoidable": true,
@@ -1111,6 +1179,11 @@
                   }
                 ]
               }
+            },
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "drowned-ledger",
+              "name": "the drowned ledger"
             }
           }
         },
@@ -1118,7 +1191,7 @@
           "id": "drowned-ledger",
           "name": "Drowned Ledger",
           "description": "A ledger swollen with water, its pages stuck together.",
-          "discovery": "One legible line: \"Vault sealed. The river has us.\""
+          "discovery": "A few lines still read: \"Vault sealed, the river in the passage. Those who could fled by the lower gates. The kobolds' old tunnel runs behind the silted arch, but it is choked.\""
         }
       ],
       "items": [
@@ -1141,7 +1214,11 @@
           "hiddenIn": "guild-coffer"
         }
       ],
-      "creatures": []
+      "creatures": [],
+      "presence": {
+        "encounter": "vault-fight",
+        "text": "Shapes stand motionless in the dark water."
+      }
     },
     {
       "id": "gear-hall",
@@ -1155,7 +1232,56 @@
         {
           "id": "great-gear-train",
           "name": "Great Gear Train",
-          "description": "A train of gears as tall as a house, turning the sluices of the whole weir."
+          "description": "A train of gears as tall as a house, turning the sluices of the whole weir. Where two great wheels meet, their teeth bite close to the floor plates.",
+          "fightAction": {
+            "once": "fight",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "investigation",
+                  "dc": 13
+                },
+                {
+                  "skill": "perception",
+                  "dc": 13
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "You can't make out where the teeth will bite."
+              },
+              "success": {
+                "text": "You watch the teeth come round and give way just as they meet: your foe stumbles after you into the gears, and they fling it off.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 2,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              "success-by-5": {
+                "text": "You lead your foe into the bite of the gears. The teeth catch its coat and drag it down onto the floor plates.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 2,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "condition",
+                    "condition": "prone",
+                    "turns": 1
+                  }
+                ]
+              }
+            }
+          }
         },
         {
           "id": "counterweight-chain",
@@ -1212,13 +1338,89 @@
           }
         },
         {
+          "id": "master-lever",
+          "name": "Master Lever",
+          "description": "A great iron lever with a square socket at its foot, its chain joined to every sluice chain in the hall.",
+          "changed": [
+            {
+              "when": "sluices-open",
+              "description": "A great iron lever with a square socket at its foot. Every sluice stands open now, and the chains in the hall hang slack."
+            }
+          ],
+          "uses": [
+            {
+              "item": "windlass-crank",
+              "text": "The crank fits the socket. You heave, and every chain in the hall jerks taut at once. With a long groan all the sluices open together, and the backwater thunders away beneath your feet, down into the culverts.",
+              "offeredUntil": "clan-out",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "drained-fast"
+                },
+                {
+                  "type": "set",
+                  "flag": "sluices-open"
+                },
+                {
+                  "type": "set",
+                  "flag": "warren-emptied"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "sluice-levers",
           "name": "Sluice Levers",
-          "description": "A row of levers, all but one chained down, under the words \"Open to drain\". The chains run up toward the sluice-house.",
-          "discovery": "Each lever's chain runs up to a gear in the sluice-house. A brass plate reads: \"Drain gear: turn with the keeper's crank.\""
+          "description": "A row of levers, one to each sluice, each chained down under the words \"Open to drain\".",
+          "discovery": "A brass plate between them reads: \"Open one at a time. All at once, the backwater goes down the culverts.\" Each lever has a square socket for the keeper's crank.",
+          "sets": "knows-drowning",
+          "changed": [
+            {
+              "when": "sluices-open",
+              "description": "A row of levers, one to each sluice, under the words \"Open to drain\". Every sluice stands open now."
+            }
+          ],
+          "uses": [
+            {
+              "item": "windlass-crank",
+              "text": "The crank fits the first socket. One by one you work the levers over, and one by one the sluices open. The backwater runs out to the river, slow and steady, and the culverts stay dry.",
+              "offeredWhile": "clan-out",
+              "offeredUntil": "drained-fast",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "drained-safe"
+                },
+                {
+                  "type": "set",
+                  "flag": "sluices-open"
+                }
+              ]
+            }
+          ]
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "grisk-coins",
+          "name": "Grisk's Coins",
+          "description": "A small pouch of silver pieces.",
+          "kind": "coin",
+          "coins": {
+            "sp": 5
+          },
+          "hiddenIn": "grisk"
+        },
+        {
+          "id": "grisk-trinket",
+          "name": "Grisk's Silver Trinket",
+          "description": "A small silver ornament, dented but valuable.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "grisk"
+        }
+      ],
       "creatures": []
     }
   ],
@@ -1267,7 +1469,11 @@
     {
       "id": "larder-to-bunks",
       "between": ["kennel-larder", "bunk-room"],
-      "description": "A curtained doorway. Snoring comes through it."
+      "description": "A curtained doorway.",
+      "presence": {
+        "encounter": "bunk-room-fight",
+        "text": "Snoring comes through it."
+      }
     },
     {
       "id": "bunks-to-tower",
@@ -1481,7 +1687,11 @@
     {
       "id": "lock-walk",
       "between": ["pump-room", "lock-chamber"],
-      "description": "A narrow walk along the lock's edge. Snoring rumbles up it."
+      "description": "A narrow walk along the lock's edge.",
+      "presence": {
+        "encounter": "lock-chamber-fight",
+        "text": "Snoring rumbles up it."
+      }
     },
     {
       "id": "warren-to-gear-hall",
@@ -1502,7 +1712,7 @@
     {
       "id": "lock-to-vault",
       "between": ["lock-chamber", "flooded-vault"],
-      "description": "A sunken doorway, half under water."
+      "description": "A sunken passage along the lock wall, half under water."
     }
   ],
   "encounters": [
@@ -1513,7 +1723,14 @@
           "id": "sergeant-larrow",
           "monster": "bandit",
           "name": "Sergeant Larrow",
-          "description": "A broad river-bandit with a greasy key on a cord round her neck puts down her ale and draws a scimitar."
+          "description": "A broad river-bandit with a greasy key on a cord round her neck puts down her ale and draws a scimitar.",
+          "reacts": true
+        },
+        {
+          "id": "lockjaw-tollman",
+          "monster": "bandit",
+          "name": "Lockjaw Tollman",
+          "description": "A tollman sweeps the day's dice off the chest and comes at you with a cudgel."
         }
       ],
       "defeatEndingId": "fallen-at-the-weirgate",
@@ -1574,7 +1791,7 @@
           },
           "indifferent": {
             "options": ["let-pass", "trade", "attack"],
-            "text": "Larrow yawns. \"Pass, or buy something off the last barge. I don't care which.\""
+            "text": "Larrow yawns. \"Pass, or buy something off the last barge. I don't care which. Half of it goes down to the goblin anyway. He keeps the lizards at the wheel; says he'll drown 'em if they slack.\""
           },
           "friendly": {
             "options": ["let-pass", "trade", "attack"],
@@ -1718,7 +1935,8 @@
             "text": "The kobolds bob their heads and point you toward their priestess."
           }
         }
-      }
+      },
+      "presentUntil": "warren-emptied"
     },
     {
       "id": "wheel-pit-fight",
@@ -1776,10 +1994,15 @@
           "name": "Grisk",
           "description": "A goblin in a rusted guild chain-of-office snarls orders over the gears, then turns on you with a notched scimitar.",
           "boss": true
+        },
+        {
+          "id": "gear-goblin",
+          "monster": "goblin-minion",
+          "name": "Greasy Gear-Goblin",
+          "description": "A greasy goblin drops its oil-can and snatches up a dagger at Grisk's shout."
         }
       ],
-      "defeatEndingId": "fallen-at-the-weirgate",
-      "victoryEndingId": "sluices-open"
+      "defeatEndingId": "fallen-at-the-weirgate"
     },
     {
       "id": "lockjaw-patrol",
@@ -1814,23 +2037,33 @@
   ],
   "endings": [
     {
-      "id": "sluices-open",
+      "id": "sluices-open-fast",
       "kind": "victory",
+      "onEscapeWhen": "drained-fast",
+      "objective": true,
       "title": "The sluices open",
-      "text": "Grisk falls among the gears. You pull the chains from the levers, and with a long groan the sluices open. Far off, the marsh begins to drain toward the river.",
+      "text": "You come out into the evening as the marsh begins to drain toward the river. Under the keep, the backwater went down the culverts and through the kobolds' warren. Fennick counts out your fee gladly, and asks nothing about what lived down there.",
+      "xp": 1800
+    },
+    {
+      "id": "down-the-river",
+      "kind": "victory",
+      "onEscapeWhen": "drained-safe",
+      "title": "Down the river",
+      "text": "You come out into the evening as the marsh begins to drain, slowly, toward the river. Far downstream, a raft of baskets bobs away on the current: the clan has gone. Fennick pays you sourly for a night's slow work, but he pays.",
       "xp": 1800
     },
     {
       "id": "out-with-the-weir-goods",
       "kind": "escape-with-loot",
       "title": "Out with your finds",
-      "text": "You leave the weirgate with what you found. The marsh is still rising."
+      "text": "You leave the weirgate with what you found. The marsh is still rising, and Fennick will pay nothing for that."
     },
     {
       "id": "out-of-the-weirgate",
       "kind": "escape-without-loot",
       "title": "Out of the weirgate",
-      "text": "You leave the weirgate with nothing to show for it."
+      "text": "You leave the weirgate with nothing to show for it. The marsh is still rising."
     },
     {
       "id": "fallen-at-the-weirgate",

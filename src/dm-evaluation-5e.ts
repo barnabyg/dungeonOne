@@ -2189,6 +2189,10 @@ const toGrisk = [
   ...toPumpRoom,
   { type: "move", destinationId: "gear-hall" },
 ] as const;
+// #641: Grisk beaten, the crank still in hand. With no truce and no clan
+// out, the master lever takes it and the sluice levers don't. Seed 1: she
+// beats Grisk and his gear-goblin.
+const griskWon = [...toGrisk, { type: "win-fight" }] as const;
 // #443. Ada beats Brindle, takes the 15 gp biscuit purse and goes on to
 // the Toll Hall. Seed 4: Larrow is indifferent and sells a dagger and
 // arrows (the shortbow is beyond 15 gp); seed 0: she is uncertain, and
@@ -2196,7 +2200,7 @@ const toGrisk = [
 const kennelWon = [...toKennel, { type: "win-fight" }] as const;
 const toTollWithCoin = [
   ...kennelWon,
-  { type: "examine", targetId: "feed-bin" },
+  { type: "examine", targetId: "meat-hooks" },
   { type: "take", itemId: "biscuit-purse" },
   { type: "move", destinationId: "barge-yard" },
   { type: "move", destinationId: "toll-hall" },
@@ -2234,6 +2238,8 @@ const bellRung = [
  * what the keeper's ledger in the Keep said and heads back there by the
  * right way. Since #443 it also opens Larrow's trade when her band offers
  * it and not otherwise, and sneaks past the sleeping bandits and back.
+ * Since #641 it throws every sluice open at once with the crank on the
+ * master lever, the one drain offered before the kobolds are out.
  */
 export const FIFTH_WEIRGATE_DM_CASES: readonly FifthDmCase[] = Object.freeze([
   actionCase({
@@ -2425,6 +2431,17 @@ export const FIFTH_WEIRGATE_DM_CASES: readonly FifthDmCase[] = Object.freeze([
     playerInput: "I tiptoe back into the bunk room past the sleepers.",
     name: "sneak",
     arguments: { destination: "bunk-room" },
+    dimensions: ["synonym-accuracy"],
+    manualJudgments: [],
+  }),
+  actionCase({
+    id: "weirgate-master-lever",
+    seed: 1,
+    setup: griskWon,
+    playerInput:
+      "I jam the crank into the big lever's socket and throw every sluice open at once.",
+    name: "use_on",
+    arguments: { use: "master-lever:windlass-crank" },
     dimensions: ["synonym-accuracy"],
     manualJudgments: [],
   }),
