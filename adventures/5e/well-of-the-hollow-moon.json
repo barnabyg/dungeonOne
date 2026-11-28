@@ -856,10 +856,6 @@
           "discovery": "The bore points straight at the cup around the bend. The pivot, the cradle and the chain above belong to one instrument: a gauge, made to lift the cup up the shaft.",
           "changed": [
             {
-              "when": "gauge-mended",
-              "description": "Bare stone shows at the end of the bore. Far above, the chain hums with the moon's weight as the cup rides up its rails."
-            },
-            {
               "when": "moon-claimed",
               "description": "A circle of bare black stone fills the far end of the bore."
             }
