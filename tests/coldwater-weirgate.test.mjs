@@ -342,12 +342,25 @@ test("two ways lead down, the stair past the Toll Hall's fight and the culvert p
       ],
     },
   ]);
-  // #641: with no victory fight, the gate's objective is loot carried out:
-  // the Toll Hall's, on the fewest-fights path; each route goes on to
-  // Grisk first.
+  // #641, #645: with no victory fight, the objective is the fast drain, a
+  // victory on leaving once drained-fast is set: the fewest-fights path
+  // fetches the keeper's crank, goes down the stair past Larrow to Grisk,
+  // throws the master lever and leaves by the outfall. Each route passes
+  // its rooms, then goes on to the same.
   assert.deepEqual(requiredPath(weirgate), {
-    objective: "escape-with-loot",
-    roomIds: ["towpath-gate", "toll-hall"],
+    objective: "victory",
+    roomIds: [
+      "towpath-gate",
+      "barge-yard",
+      "keepers-office",
+      "toll-hall",
+      "stair-head",
+      "stair-foot",
+      "pump-room",
+      "gear-hall",
+      "outfall",
+    ],
+    departure: { flag: "drained-fast", planned: true },
   });
   assert.deepEqual(
     weirgate.routes.map((route) => [
@@ -364,6 +377,9 @@ test("two ways lead down, the stair past the Toll Hall's fight and the culvert p
           "stair-foot",
           "pump-room",
           "gear-hall",
+          // Back up for the crank, which the stair never passed.
+          "barge-yard",
+          "keepers-office",
           "outfall",
         ],
       ],
@@ -1064,9 +1080,10 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
 // every button. It never talks, so Tikka never asks for the lower gates,
 // the paddles never take the crank, and the sluice levers never do: a
 // judged run never drains the marsh safely. One that reaches the Gear Hall
-// with the crank throws the master lever, the fast drain; the fewest-fights
-// path and the Keep's sweep never go below, and leave with their finds.
-test("the clicker never drains the marsh safely: no judged run ends Down the river, and every one that reaches the Gear Hall alive drains it fast", () => {
+// with the crank throws the master lever, the fast drain, and since #645
+// every judged run plans to: it fetches the crank, goes to Grisk, throws
+// the lever and leaves.
+test("the clicker never drains the marsh safely: no judged run ends Down the river, and every one that survives drains it fast", () => {
   const SEEDS = 20;
   const judged = [
     {},
@@ -1124,30 +1141,28 @@ test("the clicker never drains the marsh safely: no judged run ends Down the riv
       }
     }
   }
-  // Each route and the Culverts' sweep reach Grisk and drain it fast; the
-  // fewest-fights path and the Keep's sweep leave with the Toll Hall's
-  // finds. A few runs fall.
+  // Since #645 every judged run plans toward the objective's flag: each
+  // drains the marsh fast and leaves, or falls on the way.
   const ended = (along, endingId) => endings.get(`${along}: ${endingId}`) ?? 0;
   const runs = GATE_CLASSES.length * 2 * 2 * SEEDS;
-  for (const along of ["keepers-stair", "drained-culvert", "culverts"]) {
+  for (const along of [
+    "fewest fights",
+    "keepers-stair",
+    "drained-culvert",
+    "keep",
+    "culverts",
+  ]) {
     assert.equal(
       ended(along, "sluices-open-fast") +
         ended(along, "fallen-at-the-weirgate"),
       runs,
       along,
     );
-  }
-  for (const along of ["fewest fights", "keep"]) {
-    assert.equal(
-      ended(along, "out-with-the-weir-goods") +
-        ended(along, "fallen-at-the-weirgate"),
-      runs,
-      along,
-    );
+    assert.ok(ended(along, "sluices-open-fast") > 0, along);
   }
 });
 
-test("its release run plays a generated route, the gate's cautious run, out with the Toll Hall's finds (#409)", async () => {
+test("its release run plays a generated route, the gate's cautious run, to the fast drain (#409, #645)", async () => {
   const script = fileURLToPath(
     new URL("../scripts/qualify-release-live.mjs", import.meta.url),
   );
@@ -1182,9 +1197,8 @@ test("its release run plays a generated route, the gate's cautious run, out with
     assert.equal(report.generated, true);
     assert.equal(report.adventureId, "coldwater-weirgate");
     assert.equal(report.seed, 2);
-    // #641: the gate's objective is now loot carried out, so its cautious
-    // run leaves with the Toll Hall's finds.
-    assert.equal(report.ending.kind, "escape-with-loot");
+    // #645: the gate's cautious run plans toward the fast drain.
+    assert.equal(report.ending.kind, "victory");
     assert.equal(report.summary.skipped, 0);
   } finally {
     await rm(directory, { recursive: true, force: true });
