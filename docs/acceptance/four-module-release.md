@@ -219,13 +219,17 @@ Ada is a level-4 Fighter with 4,100 XP (36 HP, AC 14) and a mace.
    **Take** the Windlass Crank.
 4. **Go** Barge Yard, Sluice-House. Press **Use Windlass Crank** on the
    Drain Gear: "The way to the Drain Mouth is open."
-5. **Go** Drain Mouth, Outfall, Pump Room. Something huge snores below.
-   Press **Use Side of Salt Pork** on the Feeding Hatch: heavy steps drag
-   off toward the spillway, and "The Side of Salt Pork is used up."
+5. **Go** Drain Mouth, Outfall, Pump Room. A goblin voice shouts orders
+   beyond the arch. Press **Use Side of Salt Pork** on the Feeding Hatch:
+   heavy steps drag off toward the spillway, and "The Side of Salt Pork is
+   used up."
 6. **Go** Lock Chamber. No fight: the ogre has gone. **Examine** Guild
    Strongbox; **Take** the Wand of Magic Missiles.
 7. **Go** Pump Room, Gear Hall. Grisk fights; Ada wins at 32/36.
-8. Expect **The sluices open**: +50 XP for Brindle, +200 for Grisk, +1,800
+8. Press **Use Windlass Crank** on the Master Lever (#641): "all the
+   sluices open together". **Go** Pump Room, Outfall, then **Leave** and
+   confirm.
+9. Expect **The sluices open**: +50 XP for Brindle, +200 for Grisk, +1,800
    for the ending. Ada has 6,150 XP and keeps the wand (7 charges).
 
 ### 4. Level 5: feeding the bear and taking the horn in the Thornwood Lodge
