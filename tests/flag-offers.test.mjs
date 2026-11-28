@@ -468,3 +468,70 @@ test("the validator refuses a changed list that is empty, too long, repeats a fl
     assert.throws(() => validateModule(litLantern(change)), message);
   }
 });
+
+// #639: a room's creature may leave play once a flag is set.
+
+/** The hermit's tunnels, the hermit gone once the portcullis has risen. */
+const leavingHermit = (change = () => {}) => {
+  const file = structuredClone(hermitTunnelsFile);
+  room(file, "stair-foot").creatures[0].presentUntil = "portcullis-raised";
+  change(file);
+  return file;
+};
+
+test("a creature present until a flag is listed and talked to before it, and gone after (#639)", () => {
+  const runtime = createFifthRuntime(
+    validateModule(leavingHermit()),
+    TEST_FIGHTER,
+  );
+  const start = runtime.createSession();
+  assert.deepEqual(hermitTopics(runtime, start), [
+    "hermit-winch",
+    "hermit-weather",
+  ]);
+  const asked = accepted(runtime, start, TALK("hermit-weather")).state;
+  const alcove = accepted(runtime, asked, MOVE("alcove")).state;
+  const pulled = accepted(runtime, alcove, EXAMINE("rusted-winch")).state;
+  const after = accepted(runtime, pulled, MOVE("stair-foot")).state;
+  // Gone: not listed even with a topic still offered and one asked before.
+  assert.deepEqual(runtime.projectRoom(after).creatures, []);
+  assert.deepEqual(offeredTalk(runtime, after), []);
+  assert.deepEqual(runtime.projectDmScene(after).room.npcs, []);
+  assert.equal(
+    runtime.handleAction(after, TALK("hermit-weather")).rejection.code,
+    "no-topic",
+  );
+});
+
+test("the validator reads a creature's presentUntil and refuses an unknown flag (#639)", () => {
+  assert.equal(
+    room(validateModule(leavingHermit()), "stair-foot").creatures[0]
+      .presentUntil,
+    "portcullis-raised",
+  );
+  assert.throws(
+    () =>
+      validateModule(
+        leavingHermit(
+          (file) =>
+            (room(file, "stair-foot").creatures[0].presentUntil =
+              "no-such-flag"),
+        ),
+      ),
+    /creature hermit names unknown flag no-such-flag\./u,
+  );
+  // It alone uses the flag.
+  const alone = leavingHermit((file) => {
+    delete file.passages.find(({ id }) => id === "stair-to-cellar").openWhen;
+    for (const entry of room(file, "stair-foot").creatures[0].topics) {
+      delete entry.offeredWhile;
+      delete entry.offeredUntil;
+    }
+    for (const where of ["alcove", "stair-foot"]) {
+      for (const feature of room(file, where).features) {
+        delete feature.changed;
+      }
+    }
+  });
+  assert.doesNotThrow(() => validateModule(alone));
+});

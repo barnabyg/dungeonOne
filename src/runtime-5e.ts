@@ -7327,7 +7327,11 @@ export function createFifthRuntime(
     const trader = traderHere(state);
     return (
       [
-        ...room(state).creatures,
+        // One present until a flag has left play once it is set (#639).
+        ...room(state).creatures.filter(
+          ({ presentUntil }) =>
+            presentUntil === undefined || !state.flags.includes(presentUntil),
+        ),
         ...captives(state),
         ...(trader === undefined ? [] : [trader]),
       ]

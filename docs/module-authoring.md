@@ -36,8 +36,8 @@ The detail is in [rules/flags.md](rules/flags.md),
 
 - **A flag is how a choice changes the world.** A flag opens or closes a
   passage, places or withdraws an encounter not yet met, offers or withdraws a
-  topic or a use, changes a feature's description, and picks the ending on
-  leaving. The engine sets one from a
+  topic or a use, withdraws a creature, changes a feature's description, and
+  picks the ending on leaving. The engine sets one from a
   feature examined, an item taken, a room entered, a fight's outcome, a check's
   band or an item used on a feature. A topic sets none, so a bargain is struck
   by using an item on a feature.
@@ -100,7 +100,7 @@ Every room automatically gets a first impression from its description and one vi
   it asserts, such as that the character holds a key, that a purse is full or
   that someone waits in the next room, must hold in all of them. Word it so
   that it does, or give it a flag: `changed` on a feature (a list, for one
-  with more than two states), `offeredWhile` and
+  with more than two states), `presentUntil` on a creature, `offeredWhile` and
   `offeredUntil` on a topic or a use. Put words about a fight's opponents in a
   room's or a passage's `presence`, which goes with the fight. The engine itself
   says when a find was taken, on this visit or an earlier one, and holds an

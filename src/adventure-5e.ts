@@ -103,8 +103,9 @@
  * (`presentWhile`), only until one is (`presentUntil`), or in another room
  * once one is (`movesTo`) (#398); one met stays where it was met, and no
  * room may hold two. A feature may have other descriptions while flags
- * are set (`changed`, a list whose first set flag wins, #640), and a
- * creature's topic may be offered only while a flag is set
+ * are set (`changed`, a list whose first set flag wins, #640), a room's
+ * creature may be there only until a flag is set (`presentUntil`, #639),
+ * and a creature's topic may be offered only while a flag is set
  * (`offeredWhile`) or only until one is (`offeredUntil`) (#399).
  *
  * A feature may accept items the character carries (`uses`, #400): each
@@ -1066,7 +1067,8 @@ export type FifthMerchant = Readonly<{
 
 /**
  * A creature the character can talk to, about its authored topics only, and
- * trade with when it is a merchant.
+ * trade with when it is a merchant. One `presentUntil` a flag leaves play once
+ * that flag is set (#639).
  */
 export type FifthCreature = Readonly<{
   id: string;
@@ -1074,6 +1076,7 @@ export type FifthCreature = Readonly<{
   description: string;
   topics: readonly FifthTopic[];
   merchant?: FifthMerchant;
+  presentUntil?: string;
 }>;
 
 /** A feature's description while a flag is set (#399). */
@@ -3095,7 +3098,7 @@ function validateModule(
       const creature = knownKeys(
         raw,
         ["id", "name", "description", "topics"],
-        ["merchant"],
+        ["merchant", "presentUntil"],
         at,
       );
       return {
@@ -3103,6 +3106,9 @@ function validateModule(
         name: text(creature.name, `${at} name`, 60),
         description: text(creature.description, `${at} description`),
         topics: topics(creature.topics, at),
+        ...(creature.presentUntil === undefined
+          ? {}
+          : { presentUntil: id(creature.presentUntil, `${at} presentUntil`) }),
         ...(creature.merchant === undefined
           ? {}
           : { merchant: merchant(creature.merchant, `${at} merchant`) }),
@@ -3781,6 +3787,15 @@ function validateModule(
     for (const { when } of changed ?? []) {
       flagNamed(when, `feature ${featureId}`);
       flagUsers.add(when);
+    }
+  }
+  // So does a creature that leaves play (#639).
+  for (const { id: creatureId, presentUntil } of rooms.flatMap(
+    ({ creatures }) => creatures,
+  )) {
+    if (presentUntil !== undefined) {
+      flagNamed(presentUntil, `creature ${creatureId}`);
+      flagUsers.add(presentUntil);
     }
   }
   for (const { id: topicId, offeredWhile, offeredUntil } of allTopics) {
