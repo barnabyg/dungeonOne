@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 51,
+  "formatVersion": 52,
   "id": "abandoned-delve",
   "title": "The Abandoned Delve",
   "objective": "Bring up what you can of the old lord's hoard from under the ruined keep, and get out alive.",
@@ -61,10 +61,12 @@
           "name": "Chalk Marks",
           "description": "Chalk marks in three hands, the oldest almost rubbed away and the newest still white.",
           "discovery": "The oldest hand, nearly gone: \"They don't follow. Stood at their posts and watched me run.\" Under it, a treasure-hunter's neat list: \"Dead man in the guard post. Loose step on the shrine stair. Key on the altar opens the vault. Webs: keep out.\" And in new chalk: \"M.C. went down the shaft — mine.\"",
-          "changed": {
-            "when": "castellan-freed",
-            "description": "Chalk marks in three hands. Across the stone beneath them a line of narrow grey footprints climbs the stair and goes out into the daylight."
-          }
+          "changed": [
+            {
+              "when": "castellan-freed",
+              "description": "Chalk marks in three hands. Across the stone beneath them a line of narrow grey footprints climbs the stair and goes out into the daylight."
+            }
+          ]
         }
       ],
       "items": []
@@ -102,10 +104,12 @@
               }
             }
           },
-          "changed": {
-            "when": "watch-relieved",
-            "description": "The muster bell hangs still. Along the wall beneath it rusted mail and old bones lie in neat rows, each with a pay packet folded in what was its hand."
-          },
+          "changed": [
+            {
+              "when": "watch-relieved",
+              "description": "The muster bell hangs still. Along the wall beneath it rusted mail and old bones lie in neat rows, each with a pay packet folded in what was its hand."
+            }
+          ],
           "uses": [
             {
               "item": "pay-roll",
@@ -257,10 +261,12 @@
           "id": "well-head",
           "name": "Well Head",
           "description": "A ring of worn stone over the dry shaft. Far below, a goblin squints up at you, and a low arch opens off the bottom.",
-          "changed": {
-            "when": "goblin-freed",
-            "description": "Your rope hangs from the windlass down into the well, knotted fast. It would take your weight to the bottom."
-          },
+          "changed": [
+            {
+              "when": "goblin-freed",
+              "description": "Your rope hangs from the windlass down into the well, knotted fast. It would take your weight to the bottom."
+            }
+          ],
           "uses": [
             {
               "item": "coil-of-rope",
@@ -528,10 +534,12 @@
           "name": "Door Grille",
           "description": "A barred grille in the vault door, no wider than a hand. The dark behind it smells of old meat, and something on the far side is listening.",
           "discovery": "Scratched into the bronze under the bars, small and neat, over and over: \"I kept it. I kept it. I kept it.\"",
-          "changed": {
-            "when": "castellan-silent",
-            "description": "A barred grille in the vault door, no wider than a hand. No voice comes through it now."
-          },
+          "changed": [
+            {
+              "when": "castellan-silent",
+              "description": "A barred grille in the vault door, no wider than a hand. No voice comes through it now."
+            }
+          ],
           "uses": [
             {
               "item": "bronze-key",

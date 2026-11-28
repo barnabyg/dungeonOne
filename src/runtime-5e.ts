@@ -6944,13 +6944,17 @@ export function createFifthRuntime(
           }));
   };
   /**
-   * The feature as it is now (#399): with its changed description while
-   * that flag is set.
+   * The feature as it is now (#399): with the description of its first
+   * change whose flag is set (#640).
    */
-  const featureNow = (state: FifthState, feature: FifthFeature) =>
-    feature.changed === undefined || !state.flags.includes(feature.changed.when)
+  const featureNow = (state: FifthState, feature: FifthFeature) => {
+    const change = feature.changed?.find(({ when }) =>
+      state.flags.includes(when),
+    );
+    return change === undefined
       ? feature
-      : { ...feature, description: feature.changed.description };
+      : { ...feature, description: change.description };
+  };
   /** What the character can examine to find things: features, then bodies. */
   const searchable = (
     state: FifthState,

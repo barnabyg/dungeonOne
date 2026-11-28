@@ -36,7 +36,7 @@ file. The shape, in short:
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
 - **Feature:** optional `discovery`, `check`, `sets` (a flag), `changed`
-  (`{ when, description }`), `uses` (up to four `{ item, text, effects }`,
+  (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
   `once` being `fight` or `adventure`).

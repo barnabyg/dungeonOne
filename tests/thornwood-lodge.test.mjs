@@ -515,7 +515,7 @@ test("the haunch thrown through the serving hatch feeds the bear, which lets you
     ["lodge-kitchen", "serving-hatch"],
     ["lodge-hall", "bear-pit"],
   ]) {
-    assert.equal(feature(roomId, id).changed.when, "bear-fed");
+    assert.equal(feature(roomId, id).changed[0].when, "bear-fed");
   }
   assert.ok(!inside.clearedEncounterIds.includes("hall-bear"));
 });
@@ -1175,9 +1175,11 @@ test("forcing the portcullis rouses the Wolfstone, rolling its wandering table, 
   );
   // inGatehouse's force rolled the table (a d100 of 99: nothing came).
   assert.ok(inGatehouse.flags.includes("wolfstone-roused"));
-  assert.deepEqual(feature("guardroom", "dice-table").changed, {
-    when: "wolfstone-roused",
-    description:
-      "A barrel-head table strewn with cups, two of them knocked over and their dice scattered by the racket at the gate.",
-  });
+  assert.deepEqual(feature("guardroom", "dice-table").changed, [
+    {
+      when: "wolfstone-roused",
+      description:
+        "A barrel-head table strewn with cups, two of them knocked over and their dice scattered by the racket at the gate.",
+    },
+  ]);
 });

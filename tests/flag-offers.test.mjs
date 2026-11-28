@@ -64,10 +64,9 @@ const offeredTalk = (runtime, state) =>
 
 test("a feature's changed description and a topic's offer are read", () => {
   const foot = room(hermitTunnels, "stair-foot");
-  assert.deepEqual(foot.features[0].changed, {
-    when: "portcullis-raised",
-    description: SWINGING,
-  });
+  assert.deepEqual(foot.features[0].changed, [
+    { when: "portcullis-raised", description: SWINGING },
+  ]);
   const [winch, cellar, weather] = foot.creatures[0].topics;
   assert.equal(winch.offeredUntil, "portcullis-raised");
   assert.equal(cellar.offeredWhile, "portcullis-raised");
@@ -78,7 +77,8 @@ test("the validator refuses an unknown flag on a feature or a topic", () => {
   const cases = [
     [
       (module) =>
-        (room(module, "stair-foot").features[0].changed.when = "no-such-flag"),
+        (room(module, "stair-foot").features[0].changed[0].when =
+          "no-such-flag"),
       /feature rusted-lantern names unknown flag no-such-flag\./u,
     ],
     [
@@ -103,7 +103,7 @@ test("the validator refuses an unknown flag on a feature or a topic", () => {
 
 test("the validator refuses a malformed change or a topic offered while and until one flag", () => {
   const noWords = structuredClone(hermitTunnelsFile);
-  delete room(noWords, "stair-foot").features[0].changed.description;
+  delete room(noWords, "stair-foot").features[0].changed[0].description;
   assert.throws(() => validateModule(noWords), /changed/u);
   const both = structuredClone(hermitTunnelsFile);
   room(both, "stair-foot").creatures[0].topics[0].offeredWhile =
@@ -382,4 +382,89 @@ test("a creature with a topic still offered stays listed (#608)", () => {
     runtime.projectRoom(raised(runtime)).creatures.map(({ id }) => id),
     ["hermit"],
   );
+});
+
+// #640: a feature's changed descriptions are a list, the first whose flag is
+// set giving its description.
+
+/** The hermit's tunnels, the lantern also lit by examining it. */
+const litLantern = (change = () => {}) => {
+  const file = structuredClone(hermitTunnelsFile);
+  file.flags.push("lantern-lit");
+  const lantern = room(file, "stair-foot").features[0];
+  lantern.sets = "lantern-lit";
+  lantern.changed.push({ when: "lantern-lit", description: LIT });
+  change(file);
+  return file;
+};
+const LIT = "The rusted lantern burns low, its cracked glass sooty.";
+
+test("a feature with two changes reads as the first whose flag is set (#640)", () => {
+  const runtime = createFifthRuntime(
+    validateModule(litLantern()),
+    TEST_FIGHTER,
+  );
+  const start = runtime.createSession();
+  assert.equal(lantern(runtime, start).description, LANTERN);
+  // Only the later entry's flag set: its description.
+  const lit = accepted(runtime, start, EXAMINE("rusted-lantern")).state;
+  assert.deepEqual(lit.flags, ["lantern-lit"]);
+  // Examined, it also shows what was discovered.
+  const startsLit = new RegExp(`^${LIT}`, "u");
+  assert.match(lantern(runtime, lit).description, startsLit);
+  assert.match(
+    runtime
+      .projectDmScene(lit)
+      .room.features.find(({ id }) => id === "rusted-lantern").description,
+    startsLit,
+  );
+  // Only the first entry's flag set.
+  assert.equal(lantern(runtime, raised(runtime)).description, SWINGING);
+  // Both set: the first entry wins.
+  const both = accepted(runtime, raised(runtime), EXAMINE("rusted-lantern"));
+  assert.equal(both.events[0].description, SWINGING);
+  assert.match(
+    lantern(runtime, both.state).description,
+    /^The rusted lantern swings/u,
+  );
+});
+
+test("the validator refuses a changed list that is empty, too long, repeats a flag or names an unknown one (#640)", () => {
+  const cases = [
+    [(file) => (room(file, "stair-foot").features[0].changed = []), /changed/u],
+    [
+      (file) => {
+        const changed = room(file, "stair-foot").features[0].changed;
+        file.flags.push("a", "b", "c");
+        for (const when of ["a", "b", "c"]) {
+          changed.push({ when, description: LIT });
+        }
+      },
+      /changed/u,
+    ],
+    [
+      (file) =>
+        room(file, "stair-foot").features[0].changed.push({
+          when: "lantern-lit",
+          description: LIT,
+        }),
+      /feature rusted-lantern changes twice on flag lantern-lit\./u,
+    ],
+    [
+      (file) =>
+        (room(file, "stair-foot").features[0].changed[1].when = "no-such-flag"),
+      /feature rusted-lantern names unknown flag no-such-flag\./u,
+    ],
+    [
+      (file) =>
+        (room(file, "stair-foot").features[0].changed = {
+          when: "lantern-lit",
+          description: LIT,
+        }),
+      /changed/u,
+    ],
+  ];
+  for (const [change, message] of cases) {
+    assert.throws(() => validateModule(litLantern(change)), message);
+  }
 });

@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 51,
+  "formatVersion": 52,
   "id": "well-of-the-hollow-moon",
   "title": "The Well of the Hollow Moon",
   "objective": "Recover the hollow silver moon from the stone cup beneath the well and carry it out to daylight.",
@@ -101,10 +101,12 @@
           "name": "Drop a pebble",
           "description": "A thin silver moon hangs far below the rim, even at noon. Loose pebbles lie within reach.",
           "discovery": "A falling pebble breaks the reflection of the sky into rings. Watch what stays still as the ripples pass.",
-          "changed": {
-            "when": "moon-claimed",
-            "description": "The water reflects the sky all the way across. The hollow moon rests in your pack."
-          }
+          "changed": [
+            {
+              "when": "moon-claimed",
+              "description": "The water reflects the sky all the way across. The hollow moon rests in your pack."
+            }
+          ]
         },
         {
           "id": "chain-groove",
@@ -134,10 +136,12 @@
           "name": "Broken parapet",
           "description": "Through the broken parapet you can see the round belly beneath the silver crescent.",
           "discovery": "A sight line along the shaft points to a stone cradle far below.",
-          "changed": {
-            "when": "moon-claimed",
-            "description": "The gap gives a clear view of an empty stone cradle."
-          }
+          "changed": [
+            {
+              "when": "moon-claimed",
+              "description": "The gap gives a clear view of an empty stone cradle."
+            }
+          ]
         }
       ],
       "items": []
@@ -326,10 +330,12 @@
           "name": "Watch the falling drops",
           "description": "Each falling drop plucks a strand along the direct passage.",
           "discovery": "A hairy foot darts out at each vibration. The north shelf leads to White Seam above the web.",
-          "changed": {
-            "when": "lure-wound",
-            "description": "Drops pluck the slack strand. Nothing stirs above the curtain."
-          }
+          "changed": [
+            {
+              "when": "lure-wound",
+              "description": "Drops pluck the slack strand. Nothing stirs above the curtain."
+            }
+          ]
         },
         {
           "id": "dry-shelf",
@@ -389,10 +395,12 @@
           "description": "The spool pulls a husk towards a crack above the curtain.",
           "discovery": "The husk jerks into the crack. Anything following that signal will hunt up there, away from the curtain.",
           "sets": "lure-wound",
-          "changed": {
-            "when": "lure-wound",
-            "description": "The spool is wound tight. The lure hangs deep in the ceiling crack."
-          }
+          "changed": [
+            {
+              "when": "lure-wound",
+              "description": "The spool is wound tight. The lure hangs deep in the ceiling crack."
+            }
+          ]
         },
         {
           "id": "air-channel",
@@ -907,10 +915,12 @@
               ]
             }
           ],
-          "changed": {
-            "when": "hatch-released",
-            "description": "The latch rests behind its tooth. The way to Balance Tube stands open."
-          }
+          "changed": [
+            {
+              "when": "hatch-released",
+              "description": "The latch rests behind its tooth. The way to Balance Tube stands open."
+            }
+          ]
         },
         {
           "id": "worn-pivot",
@@ -950,10 +960,12 @@
           "name": "Look through the dry arch",
           "description": "An owlbear sits on flattened reeds, cracking a long bone in its beak.",
           "discovery": "The arch passes right through the nest. A glint of gold shows between two reeds.",
-          "changed": {
-            "when": "nest-cleared",
-            "description": "The cleared nest lies open. Bone splinters litter the arch."
-          }
+          "changed": [
+            {
+              "when": "nest-cleared",
+              "description": "The cleared nest lies open. Bone splinters litter the arch."
+            }
+          ]
         }
       ],
       "items": []
@@ -1029,10 +1041,12 @@
           "name": "Sight through the pivot",
           "description": "A circle of silver shines at the end of the bore.",
           "discovery": "The bore points straight at the cup around the bend. The pivot and the cradle belong to the same instrument.",
-          "changed": {
-            "when": "moon-claimed",
-            "description": "A circle of bare black stone fills the far end of the bore."
-          }
+          "changed": [
+            {
+              "when": "moon-claimed",
+              "description": "A circle of bare black stone fills the far end of the bore."
+            }
+          ]
         },
         {
           "id": "inspection-hatch",
@@ -1056,10 +1070,12 @@
           "name": "Lift the float from the stone cup",
           "description": "A thread of water turns a melon-sized silver sphere between the black stone lips.",
           "discovery": "The cup's lifting fork rolls back against a padded stop. Two sockets in the bed of the cradle come into view.",
-          "changed": {
-            "when": "moon-claimed",
-            "description": "An empty cup of polished black stone rests below the dripping pipe."
-          }
+          "changed": [
+            {
+              "when": "moon-claimed",
+              "description": "An empty cup of polished black stone rests below the dripping pipe."
+            }
+          ]
         },
         {
           "id": "twin-sockets",

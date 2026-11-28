@@ -102,10 +102,10 @@
  * An encounter may be in its room only while a flag is set
  * (`presentWhile`), only until one is (`presentUntil`), or in another room
  * once one is (`movesTo`) (#398); one met stays where it was met, and no
- * room may hold two. A feature may have another description while a flag
- * is set (`changed`), and a creature's topic may be offered only while a
- * flag is set (`offeredWhile`) or only until one is (`offeredUntil`)
- * (#399).
+ * room may hold two. A feature may have other descriptions while flags
+ * are set (`changed`, a list whose first set flag wins, #640), and a
+ * creature's topic may be offered only while a flag is set
+ * (`offeredWhile`) or only until one is (`offeredUntil`) (#399).
  *
  * A feature may accept items the character carries (`uses`, #400): each
  * names its item, its words, whether the item is used up, and effects as a
@@ -270,7 +270,7 @@ import {
 
 export type { StatBlock, StatBlockAttack } from "./bestiary-5e.js";
 
-export const FIFTH_ADVENTURE_FORMAT = 51;
+export const FIFTH_ADVENTURE_FORMAT = 52;
 /** The `kind` every adventure module file declares. */
 export const FIFTH_ADVENTURE_KIND = "dungeon-one-5e-adventure";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -561,9 +561,10 @@ export type FifthFeature = Readonly<{
   sets?: string;
   /**
    * Its description while a flag is set (#399): the altar after the ritual,
-   * the hall after the alarm. Its discovery and check are unchanged.
+   * the hall after the alarm. The first entry whose flag is set gives it
+   * (#640). Its discovery and check are unchanged.
    */
-  changed?: Readonly<{ when: string; description: string }>;
+  changed?: readonly FeatureChange[];
   /** The items it accepts (#400), each once, and what using one does. */
   uses?: readonly FeatureUse[];
   /** What the character can do with it in a fight here (#402). */
@@ -1074,6 +1075,12 @@ export type FifthCreature = Readonly<{
   topics: readonly FifthTopic[];
   merchant?: FifthMerchant;
 }>;
+
+/** A feature's description while a flag is set (#399). */
+export type FeatureChange = Readonly<{ when: string; description: string }>;
+
+/** The most descriptions a feature may change to (#640). */
+const MAX_CHANGES = 4;
 
 /** The most minutes one trade may take. */
 const MAX_TRADE_MINUTES = 60;
@@ -2884,10 +2891,15 @@ function validateModule(
         const changed =
           feature.changed === undefined
             ? undefined
-            : exactKeys(
-                feature.changed,
-                ["when", "description"],
-                `${at} changed`,
+            : list(feature.changed, `${at} changed`, MAX_CHANGES).map(
+                (entry, index): FeatureChange => {
+                  const on = `${at} changed ${index + 1}`;
+                  const change = exactKeys(entry, ["when", "description"], on);
+                  return {
+                    when: id(change.when, `${on} when`),
+                    description: text(change.description, `${on} description`),
+                  };
+                },
               );
         return {
           id: id(feature.id, `${at} id`),
@@ -2911,17 +2923,7 @@ function validateModule(
                   `${at} fightAction`,
                 ),
               }),
-          ...(changed === undefined
-            ? {}
-            : {
-                changed: {
-                  when: id(changed.when, `${at} changed when`),
-                  description: text(
-                    changed.description,
-                    `${at} changed description`,
-                  ),
-                },
-              }),
+          ...(changed === undefined ? {} : { changed }),
         };
       },
     );
@@ -3771,9 +3773,14 @@ function validateModule(
   for (const { id: featureId, changed } of rooms.flatMap(
     ({ features }) => features,
   )) {
-    if (changed !== undefined) {
-      flagNamed(changed.when, `feature ${featureId}`);
-      flagUsers.add(changed.when);
+    distinct(
+      changed ?? [],
+      ({ when }) => when,
+      ({ when }) => `feature ${featureId} changes twice on flag ${when}.`,
+    );
+    for (const { when } of changed ?? []) {
+      flagNamed(when, `feature ${featureId}`);
+      flagUsers.add(when);
     }
   }
   for (const { id: topicId, offeredWhile, offeredUntil } of allTopics) {
