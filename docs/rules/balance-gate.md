@@ -22,6 +22,15 @@ is in [the authoring guide](../module-authoring.md#settled-authoring-rules).
   (`UNMODELLED_PLAY_ALLOWANCE`) before it is set against the threshold, and the
   verdict line gives both figures. Reported figures are not credited.
 
+- **An objective victory on departure** (#645). When a module's objective
+  ending is a victory on leaving once a flag is set, the fewest-fights path
+  and the career simulation plan to set that flag by a sure way and then
+  leave (see [Balance harness](balance-harness.md)), so too deadly is judged
+  on the way a player pursuing the objective takes. The verdict's
+  "Objective:" line says whether such a plan was found. Without one, the runs
+  carry loot out as before. Declared routes and region sweeps are judged as
+  before, and go on to the same objective.
+
 - **Too deadly.** The weakest character, playing _cautious_, must survive at
   least the difficulty's share of runs with every kit at every recommended
   level, on seeded checks and again with every check failing, where the module

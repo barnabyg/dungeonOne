@@ -11,6 +11,7 @@ const NAMES = [
   "goblin-trio",
   "graded-cellar",
   "lintel-barrow",
+  "lever-weir",
   "lone-goblin",
   "long-workings",
   "obstacle-yard",
@@ -318,6 +319,54 @@ export const ropeCove = validateModule(moduleFile("rope-cove"));
  * on the way, and a rat cellar whose nest holds a few coins.
  */
 export const tollYard = validateModule(moduleFile("toll-yard"));
+
+/**
+ * An objective victory on departure (#645), level 1, hard: the toll booth
+ * by the gate holds silver with no fight on the way, but the objective,
+ * "The pond drains", is won by leaving once `pond-drained` is set. That
+ * takes the iron crank from the tool shed, the keeper's notice there
+ * (which sets `knows-lever`), and the crank on the weir lever past a
+ * goblin minion in the lever hall: a use offered only while `knows-lever`
+ * is set and until `pond-drained` is.
+ */
+export const leverWeir = validateModule(moduleFile("lever-weir"));
+
+/**
+ * The lever weir with `knows-lever` set only by talking (#645): the notice
+ * sets nothing, and the gate's keeper sets it on either band of a
+ * Persuasion topic. No style talks, so no sure plan drains the pond.
+ */
+export const talkativeWeirFile = (() => {
+  const module = moduleFile("lever-weir");
+  module.id = "talkative-weir";
+  module.title = "The Talkative Weir";
+  delete room(module, "tool-shed").features[1].sets;
+  room(module, "weir-gate").creatures = [
+    {
+      id: "weir-keeper",
+      name: "Weir Keeper",
+      description: "An old keeper leaning on the gate.",
+      topics: [
+        {
+          id: "the-lever",
+          name: "the lever",
+          reply: '"The lever takes the crank from the shed."',
+          failure: "\"Crank's in the shed. Lever's in the hall.\"",
+          check: {
+            skill: "persuasion",
+            dc: 10,
+            bands: {
+              failure: { effects: [{ type: "set", flag: "knows-lever" }] },
+              success: { effects: [{ type: "set", flag: "knows-lever" }] },
+            },
+          },
+        },
+      ],
+    },
+  ];
+  return module;
+})();
+export const talkativeWeir = validateModule(structuredClone(talkativeWeirFile));
 
 /**
  * Sneaking past (#302): the rat tunnels as _The Rat Run_, level 1, hard,

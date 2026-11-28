@@ -35,6 +35,18 @@ options say.
   player can reach, and a module whose objective only talking reaches fails as
   `unreachable-objective`. On a declared route the required path first passes
   the route's rooms in order, then goes on to the objective.
+- **An objective victory on departure** (#645). When the ending marked
+  `objective` is a victory with `onEscapeWhen`, the required path plans to set
+  its flag by a sure way, then goes to the nearest exit. A sure way is a room
+  where something not yet done sets the flag for sure (as the validator counts
+  it), or a use of an item on a feature that sets it. The item must lie in
+  plain sight or in a feature with no check, and the use must cost no coin.
+  The plan counts on such a use only while the flags it has set offer it. A
+  use offered once a flag is set sends the plan first to a room that sets that
+  flag for sure. Every run aims the same way, using the item once it stands
+  at the feature, and leaves once the flag is set. If no sure plan sets the
+  flag, as when only talking does, the path and the runs aim for loot carried
+  out, as for any other module, and the verdict says so.
 - **Route planning.** A door with a check counts as passable until it blocks the
   way. A door only a key opens counts only with one of its keys carried;
   otherwise the plan fetches the nearest of its keys that isn't lost, and the

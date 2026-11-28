@@ -917,6 +917,147 @@ function findUseOpenings(adventure: FifthAdventure): readonly UseOpening[] {
   );
 }
 
+/**
+ * A use of an item on a feature that sets the flag an objective victory on
+ * departure waits on (#645), with the room its item lies in for sure.
+ */
+type DepartureUse = Readonly<{
+  /** `featureId:itemId`, as a run records the uses it made. */
+  key: string;
+  /** The feature's room, where the use is made. */
+  roomId: string;
+  itemId: string;
+  /** The room the item lies in, in plain sight or in an unchecked feature. */
+  itemRoomId: string;
+  offeredWhile?: string;
+  offeredUntil?: string;
+  /** Every flag the use sets. */
+  flags: readonly string[];
+}>;
+
+/**
+ * The module's objective victory on departure (#645): the ending marked
+ * `objective` when it is a victory with `onEscapeWhen`, its flag, and the
+ * uses that set the flag that a plan may count on: none that costs coin,
+ * and only of an item no opponent carries and no check hides.
+ */
+type DepartureObjective = Readonly<{
+  flag: string;
+  uses: readonly DepartureUse[];
+}>;
+
+const DEPARTURES = new WeakMap<FifthAdventure, DepartureObjective | null>();
+
+function departureObjective(
+  adventure: FifthAdventure,
+): DepartureObjective | undefined {
+  let found = DEPARTURES.get(adventure);
+  if (found === undefined) {
+    found = findDepartureObjective(adventure) ?? null;
+    DEPARTURES.set(adventure, found);
+  }
+  return found ?? undefined;
+}
+
+function findDepartureObjective(
+  adventure: FifthAdventure,
+): DepartureObjective | undefined {
+  const ending = adventure.endings.find(({ objective }) => objective === true);
+  const flag = ending?.kind === "victory" ? ending.onEscapeWhen : undefined;
+  if (flag === undefined) {
+    return undefined;
+  }
+  const carriers = new Set(
+    adventure.encounters.flatMap(({ opponents }) =>
+      opponents.map(({ id }) => id),
+    ),
+  );
+  /** The room each item lies in for sure: no opponent, no check. */
+  const sureItemRoom = new Map(
+    adventure.rooms.flatMap(({ id: roomId, items, features }) =>
+      items.flatMap(({ id, hiddenIn }) =>
+        hiddenIn === undefined ||
+        (!carriers.has(hiddenIn) &&
+          features.some(
+            (feature) => feature.id === hiddenIn && feature.check === undefined,
+          ))
+          ? [[id, roomId] as const]
+          : [],
+      ),
+    ),
+  );
+  const uses = adventure.rooms.flatMap(({ id: roomId, features }) =>
+    features.flatMap(({ id: featureId, uses: accepted }) =>
+      (accepted ?? []).flatMap(
+        ({ item, effects, coins, offeredWhile, offeredUntil }) => {
+          const flags = effects.flatMap((effect) =>
+            effect.type === "set" ? [effect.flag] : [],
+          );
+          const itemRoomId = sureItemRoom.get(item);
+          return coins !== undefined ||
+            itemRoomId === undefined ||
+            !flags.includes(flag)
+            ? []
+            : [
+                {
+                  key: `${featureId}:${item}`,
+                  roomId,
+                  itemId: item,
+                  itemRoomId,
+                  ...(offeredWhile === undefined ? {} : { offeredWhile }),
+                  ...(offeredUntil === undefined ? {} : { offeredUntil }),
+                  flags,
+                },
+              ];
+        },
+      ),
+    ),
+  );
+  return { flag, uses };
+}
+
+/**
+ * Where to go next toward an objective victory on departure (#645) from
+ * `position`, its flag not yet set: a room where something not yet done
+ * sets it for sure, or a use that sets it which the flags set so far
+ * offer, by way of its item's room until the item is carried. A use
+ * offered only once a flag is set leads first to a room that sets that
+ * flag for sure. Empty when no sure way is left.
+ */
+function departureTargets(
+  departure: DepartureObjective,
+  flagRooms: (position: Position, flag: string) => ReadonlySet<string>,
+  position: Position,
+  made: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const targets = new Set(flagRooms(position, departure.flag));
+  for (const use of departure.uses) {
+    if (
+      made.has(use.key) ||
+      (use.offeredUntil !== undefined &&
+        position.flags.includes(use.offeredUntil))
+    ) {
+      continue;
+    }
+    const carried = position.inventory.includes(use.itemId);
+    if (!carried && position.takenItemIds.includes(use.itemId)) {
+      // Taken and no longer carried: used up, or lost.
+      continue;
+    }
+    if (
+      use.offeredWhile !== undefined &&
+      !position.flags.includes(use.offeredWhile)
+    ) {
+      for (const roomId of flagRooms(position, use.offeredWhile)) {
+        targets.add(roomId);
+      }
+      continue;
+    }
+    targets.add(carried ? use.roomId : use.itemRoomId);
+  }
+  return targets;
+}
+
 /** The passages the uses made so far opened (#400). */
 function openedByUses(
   adventure: FifthAdventure,
@@ -1303,7 +1444,29 @@ function newRoutePlanner(adventure: FifthAdventure, talking: boolean) {
     }
     return undefined;
   };
-  return { plan, roomById, fightIn, encounterAt, roomFlags, flagShut };
+  /**
+   * The rooms where something not yet done from `position` sets `flag` for
+   * sure (#645).
+   */
+  const flagRooms = (position: Position, flag: string): ReadonlySet<string> =>
+    new Set(
+      [...settersFrom(position)].flatMap(([roomId, inRoom]) =>
+        inRoom.some(
+          (setter) => setter.flag === flag && undone(position, setter),
+        )
+          ? [roomId]
+          : [],
+      ),
+    );
+  return {
+    plan,
+    roomById,
+    fightIn,
+    encounterAt,
+    roomFlags,
+    flagShut,
+    flagRooms,
+  };
 }
 
 /** Each adventure's route planners, not talking and talking (#410). */
@@ -1419,30 +1582,37 @@ function objectiveOf(adventure: FifthAdventure): Objective {
       : "escape-without-loot";
 }
 
+/** A required path, with its rooms as a set (#410). */
+type RequiredRooms = Readonly<{
+  rooms: ReadonlySet<string>;
+  path: ReturnType<typeof requiredPath>;
+}>;
+
 /** Each adventure's required rooms, by the route or sweep followed (#410). */
 const REQUIRED_ROOMS = new WeakMap<
   FifthAdventure,
-  Map<FifthRoute | RegionSweep | undefined, ReadonlySet<string>>
+  Map<FifthRoute | RegionSweep | undefined, RequiredRooms>
 >();
 
 /**
- * The rooms of `requiredPath` along `along`: worked out once for every
- * run that follows it (#410).
+ * The `requiredPath` along `along` and its rooms: worked out once for
+ * every run that follows it (#410).
  */
 function requiredRooms(
   adventure: FifthAdventure,
   along: FifthRoute | RegionSweep | undefined,
-): ReadonlySet<string> {
+): RequiredRooms {
   const paths =
     REQUIRED_ROOMS.get(adventure) ??
-    new Map<FifthRoute | RegionSweep | undefined, ReadonlySet<string>>();
+    new Map<FifthRoute | RegionSweep | undefined, RequiredRooms>();
   REQUIRED_ROOMS.set(adventure, paths);
-  let rooms = paths.get(along);
-  if (rooms === undefined) {
-    rooms = new Set(requiredPath(adventure, along).roomIds);
-    paths.set(along, rooms);
+  let found = paths.get(along);
+  if (found === undefined) {
+    const path = requiredPath(adventure, along);
+    found = { rooms: new Set(path.roomIds), path };
+    paths.set(along, found);
   }
-  return rooms;
+  return found;
 }
 
 /**
@@ -1468,10 +1638,25 @@ export function requiredPath(
 ): Readonly<{
   objective: Objective;
   roomIds: readonly string[];
+  /**
+   * For a module whose objective is a victory on departure (#645): its
+   * flag, and whether a sure plan sets it. Without one the path is the
+   * one to loot carried out, as for any other module.
+   */
+  departure?: Readonly<{ flag: string; planned: boolean }>;
 }> {
-  const { plan, roomById, encounterAt, roomFlags, flagShut } =
+  const { plan, roomById, encounterAt, roomFlags, flagShut, flagRooms } =
     routePlanner(adventure);
-  const objective = objectiveOf(adventure);
+  const fallback = objectiveOf(adventure);
+  const departure = departureObjective(adventure);
+  /** Whether the path got the departure victory's flag set (#645). */
+  let planned = false;
+  /** The departure uses the path made (#645), as `featureId:itemId`. */
+  const made = new Set<string>();
+  /** Whether the leg being planned heads toward that flag (#645). */
+  let departureLeg = false;
+  /** Whether such a leg found no way on (#645). */
+  let stuck = false;
   const sweep = along !== undefined && "region" in along ? along : undefined;
   const route = along !== undefined && !("region" in along) ? along : undefined;
   const roomIds = [adventure.startRoomId];
@@ -1488,9 +1673,41 @@ export function requiredPath(
       yield new Set(left);
     }
     yield* (route?.rooms ?? []).map((roomId) => new Set([roomId]));
-    yield* objective === "victory"
+    // An objective victory on departure (#645): toward its flag, leg by
+    // leg, then out; with no sure way left, as any other module.
+    if (departure !== undefined) {
+      let last = "";
+      for (;;) {
+        position = departing(position);
+        if (position.flags.includes(departure.flag)) {
+          planned = true;
+          yield exitRooms(adventure);
+          return;
+        }
+        const targets = departureTargets(departure, flagRooms, position, made);
+        // A leg that changed nothing would be planned again forever.
+        const now = JSON.stringify([
+          [...targets],
+          position.roomId,
+          position.flags,
+          position.inventory,
+          [...made],
+        ]);
+        if (targets.size === 0 || now === last) {
+          break;
+        }
+        last = now;
+        departureLeg = true;
+        yield targets;
+        departureLeg = false;
+        if (stuck) {
+          break;
+        }
+      }
+    }
+    yield* fallback === "victory"
       ? [victoryRooms(adventure)]
-      : objective === "escape-with-loot"
+      : fallback === "escape-with-loot"
         ? [lootRooms(adventure), exitRooms(adventure)]
         : [exitRooms(adventure)];
   }
@@ -1521,7 +1738,34 @@ export function requiredPath(
   // The items a use needs are carried, as keys are (#400); a use that
   // costs coin is never counted on (#600).
   const openings = useOpenings(adventure).filter(({ costed }) => !costed);
-  const useItems = new Set(openings.map(({ itemId }) => itemId));
+  const useItems = new Set([
+    ...openings.map(({ itemId }) => itemId),
+    ...(departure?.uses ?? []).map(({ itemId }) => itemId),
+  ]);
+  /**
+   * `at` with the departure uses its room offers made (#645): each sets
+   * its flags, and may offer another.
+   */
+  const departing = (at: Position): Position => {
+    let now = at;
+    for (;;) {
+      const use = departure?.uses.find(
+        (entry) =>
+          entry.roomId === now.roomId &&
+          !made.has(entry.key) &&
+          now.inventory.includes(entry.itemId) &&
+          (entry.offeredWhile === undefined ||
+            now.flags.includes(entry.offeredWhile)) &&
+          (entry.offeredUntil === undefined ||
+            !now.flags.includes(entry.offeredUntil)),
+      );
+      if (use === undefined) {
+        return now;
+      }
+      made.add(use.key);
+      now = { ...now, flags: [...now.flags, ...use.flags] };
+    }
+  };
   /** `position` with the uses its room's features accept made (#400). */
   const usingItems = (at: Position): Position => ({
     ...at,
@@ -1545,6 +1789,12 @@ export function requiredPath(
   for (const targets of legs()) {
     while (!targets.has(position.roomId)) {
       const path = plan(position, targets, () => true);
+      if (path === undefined && departureLeg) {
+        // No way on toward the departure victory's flag (#645): the path
+        // goes on as any other module's.
+        stuck = true;
+        break;
+      }
       if (path === undefined) {
         // Name talking only when talking would have reached it; on a
         // declared route, else the flag that keeps the way shut (#407).
@@ -1577,7 +1827,7 @@ export function requiredPath(
         if (route === undefined) {
           throw new BalanceError(
             "unreachable-objective",
-            `${adventure.id}: no route reaches its ${objective} objective${talked ?? ""}.`,
+            `${adventure.id}: no route reaches its ${fallback} objective${talked ?? ""}.`,
           );
         }
         throw new BalanceError(
@@ -1585,7 +1835,7 @@ export function requiredPath(
           `${adventure.id}: route ${route.id} (${route.name}) can't be followed: ` +
             (waypoint !== undefined && route.rooms.includes(waypoint)
               ? `no way reaches room ${waypoint}`
-              : `no way on reaches its ${objective} objective`) +
+              : `no way on reaches its ${fallback} objective`) +
             `${why}.`,
         );
       }
@@ -1639,7 +1889,13 @@ export function requiredPath(
       roomIds.push(...path.filter((roomId) => !roomIds.includes(roomId)));
     }
   }
-  return { objective, roomIds };
+  return {
+    objective: planned ? "victory" : fallback,
+    roomIds,
+    ...(departure === undefined
+      ? {}
+      : { departure: { flag: departure.flag, planned } }),
+  };
 }
 
 /**
@@ -2210,7 +2466,10 @@ export function playAdventure(
     }
   }
   const { plan, roomById, fightIn, encounterAt } = routePlanner(adventure);
-  const required = requiredRooms(adventure, sweep ?? route);
+  const { rooms: required, path: requiredWay } = requiredRooms(
+    adventure,
+    sweep ?? route,
+  );
   /** The route's rooms (#407), each passed in turn before the objective. */
   const waypoints = route?.rooms ?? [];
   let passed = 0;
@@ -2224,7 +2483,15 @@ export function playAdventure(
       ? new Set([waypoints[passed]!])
       : undefined;
   };
+  // An objective victory on departure (#645) is aimed at only when the
+  // required path found a sure way to its flag; otherwise, or once no
+  // sure way is left, the run aims as any other module's does.
   const objective = objectiveOf(adventure);
+  const departure =
+    requiredWay.departure?.planned === true
+      ? departureObjective(adventure)
+      : undefined;
+  const { flagRooms } = routePlanner(adventure);
   const winning = victoryRooms(adventure);
   const exits = exitRooms(adventure);
   const maxHp = characterProfile(runtime.sheet).maxHp;
@@ -2909,6 +3176,24 @@ export function playAdventure(
     });
   /** Where the objective lies from here. */
   const objectiveRooms = (): ReadonlySet<string> => {
+    if (departure !== undefined) {
+      if (state.flags.includes(departure.flag)) {
+        return exits;
+      }
+      const toward = departureTargets(
+        departure,
+        flagRooms,
+        positionNow(),
+        new Set(
+          (state.featureUses ?? []).map(
+            ({ featureId, itemId }) => `${featureId}:${itemId}`,
+          ),
+        ),
+      );
+      if (toward.size > 0) {
+        return toward;
+      }
+    }
     if (objective === "victory") {
       return winning;
     }
@@ -3953,6 +4238,12 @@ export type GateVerdict = Readonly<{
   adventureId: string;
   /** The class the verdict judges (#310). */
   classId: ClassId;
+  /**
+   * For a module whose objective is a victory on departure (#645): its
+   * flag, and whether the fewest-fights path sets it by a sure way. When
+   * it doesn't, the runs carry loot out instead.
+   */
+  departure?: Readonly<{ flag: string; planned: boolean }>;
   difficulty: Difficulty;
   qualified: boolean;
   /** The survival check on seeded checks. */
@@ -4011,6 +4302,8 @@ export type GateVerdict = Readonly<{
 export type GateMeasures = Readonly<{
   adventureId: string;
   classId: ClassId;
+  /** As on `GateVerdict` (#645). */
+  departure?: Readonly<{ flag: string; planned: boolean }>;
   survival: Omit<SurvivalCheck, "ok" | "required">;
   alwaysFail: Omit<SurvivalCheck, "ok" | "required">;
   routes?: readonly Readonly<{
@@ -4389,7 +4682,8 @@ export function gateAdventure(
     // can follow fails the module here.
     // Each region sweep of a long module (#408) is played as a route is; one
     // that can't reach a room fails the module here.
-    const fewest = JSON.stringify(requiredPath(adventure).roomIds);
+    const { roomIds: fewestRooms, departure } = requiredPath(adventure);
+    const fewest = JSON.stringify(fewestRooms);
     const offFewest = (along: FifthRoute | RegionSweep) =>
       JSON.stringify(requiredPath(adventure, along).roomIds) !== fewest;
     const routes = adventure.routes ?? [];
@@ -5051,6 +5345,7 @@ export function gateAdventure(
         {
           adventureId: adventure.id,
           classId,
+          ...(departure === undefined ? {} : { departure }),
           survival,
           alwaysFail,
           ...(routeChecks.length === 0 ? {} : { routes: routeChecks }),
@@ -5182,6 +5477,9 @@ export function gateVerdictAt(
   return {
     adventureId: measures.adventureId,
     classId: measures.classId,
+    ...(measures.departure === undefined
+      ? {}
+      : { departure: measures.departure }),
     difficulty,
     qualified:
       survival.ok &&
@@ -5413,6 +5711,14 @@ export function renderGateResult(
       .join(", ");
   return [
     `${name} ${verdict.qualified ? "qualifies" : "does not qualify"} as ${verdict.difficulty} for the ${who}.`,
+    // An objective victory on departure (#645), planned or not.
+    ...(verdict.departure === undefined
+      ? []
+      : [
+          verdict.departure.planned
+            ? `  Objective: a victory on leaving once flag ${verdict.departure.flag} is set; the runs plan to set it by a sure way, then leave.`
+            : `  Objective: a victory on leaving once flag ${verdict.departure.flag} is set, but nothing the runs do sets it for sure without talking, so they carry loot out instead.`,
+        ]),
     deadly(survival, "Too deadly"),
     deadly(alwaysFail, "Too deadly when every check fails"),
     // Each declared route's (#407).
