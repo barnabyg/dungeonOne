@@ -117,9 +117,11 @@ test("leaving any shipped module at its start warns of the objective's award los
       "The sluices open",
       1800,
     ],
+    // Its objective names bringing the verderer's horn out (#642): Hesk
+    // walking out as the king's witness is found in play, never named.
     "thornwood-lodge": [
-      "You have found no treasure or coin here to carry out.",
-      "Out with the spoils",
+      "Objective not met: The Forest Reeve wants the King's Verderer's horn back from Captain Hesk, the deserter who murdered him, at his lodge in the Thornwood. Bring the horn out.",
+      "Out with the horn",
       3800,
     ],
   };
@@ -913,6 +915,8 @@ test("only bestiary monsters with a treasure type carry loot in the shipped modu
     "last-shift-at-cinder-mint/collectors-key@mess-collector",
     "last-shift-at-cinder-mint/mess-silver@mess-collector",
     "thornwood-lodge/captain-hesk-coins@captain-hesk",
+    // A key, not loot (#642): Hesk's own key to his strongbox.
+    "thornwood-lodge/hesks-key@captain-hesk",
     "thornwood-lodge/reavers-gaoler-coins@reavers-gaoler",
     "thornwood-lodge/reavers-gaoler-trinket@reavers-gaoler",
     "thornwood-lodge/wolfstone-reaver-coins@wolfstone-reaver",
