@@ -19,8 +19,9 @@
 //   Weirgate's salt pork from Brindle, drains the culvert with the crank,
 //   lures Old Sullage away with the pork, takes the wand and beats Grisk.
 // - Scenario 4: the level-5 Fighter Ada wins the Thornwood Lodge's kennel
-//   yard, feeds the bear through the serving hatch, takes the King's Hanger
-//   from the hall without a fight and walks out.
+//   yard and Hesk's spare key, feeds the bear through the serving hatch,
+//   opens Hesk's strongbox on the verderer's horn (#642), takes the King's
+//   Hanger from the hall without a fight and walks out with the horn.
 // The library file holds what each ending says.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -727,7 +728,7 @@ test(
 const LODGE_SEED = 0;
 
 test(
-  `four-module handoff 4: a level-5 Fighter feeds the Thornwood Lodge's bear and walks out with the King's Hanger (seed ${LODGE_SEED})`,
+  `four-module handoff 4: a level-5 Fighter feeds the Thornwood Lodge's bear and walks out with the verderer's horn and the King's Hanger (seed ${LODGE_SEED})`,
   { timeout: 180000 },
   async () => {
     const data = libraryAt(5);
@@ -744,12 +745,16 @@ test(
         ["examine", "hounds-kennel"],
         ["take", "hunting-cup"],
         ["take", "kennel-gold"],
+        ["take", "spare-key"],
         ["move", "lodge-kitchen"],
         ["examine", "larder-hooks"],
         ["take", "venison-haunch"],
         ["use", "serving-hatch", "venison-haunch"],
         ["take", "cooks-purse"],
         ["move", "lodge-hall"],
+        ["use", "hesk-strongbox", "spare-key"],
+        ["take", "hunting-horn"],
+        ["take", "hesk-gold"],
         ["examine", "hall-hearth"],
         ["take", "kings-hanger"],
         ["move", "lodge-kitchen"],
@@ -757,7 +762,7 @@ test(
         ["move", "forest-gate"],
         ["leave", "forest-gate"],
       ],
-      endingId: "out-with-the-spoils",
+      endingId: "out-with-the-horn",
     });
     // The kennel yard; the fed bear doesn't fight.
     assert.deepEqual(ends, ["36/44"]);
@@ -769,25 +774,27 @@ test(
       /Hesk's Hound is defeated\./u,
       /You use the Haunch of Venison on the Serving Hatch\. You heave the haunch through the hatch\. The bear falls on it with a roar\./u,
       /Lodge Hall — /u,
+      /You use the Spare Key on the Captain's Strongbox\./u,
+      /Verderer's Horn/u,
       /King's Hanger and stow it\./u,
-      /Out with the spoils\./u,
+      /Out with the horn\./u,
     ]);
-    assert.match(card, /^Out with the spoils\nEscaped with loot\n/u);
+    assert.match(card, /^Out with the horn\nEscaped with loot\n/u);
     assert.ok(
       card.includes(
-        "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the spoils: +3800 XP",
+        "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the horn: +3800 XP",
       ),
       card,
     );
     assert.equal(record.session, undefined);
     assert.deepEqual(
       [record.sheet.level, record.sheet.xp, record.sheet.purse],
-      [5, 10525, 4500],
+      [5, 10525, 7500],
     );
     assert.deepEqual(record.sheet.stowed, ["shortsword-plus-1"]);
     assert.deepEqual(
       record.sheet.treasure.map(({ name }) => name),
-      ["Gilt Hunting Cup"],
+      ["Gilt Hunting Cup", "Verderer's Horn"],
     );
   },
 );

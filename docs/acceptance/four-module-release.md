@@ -8,7 +8,7 @@ modules that form a career from level 1 to level 5 (#437–#447):
 | The Bramblecote Cider House | 1      | Medium     | 17    |
 | The Abandoned Delve         | 2      | Medium     | 16    |
 | The Coldwater Weirgate      | 3–4    | Medium     | 20    |
-| The Thornwood Lodge         | 4–5    | Hard       | 16    |
+| The Thornwood Lodge         | 4–5    | Hard       | 15    |
 
 This ticket adds the handoff and its browser test and changes no code or
 content.
@@ -16,6 +16,12 @@ content.
 Since #601 (27 November 2026) the Delve tells a story, The Unrelieved Watch:
 its dead garrison is still on duty and was never paid. Scenario 2 is now its
 two story runs, the reliever (2) and the robber (2b).
+
+Since #642 (28 November 2026) the Lodge tells one too, The Witness in the
+Lodge: the Forest Reeve wants the King's Verderer's horn back from Captain
+Hesk, who saw who killed the verderer. Its ice house and owlbear are gone,
+and its objective is the horn in Hesk's strongbox. Scenario 4 now opens the
+strongbox and carries the horn out.
 
 ## Automated evidence
 
@@ -222,7 +228,7 @@ Ada is a level-4 Fighter with 4,100 XP (36 HP, AC 14) and a mace.
 8. Expect **The sluices open**: +50 XP for Brindle, +200 for Grisk, +1,800
    for the ending. Ada has 6,150 XP and keeps the wand (7 charges).
 
-### 4. Level 5: feeding the bear in the Thornwood Lodge
+### 4. Level 5: feeding the bear and taking the horn in the Thornwood Lodge
 
 ```powershell
 New-Item -ItemType Directory -Force .\.scratch\release-448\lodge | Out-Null; Copy-Item .\tests\fixtures\libraries\level-5-ada.json .\.scratch\release-448\lodge\characters.json; npm.cmd run browser -- --seed 0 --characters .\.scratch\release-448\lodge\characters.json
@@ -237,16 +243,18 @@ Ada is a level-5 Fighter (44 HP, AC 14) with a mace and Extra Attack.
    passive Perception 13") and she is surprised. When the mastiff falls,
    the hound's morale save succeeds ("18 + 1 = 19 against DC 6") and it
    fights on. Ada wins at 36/44. **Examine** Hound's Kennel; **Take** the
-   Gilt Hunting Cup and the Purse of Gold (30 gp).
+   Gilt Hunting Cup, the Purse of Gold (30 gp) and the Spare Key.
 4. **Go** Lodge Kitchen. **Examine** Larder Hooks; **Take** the Haunch of
    Venison. Press **Use Haunch of Venison** on the Serving Hatch: "The bear
    falls on it with a roar." **Take** the Cook's Purse (15 gp).
-5. **Go** Lodge Hall. No fight: the bear is eating. **Examine** Hearth;
-   **Take** the King's Hanger. It is stowed.
+5. **Go** Lodge Hall. No fight: the bear is eating. Press **Use Spare Key**
+   on the Captain's Strongbox; **Take** the Verderer's Horn and the
+   Captain's Gold (30 gp). **Examine** Hearth; **Take** the King's Hanger.
+   It is stowed.
 6. **Go** Lodge Kitchen, Kennel Yard, Forest Gate, then **Leave** and
    confirm.
-7. Expect **Out with the spoils**: +225 XP for the hound and mastiff, +3,800
-   for the ending; the cup kept and 45 gp. Ada has 10,525 XP.
+7. Expect **Out with the horn**: +225 XP for the hound and mastiff, +3,800
+   for the ending; the cup and the horn kept and 75 gp. Ada has 10,525 XP.
 
 ### Owner results
 

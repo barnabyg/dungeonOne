@@ -117,9 +117,11 @@ test("leaving any shipped module at its start warns of the objective's award los
       "The sluices open",
       1800,
     ],
+    // Its objective names bringing the verderer's horn out (#642): Hesk
+    // walking out as the king's witness is found in play, never named.
     "thornwood-lodge": [
-      "You have found no treasure or coin here to carry out.",
-      "Out with the spoils",
+      "Objective not met: The Forest Reeve wants the King's Verderer's horn back from Captain Hesk, the deserter who murdered him, at his lodge in the Thornwood. Bring the horn out.",
+      "Out with the horn",
       3800,
     ],
   };
@@ -443,86 +445,61 @@ const QUOTED_FIGURES = {
       ],
     },
   },
-  // Long and levels 4–5 since its expansion (#445): Hard, as the Rogue's
-  // 83.0% on the lodge-hall route, 85.0% with the gate's 2-point allowance
-  // (#556), is 10.0 points over Hard's 75% and under the 88% Medium needs
-  // with its slack. It measured 87.0% before the kennel yard's beasts lay
-  // in wait and the woodpile's potion moved to the mews (#556), which the
-  // allowance would have made Medium. Each
-  // route and sweep holds one fight; the hall's bear is fed. At level 5 the
-  // two mastiffs and the crag wolf of ten ordinary foes are over the cap
-  // (the mastiffs alone for the Cleric), no more than half. Every fight's
-  // XP, the wandering ones' and the undercroft's two ghouls' (#557)
-  // included, and the spoils' 3,800 (2,350 before).
+  // Long and levels 4–5 since its expansion (#445); reworked story first
+  // in #642 (the witness in the lodge, #633). Hard, as the Rogue's 85.5%,
+  // 87.5% with the gate's 2-point allowance (#556), is 12.5 points over
+  // Hard's 75% and under the 88% Medium needs with its slack. Every route
+  // and sweep is the objective's path, Forest Gate, Kennel Yard, Kitchen
+  // and Hall, its one fight the kennel yard (the bear is fed): the fort is
+  // avoidable since #642, and the wolfstone-gate route is gone. At level 5
+  // the two mastiffs and the crag wolf of nine ordinary foes are over the
+  // cap (the mastiffs alone for the Cleric), no more than half. Every
+  // fight's XP, the wandering ones' included, and the horn's 3,800: the
+  // owlbear's 700 went with the ice house.
   "thornwood-lodge": {
     fighter: {
       survival: [4, "mace", 0.94],
       alwaysFail: [4, 0.94],
       overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
-      enemyCount: 10,
-      xp:
-        200 +
-        25 +
-        200 +
-        700 +
-        700 +
-        200 +
-        200 +
-        200 +
-        200 +
-        450 +
-        25 +
-        50 +
-        3800,
-      routes: [
-        ["lodge-hall", 4, "mace", 0.94],
-        ["wolfstone-gate", 4, "mace", 0.975],
-      ],
+      enemyCount: 9,
+      xp: 200 + 25 + 200 + 700 + 200 + 200 + 400 + 450 + 25 + 50 + 3800,
+      routes: [["lodge-hall", 4, "mace", 0.94]],
       sweeps: [
         ["lodge", 4, "mace", 0.94],
-        ["wolfstone", 4, "mace", 0.975],
+        ["wolfstone", 4, "mace", 0.94],
       ],
     },
     rogue: {
-      survival: [4, "shortsword", 0.83],
-      alwaysFail: [4, 0.83],
+      survival: [4, "shortsword", 0.855],
+      alwaysFail: [4, 0.855],
       overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
-      xp: 6950,
-      routes: [
-        ["lodge-hall", 4, "shortsword", 0.83],
-        ["wolfstone-gate", 4, "shortsword", 0.945],
-      ],
+      xp: 6250,
+      routes: [["lodge-hall", 4, "shortsword", 0.855]],
       sweeps: [
-        ["lodge", 4, "shortsword", 0.83],
-        ["wolfstone", 4, "shortsword", 0.945],
+        ["lodge", 4, "shortsword", 0.855],
+        ["wolfstone", 4, "shortsword", 0.855],
       ],
     },
     cleric: {
-      survival: [4, "mace-and-shield", 0.925],
-      alwaysFail: [4, 0.925],
+      survival: [4, "mace-and-shield", 0.865],
+      alwaysFail: [4, 0.865],
       overCap: ["kennel-mastiff", "loose-mastiff"],
-      xp: 6950,
-      routes: [
-        ["lodge-hall", 4, "mace-and-shield", 0.925],
-        ["wolfstone-gate", 4, "mace-and-shield", 0.975],
-      ],
+      xp: 6250,
+      routes: [["lodge-hall", 4, "mace-and-shield", 0.865]],
       sweeps: [
-        ["lodge", 4, "mace-and-shield", 0.925],
-        ["wolfstone", 4, "mace-and-shield", 0.975],
+        ["lodge", 4, "mace-and-shield", 0.865],
+        ["wolfstone", 4, "mace-and-shield", 0.865],
       ],
     },
     wizard: {
-      survival: [4, "quarterstaff-and-dagger", 0.93],
-      alwaysFail: [4, 0.93],
+      survival: [4, "quarterstaff-and-dagger", 0.94],
+      alwaysFail: [4, 0.94],
       overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
-      xp: 6950,
-      routes: [
-        ["lodge-hall", 4, "quarterstaff-and-dagger", 0.93],
-        ["wolfstone-gate", 4, "quarterstaff-and-dagger", 0.96],
-      ],
+      xp: 6250,
+      routes: [["lodge-hall", 4, "quarterstaff-and-dagger", 0.94]],
       sweeps: [
-        ["lodge", 4, "quarterstaff-and-dagger", 0.93],
-        ["wolfstone", 4, "quarterstaff-and-dagger", 0.96],
+        ["lodge", 4, "quarterstaff-and-dagger", 0.94],
+        ["wolfstone", 4, "quarterstaff-and-dagger", 0.94],
       ],
     },
   },
@@ -726,10 +703,10 @@ const CONTROL_OVER_CAP = {
     ["old-sullage", "sleep"],
   ],
   // Since #445, Sleep takes the Reaver's Gaoler out 31.6% of the time: one
-  // of ten foes.
+  // of nine foes since the owlbear went (#642).
   "thornwood-lodge wizard": [["reavers-gaoler", "sleep"]],
   // Since #557, Turn Undead takes the undercroft's ghouls out 42.2% of the
-  // time at level 5: two of ten foes.
+  // time at level 5: two of nine foes.
   "thornwood-lodge cleric": [
     ["barrow-ghoul-1", "turn-undead"],
     ["barrow-ghoul-2", "turn-undead"],
@@ -913,6 +890,8 @@ test("only bestiary monsters with a treasure type carry loot in the shipped modu
     "last-shift-at-cinder-mint/collectors-key@mess-collector",
     "last-shift-at-cinder-mint/mess-silver@mess-collector",
     "thornwood-lodge/captain-hesk-coins@captain-hesk",
+    // A key, not loot (#642): Hesk's own key to his strongbox.
+    "thornwood-lodge/hesks-key@captain-hesk",
     "thornwood-lodge/reavers-gaoler-coins@reavers-gaoler",
     "thornwood-lodge/reavers-gaoler-trinket@reavers-gaoler",
     "thornwood-lodge/wolfstone-reaver-coins@wolfstone-reaver",

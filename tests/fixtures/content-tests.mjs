@@ -62,7 +62,7 @@ export const CONTENT_TESTS = new Map([
   ],
   [
     "tests/thornwood-lodge.test.mjs",
-    "the Thornwood Lodge's content, gate verdict, checks and journeys",
+    "the Thornwood Lodge's content, flags, checks, journeys and clicker test",
   ],
   [
     "tests/thornwood-lodge-browser.test.mjs",
