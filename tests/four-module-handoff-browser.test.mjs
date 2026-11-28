@@ -656,7 +656,7 @@ test(
   },
 );
 
-const WEIRGATE_SEED = 188;
+const WEIRGATE_SEED = 189;
 
 test(
   `four-module handoff 3: a level-4 Fighter lures the Coldwater Weirgate's ogre with salt pork, takes the wand, beats Grisk and drains the marsh fast (seed ${WEIRGATE_SEED})`,
@@ -697,8 +697,9 @@ test(
       ],
       endingId: "sluices-open-fast",
     });
-    // Brindle, then Grisk; the lured ogre is never fought.
-    assert.deepEqual(ends, ["32/36", "32/36"]);
+    // Brindle, then Grisk and his gear-goblin (#641); the lured ogre is
+    // never fought.
+    assert.deepEqual(ends, ["31/36", "12/36"]);
     says(log, [
       /Brindle is lying in wait in the Kennel Larder\..*you are surprised/u,
       /Brindle is defeated\./u,
@@ -718,12 +719,12 @@ test(
     assert.match(card, /^The sluices open\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Brindle: +50 XP\nDefeated Grisk: +200 XP\nThe sluices open: +1800 XP",
+        "Defeated Brindle: +50 XP\nDefeated Grisk and Greasy Gear-Goblin: +225 XP\nThe sluices open: +1800 XP",
       ),
       card,
     );
     assert.equal(record.session, undefined);
-    assert.deepEqual([record.sheet.level, record.sheet.xp], [4, 6150]);
+    assert.deepEqual([record.sheet.level, record.sheet.xp], [4, 6175]);
     assert.deepEqual(
       record.sheet.magicItems.map(({ wand, charges }) => [wand, charges]),
       [["wand-of-magic-missiles", 7]],

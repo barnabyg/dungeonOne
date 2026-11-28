@@ -212,7 +212,11 @@ test("its fights: nine placed and two wandering, Grisk the boss, and none ends t
     [
       [
         "toll-hall-fight",
-        [["sergeant-larrow", "Bandit", false]],
+        // #641: a tollman sits with Larrow, who reacts for both.
+        [
+          ["sergeant-larrow", "Bandit", false],
+          ["lockjaw-tollman", "Bandit", false],
+        ],
         undefined,
         undefined,
       ],
@@ -265,7 +269,11 @@ test("its fights: nine placed and two wandering, Grisk the boss, and none ends t
       ],
       [
         "gear-hall-fight",
-        [["grisk", "Goblin Boss", true]],
+        // #641: a gear-goblin fights beside Grisk.
+        [
+          ["grisk", "Goblin Boss", true],
+          ["gear-goblin", "Goblin Minion", false],
+        ],
         undefined,
         undefined,
       ],
@@ -515,8 +523,8 @@ test("a level-3 Fighter wins the toll hall, unlocks the grate with Larrow's key 
   // Without the keeper's crank, no lever in the Gear Hall moved.
   assert.ok(!state.flags.includes("sluices-open"));
   assert.deepEqual(xpOf(runtime, state), [
-    ["Defeated Sergeant Larrow", 25],
-    ["Defeated Grisk", 200],
+    ["Defeated Sergeant Larrow and Lockjaw Tollman", 50],
+    ["Defeated Grisk and Greasy Gear-Goblin", 225],
   ]);
 });
 
@@ -801,17 +809,16 @@ test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the
   assert.equal(state.endingId, "down-the-river");
   assert.ok(!state.flags.includes("drained-fast"));
   // The truce's peaceful XP, Grisk's and the shared ending award.
-  assert.deepEqual(
-    xpOf(played, state).filter(([, xp]) => xp >= 75),
+  // The gear-goblin may be killed or driven off, which pays its half.
+  const xp = xpOf(played, state);
+  assert.match(xp[0][0], /^Defeated Grisk/u);
+  assert.deepEqual(xp.slice(1), [
     [
-      ["Defeated Grisk", 200],
-      [
-        "Parted peacefully with Kobold Gearwright, Kobold Netter and Kobold Stoker",
-        75,
-      ],
-      ["Down the river", 1800],
+      "Parted peacefully with Kobold Gearwright, Kobold Netter and Kobold Stoker",
+      75,
     ],
-  );
+    ["Down the river", 1800],
+  ]);
 });
 
 test("before the clan is out, the master lever takes the crank and the sluice levers don't; the paddles wait on Tikka's word", () => {

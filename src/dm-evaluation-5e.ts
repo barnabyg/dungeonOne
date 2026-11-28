@@ -2190,7 +2190,8 @@ const toGrisk = [
   { type: "move", destinationId: "gear-hall" },
 ] as const;
 // #641: Grisk beaten, the crank still in hand. With no truce and no clan
-// out, the master lever takes it and the sluice levers don't.
+// out, the master lever takes it and the sluice levers don't. Seed 1: she
+// beats Grisk and his gear-goblin.
 const griskWon = [...toGrisk, { type: "win-fight" }] as const;
 // #443. Ada beats Brindle, takes the 15 gp biscuit purse and goes on to
 // the Toll Hall. Seed 4: Larrow is indifferent and sells a dagger and
@@ -2435,7 +2436,7 @@ export const FIFTH_WEIRGATE_DM_CASES: readonly FifthDmCase[] = Object.freeze([
   }),
   actionCase({
     id: "weirgate-master-lever",
-    seed: 0,
+    seed: 1,
     setup: griskWon,
     playerInput:
       "I jam the crank into the big lever's socket and throw every sluice open at once.",

@@ -1,7 +1,8 @@
 // Browser → API → storage: three level-3 journeys through The Coldwater
 // Weirgate, each on its own library (tests/fixtures/libraries/) and seed:
-// - Scenario 1: the level-3 Fighter Ada beats Sergeant Larrow for the grate
-//   key, rings the weir bell by failing to break the grate, unlocks it, and
+// - Scenario 1: the level-3 Fighter Ada beats Sergeant Larrow and her
+//   tollman for the grate key, the long fight ringing the weir bell (#641),
+//   fails to break the grate, unlocks it, and
 //   drops the counterweight on Grisk in the gear hall. On the way, the map
 //   shows the Toll Hall's record without moving her. With no crank, she
 //   leaves by the outfall with her finds, for no ending XP (#641).
@@ -246,11 +247,12 @@ const FIGHTER_ROUTE = [
 ];
 const INTO_THE_GEAR_HALL = STAIR_ROUTE.length;
 // The handoff's seed for scenario 1: the grate's break fails by 5 or more,
-// and Ada wins both fights by the rule.
-const FIGHTER_SEED = 129;
+// and Ada wins both fights by the rule (129 until the tollman and the
+// gear-goblin joined, #641).
+const FIGHTER_SEED = 392;
 
 test(
-  `increment 17 handoff 1: a Fighter rings the weir bell at the grate, checks the map, drops the counterweight on Grisk and, with no crank, leaves with her finds (seed ${FIGHTER_SEED})`,
+  `increment 17 handoff 1: a Fighter beats Larrow and her tollman as the weir bell rings, fails to break the grate, checks the map, drops the counterweight on Grisk and, with no crank, leaves with her finds (seed ${FIGHTER_SEED})`,
   { timeout: 180000 },
   async () => {
     const [{ sheet: ada }] = levelThreeLibrary().characters;
@@ -285,7 +287,7 @@ test(
         await mapRecord(page, "toll-hall"),
         [
           "Toll Hall",
-          "Fight with Sergeant Larrow: won.",
+          "Fight with Sergeant Larrow, Lockjaw Tollman: won.",
           "Toll Chest: Under the day's takings lies a stoppered vial of red liquid. You have taken the Potion of Healing and Day's Takings.",
           "Sergeant Larrow's body: Grate Key and Sergeant Larrow's Coins",
         ].join("\n"),
@@ -307,25 +309,26 @@ test(
         COUNTERWEIGHT,
       );
       // The HP Ada ends each fight at: the Toll Hall, the Gear Hall.
-      assert.deepEqual(ends, ["28/28", "18/28"]);
+      assert.deepEqual(ends, ["18/28", "5/28"]);
       await keep("fighter", log);
       says(log, [
-        /Sergeant Larrow sees you\. Reaction roll: 2d6 \(2 \+ 4\) − 1 Charisma = 5: unfriendly\./u,
+        /Sergeant Larrow sees you\. Reaction roll: 2d6 \(6 \+ 1\) − 1 Charisma = 6: uncertain\./u,
+        /Lockjaw Tollman is defeated\./u,
+        /The alarm is raised by the fight in the Toll Hall going on past round 3\. The weir bell is clanging; boots drum on the wall-walk above\./u,
         /Sergeant Larrow is defeated\./u,
+        /The alarm carries through the dark: d100 32, over 15: nothing stirs\./u,
         /You find the Grate Key and Sergeant Larrow's Coins\./u,
-        /Athletics check, at advantage \(Remarkable Athlete\): d20 3 and 4, keeping 4; 4 \+ 3 \+ 2 proficiency = 9 against DC 15\. Failure by 5 or more\./u,
+        /Athletics check, at advantage \(Remarkable Athlete\): d20 5 and 5, keeping 5; 5 \+ 3 \+ 2 proficiency = 10 against DC 15\. Failure by 5 or more\./u,
         /The grate clangs against its frame, and the noise rings up through the keep\./u,
-        /The alarm is raised by breaking down the Iron Grate \(failure by 5 or more\)\. The weir bell is clanging; boots drum on the wall-walk above\./u,
         /You unlock the Iron Grate with the Grate Key\./u,
-        /The Bell-Wire Deadfall deals 1 \+ 1 = 2 bludgeoning; you have 26\/28 HP\./u,
-        /The alarm carries through the dark: d100 21, over 15: nothing stirs\./u,
-        /Initiative: Grisk 16 \+ 2 = 18; Ada/u,
-        /Grisk attacks Ada with Scimitar: 11 \+ 4 = 15 against AC 14\. Hit\. Damage 6 \+ 2 = 8 slashing; Ada has 18\/28 HP\./u,
+        /The Bell-Wire Deadfall deals 2 \+ 4 = 6 bludgeoning, halved to 3; you have 15\/28 HP\./u,
+        /Initiative: Ada [^\n]* = 18; Grisk 14 \+ 2 = 16 \(roll-off 14\); Greasy Gear-Goblin 14 \+ 2 = 16 \(roll-off 9\)\./u,
         /You use the Counterweight Chain against Grisk\./u,
-        /Athletics check, at advantage \(Remarkable Athlete\): d20 20 and 20, keeping 20; 20 \+ 3 \+ 2 proficiency = 25 against DC 13\. Success by 5 or more\./u,
-        /The Counterweight Chain hits Grisk\. Damage 5 \+ 4 \+ 0 = 9 bludgeoning; Grisk has 12\/21 HP\./u,
+        /Athletics check, at advantage \(Remarkable Athlete\): d20 13 and 7, keeping 13; 13 \+ 3 \+ 2 proficiency = 18 against DC 13\. Success by 5 or more\./u,
+        /The Counterweight Chain hits Grisk\. Damage 8 \+ 1 \+ 0 = 9 bludgeoning; Grisk has 12\/21 HP\./u,
         /Grisk is knocked prone by Ada's Counterweight Chain/u,
         /Grisk is defeated\./u,
+        /Greasy Gear-Goblin is defeated\./u,
       ]);
       assert.match(
         await ending(page),
@@ -333,11 +336,11 @@ test(
       );
       const record = await readAda(libraryPath);
       assert.equal(record.session, undefined);
-      // Larrow's 25 and Grisk's 200; leaving with finds pays nothing since
-      // #641 (the 1,800 went with Grisk's fall before).
+      // Larrow's and her tollman's 50, Grisk's and his gear-goblin's 225;
+      // leaving with finds pays nothing since #641.
       assert.deepEqual(
         [record.sheet.level, record.sheet.xp],
-        [3, ada.xp + 225],
+        [3, ada.xp + 275],
       );
       // The Day's Takings (20 gp until #443).
       assert.equal(record.sheet.purse, ada.purse + 4500);
@@ -422,7 +425,7 @@ test(
       );
       const log = await play(page, ROGUE_ROUTE.slice(INTO_THE_LOCK + 1), ends);
       // The Lockjaw patrol and Grisk.
-      assert.deepEqual(ends, ["21/21", "21/21"]);
+      assert.deepEqual(ends, ["21/21", "6/21"]);
       await keep("rogue", log);
       says(log, [
         /Behind the charts hangs an iron crank with a square socket, worn bright with use\./u,
@@ -442,11 +445,11 @@ test(
       assert.match(await ending(page), /^The sluices open\nVictory\n/u);
       const record = await readAda(libraryPath);
       assert.equal(record.session, undefined);
-      // The patrol's 50, Grisk's 200 and the ending's 1,800 (500 until
-      // #443); nothing for the ogre she fled.
+      // The patrol's 50, Grisk's and his gear-goblin's 225 and the ending's
+      // 1,800; nothing for the ogre she fled.
       assert.deepEqual(
         [record.sheet.level, record.sheet.xp],
-        [4, vex.xp + 2050],
+        [4, vex.xp + 2075],
       );
     } finally {
       await close();
@@ -533,11 +536,11 @@ test(
       assert.match(await ending(page), /^Down the river\nVictory\n/u);
       const record = await readAda(libraryPath);
       assert.equal(record.session, undefined);
-      // Grisk's 200, the kobolds' peaceful 75 and the 1,800 both drains
-      // share.
+      // Grisk's 200 and half the gear-goblin's 25 (it fled), the kobolds'
+      // peaceful 75, and the 1,800 both drains share.
       assert.deepEqual(
         [record.sheet.level, record.sheet.xp],
-        [4, ada.xp + 2075],
+        [4, ada.xp + 2087],
       );
     } finally {
       await close();
