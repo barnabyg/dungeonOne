@@ -1071,15 +1071,19 @@ export const hermitTunnelsFile = (() => {
   module.id = "hermit-tunnels";
   module.title = "The Hermit's Tunnels";
   const foot = room(module, "stair-foot");
-  foot.features[0].changed = {
-    when: "portcullis-raised",
-    description:
-      "The rusted lantern swings on its hook, still shaking from the portcullis.",
-  };
-  room(module, "alcove").features.at(-1).changed = {
-    when: "portcullis-raised",
-    description: "The rusted winch is wound tight, its chain taut.",
-  };
+  foot.features[0].changed = [
+    {
+      when: "portcullis-raised",
+      description:
+        "The rusted lantern swings on its hook, still shaking from the portcullis.",
+    },
+  ];
+  room(module, "alcove").features.at(-1).changed = [
+    {
+      when: "portcullis-raised",
+      description: "The rusted winch is wound tight, its chain taut.",
+    },
+  ];
   foot.creatures = [
     {
       id: "hermit",

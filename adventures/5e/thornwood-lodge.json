@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 51,
+  "formatVersion": 52,
   "id": "thornwood-lodge",
   "title": "The Thornwood Lodge",
   "objective": "Get into Captain Hesk's lodge or the Wolfstone above it, take what you can of the deserters' plunder, and leave the Thornwood alive.",
@@ -246,10 +246,12 @@
           "id": "serving-hatch",
           "name": "Serving Hatch",
           "description": "A hatch into the lodge hall, over the bear pit. Bones litter the sill.",
-          "changed": {
-            "when": "bear-fed",
-            "description": "Below the hatch the bear tears at the haunch, deaf to everything else."
-          },
+          "changed": [
+            {
+              "when": "bear-fed",
+              "description": "Below the hatch the bear tears at the haunch, deaf to everything else."
+            }
+          ],
           "uses": [
             {
               "item": "venison-haunch",
@@ -291,10 +293,12 @@
           "name": "Bear Pit",
           "description": "A pit of churned earth at the end of the chain.",
           "discovery": "Nothing but churned earth and bones.",
-          "changed": {
-            "when": "bear-fed",
-            "description": "The bear sprawls in its pit, tearing at the haunch, and pays you no mind."
-          }
+          "changed": [
+            {
+              "when": "bear-fed",
+              "description": "The bear sprawls in its pit, tearing at the haunch, and pays you no mind."
+            }
+          ]
         },
         {
           "id": "trophy-wall",
@@ -819,10 +823,12 @@
           "id": "dice-table",
           "name": "Dice Table",
           "description": "A barrel-head table strewn with cups.",
-          "changed": {
-            "when": "wolfstone-roused",
-            "description": "A barrel-head table strewn with cups, two of them knocked over and their dice scattered by the racket at the gate."
-          },
+          "changed": [
+            {
+              "when": "wolfstone-roused",
+              "description": "A barrel-head table strewn with cups, two of them knocked over and their dice scattered by the racket at the gate."
+            }
+          ],
           "discovery": "Among the cups are a pot of winnings and a pair of ivory dice."
         }
       ],

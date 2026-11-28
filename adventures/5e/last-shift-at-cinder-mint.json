@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 51,
+  "formatVersion": 52,
   "id": "last-shift-at-cinder-mint",
   "title": "Last Shift at Cinder Mint",
   "objective": "Clear six apprentices by proving who ordered the false pennies, or send them to safety aboard the prison barge. Claim Third Bell from the Proof Vault before leaving.",
@@ -757,10 +757,12 @@
           "id": "foremans-drawer",
           "name": "Foreman's drawer",
           "description": "Blue leather peeks through a gap in the drawer.",
-          "changed": {
-            "when": "bell-claimed",
-            "description": "Three small hollows show where the brass bells rested in the felt."
-          },
+          "changed": [
+            {
+              "when": "bell-claimed",
+              "description": "Three small hollows show where the brass bells rested in the felt."
+            }
+          ],
           "discovery": "Third Bell lies in its faded blue holster, the brass bells wrapped in felt to keep them quiet."
         },
         {
@@ -857,20 +859,24 @@
           "name": "Hearing table",
           "description": "The varnish has worn off a clerk's table.",
           "discovery": "The rules permit a test strike and a signed issue order as evidence. The clerk can enter a finding here before the cart moves.",
-          "changed": {
-            "when": "six-cleared",
-            "description": "Penn's open register now records all six releases. The cart stands empty beside the table."
-          }
+          "changed": [
+            {
+              "when": "six-cleared",
+              "description": "Penn's open register now records all six releases. The cart stands empty beside the table."
+            }
+          ]
         },
         {
           "id": "transfer-board",
           "name": "Transfer board",
           "description": "A chalk diagram shows the cart rail.",
           "discovery": "With the barge rigged, the clerk can countersign an empty return and send the cart across. Once the entry is made, the other course is lost.",
-          "changed": {
-            "when": "transfer-ordered",
-            "description": "Penn has filed the transfer docket. Take it to the gangway release inside the Proof Vault to free the prisoners."
-          },
+          "changed": [
+            {
+              "when": "transfer-ordered",
+              "description": "Penn has filed the transfer docket. Take it to the gangway release inside the Proof Vault to free the prisoners."
+            }
+          ],
           "check": {
             "skill": "investigation",
             "dc": 10,
@@ -1257,20 +1263,24 @@
           "id": "mooring-post",
           "name": "Mooring post",
           "description": "A parcel-sized dry patch marks the post.",
-          "changed": {
-            "when": "six-escaped",
-            "description": "The barge is gone. Kit has left a blue apron on the mooring post, folded into a neat parcel for Mara."
-          },
+          "changed": [
+            {
+              "when": "six-escaped",
+              "description": "The barge is gone. Kit has left a blue apron on the mooring post, folded into a neat parcel for Mara."
+            }
+          ],
           "discovery": "A loop of tarred rope and a clean patch of stone mark the ferry's berth."
         },
         {
           "id": "customs-board",
           "name": "Customs board",
           "description": "A roll of brown notices hangs under glass.",
-          "changed": {
-            "when": "six-cleared",
-            "description": "Across the six names the captain's seal has stamped RELEASED. A little boy reads his sister's name aloud."
-          },
+          "changed": [
+            {
+              "when": "six-cleared",
+              "description": "Across the six names the captain's seal has stamped RELEASED. A little boy reads his sister's name aloud."
+            }
+          ],
           "discovery": "The notices have a space for six names under WANTED."
         }
       ],

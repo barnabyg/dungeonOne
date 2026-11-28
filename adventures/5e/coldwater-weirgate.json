@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 51,
+  "formatVersion": 52,
   "id": "coldwater-weirgate",
   "title": "The Coldwater Weirgate",
   "objective": "Break Grisk's hold on the weirgate's gear hall, so the sluices can open and Fennick's fields drain.",
@@ -140,19 +140,23 @@
           "name": "Toll Chest",
           "description": "An iron-banded chest, its lid propped open with a boot.",
           "discovery": "Under the day's takings lies a stoppered vial of red liquid.",
-          "changed": {
-            "when": "bell-rung",
-            "description": "The chest's lid has been slammed shut in a hurry, but its hasp hangs loose."
-          }
+          "changed": [
+            {
+              "when": "bell-rung",
+              "description": "The chest's lid has been slammed shut in a hurry, but its hasp hangs loose."
+            }
+          ]
         },
         {
           "id": "toll-brazier",
           "name": "Brazier",
           "description": "A brazier of glowing peat. A ladle of pitch sits warming on its rim.",
-          "changed": {
-            "when": "bell-rung",
-            "description": "The brazier has been kicked over in a rush, and peat smoulders across the floor."
-          }
+          "changed": [
+            {
+              "when": "bell-rung",
+              "description": "The brazier has been kicked over in a rush, and peat smoulders across the floor."
+            }
+          ]
         },
         {
           "id": "tally-board",
@@ -427,10 +431,12 @@
           "id": "drain-gear",
           "name": "Drain Gear",
           "description": "An iron gear rusted in place, with a square socket at its hub.",
-          "changed": {
-            "when": "culvert-drained",
-            "description": "The drain gear stands turned, and the grating beside it drips into an empty culvert."
-          },
+          "changed": [
+            {
+              "when": "culvert-drained",
+              "description": "The drain gear stands turned, and the grating beside it drips into an empty culvert."
+            }
+          ],
           "uses": [
             {
               "item": "windlass-crank",
@@ -500,10 +506,12 @@
               }
             }
           },
-          "changed": {
-            "when": "bell-rung",
-            "description": "The bell still hums, its rope swinging."
-          }
+          "changed": [
+            {
+              "when": "bell-rung",
+              "description": "The bell still hums, its rope swinging."
+            }
+          ]
         },
         {
           "id": "lookouts-stool",
@@ -674,10 +682,12 @@
           "id": "feeding-hatch",
           "name": "Feeding Hatch",
           "description": "A hatch over a chute that slants down into the lock chamber. It smells of old meat.",
-          "changed": {
-            "when": "ogre-lured",
-            "description": "The hatch hangs open. The snoring below has gone; something chews noisily far off."
-          },
+          "changed": [
+            {
+              "when": "ogre-lured",
+              "description": "The hatch hangs open. The snoring below has gone; something chews noisily far off."
+            }
+          ],
           "uses": [
             {
               "item": "salt-pork",

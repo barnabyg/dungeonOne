@@ -910,10 +910,10 @@ test("the Castellan's deal: the chaplain's key through the grille lets him out w
       ],
     ],
   );
-  assert.equal(grille.changed.when, "castellan-silent");
+  assert.equal(grille.changed[0].when, "castellan-silent");
   // The gate and Hedda show that something walked out.
   assert.equal(
-    feature("broken-gate", "chalk-marks").changed.when,
+    feature("broken-gate", "chalk-marks").changed[0].when,
     "castellan-freed",
   );
   const { state, runtime } = firstJourney(

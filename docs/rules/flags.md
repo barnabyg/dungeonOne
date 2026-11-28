@@ -79,14 +79,19 @@ one of its flags, which only **noise** sets. Nothing else may set it: no `sets`,
 
 ### Features, uses and topics that change with flags
 
-- A feature may have another description while a flag is set (`changed`:
-  `{ "when", "description" }`). Its discovery and check are unchanged.
+- A feature may have other descriptions while flags are set (`changed`: a
+  list of 1–4 `{ "when", "description" }`, each on a different flag; format
+  52). The first entry whose flag is set gives the description, so list the
+  state that should win first. Its discovery and check are unchanged.
 - A creature's topic may be offered only once a flag is set (`offeredWhile`),
   only until one is (`offeredUntil`), or both. A topic not offered can't be
   asked. One already asked and since withdrawn keeps what the creature said, but
   can't be asked or retried.
 - A creature with topics, none of them offered now, and no shop is left off the
   room's list of who is here, and its room record keeps what it said.
+- A room's creature may leave play once a flag is set (`presentUntil`, format
+  52): from then it is not listed, talked to or shown to the DM, whatever its
+  topics, and the room's record no longer shows what it said.
 - A feature's use of an item may likewise be offered only once a flag is set
   (`offeredWhile`), only until one is (`offeredUntil`), or both. A use not
   offered isn't listed and is refused like an item the feature doesn't take.

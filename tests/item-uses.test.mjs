@@ -367,10 +367,12 @@ test("a use's discovery, revealed item, damage, closed way and flag", () => {
     withUse((use, file, door) => {
       use.effects = effects;
       file.flags = ["door-tried"];
-      door.changed = {
-        when: "door-tried",
-        description: "The Stone Door, its hollow filled.",
-      };
+      door.changed = [
+        {
+          when: "door-tried",
+          description: "The Stone Door, its hollow filled.",
+        },
+      ];
     }),
   );
   const runtime = createFifthRuntime(module, TEST_FIGHTER);

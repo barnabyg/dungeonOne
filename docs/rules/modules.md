@@ -36,7 +36,7 @@ file. The shape, in short:
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
 - **Feature:** optional `discovery`, `check`, `sets` (a flag), `changed`
-  (`{ when, description }`), `uses` (up to four `{ item, text, effects }`,
+  (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
   `once` being `fight` or `adventure`).
@@ -48,7 +48,8 @@ file. The shape, in short:
   fight, which then carries it. Optional `sets`.
 - **Creature:** `topics`, each `id`, `name` and `reply`, with an optional check
   and `failure` words, `offeredWhile` or `offeredUntil` (a flag) and, on a
-  surrender's topic, `gives`. A merchant has `merchant: { stock, minutes }`:
+  surrender's topic, `gives`. A room's creature may have `presentUntil` (a
+  flag), after which it has left play (format 52). A merchant has `merchant: { stock, minutes }`:
   catalogue gear, and the minutes a trade takes (1–60).
 - **Passage:** `id`, `between` two rooms, `description`; optional `door`
   (`state` stuck, opened by a `force` check; or locked, opened by any of
