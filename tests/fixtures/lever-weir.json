@@ -1,0 +1,176 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 52,
+  "id": "lever-weir",
+  "title": "The Lever Weir",
+  "objective": "Throw the weir's lever to drain the mill pond, and get out.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "hard",
+  "startRoomId": "weir-gate",
+  "rooms": [
+    {
+      "id": "weir-gate",
+      "name": "Weir Gate",
+      "at": [0, 0],
+      "description": "A muddy gate on the bank. A toll booth stands to the west, and a tool shed to the east.",
+      "exit": true,
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "toll-booth",
+      "name": "Toll Booth",
+      "at": [-1, 0],
+      "description": "A cramped booth with a cash box on a shelf.",
+      "features": [
+        {
+          "id": "cash-box",
+          "name": "Cash Box",
+          "description": "A dented tin box.",
+          "discovery": "A few silver coins rattle inside."
+        }
+      ],
+      "items": [
+        {
+          "id": "toll-silver",
+          "name": "Toll Silver",
+          "description": "A handful of silver pieces.",
+          "kind": "coin",
+          "coins": {
+            "sp": 30
+          },
+          "hiddenIn": "cash-box"
+        }
+      ]
+    },
+    {
+      "id": "tool-shed",
+      "name": "Tool Shed",
+      "at": [1, 0],
+      "description": "A shed of tarred planks. Tools hang on a rack, and a notice is nailed by the door.",
+      "features": [
+        {
+          "id": "tool-rack",
+          "name": "Tool Rack",
+          "description": "A rack of rusty tools.",
+          "discovery": "Among the tools hangs an iron crank."
+        },
+        {
+          "id": "keepers-notice",
+          "name": "Keeper's Notice",
+          "description": "A notice in the keeper's hand.",
+          "discovery": "\"The lever takes the crank. Throw it to drain the pond.\"",
+          "sets": "knows-lever"
+        }
+      ],
+      "items": [
+        {
+          "id": "iron-crank",
+          "name": "Iron Crank",
+          "description": "An iron crank with a square socket.",
+          "kind": "tool",
+          "hiddenIn": "tool-rack"
+        }
+      ]
+    },
+    {
+      "id": "lever-hall",
+      "name": "Lever Hall",
+      "at": [2, 0],
+      "description": "A damp stone hall over the sluice, loud with water.",
+      "encounterId": "lever-goblin",
+      "features": [
+        {
+          "id": "weir-lever",
+          "name": "Weir Lever",
+          "description": "A great lever with a square socket at its foot.",
+          "changed": [
+            {
+              "when": "pond-drained",
+              "description": "The lever stands thrown, and the sluice roars."
+            }
+          ],
+          "uses": [
+            {
+              "item": "iron-crank",
+              "text": "The crank fits. You heave the lever over, and the pond begins to drain.",
+              "offeredWhile": "knows-lever",
+              "offeredUntil": "pond-drained",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "pond-drained"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "items": []
+    }
+  ],
+  "passages": [
+    {
+      "id": "gate-to-booth",
+      "between": ["weir-gate", "toll-booth"],
+      "description": "A plank walk to the booth."
+    },
+    {
+      "id": "gate-to-shed",
+      "between": ["weir-gate", "tool-shed"],
+      "description": "A path to the shed."
+    },
+    {
+      "id": "shed-to-hall",
+      "between": ["tool-shed", "lever-hall"],
+      "description": "A low door into the hall."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "lever-goblin",
+      "opponents": [
+        {
+          "id": "lever-guard",
+          "monster": "goblin-minion",
+          "name": "Lever Guard",
+          "description": "A goblin minion guarding the lever jumps up with a dagger."
+        }
+      ],
+      "defeatEndingId": "fallen-at-the-weir"
+    }
+  ],
+  "flags": ["knows-lever", "pond-drained"],
+  "endings": [
+    {
+      "id": "pond-drained-out",
+      "kind": "victory",
+      "onEscapeWhen": "pond-drained",
+      "objective": true,
+      "title": "The pond drains",
+      "text": "You leave the weir as the mill pond drains away.",
+      "xp": 50
+    },
+    {
+      "id": "out-with-the-toll",
+      "kind": "escape-with-loot",
+      "title": "Out with the toll",
+      "text": "You leave with the booth's silver. The pond is still full."
+    },
+    {
+      "id": "out-of-the-weir",
+      "kind": "escape-without-loot",
+      "title": "Out of the weir",
+      "text": "You leave the weir with nothing."
+    },
+    {
+      "id": "fallen-at-the-weir",
+      "kind": "defeat",
+      "title": "Fallen at the weir",
+      "text": "You fall by the sluice. Your adventuring ends here."
+    }
+  ]
+}

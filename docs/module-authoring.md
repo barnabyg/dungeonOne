@@ -282,14 +282,16 @@ it to another module, or keep a fixture for it in `tests/fixtures/`.
   with bypass XP and sneaking again (Weirgate); surrender and `gives` (Cider
   House); a wandering encounter only on rests (Delve); +1 gear (Lodge); spell
   scrolls (Delve); wands (Weirgate); retries (Lodge); Remarkable Athlete's
-  lever (Lodge); a victory ending on a fight (Weirgate); a victory on
-  departure (Delve); a use that costs coin, of an item an opponent carries
-  (Delve); a fight action that gives a condition lasting more than a turn
-  (Delve).
+  lever (Lodge); a victory ending on a fight (Weirgate); a fight action that
+  gives a condition lasting more than a turn (Delve); a creature present
+  until a flag (Lodge).
 - **Two modules:** reaction rolls, parley and tolls (Weirgate, Delve); a key
-  carried by an opponent (Cider House, Weirgate; no fixture); an encounter
-  that withdraws on a flag (Delve, Lodge); a topic offered while one flag is
-  set and until another is (Delve, Weirgate); region wandering tables
+  carried by an opponent (Cider House, Weirgate; no fixture); a victory on
+  departure (Delve, Lodge); a use that costs coin (Delve, Lodge); a use of an
+  item an opponent carries (Delve, Lodge); an encounter that moves on a flag
+  (Delve, Lodge); an encounter that withdraws on a flag (Delve, Lodge); a
+  topic offered while one flag is set and until another is (Delve,
+  Weirgate); region wandering tables
   (Weirgate, Lodge); talk-only passages (Weirgate, Lodge); alarms (Delve,
   Weirgate); merchant trade (Delve, Lodge).
 - **Three or four:** undead to turn (Delve, Weirgate, Lodge), morale and fled carriers, monster loot, rest sites,

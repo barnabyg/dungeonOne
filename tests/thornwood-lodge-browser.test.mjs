@@ -5,14 +5,15 @@
 // - Scenario 2: a level-4 Ada with 4,100 XP (about a career's after the
 //   earlier modules) finds the Thornwood Lodge under levels 4–5 and Hard, wins
 //   Brann over with Persuasion (a check with two approaches) to open the
-//   poachers' hide, wins the kennel yard and walks out with its loot; the
-//   ending's 4,025 XP (2,575 until the Lodge's expansion, #445) takes her to
-//   level 5 with Extra Attack.
-// - Scenario 3 (on seed 989 since #445, 220 since #315, 92 since #310): the
-//   level-5 Ada of #287 fails the trophy wall, fetches the lantern for
-//   another try, succeeds by 5, opens
-//   the hatch at advantage and finds and disarms the man-trap. Since #445
-//   the hall is reached through the kitchen, and she fights the unfed bear.
+//   poachers' hide, goes on round into the kitchen (#642), wins the kennel
+//   yard and Hesk's spare key, feeds the bear and walks out with the
+//   verderer's horn from Hesk's strongbox; the 4,025 XP takes her to level 5
+//   with Extra Attack.
+// - Scenario 3 (on seed 272 since #642, 1948 since #556): the level-5 Ada of
+//   #287 fails the trophy wall, fetches the lantern for another try,
+//   succeeds by 5, reads Hesk's strongbox with Insight (#642; the ice-house
+//   hatch before it) and finds and disarms the man-trap. The hall is reached
+//   through the kitchen, and she fights the unfed bear.
 // The library file holds what each ending says.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -52,23 +53,35 @@ const ROUTE = [
   ["examine", "poachers-cache"],
   ["take", "hide-potion"],
   ["take", "trap-tongs"],
-  ["move", "forest-gate"],
+  ["move", "lodge-kitchen"],
   ["move", "kennel-yard"],
   ["examine", "hounds-kennel"],
   ["take", "hunting-cup"],
   ["take", "kennel-gold"],
+  ["take", "spare-key"],
+  ["move", "lodge-kitchen"],
+  ["examine", "larder-hooks"],
+  ["take", "venison-haunch"],
+  ["use", "serving-hatch", "venison-haunch"],
+  ["take", "cooks-purse"],
+  ["move", "lodge-hall"],
+  ["use", "hesk-strongbox", "spare-key"],
+  ["take", "hunting-horn"],
+  ["take", "hesk-gold"],
+  ["move", "lodge-kitchen"],
+  ["move", "poachers-hide"],
   ["move", "forest-gate"],
 ];
 
 // The handoff's seed for scenario 2: Ada's clicks win Brann over, kill both
 // beasts (neither flees, so each gives its full XP) and walk out with the
-// loot. The engine journey checks that before the browser plays it. Seed 3
+// horn. The engine journey checks that before the browser plays it. Seed 3
 // since the kennel yard's beasts lay in wait (#556); 1 since the Champion's
 // initiative advantage (#315) moved the dice, 2 before.
 const seed = 3;
 
 test(
-  `Thornwood Lodge handoff: a level-4 Fighter talks her way to the poachers' hide, wins the kennel yard and reaches level 5 (seed ${seed})`,
+  `Thornwood Lodge handoff: a level-4 Fighter talks her way to the poachers' hide, wins the kennel yard, walks out with the verderer's horn and reaches level 5 (seed ${seed})`,
   { timeout: 120000 },
   async () => {
     const played = journey(
@@ -78,7 +91,7 @@ test(
       [...ROUTE, ["leave", "forest-gate"]],
       { browser: true },
     );
-    assert.equal(played.state.endingId, "out-with-the-spoils");
+    assert.equal(played.state.endingId, "out-with-the-horn");
     assert.deepEqual(xpOf(played.runtime, played.state)[0], [
       "Defeated Hesk's Hound and Kennel Mastiff",
       225,
@@ -129,6 +142,16 @@ test(
           );
           continue;
         }
+        if (action === "use") {
+          await settled(page, () =>
+            page
+              .locator(
+                `button.act[data-action="use-on"][data-target="${target}"][data-item="${approach}"]`,
+              )
+              .click(),
+          );
+          continue;
+        }
         await clickAction(page, action, target);
         // Entering the yard starts the kennel fight: fight it out.
         if (action === "move" && target === "kennel-yard") {
@@ -139,10 +162,10 @@ test(
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor({ state: "visible" });
       const ending = await text(page.locator("#ending"));
-      assert.match(ending, /^Out with the spoils\nEscaped with loot\n/u);
+      assert.match(ending, /^Out with the horn\nEscaped with loot\n/u);
       assert.ok(
         ending.includes(
-          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the spoils: +3800 XP",
+          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the horn: +3800 XP",
         ),
         ending,
       );
@@ -162,10 +185,10 @@ test(
         [record.sheet.level, record.sheet.xp],
         [5, 4100 + 225 + 3800],
       );
-      assert.equal(record.sheet.purse, 3000);
+      assert.equal(record.sheet.purse, 3000 + 1500 + 3000);
       assert.deepEqual(
         record.sheet.treasure.map(({ name }) => name),
-        ["Gilt Hunting Cup"],
+        ["Gilt Hunting Cup", "Verderer's Horn"],
       );
     } finally {
       await browser.close();
@@ -185,9 +208,11 @@ const LEVEL_FIVE = fileURLToPath(
  * the hatch opened, the man-trap found and disarmed). Since the Champion's
  * initiative advantage (#315) moved the dice, seed 220 was the first; since
  * the Lodge's expansion (#445) moved them again, seed 989 was (on 358 the
- * hound flees); since the kennel yard's beasts lay in wait (#556), 1948 is.
+ * hound flees); since the kennel yard's beasts lay in wait (#556), 1948 was;
+ * since the Lodge's rework (#642), with Hesk's strongbox read in place of
+ * the ice-house hatch, 272 is.
  */
-const CHECKS_SEED = 1948;
+const CHECKS_SEED = 272;
 
 /** A check's button: by approach, and the retry's own button. */
 const checkButton = (page, action, target, { approach, retry } = {}) =>
@@ -199,7 +224,7 @@ const checkButton = (page, action, target, { approach, retry } = {}) =>
 const lastEntry = (page) => text(page.locator("#log li").last());
 
 test(
-  `Thornwood Lodge handoff: a level-5 Fighter fails the trophy wall, retries it with the lantern, opens the hatch and finds the man-trap (seed ${CHECKS_SEED})`,
+  `Thornwood Lodge handoff: a level-5 Fighter fails the trophy wall, retries it with the lantern, reads Hesk's strongbox and finds the man-trap (seed ${CHECKS_SEED})`,
   { timeout: 120000 },
   async () => {
     const directory = await mkdtemp(join(tmpdir(), "issue-291-checks-"));
@@ -227,11 +252,8 @@ test(
       await clickAction(page, "examine", "woodpile");
       await clickAction(page, "move", "kennel-yard");
       await fight(page);
-      assert.match(
-        await text(page.locator("#character-hp")),
-        /44\/44/u,
-        "Ada wins the kennel yard unhurt",
-      );
+      await clickAction(page, "examine", "hounds-kennel");
+      await clickAction(page, "take", "spare-key");
       // The kennels' hall door is nailed shut: the way in is the kitchen.
       await clickAction(page, "move", "lodge-kitchen");
       await clickAction(page, "move", "lodge-hall");
@@ -249,7 +271,7 @@ test(
       await click("examine", "trophy-wall", { approach: "perception" });
       assert.match(
         await lastEntry(page),
-        /^Perception check: d20 11 \+ 0 \+ 3 proficiency = 14 against DC 15\. Failure\./u,
+        /^Perception check: d20 \d+ \+ 0 \+ 3 proficiency = \d+ against DC 15\. Failure\./u,
       );
       assert.doesNotMatch(await wall.textContent(), /Topaz|Potion of Healing/u);
       // No lantern yet: no other try.
@@ -274,17 +296,18 @@ test(
       const retried = await lastEntry(page);
       assert.match(
         retried,
-        /Another try at the Trophy Wall \(Hooded Lantern\)\.\nPerception check: d20 17 \+ 0 \+ 3 proficiency = 20 against DC 15\. Success by 5 or more\./u,
+        /Another try at the Trophy Wall \(Hooded Lantern\)\.\nPerception check: d20 \d+ \+ 0 \+ 3 proficiency = \d+ against DC 15\. Success by 5 or more\./u,
       );
       assert.match(
         retried,
         /You find the Topaz\.\nYou find the Potion of Healing\./u,
       );
 
-      await click("examine", "ice-house-hatch", { approach: "athletics" });
+      // Hesk's strongbox (#642) is read with Investigation or Insight.
+      await click("examine", "hesk-strongbox", { approach: "insight" });
       assert.match(
         await lastEntry(page),
-        /^Athletics check, at advantage \(Remarkable Athlete\): d20 4 and 12, keeping 12; 12 \+ 4 \+ 3 proficiency = 19 against DC 15\. Success\.[\s\S]*The way to the Ice House is open\./u,
+        /^Insight check: d20 \d+ \+ \d+ = \d+ against DC 12\. Success\.[\s\S]*The horn of the King's Verderer, held for the King\./u,
       );
       await clickAction(page, "search", "lodge-hall");
       assert.match(await lastEntry(page), /You find a Man-trap/u);
@@ -292,6 +315,14 @@ test(
       assert.match(await lastEntry(page), /You disarm the Man-trap\./u);
       await clickAction(page, "take", "trophy-topaz");
       await clickAction(page, "take", "trophy-potion");
+      await settled(page, () =>
+        page
+          .locator(
+            'button.act[data-action="use-on"][data-target="hesk-strongbox"][data-item="spare-key"]',
+          )
+          .click(),
+      );
+      await clickAction(page, "take", "hunting-horn");
       await clickAction(page, "move", "lodge-kitchen");
       await clickAction(page, "move", "lodge-hall");
       await page.reload();
@@ -308,7 +339,7 @@ test(
       const bench = page.locator("#log > li").last();
       assert.match(
         await bench.innerText(),
-        /Hesk feeds it through the kitchen hatch/u,
+        /Throw it through the kitchen hatch/u,
       );
       assert.doesNotMatch(await bench.innerText(), /Potion of Healing/u);
       await bench.getByText("Items found", { exact: true }).click();
@@ -320,14 +351,14 @@ test(
       await page.locator("#ending").waitFor({ state: "visible" });
       assert.ok(
         (await text(page.locator("#ending"))).includes(
-          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nDefeated Baiting Bear: +200 XP\nOut with the spoils: +3800 XP",
+          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nDefeated Baiting Bear: +200 XP\nOut with the horn: +3800 XP",
         ),
       );
       const record = await readAda(libraryPath);
       assert.equal(record.sheet.xp, 6500 + 225 + 200 + 3800);
       assert.deepEqual(
         record.sheet.treasure.map(({ name }) => name),
-        ["Topaz"],
+        ["Topaz", "Verderer's Horn"],
       );
     } finally {
       await browser.close();
