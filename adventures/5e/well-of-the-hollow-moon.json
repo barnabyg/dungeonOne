@@ -104,7 +104,7 @@
           "id": "drop-a-pebble",
           "name": "Drop a pebble",
           "description": "A thin silver moon hangs far below the rim, even at noon. Loose pebbles lie within reach.",
-          "discovery": "A falling pebble breaks the reflection of the sky into rings, but the silver crescent does not ripple with them. It is no reflection: something solid and silver rests down there under the water.",
+          "discovery": "A falling pebble breaks the reflection of the sky into rings. Reflections ripple, but the silver moon of this well never did: it is no reflection, but a solid thing of silver.",
           "changed": [
             {
               "when": "gauge-mended",
@@ -149,7 +149,7 @@
           "id": "broken-parapet",
           "name": "Broken parapet",
           "description": "Through the broken parapet you can see deep into the shaft.",
-          "discovery": "Two bronze rails run down the shaft from here, one on each side, like the runners of a hoist. Far below, a stone cradle sits between them, built to ride up them.",
+          "discovery": "Two bronze rails run down the shaft from here, one on each side, like the runners of a hoist, made for a stone cradle to ride up them from far below.",
           "changed": [
             {
               "when": "gauge-mended",
@@ -710,7 +710,7 @@
           "id": "pilot-cup",
           "name": "Pilot cup",
           "description": "A palm-sized cup sits beneath two water marks. Its catch points towards Balance Tube.",
-          "discovery": "The cup has lost its float. Set one in it and the catch releases the hatch to Balance Tube, but the catch swallows the float for good.",
+          "discovery": "The cup was made to hold a float. Set one in it and the catch releases the hatch to Balance Tube, but the catch swallows the float for good.",
           "uses": [
             {
               "item": "brass-pilot-float",
@@ -1159,7 +1159,7 @@
       "id": "chain-foot-to-moon-dial",
       "between": ["chain-foot", "moon-dial"],
       "closeWhen": "gauge-mended",
-      "description": "Three parallel gouges lead around the curve of the shaft, under a raised bronze bar."
+      "description": "Three parallel gouges lead around the curve of the shaft, under a bronze bar housed in the arch."
     },
     {
       "id": "stillwater-cell-to-shed-skin-gallery",
@@ -1217,7 +1217,7 @@
         },
         "defeatEndingId": "lost-below"
       },
-      "description": "A rocking slab spans the sump under the gallery, beneath a raised bronze bar."
+      "description": "A rocking slab spans the sump under the gallery, beneath a bronze bar housed in the arch."
     },
     {
       "id": "moon-dial-to-blind-overflow",
