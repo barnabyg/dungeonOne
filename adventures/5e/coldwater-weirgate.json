@@ -219,7 +219,7 @@
       "creatures": [],
       "presence": {
         "encounter": "toll-hall-fight",
-        "text": "A broad river-bandit sits drinking her ale by the brazier."
+        "text": "A broad river-bandit sits drinking her ale by the brazier, and a tollman dices on the chest lid beside her."
       }
     },
     {
@@ -1723,7 +1723,14 @@
           "id": "sergeant-larrow",
           "monster": "bandit",
           "name": "Sergeant Larrow",
-          "description": "A broad river-bandit with a greasy key on a cord round her neck puts down her ale and draws a scimitar."
+          "description": "A broad river-bandit with a greasy key on a cord round her neck puts down her ale and draws a scimitar.",
+          "reacts": true
+        },
+        {
+          "id": "lockjaw-tollman",
+          "monster": "bandit",
+          "name": "Lockjaw Tollman",
+          "description": "A tollman sweeps the day's dice off the chest and comes at you with a cudgel."
         }
       ],
       "defeatEndingId": "fallen-at-the-weirgate",
@@ -1987,6 +1994,12 @@
           "name": "Grisk",
           "description": "A goblin in a rusted guild chain-of-office snarls orders over the gears, then turns on you with a notched scimitar.",
           "boss": true
+        },
+        {
+          "id": "gear-goblin",
+          "monster": "goblin-minion",
+          "name": "Greasy Gear-Goblin",
+          "description": "A greasy goblin drops its oil-can and snatches up a dagger at Grisk's shout."
         }
       ],
       "defeatEndingId": "fallen-at-the-weirgate"
