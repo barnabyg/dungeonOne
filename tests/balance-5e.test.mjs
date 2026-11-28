@@ -22,10 +22,12 @@ import { validateModule } from "./fixtures/bestiary.mjs";
 import {
   goblinBand,
   goblinBurrow,
+  leverWeir,
   lintelBarrow,
   loneGoblin,
   ratTunnels,
   sealedCrypt,
+  talkativeWeir,
   tollYard,
 } from "./fixtures/modules.mjs";
 
@@ -161,6 +163,61 @@ test("a module whose objective only talking reaches fails the gate with a named 
     result.failure.message,
     "toll-yard: no route reaches its escape-with-loot objective: no style talks, and only talking opens the way through toll-yard > strongroom.",
   );
+});
+
+// #645: a module whose objective ending is a victory on departure is
+// planned toward its flag: the crank fetched, the notice read for the
+// use's offeredWhile flag, the use made, and then out.
+test("the required path plans toward an objective victory on departure: it sets the flag by a sure way, counting on a use whose flag condition the plan satisfies, then leaves (#645)", () => {
+  assert.deepEqual(requiredPath(leverWeir), {
+    objective: "victory",
+    roomIds: ["weir-gate", "tool-shed", "lever-hall"],
+    departure: { flag: "pond-drained", planned: true },
+  });
+  for (const style of ["cautious", "avoid-optional", "direct"]) {
+    const runs = [0, 1, 2].map((seed) => play(leverWeir, style, seed));
+    for (const run of runs) {
+      assert.equal(run.endingId, "pond-drained-out", style);
+      assert.equal(run.outcome, "victory", style);
+      assert.ok(run.uses.includes("weir-lever:iron-crank"), style);
+      assert.ok(run.roomIds.includes("lever-hall"), style);
+    }
+  }
+  // Before #645 the runs left with the booth's silver: the avoid-optional
+  // style still never looks into the booth.
+  assert.ok(
+    !play(leverWeir, "avoid-optional", 0).roomIds.includes("toll-booth"),
+  );
+});
+
+test("with no sure plan, as when only talking sets the use's flag, the runs fall back to loot carried out, and the verdict says so (#645)", () => {
+  assert.deepEqual(requiredPath(talkativeWeir), {
+    objective: "escape-with-loot",
+    roomIds: ["weir-gate", "toll-booth"],
+    departure: { flag: "pond-drained", planned: false },
+  });
+  const runs = [0, 1, 2].map((seed) => play(talkativeWeir, "cautious", seed));
+  assert.ok(runs.every(({ endingId }) => endingId === "out-with-the-toll"));
+  const planned = gateAdventure(leverWeir, { seeds: [0, 1] });
+  assert.equal(planned.ok, true);
+  assert.deepEqual(planned.verdict.departure, {
+    flag: "pond-drained",
+    planned: true,
+  });
+  assert.match(
+    renderGateResult(leverWeir, planned),
+    /\n {2}Objective: a victory on leaving once flag pond-drained is set; the runs plan to set it by a sure way, then leave\.\n/u,
+  );
+  const fallen = gateAdventure(talkativeWeir, { seeds: [0, 1] });
+  assert.equal(fallen.ok, true);
+  assert.match(
+    renderGateResult(talkativeWeir, fallen),
+    /\n {2}Objective: a victory on leaving once flag pond-drained is set, but nothing the runs do sets it for sure without talking, so they carry loot out instead\.\n/u,
+  );
+  // A module with no such objective says nothing of it.
+  const plain = gateAdventure(lintelBarrow, { seeds: [0] });
+  assert.equal(plain.verdict.departure, undefined);
+  assert.doesNotMatch(renderGateResult(lintelBarrow, plain), /Objective:/u);
 });
 
 const MEDIAN = percentileCharacters({ percentiles: [50] })[0].dice;
