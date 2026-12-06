@@ -164,3 +164,7 @@ Caro Asercion, Delapouite, Lorc, Skoll and Willdabeast, licensed under the
 Creative Commons Attribution 3.0 Unported License, available at
 https://creativecommons.org/licenses/by/3.0/. `src/icons-5e.ts` names each
 icon's source; the game's Settings screen credits them too.
+
+## Shared project hygiene
+
+Codex and Claude Code share the [review policy](.hygiene/config.json). Only the registered clone runs automatic reviews. Keep one publishing clone per repository. After five qualifying closures, the next startup or resume can launch an audit. Use the shared project-hygiene runner with `status` to inspect pending work.
