@@ -264,6 +264,7 @@
 // #feedback, a polite live region that show() moves under the current panel's
 // heading and route() clears on every navigation.
 import { BACKDROP_ART, BACKDROPS } from "./backdrops-5e.js";
+import { diceRenderer } from "./dice-5e.js";
 import { FEATURE_USES_RULE } from "./class-5e.js";
 import { DEFAULT_CLASS } from "./character-5e.js";
 import { TURN_UNDEAD_ID } from "./encounter-5e.js";
@@ -326,6 +327,7 @@ export const fifthBrowserHtml = (sound: boolean): string => `<!doctype html>
 <h2 id="settings-title" tabindex="-1">Settings</h2>
 <p class="hint">The defaults are the game as it is balanced. Each adventure keeps the settings it started with.</p>
 ${SETTINGS_SOUND(sound)}
+<fieldset class="setting"><legend>Dice animation</legend><div class="setting-choices"><label>Speed <select id="dice-speed"><option value="full">Full</option><option value="fast">Fast</option><option value="off">Off</option></select></label></div><p class="hint">Applies immediately in this browser. Reduced motion turns animations off.</p></fieldset>
 <p id="settings-in-progress" class="notice" hidden>An adventure is in progress: changes apply from the next adventure.</p>
 <div id="settings-list"></div>
 <p id="settings-error" class="error" role="alert"></p>
@@ -410,6 +412,7 @@ ${SETTINGS_SOUND(sound)}
 </div>
 <div id="session-composer"><form id="message-form" novalidate><label for="message">Tell the Dungeon Master what you do</label><div class="composer-row"><input id="message" maxlength="1000" autocomplete="off"><button id="send-message" type="submit" class="primary">Send</button></div><p id="composer-reason" class="reason"></p><p id="dm-notice" class="hint" hidden>${FIFTH_DM_OFF_NOTICE}</p></form></div>
 <section id="session-history" aria-labelledby="history-title"><div id="history-panel"><h3 id="history-title">What happened</h3>
+<div id="dice-tray" hidden aria-hidden="true"><div id="dice-title"></div><div id="dice-row"></div><div id="dice-result"></div><small>Click or press Space to skip</small></div>
 <ol id="log" class="log" aria-live="polite" aria-labelledby="history-title" tabindex="0"></ol></div>
 <section id="inline-map" aria-label="Exploration map"><div id="map-panel"><div class="map-head"><h3 id="map-title">Map</h3><div id="map-floors" role="group" aria-label="Floors" hidden></div><button id="close-map" type="button" class="secondary">Close</button></div>
 <div class="map-body"><div id="map-view"><div id="map-canvas"></div></div>
@@ -468,6 +471,13 @@ export const FIFTH_BROWSER_CSS = `:root{color-scheme:light;--color-ink:#263d3d;-
 button,legend,label,.eyebrow,.hint,.error,#feedback,table,.stats,.features{font-family:var(--font-sans)}button{font-size:var(--text-sm);border:1px solid var(--color-ink);background:transparent;color:var(--color-ink);padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;line-height:1.4}button:disabled{opacity:.55;cursor:default}button[aria-busy=true]{opacity:.8;cursor:progress}
 button.primary{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-on-ink)}button.primary:hover:not(:disabled){background:var(--color-ink-hover)}button.secondary:hover:not(:disabled){background:var(--color-surface-hover)}button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px}button.quiet:hover:not(:disabled){background:var(--color-surface-hover)}button.danger{border-color:var(--color-danger);color:var(--color-danger)}button.danger:hover:not(:disabled){background:var(--color-danger-soft)}button.primary.danger{background:var(--color-danger);color:var(--color-on-ink)}button.primary.danger:hover:not(:disabled){background:var(--color-danger-hover)}button.examined{color:var(--color-text-muted);border-color:var(--color-text-muted)}
 :focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}[tabindex="-1"]:focus{outline:none}[hidden]{display:none!important}
+#history-panel{position:relative}#dice-tray{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(24rem,100%);cursor:pointer;text-align:center;padding:14px;border:1px solid var(--gold);outline:1px solid #d5b47455;outline-offset:-5px;border-radius:14px;background:#293e3d radial-gradient(ellipse at center,#293e3d,#121e21 85%);color:var(--color-on-dark);box-shadow:0 12px 38px #10151266;font:var(--text-md)/1.5 var(--font-sans)}
+#dice-title{color:var(--gold);font-size:var(--text-sm);letter-spacing:.08em;text-transform:uppercase}
+#dice-row{display:flex;justify-content:center;align-items:center;height:clamp(82px,calc(34vh - 108px),155px)}
+#dice-row canvas{width:120px;min-width:0;max-width:clamp(76px,calc(34vh - 120px),120px);filter:drop-shadow(0 7px 4px #0007)}
+#dice-row .dropped{opacity:.45}
+#dice-result{min-height:1.6em}#dice-result strong{color:var(--gold);font-size:inherit}
+#dice-tray small{color:#dfd6c5;font-size:.72rem}
 .skip{position:absolute;top:-100px;left:12px;background:var(--color-paper);padding:10px;z-index:20}.skip:focus{top:12px}
 .masthead{max-width:860px;margin:auto;padding:6px var(--space-4);display:flex;align-items:center;gap:var(--space-1) var(--space-5);color:var(--color-on-dark)}.brand{display:flex;align-items:center;gap:var(--space-2)}.brand-mark{font-size:1.4rem;line-height:1;color:var(--color-gold)}.masthead h1{font-size:1.5rem;line-height:1;margin:0;white-space:nowrap}#adventure-meta{flex:1 0 auto;max-width:45%;margin:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--text-sm) var(--font-sans)}.eyebrow{font-size:.62rem;letter-spacing:.18em;color:var(--color-gold);margin-bottom:6px}
 main{max-width:860px;margin:0 auto var(--space-6);padding:0 var(--space-4)}.panel{background:var(--color-paper);border:1px solid var(--color-panel-border);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-4);min-width:0}
@@ -728,6 +738,81 @@ function playSounds(names) {
 
 ${resultSounds}
 
+const drawDie = (${diceRenderer})();
+const tray = element("dice-tray");
+const speed = element("dice-speed");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let diceFrame;
+try {
+  const stored = localStorage.getItem("dungeon-one-dice");
+  if (["full", "fast", "off"].includes(stored)) speed.value = stored;
+} catch { /* Storage is optional. */ }
+speed.addEventListener("change", () => {
+  try { localStorage.setItem("dungeon-one-dice", speed.value); } catch { /* Session only. */ }
+});
+function skipDice() {
+  if (tray.hidden) return;
+  cancelAnimationFrame(diceFrame);
+  tray.hidden = true;
+  element("dice-row").replaceChildren();
+  element("dice-result").replaceChildren();
+}
+motion.addEventListener("change", skipDice);
+document.addEventListener("click", skipDice, true);
+document.addEventListener("keydown", (event) => {
+  if (tray.hidden || event.code !== "Space" || event.target.closest("input,textarea,select,[contenteditable]")) return;
+  event.preventDefault();
+  skipDice();
+});
+
+function animateDice(cards) {
+  if (speed.value === "off" || motion.matches || element("adventure").hidden) return;
+  const groups = cards.flatMap(card => card.lines.flatMap(line => line.rolls))
+    .filter(group => ["attack","check","save","damage","initiative"].includes(group.purpose)
+      && group.dice.length && group.dice.every(die => [4,6,8,10,12,20].includes(die.sides)));
+  const duration = speed.value === "fast" ? 650 : 1450;
+  function next() {
+    const group = groups.shift();
+    if (!group) return skipDice();
+    const result = element("dice-result");
+    result.style.visibility = "hidden";
+    result.replaceChildren(compactRoll(group));
+    if (group.outcome) result.append(make("strong", " · " + (group.outcome === "critical" ? "Critical hit!" : group.outcome)));
+    element("dice-title").textContent = group.roller + " · " + (group.label || group.purpose);
+    const dice = group.dice.map(die => {
+      const canvas = make("canvas", undefined, die.dropped ? "dropped" : "");
+      canvas.width = canvas.height = 260;
+      return { canvas, ctx: canvas.getContext("2d"), die };
+    });
+    if (dice.some(({ctx}) => !ctx)) return skipDice();
+    element("dice-row").replaceChildren(...dice.map(({canvas}) => canvas));
+    tray.hidden = false;
+    const start = performance.now();
+    function frame(now) {
+      const time = Math.max(0,(now-start)/duration);
+      if (time >= 1) return next();
+      const t = Math.min(1,time/0.55);
+      const remaining = (1-t)**2;
+      element("dice-row").style.opacity = Math.min(1,(1-time)*9);
+      if (result.style.visibility === "hidden") {
+        dice.forEach(({ctx,canvas,die},i) => {
+          ctx.resetTransform();
+          ctx.clearRect(0,0,260,260);
+          ctx.translate(130,130);
+          ctx.scale(122,122);
+          const direction = i%2 ? 1 : -1;
+          canvas.style.transform = "translate(" + direction*remaining*65 + "%," + (-38*(1-t)*Math.abs(Math.sin(3*Math.PI*t))) + "%)";
+          drawDie(ctx,die.sides,die.value,direction*remaining);
+        });
+        if (t === 1) result.style.visibility = "visible";
+      }
+      diceFrame = requestAnimationFrame(frame);
+    }
+    frame(start);
+  }
+  next();
+}
+
 // Coin words both ways (#515), so the shop can say what a trade leaves.
 ${formatCoins}
 ${parseCoins}
@@ -741,6 +826,7 @@ let shownTrail = [];
 
 /** Shows one view, titles the page and draws its breadcrumb under Characters. */
 function show(id, title, trail) {
+  if (id !== "adventure") skipDice();
   shownTrail = trail;
   for (const panel of ["library", "settings", "creation", "sheet", "adventure"]) element(panel).hidden = panel !== id;
   // The adventure's levels, difficulty and room share the header bar (#430).
@@ -3046,6 +3132,7 @@ function renderFight(encounter) {
 // the controls are redrawn) is busy.
 async function act(path, body, control, busyLabel, pendingMessage) {
   if (acting) return false;
+  skipDice();
   acting = true;
   renderAdventure();
   element("adventure-error").textContent = "";
@@ -3072,9 +3159,11 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     renderAdventure();
     if (answered) {
       if (session.pendingArrival !== undefined) void refreshArrival(session.id, session.pendingArrival, routeTicket);
+      const cards = session.history.slice(earlier.length).flatMap(({ cards }) => cards);
+      animateDice(cards);
       playSounds(resultSounds({
         character: findEntry(session.characterId)?.sheet.name ?? "",
-        cards: session.history.slice(earlier.length).flatMap(({ cards }) => cards),
+        cards,
         before,
         after: session.encounter,
         ending: ended || !session.ending ? undefined : { kind: session.ending.kind, objective: session.ending.objective, levelUp: Boolean(session.ending.rewards?.levelUp) },

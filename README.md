@@ -22,6 +22,8 @@ the house rules and the rules left out.
 
 ## Playing
 
+Combat rolls and skill checks briefly show the dice the engine rolled. Click the dice or press Space to skip the animation. The full result stays in **What happened**. Choose **Full**, **Fast** or **Off** under **Settings → Dice animation**. The browser remembers your choice and skips animations when reduced motion is enabled.
+
 The map below **What happened** shows explored rooms and the ways out of your current room. Select an adjacent room to travel, select **Key** for the symbols, or press **M** for a larger map.
 
 On first entering any room, you can act as soon as its authored description appears. The AI receives the room’s name and description plus one visible detail, when available. Its first impression appears in **What happened** if you are still on that turn. Return visits give a brief reminder and can recall a discovery you made there. The original arrival stays in your history.
