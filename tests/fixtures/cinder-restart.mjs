@@ -45,7 +45,7 @@ async function capture(page, directory, artifact, errors) {
     missing.push([sessions, error.code]);
   }
   const rendered = await page
-    .locator(":is(#characters, #feedback, [role=alert], #room-title):visible")
+    .locator(":is(#library, [role=alert], #room-title):visible")
     .evaluateAll((nodes) => nodes.map((node) => [node.id, node.innerText]))
     .catch(() => [["error", "Page unavailable"]]);
   const report = {

@@ -41,7 +41,8 @@ test("Cinder Mint retains a failed restart after cleanup without credentials", a
     route.fulfill({
       status: 503,
       contentType: "text/html",
-      body: `<p id="feedback">Load failed</p><ul id="characters"><li>Ada</li></ul>
+      body: `<section id="library"><h2>Your characters</h2><p id="feedback">Load failed</p>
+        <ul id="characters"></ul><p id="no-characters">No characters yet.</p></section>
         <script>console.error("Rejected Bearer private"); throw Error("startup failed")</script>`,
     }),
   );
@@ -75,7 +76,8 @@ test("Cinder Mint retains a failed restart after cleanup without credentials", a
   assert.equal(JSON.parse(report).url, `http://localhost/library${route}`);
   assert.doesNotMatch(report, /private/u);
   for (const text of [
-    "Ada",
+    "Your characters",
+    "No characters yet.",
     "Load failed",
     "startup failed",
     "Rejected",
