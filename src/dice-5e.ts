@@ -1,3 +1,65 @@
+import type { RollGroup } from "./runtime-5e.js";
+import type { HistoryCard } from "./session-5e.js";
+
+// One answer can include several actions. Keep damage tied to the same
+// attack line, including riders, without picking up the enemy's reply.
+export function diceSequence(
+  cards: readonly HistoryCard[],
+  character: string,
+  mode: string,
+) {
+  const sequence: { group: RollGroup; damage: number | undefined }[] = [];
+  if (mode === "off") {
+    return sequence;
+  }
+  for (const { lines } of cards) {
+    for (const { rolls } of lines) {
+      for (const group of rolls) {
+        if (
+          !group.dice.length ||
+          !group.dice.every((die) => [4, 6, 8, 10, 12, 20].includes(die.sides))
+        ) {
+          continue;
+        }
+        if (mode === "all") {
+          if (
+            ["attack", "check", "save", "damage", "initiative"].includes(
+              group.purpose,
+            )
+          ) {
+            sequence.push({ group, damage: undefined });
+          }
+          continue;
+        }
+        if (
+          group.roller !== character ||
+          !["attack", "check", "save"].includes(group.purpose)
+        ) {
+          continue;
+        }
+        const hits =
+          group.purpose === "attack"
+            ? rolls.filter(
+                (roll) =>
+                  roll.purpose === "damage" &&
+                  roll.roller === character &&
+                  roll.target === group.target,
+              )
+            : [];
+        return [
+          {
+            group,
+            damage: hits.length
+              ? hits.reduce((sum, roll) => sum + roll.total, 0)
+              : undefined,
+          },
+        ];
+      }
+    }
+  }
+  return sequence;
+}
+
 // Sent to the browser as a self-contained function with the page script.
 export function diceRenderer() {
   type Point = [number, number, number];

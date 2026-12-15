@@ -4,8 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
-import { diceRenderer } from "../dist/dice-5e.js";
-import { obstacleYard, ratTunnels } from "./fixtures/modules.mjs";
+import { diceRenderer, diceSequence } from "../dist/dice-5e.js";
+import { obstacleYard, ratRun, ratTunnels } from "./fixtures/modules.mjs";
 import {
   clickAction,
   createAndStart,
@@ -45,11 +45,39 @@ test("every rolled face, including a natural 20, lands upright at the centre", (
   }
 });
 
-async function withAdventure(adventure, work) {
+test("key rolls keeps both advantage dice, ignores enemy saves and stops at one player roll", () => {
+  const save = {
+    purpose: "save",
+    roller: "Ada",
+    dice: [
+      { sides: 20, value: 20 },
+      { sides: 20, value: 2, dropped: true },
+    ],
+  };
+  const cards = [
+    {
+      lines: [
+        {
+          rolls: [
+            { ...save, roller: "Rat" },
+            save,
+            { ...save, purpose: "check" },
+          ],
+        },
+      ],
+    },
+  ];
+  assert.deepEqual(diceSequence(cards, "Ada", "key"), [
+    { group: save, damage: undefined },
+  ]);
+  assert.deepEqual(diceSequence(cards, "Ada", "off"), []);
+});
+
+async function withAdventure(adventure, work, seed = 0) {
   const directory = await mkdtemp(join(tmpdir(), "dice-browser-"));
   const server = await startFifthBrowserServer({
     libraryPath: join(directory, "characters.json"),
-    seed: 0,
+    seed,
     adventures: [adventure],
     qualifies: () => true,
   });
@@ -94,10 +122,65 @@ test(
 );
 
 test(
-  "combat animates new rolls and honours reduced motion",
+  "failed Stealth animates once even when initiative and an enemy attack follow",
+  { timeout: 120000 },
+  () =>
+    withAdventure(
+      ratRun,
+      async (page, tray) => {
+        await clickAction(page, "sneak", "rat-cellar");
+        await tray.locator(".roll.check").waitFor();
+        assert.match(
+          await page.locator("#dice-title").textContent(),
+          /Stealth/i,
+        );
+        assert.ok(await page.locator("#log .roll.attack").count());
+        await page.waitForFunction(
+          () =>
+            document.getElementById("dice-tray").hidden ||
+            !document.querySelector("#dice-result .roll.check"),
+        );
+        assert.equal(await tray.isVisible(), false);
+      },
+      4,
+    ),
+);
+
+test(
+  "key rolls skips initiative and enemies and shows damage with the player attack",
   { timeout: 120000 },
   () =>
     withAdventure(ratTunnels, async (page, tray) => {
+      await clickAction(page, "move", "rat-cellar");
+      assert.equal(await tray.isVisible(), false);
+      await fightTurn(page);
+      await tray.locator(".roll.attack").waitFor();
+      const total = await page
+        .locator("#log .roll.damage strong")
+        .first()
+        .textContent();
+      assert.ok((await tray.innerText()).includes(total + " damage"));
+      await tray.locator(".roll.attack").waitFor({ state: "detached" });
+      assert.equal(await tray.isVisible(), false);
+    }),
+);
+
+test(
+  "all rolls and speed persist separately and honour reduced motion",
+  { timeout: 120000 },
+  () =>
+    withAdventure(ratTunnels, async (page, tray) => {
+      await page.locator("#open-settings").click();
+      const mode = page.locator("#dice-mode");
+      const speed = page.locator("#dice-speed");
+      assert.equal(await mode.inputValue(), "key");
+      await mode.selectOption("all");
+      await speed.selectOption("fast");
+      await page.reload();
+      assert.equal(await mode.inputValue(), "all");
+      assert.equal(await speed.inputValue(), "fast");
+      await page.goBack();
+      await page.locator("#room button.act").first().waitFor();
       await clickAction(page, "move", "rat-cellar");
       await tray.locator("canvas").first().waitFor();
       const history = await page.locator("#session-history").boundingBox();
@@ -105,8 +188,16 @@ test(
       await tray.click();
       assert.equal(await tray.isVisible(), false);
       await fightTurn(page);
-      await tray.locator(".roll.attack").waitFor();
-      await tray.locator(".roll.damage").waitFor();
+      // Fast results can disappear between the locator's polling intervals.
+      for (const purpose of ["attack", "damage"]) {
+        await page.waitForFunction(
+          (kind) =>
+            document
+              .querySelector("#dice-result .roll." + kind)
+              ?.checkVisibility({ visibilityProperty: true }),
+          purpose,
+        );
+      }
       await tray.waitFor({ state: "hidden" });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await fightTurn(page);
