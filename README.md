@@ -22,7 +22,9 @@ the house rules and the rules left out.
 
 ## Playing
 
-Combat rolls and skill checks briefly show the dice the engine rolled. Click the dice or press Space to skip the animation. The full result stays in **What happened**. Choose **Full**, **Fast** or **Off** under **Settings → Dice animation**. The browser remembers your choice and skips animations when reduced motion is enabled.
+By default, **Key rolls** animates only your first check, attack or saving throw per action. Advantage and disadvantage dice appear together, and an attack shows its damage alongside the result. Click the dice or press Space to skip. The full record stays in **What happened**.
+
+In **Settings → Dice animation**, choose **All rolls** to include initiative, damage dice and enemy rolls, or **Off** to skip animations. Set the speed separately to **Full** or **Fast**. The browser remembers both choices and skips animations when reduced motion is enabled.
 
 The map below **What happened** shows explored rooms and the ways out of your current room. Select an adjacent room to travel, select **Key** for the symbols, or press **M** for a larger map.
 

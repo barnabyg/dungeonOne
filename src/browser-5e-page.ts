@@ -264,7 +264,7 @@
 // #feedback, a polite live region that show() moves under the current panel's
 // heading and route() clears on every navigation.
 import { BACKDROP_ART, BACKDROPS } from "./backdrops-5e.js";
-import { diceRenderer } from "./dice-5e.js";
+import { diceRenderer, diceSequence } from "./dice-5e.js";
 import { FEATURE_USES_RULE } from "./class-5e.js";
 import { DEFAULT_CLASS } from "./character-5e.js";
 import { TURN_UNDEAD_ID } from "./encounter-5e.js";
@@ -327,7 +327,11 @@ export const fifthBrowserHtml = (sound: boolean): string => `<!doctype html>
 <h2 id="settings-title" tabindex="-1">Settings</h2>
 <p class="hint">The defaults are the game as it is balanced. Each adventure keeps the settings it started with.</p>
 ${SETTINGS_SOUND(sound)}
-<fieldset class="setting"><legend>Dice animation</legend><div class="setting-choices"><label>Speed <select id="dice-speed"><option value="full">Full</option><option value="fast">Fast</option><option value="off">Off</option></select></label></div><p class="hint">Applies immediately in this browser. Reduced motion turns animations off.</p></fieldset>
+<fieldset class="setting"><legend>Dice animation</legend>
+<div class="setting-choices">
+<label>Show <select id="dice-mode"><option value="key">Key rolls</option><option value="all">All rolls</option><option value="off">Off</option></select></label>
+<label>Speed <select id="dice-speed"><option value="full">Full</option><option value="fast">Fast</option></select></label>
+</div><p class="hint">Choose Key rolls for your first check, attack or saving throw per action. Choose All rolls to include initiative, damage and enemy rolls. Reduced motion turns animations off.</p></fieldset>
 <p id="settings-in-progress" class="notice" hidden>An adventure is in progress: changes apply from the next adventure.</p>
 <div id="settings-list"></div>
 <p id="settings-error" class="error" role="alert"></p>
@@ -476,6 +480,7 @@ button.primary{background:var(--color-ink);border-color:var(--color-ink);color:v
 #dice-row{display:flex;justify-content:center;align-items:center;height:clamp(82px,calc(34vh - 108px),155px)}
 #dice-row canvas{width:120px;min-width:0;max-width:clamp(76px,calc(34vh - 120px),120px);filter:drop-shadow(0 7px 4px #0007)}
 #dice-row .dropped{opacity:.45}
+#dice-row .highlight{filter:drop-shadow(0 0 10px #f7c969)}
 #dice-result{min-height:1.6em}#dice-result strong{color:var(--gold);font-size:inherit}
 #dice-tray small{color:#dfd6c5;font-size:.72rem}
 .skip{position:absolute;top:-100px;left:12px;background:var(--color-paper);padding:10px;z-index:20}.skip:focus{top:12px}
@@ -739,17 +744,27 @@ function playSounds(names) {
 ${resultSounds}
 
 const drawDie = (${diceRenderer})();
+${diceSequence}
 const tray = element("dice-tray");
+const diceMode = element("dice-mode");
 const speed = element("dice-speed");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let diceFrame;
 try {
   const stored = localStorage.getItem("dungeon-one-dice");
-  if (["full", "fast", "off"].includes(stored)) speed.value = stored;
+  const mode = localStorage.getItem("dungeon-one-dice-mode");
+  if (["key", "all", "off"].includes(mode)) diceMode.value = mode;
+  else if (stored === "off") diceMode.value = "off";
+  if (stored === "fast") speed.value = "fast";
 } catch { /* Storage is optional. */ }
-speed.addEventListener("change", () => {
-  try { localStorage.setItem("dungeon-one-dice", speed.value); } catch { /* Session only. */ }
-});
+function saveDicePreferences() {
+  try {
+    localStorage.setItem("dungeon-one-dice-mode", diceMode.value);
+    localStorage.setItem("dungeon-one-dice", speed.value);
+  } catch { /* Session only. */ }
+}
+diceMode.addEventListener("change", saveDicePreferences);
+speed.addEventListener("change", saveDicePreferences);
 function skipDice() {
   if (tray.hidden) return;
   cancelAnimationFrame(diceFrame);
@@ -765,22 +780,27 @@ document.addEventListener("keydown", (event) => {
   skipDice();
 });
 
-function animateDice(cards) {
-  if (speed.value === "off" || motion.matches || element("adventure").hidden) return;
-  const groups = cards.flatMap(card => card.lines.flatMap(line => line.rolls))
-    .filter(group => ["attack","check","save","damage","initiative"].includes(group.purpose)
-      && group.dice.length && group.dice.every(die => [4,6,8,10,12,20].includes(die.sides)));
-  const duration = speed.value === "fast" ? 650 : 1450;
+function animateDice(cards, character) {
+  if (motion.matches || element("adventure").hidden) return;
+  const groups = diceSequence(cards, character, diceMode.value);
+  // Keep the tumble and fade at their original speeds. Only extend the hold.
+  const fast = speed.value === "fast";
+  const duration = fast ? 750 : 1650;
+  const tumble = fast ? 360 : 800;
+  const fade = fast ? 72 : 160;
   function next() {
-    const group = groups.shift();
-    if (!group) return skipDice();
+    const roll = groups.shift();
+    if (!roll) return skipDice();
+    const { group, damage } = roll;
     const result = element("dice-result");
     result.style.visibility = "hidden";
     result.replaceChildren(compactRoll(group));
     if (group.outcome) result.append(make("strong", " · " + (group.outcome === "critical" ? "Critical hit!" : group.outcome)));
+    if (damage !== undefined) result.append(" · " + damage + " damage");
     element("dice-title").textContent = group.roller + " · " + (group.label || group.purpose);
     const dice = group.dice.map(die => {
       const canvas = make("canvas", undefined, die.dropped ? "dropped" : "");
+      if (!die.dropped && die.sides === 20 && (die.value === 20 || group.outcome === "critical")) canvas.classList.add("highlight");
       canvas.width = canvas.height = 260;
       return { canvas, ctx: canvas.getContext("2d"), die };
     });
@@ -789,11 +809,11 @@ function animateDice(cards) {
     tray.hidden = false;
     const start = performance.now();
     function frame(now) {
-      const time = Math.max(0,(now-start)/duration);
-      if (time >= 1) return next();
-      const t = Math.min(1,time/0.55);
+      const elapsed = Math.max(0,now-start);
+      if (elapsed >= duration) return next();
+      const t = Math.min(1,elapsed/tumble);
       const remaining = (1-t)**2;
-      element("dice-row").style.opacity = Math.min(1,(1-time)*9);
+      element("dice-row").style.opacity = Math.min(1,(duration-elapsed)/fade);
       if (result.style.visibility === "hidden") {
         dice.forEach(({ctx,canvas,die},i) => {
           ctx.resetTransform();
@@ -3160,9 +3180,10 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     if (answered) {
       if (session.pendingArrival !== undefined) void refreshArrival(session.id, session.pendingArrival, routeTicket);
       const cards = session.history.slice(earlier.length).flatMap(({ cards }) => cards);
-      animateDice(cards);
+      const character = findEntry(session.characterId)?.sheet.name ?? "";
+      animateDice(cards, character);
       playSounds(resultSounds({
-        character: findEntry(session.characterId)?.sheet.name ?? "",
+        character,
         cards,
         before,
         after: session.encounter,
