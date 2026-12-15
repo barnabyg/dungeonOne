@@ -21,7 +21,7 @@ function redact(text) {
 
 // Only the test library and its session JSON are game state. Copy raw bytes
 // so a truncated save is still available, even if the page has crashed.
-async function capture(page, directory, artifact, errors) {
+async function copyGameState(directory, artifact) {
   const missing = [];
   const copy = async (file) => {
     try {
@@ -44,6 +44,11 @@ async function capture(page, directory, artifact, errors) {
   } catch (error) {
     missing.push([sessions, error.code]);
   }
+  return missing;
+}
+
+async function capture(page, directory, artifact, errors) {
+  const missing = await copyGameState(directory, artifact);
   const rendered = await page
     .locator(":is(#library, [role=alert], #room-title):visible")
     .evaluateAll((nodes) => nodes.map((node) => [node.id, node.innerText]))
