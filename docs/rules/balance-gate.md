@@ -121,16 +121,20 @@ the verdict names them ("carrying the …"); the survival check plays without
 them, so it stays a lower bound. The callers that know the shipped set (the
 recorded verdicts, the browser, `npm.cmd run balance`) pass the earlier modules;
 a module gated alone holds none. The career simulation plays what each character
-holds, attuned items included. On the shipped modules it gives:
+holds, attuned items included.
 
-| Module gated    | Level | Classes        | Sure-held items                                          |
-| --------------- | ----- | -------------- | -------------------------------------------------------- |
-| Thornwood Lodge | 4, 5  | Cleric, Wizard | Wand of the War Mage +1 (Coldwater Weirgate's dry shelf) |
+Both level-5 expeditions follow The Thornwood Lodge in the browser's order.
+For each expedition, the Cleric and Wizard carry the Pearl of Power from
+Thornwood as well as the Wand of the War Mage +1 from Coldwater Weirgate's
+dry shelf. The gate counts no sure-held items for the Fighter or Rogue.
 
-Thornwood's own Pearl of Power counts for no module, as none is played after it;
-a Fighter or Rogue holds nothing that counts.
+| Module gated                | Level | Classes        | Sure-held items                         |
+| --------------------------- | ----- | -------------- | --------------------------------------- |
+| The Thornwood Lodge         | 4, 5  | Cleric, Wizard | Wand of the War Mage +1                 |
+| Last Shift at Cinder Mint   | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
+| The Well of the Hollow Moon | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
 
-**Recorded verdicts.** `npm.cmd test` gates the four built-in modules for every
+**Recorded verdicts.** `npm.cmd test` gates all six built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each
 module's figures, so a change that alters how the gate plays fails. The browser
 server reads `adventures/5e/gate-verdicts.json` (`src/gate-verdicts-5e.ts`),
