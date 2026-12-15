@@ -3,7 +3,12 @@ import { join, resolve } from "node:path";
 
 function locationOf(value) {
   const url = new URL(value);
-  return url.origin === "null" ? url.protocol : url.origin + url.pathname;
+  const route = /^#(adventure|character)-[a-f0-9]{32}$/u.test(url.hash)
+    ? url.hash
+    : "";
+  return url.origin === "null"
+    ? url.protocol
+    : url.origin + url.pathname + route;
 }
 
 function redact(text) {

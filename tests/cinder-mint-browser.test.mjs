@@ -46,6 +46,7 @@ test("Cinder Mint retains a failed restart after cleanup without credentials", a
     }),
   );
   let artifact;
+  const route = "#adventure-0123456789abcdef0123456789abcdef";
   const failure = new Error("Continue missing");
   await assert.rejects(
     withRestartDiagnostics(
@@ -58,7 +59,7 @@ test("Cinder Mint retains a failed restart after cleanup without credentials", a
         },
       },
       async () => {
-        await page.goto("http://localhost/library?key=private");
+        await page.goto(`http://localhost/library?key=private${route}`);
         throw failure;
       },
     ),
@@ -71,7 +72,7 @@ test("Cinder Mint retains a failed restart after cleanup without credentials", a
     "restart.json",
   ]);
   const report = await readFile(join(artifact, "restart.json"), "utf8");
-  assert.equal(JSON.parse(report).url, "http://localhost/library");
+  assert.equal(JSON.parse(report).url, `http://localhost/library${route}`);
   assert.doesNotMatch(report, /private/u);
   for (const text of [
     "Ada",
