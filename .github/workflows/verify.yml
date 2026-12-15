@@ -57,6 +57,13 @@ jobs:
         run: npm test -- --ci-part ${{ matrix.part }}
         env:
           CI: "true"
+      - if: failure() && startsWith(matrix.part, 'browser-')
+        uses: actions/upload-artifact@v7
+        with:
+          name: cinder-mint-${{ matrix.part }}
+          path: .verify-artifacts/cinder-mint-*/**
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   # The one check branch protection requires. It runs even when a part failed
   # or was cancelled, as a skipped required check counts as passed, and

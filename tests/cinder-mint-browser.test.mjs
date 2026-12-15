@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -13,6 +21,79 @@ import {
 } from "./fixtures/browser-journey.mjs";
 import { readAda } from "./fixtures/save-files.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
+import { withRestartDiagnostics } from "./fixtures/cinder-restart.mjs";
+
+test("Cinder Mint retains a failed restart after cleanup without credentials", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "restart-test-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const directory = join(root, "live");
+  await mkdir(join(directory, "characters-adventures"), { recursive: true });
+  await writeFile(join(directory, "characters.json"), "broken library");
+  await writeFile(
+    join(directory, "characters-adventures", "ada.json"),
+    "partial session",
+  );
+  await writeFile(join(directory, "settings.json"), "private");
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route("http://localhost/**", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "text/html",
+      body: `<section id="library"><h2>Your characters</h2><p id="feedback">Load failed</p>
+        <ul id="characters"></ul><p id="no-characters">No characters yet.</p></section>
+        <script>console.error("Rejected Bearer private"); throw Error("startup failed")</script>`,
+    }),
+  );
+  let artifact;
+  const route = "#adventure-0123456789abcdef0123456789abcdef";
+  const failure = new Error("Continue missing");
+  await assert.rejects(
+    withRestartDiagnostics(
+      {
+        page,
+        directory,
+        root,
+        report: (path) => {
+          artifact = path;
+        },
+      },
+      async () => {
+        await page.goto(`http://localhost/library?key=private${route}`);
+        throw failure;
+      },
+    ),
+    (error) => error === failure,
+  );
+  await rm(directory, { recursive: true });
+  assert.deepEqual((await readdir(artifact)).sort(), [
+    "characters-adventures",
+    "characters.json",
+    "restart.json",
+  ]);
+  const report = await readFile(join(artifact, "restart.json"), "utf8");
+  assert.equal(JSON.parse(report).url, `http://localhost/library${route}`);
+  assert.doesNotMatch(report, /private/u);
+  for (const text of [
+    "Your characters",
+    "No characters yet.",
+    "Load failed",
+    "startup failed",
+    "Rejected",
+    "503",
+  ]) {
+    assert.ok(report.includes(text), report);
+  }
+  assert.equal(
+    await readFile(join(artifact, "characters.json"), "utf8"),
+    "broken library",
+  );
+  assert.equal(
+    await readFile(join(artifact, "characters-adventures", "ada.json"), "utf8"),
+    "partial session",
+  );
+});
 
 const mint = "last-shift-at-cinder-mint";
 const moves = (...rooms) => rooms.map((id) => ["move", id]);
@@ -160,14 +241,24 @@ for (const [scenario, title, route, choice, alternative, caches] of [
         }
         if (target === "records-landing" || target === "lift-foot") {
           const roomName = await page.locator("#room-title").innerText();
-          await server.close();
-          await startServer();
-          await page.goto(server.url);
-          await page.locator("#characters .continue-adventure").click();
-          await page
-            .locator("#room-title")
-            .filter({ hasText: roomName })
-            .waitFor();
+          await withRestartDiagnostics(
+            {
+              page,
+              directory,
+              report: (path) =>
+                t.diagnostic(`Restart evidence for ${scenario}: ${path}`),
+            },
+            async () => {
+              await server.close();
+              await startServer();
+              await page.goto(server.url);
+              await page.locator("#characters .continue-adventure").click();
+              await page
+                .locator("#room-title")
+                .filter({ hasText: roomName })
+                .waitFor();
+            },
+          );
         }
         if (target === "watch-mess") {
           await act("examine", "mess-strongbox");
