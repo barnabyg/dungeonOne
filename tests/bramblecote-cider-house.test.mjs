@@ -5,7 +5,7 @@
 // past Nib and the old well past Brack, whose climb opens the way in every
 // band; Wick surrenders in the avoidable Hayloft and gives the strongroom
 // key; the goblin tally in the cider press finds the goblins' cut in the
-// cask gallery with no roll (#629); leaving with loot pays 300 XP. Since
+// cask gallery with no roll (#629); four resolutions share 300 XP. Since
 // #543 a spare key in the parlour's clock, found by a check or by asking
 // Ressa, opens the strongroom without the Hayloft fight, and breaking its
 // door rouses the vaults and sends Corran Vey to wait at the river door.
@@ -22,12 +22,28 @@ import {
   findableValue,
   loadBuiltInFifthAdventures,
 } from "../dist/adventure-5e.js";
-import { regionSweeps, requiredPath } from "../dist/balance-5e.js";
+import {
+  characterAtLevel,
+  GATE_CLASSES,
+  GATE_STYLE,
+  percentileCharacters,
+  playAdventure,
+  WEAKEST_PERCENTILE,
+  XP_STYLE,
+  regionSweeps,
+  requiredPath,
+} from "../dist/balance-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
+import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { treasureBudget } from "../dist/treasure-5e.js";
-import { firstJourney, routeAction, xpOf } from "./fixtures/module-journey.mjs";
+import {
+  journey,
+  firstJourney,
+  routeAction,
+  xpOf,
+} from "./fixtures/module-journey.mjs";
 
 const cider = (await loadBuiltInFifthAdventures()).find(
   ({ id }) => id === "bramblecote-cider-house",
@@ -87,13 +103,16 @@ test("the cider house is a long level-1 Medium module of seventeen rooms in two 
   assert.deepEqual(
     cider.endings.map(({ id, kind, xp }) => [id, kind, xp]),
     [
-      ["out-with-the-pells-goods", "escape-with-loot", 300],
+      ["honest-businessman", "victory", 300],
+      ["real-thief", "victory", 300],
+      ["sound-investment", "victory", 300],
+      ["out-with-the-pells-goods", "victory", 300],
+      ["other-loot", "escape-with-loot", undefined],
       ["out-of-bramblecote", "escape-without-loot", undefined],
       ["fallen-at-bramblecote", "defeat", undefined],
     ],
   );
-  // No merchant and no wandering monsters (#439); one flag, the alarm's,
-  // which only noise raises (#543).
+  // No merchant and no wandering monsters (#439).
   assert.ok(
     cider.rooms.every(({ creatures }) =>
       creatures.every(({ merchant }) => merchant === undefined),
@@ -101,7 +120,7 @@ test("the cider house is a long level-1 Medium module of seventeen rooms in two 
   );
   assert.equal(cider.wanderingEncounter, undefined);
   assert.ok(cider.regions.every(({ wandering }) => wandering === undefined));
-  assert.deepEqual(cider.flags, ["vaults-roused"]);
+  assert.equal(cider.flags.length, 10);
   assert.equal(cider.alarm.flag, "vaults-roused");
   assert.equal(cider.alarm.fights, undefined);
 });
@@ -156,8 +175,6 @@ test("its fights: six single foes or pairs, none a boss, and Wick can surrender 
 });
 
 test("two ways lead down, the trapdoor past Nib and the well past Brack, each one fight to the cask gallery", () => {
-  // The trapdoor's way ends at the goblins' cut in the cask gallery, the
-  // nearest loot once down; a run whose search fails goes on for other loot.
   assert.deepEqual(
     cider.routes.map((route) => [route.id, requiredPath(cider, route).roomIds]),
     [
@@ -264,7 +281,7 @@ test("two ways lead down, the trapdoor past Nib and the well past Brack, each on
   );
 });
 
-test("its treasure is 99.6% of the long level-1 budget, and nothing to carry out is reachable without a fight", () => {
+test("its treasure is 95.34% of the long level-1 budget, and nothing to carry out is reachable without a fight", () => {
   const items = cider.rooms.flatMap(({ items: placed }) => placed);
   assert.deepEqual(
     items
@@ -278,7 +295,7 @@ test("its treasure is 99.6% of the long level-1 budget, and nothing to carry out
       .map(({ id, treasure }) => [id, treasure]),
     [["christening-cup", "art-25gp"]],
   );
-  assert.equal(findableValue(cider), 7534);
+  assert.equal(findableValue(cider), 9534);
   assert.equal(treasureBudget(1, true), 10000);
   // The rooms reachable from the gate without entering a fight hold no
   // treasure or coin, so a cautious run can't take loot and leave unfought.
@@ -320,19 +337,16 @@ const PRESS_HOUSE = [
   ["leave", "river-door"],
 ];
 
-test("a level-1 Fighter beats Nib, takes his hoard down the trapdoor and leaves by the river door with 300 XP", () => {
+test("a level-1 Fighter beats Nib, takes his hoard down the trapdoor and leaves by the river door with encounter XP alone", () => {
   const { state, runtime } = firstJourney(
     cider,
     level1,
     PRESS_HOUSE,
     ({ status }) => status === "escaped",
   );
-  assert.equal(state.endingId, "out-with-the-pells-goods");
+  assert.equal(state.endingId, "other-loot");
   assert.deepEqual(state.clearedEncounterIds, ["press-house-fight"]);
-  assert.deepEqual(xpOf(runtime, state), [
-    ["Defeated Nib", 25],
-    ["Out with the Pells' goods", 300],
-  ]);
+  assert.deepEqual(xpOf(runtime, state), [["Defeated Nib", 25]]);
 });
 
 const pressed =
@@ -357,12 +371,9 @@ test("with the goblin tally read, the great casks give up the goblins' cut with 
     name: "the goblin tally",
   });
   assert.deepEqual(
-    room("cask-gallery").items.map(({ id, kind, coins, hiddenIn }) => [
-      id,
-      kind,
-      coins,
-      hiddenIn,
-    ]),
+    room("cask-gallery")
+      .items.filter((i) => i.hiddenIn === "great-casks")
+      .map(({ id, kind, coins, hiddenIn }) => [id, kind, coins, hiddenIn]),
     [["goblins-cut", "coin", { sp: 44 }, "great-casks"]],
   );
   const toGallery = (band) =>
@@ -419,7 +430,7 @@ test("found by its tally, the goblins' cut comes out by the river door", () => {
     ],
     ({ status }) => status === "escaped",
   );
-  assert.equal(state.endingId, "out-with-the-pells-goods");
+  assert.equal(state.endingId, "other-loot");
 });
 
 test("down the old well with the cooper's rope: past Brack, the climb opens the shaft, and the wishing coins come out", () => {
@@ -443,7 +454,7 @@ test("down the old well with the cooper's rope: past Brack, the climb opens the 
     ],
     ({ status }) => status === "escaped",
   );
-  assert.equal(state.endingId, "out-with-the-pells-goods");
+  assert.equal(state.endingId, "other-loot");
   assert.deepEqual(state.clearedEncounterIds, ["dog-yard-fight"]);
 });
 
@@ -502,7 +513,7 @@ test("Wick surrenders when Snagtooth falls and hands over the key, which opens t
       ["leave", "river-door"],
     ],
     ({ status, surrenderedOpponents }) =>
-      status === "escaped" &&
+      status === "victory" &&
       surrenderedOpponents.some(({ opponentId }) => opponentId === "wick"),
     { limit: 200 },
   );
@@ -550,7 +561,7 @@ test("its release run plays a generated route out with the Pells' goods (#409, #
     const report = JSON.parse(await readFile(output, "utf8"));
     assert.equal(report.generated, true);
     assert.equal(report.adventureId, "bramblecote-cider-house");
-    assert.equal(report.ending.kind, "escape-with-loot");
+    assert.equal(report.ending.kind, "victory");
     assert.equal(report.summary.skipped, 0);
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -613,7 +624,7 @@ test("Mr Pell's spare key hangs in the parlour clock, found by Investigation or 
     check.bands.success.effects,
   );
   assert.match(topic.reply, /clock/u);
-  assert.match(topic.failure, /Wick has it/u);
+  assert.match(topic.failure, /I can't think/u);
 });
 
 test("a failed search of the clock finds only dust, and the key stays hidden", () => {
@@ -626,7 +637,7 @@ test("a failed search of the clock finds only dust, and the key stays hidden", (
   assert.notEqual(tryTake(played, "pells-spare-key").rejection, undefined);
 });
 
-test("Ressa, asked about a spare key, either sends you to the clock, revealing the key, or says Wick has the only one", () => {
+test("Ressa, asked about a spare key, either sends you to the clock, revealing the key, or is unsure", () => {
   const told = firstJourney(
     cider,
     level1,
@@ -667,7 +678,7 @@ test("the spare key opens the Pells' strongroom without the Hayloft fight", () =
       ["move", "river-door"],
       ["leave", "river-door"],
     ],
-    ({ status }) => status === "escaped",
+    ({ status }) => status === "victory",
   );
   assert.equal(state.endingId, "out-with-the-pells-goods");
   assert.ok(state.openedDoorIds.includes("strongroom-door"));
@@ -694,7 +705,7 @@ test("breaking the strongroom door rouses the vaults, and Corran Vey waits for y
       ["leave", "river-door"],
     ],
     ({ status, flags, checks }) =>
-      status === "escaped" &&
+      status === "victory" &&
       flags.includes("vaults-roused") &&
       checks.some(
         ({ id, band }) => id === "break:strongroom-door" && band === "success",
@@ -704,4 +715,311 @@ test("breaking the strongroom door rouses the vaults, and Corran Vey waits for y
   // He came to the river door from the cider store, which was never entered.
   assert.ok(state.clearedEncounterIds.includes("cider-store-fight"));
   assert.ok(!state.visitedRoomIds.includes("cider-store"));
+});
+
+const toPress = [
+  ["move", "kitchen"],
+  ["move", "press-house"],
+];
+const down = [
+  ["move", "cellar-stair"],
+  ["move", "cask-gallery"],
+];
+const rack = [
+  ["examine", "spigot-rack"],
+  ["take", "press-seal"],
+  ["take", "receipt"],
+];
+const getOrders = [
+  ["move", "bottling-room"],
+  ["examine", "farmhands-cot"],
+  ["take", "orders"],
+  ["move", "cask-gallery"],
+];
+const up = [
+  ["move", "cellar-stair"],
+  ["move", "press-house"],
+];
+const gate = [
+  ["move", "kitchen"],
+  ["move", "lane-gate"],
+];
+const post = ["use", "loading-pegs", "receipt"];
+const sign = ["use", "bond", "press-seal"];
+const river = [
+  ["move", "river-door"],
+  ["leave", "river-door"],
+];
+const leave = ["leave", "lane-gate"];
+const gallery = [...toPress, ...down, ...rack];
+const backed = [
+  ...gallery,
+  ...getOrders,
+  ...up,
+  ["examine", "loading-pegs"],
+  post,
+];
+const play = (steps, sheet = level1, seed = 0) =>
+  journey(cider, sheet, seed, steps);
+const uses = ({ runtime, state }) =>
+  runtime
+    .projectActions(state)
+    .filter((a) => a.action === "use-on" && a.available)
+    .map((a) => a.item.id)
+    .sort();
+const refused = ({ runtime, state }, step) =>
+  assert.ok(
+    runtime.handleAction(state, routeAction(step), createSeededRandom(0))
+      .rejection,
+    step.join(" "),
+  );
+
+test("either descent recovers the seal without a check on the rack or any conversation", () => {
+  for (const path of [
+    [...toPress, ...down],
+    [
+      ["move", "dog-yard"],
+      ["move", "well-yard"],
+      ["examine", "well-head", "athletics"],
+      ["move", "well-bottom"],
+      ["move", "cask-gallery"],
+    ],
+  ]) {
+    const { state, runtime } = play([...path, ...rack, ...river]);
+    assert.equal(state.endingId, "out-with-the-pells-goods");
+    assert.deepEqual(xpOf(runtime, state).at(-1), ["A few things saved", 300]);
+  }
+  assert.equal(play([leave]).state.endingId, "out-of-bramblecote");
+});
+
+test("the seal signs irrevocably even after a promise of testimony and without collecting", () => {
+  const offer = play(gallery);
+  assert.deepEqual(uses(offer), ["press-seal"]);
+  refused(offer, ["take", "settlement"]);
+  refused(play([...gallery, ["examine", "cashbox", "investigation"]]), [
+    "take",
+    "settlement",
+  ]);
+  const signed = [...backed, ...down, sign];
+  const home = play([...signed, ...up, ...gate]);
+  assert.deepEqual(uses(home), []);
+  refused(home, ["use", "deposition", "orders"]);
+  refused(home, ["use", "deposition", "receipt"]);
+  const result = play([...signed, ...river]);
+  assert.equal(result.state.endingId, "sound-investment");
+  assert.equal(result.state.possessions.purse, 0);
+});
+
+test("a previous settlement exhausts the cashbox and the shared career award across outcomes", () => {
+  const { state, runtime } = play([
+    ...gallery,
+    sign,
+    ["take", "settlement"],
+    ...river,
+  ]);
+  const { xp, coin, possessions } = runtime.projectSettlement(state);
+  assert.equal(possessions.purse, 2000);
+  assert.deepEqual(coin, [{ id: cider.id + "/settlement", copper: 2000 }]);
+  assert.equal(xp.at(-1).xp, 300);
+  const prior = {
+    ...level1,
+    finds: coin.map((x) => x.id),
+    xpAwards: xp.map((x) => x.id),
+  };
+  refused(play([...gallery, sign], prior), ["take", "settlement"]);
+  const again = play([...gallery, ...river], prior);
+  assert.equal(again.state.endingId, "out-with-the-pells-goods");
+  assert.deepEqual(xpOf(again.runtime, again.state), []);
+});
+
+test("the tally and receipt avert the loft fight and leave both filings open until the first is lodged", () => {
+  refused(play([...gallery, ...up]), post);
+  const home = [
+    ...backed,
+    ["move", "hayloft"],
+    ["examine", "snagtooths-sack"],
+    ["take", "sack-coins"],
+    ["move", "press-house"],
+    ...gate,
+  ];
+  const ready = play(home);
+  assert.deepEqual(ready.state.clearedEncounterIds, ["press-house-fight"]);
+  assert.deepEqual(uses(ready), ["orders", "receipt"]);
+  for (const [item, id] of [
+    ["orders", "real-thief"],
+    ["receipt", "honest-businessman"],
+  ]) {
+    const lodged = [...home, ["use", "deposition", item]];
+    const { runtime, state } = play(lodged);
+    assert.deepEqual(uses({ runtime, state }), []);
+    assert.deepEqual(
+      runtime.projectActions(state).find((a) => a.leaving).leaving,
+      {
+        ending: {
+          id,
+          kind: "victory",
+          title: cider.endings.find((e) => e.id === id).title,
+          xp: 300,
+        },
+      },
+    );
+    const out = play([...lodged, leave]);
+    assert.equal(out.state.endingId, id);
+    assert.equal(xpOf(runtime, out.state).at(-1)[1], 300);
+    refused(play([...lodged, ...toPress, ...down]), sign);
+  }
+});
+
+test("an early loft fight loses the alliance but documents survive even a noisy return", () => {
+  const fight = [
+    ...toPress,
+    ["move", "hayloft"],
+    ["move", "press-house"],
+    ...down,
+    ...rack,
+    ...getOrders,
+  ];
+  const late = play([...fight, ...up, ["examine", "loading-pegs"]], level1, 4);
+  assert.ok(late.state.clearedEncounterIds.includes("hayloft-fight"));
+  assert.deepEqual(late.state.surrenderedOpponents, []);
+  refused(late, post);
+  for (const [path, seed] of [
+    [fight, 4],
+    [[...toPress, ...down, ["break", "strongroom-door"], ...getOrders], 0],
+  ]) {
+    const { state } = play(
+      [...path, ...up, ...gate, ["use", "deposition", "orders"], leave],
+      level1,
+      seed,
+    );
+    assert.equal(state.endingId, "real-thief");
+    assert.ok(!state.flags.includes("backed"));
+    if (seed === 0) {
+      assert.ok(state.flags.includes("vaults-roused"));
+    }
+  }
+});
+
+test("meeting Vey before the alarm closes his offer and leaves no second guard at the river", () => {
+  const met = [
+    ...gallery,
+    ["move", "cider-store"],
+    ["move", "cask-gallery"],
+    ["break", "strongroom-door"],
+  ];
+  const atGallery = firstJourney(
+    cider,
+    level1,
+    met,
+    (s) =>
+      s.status === "playing" &&
+      s.flags.includes("offer-over") &&
+      s.flags.includes("vaults-roused"),
+  );
+  refused(atGallery, sign);
+  const view = atGallery.runtime.projectRoom(atGallery.state);
+  assert.doesNotMatch(
+    view.exits.find((e) => e.name === "River Door").description,
+    /scimitar/u,
+  );
+});
+
+test("defeat overrides recovery even with the seal", () => {
+  const { state } = firstJourney(
+    cider,
+    level1,
+    [...gallery, ...up, ["move", "hayloft"]],
+    (s) => s.endingId === "fallen-at-bramblecote",
+    { limit: 500 },
+  );
+  assert.ok(state.flags.includes("family"));
+});
+
+test("fleeing the loft or Vey closes that negotiation", () => {
+  for (const [route, destinationId, blocked] of [
+    [gallery, "cider-store", sign],
+    [[...gallery, ...up, ["examine", "loading-pegs"]], "hayloft", post],
+  ]) {
+    const { state, runtime } = play(route);
+    assert.ok(uses({ state, runtime }).includes(blocked[2]));
+    const random = createSeededRandom(0);
+    const entered = runtime.handleAction(
+      state,
+      { type: "move", destinationId },
+      random,
+    );
+    const away = runtime.handleAction(
+      entered.state,
+      { type: "flee", destinationId: state.roomId },
+      random,
+    );
+    assert.equal(away.rejection, undefined);
+    assert.equal(away.state.roomId, state.roomId);
+    refused({ runtime, state: away.state }, blocked);
+  }
+});
+
+test("the settlement follows treasure settings and pays only on collection", () => {
+  for (const treasureFound of [50, 75, 100, 150]) {
+    const runtime = createFifthRuntime(
+      cider,
+      level1,
+      {},
+      { ...DEFAULT_SETTINGS, treasureFound },
+    );
+    const random = createSeededRandom(0);
+    // The approach collects no coin or art, so each setting starts from the same signed state.
+    let { state } = play([...gallery, sign]);
+    for (const step of [["take", "settlement"], ...river]) {
+      const result = runtime.handleAction(state, routeAction(step), random);
+      assert.equal(result.rejection, undefined);
+      state = result.state;
+    }
+    assert.equal(state.endingId, "sound-investment");
+    assert.equal(
+      runtime.projectSettlement(state).possessions.purse,
+      20 * treasureFound,
+    );
+  }
+});
+
+test("indiscriminate interaction never files a case across four classes and six paths", () => {
+  const paths = [
+    {},
+    ...cider.routes.map((route) => ({ route })),
+    ...regionSweeps(cider).map((sweep) => ({ sweep })),
+  ].map((options) => [GATE_STYLE, options]);
+  let signed = 0;
+  for (const classId of GATE_CLASSES) {
+    const [{ dice }] = percentileCharacters({
+      percentiles: [WEAKEST_PERCENTILE],
+      classId,
+    });
+    const sheet = characterAtLevel(
+      dice,
+      1,
+      undefined,
+      false,
+      undefined,
+      classId,
+    );
+    for (const [style, options] of [...paths, [XP_STYLE, {}]]) {
+      for (let seed = 0; seed < 50; seed++) {
+        const run = playAdventure(
+          createFifthRuntime(cider, sheet),
+          style,
+          seed,
+          options,
+        );
+        if (run.uses.includes("bond:press-seal")) {
+          signed++;
+        }
+        assert.ok(
+          !run.uses.some((id) => id.startsWith("deposition:")),
+          [classId, style, seed, run.endingId].join(" "),
+        );
+      }
+    }
+  }
+  assert.ok(signed > 0);
 });
