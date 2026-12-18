@@ -267,13 +267,14 @@ explains its output and the sketch format.
   `needsItem`: the Delve's needs the vault's chest, so the easy road still
   leads to the Castellan and his deal.
 - **Progress during play.** The browser checks the current departure outcome
-  against the objective, independently of prior XP credit. It shows the
-  briefing alone for adventures without a measurable departure goal. For
-  a checklist of public targets, add only what the briefing already names
-  to [the objective view](../src/objectives-5e.ts). Keep checklist labels
-  separate from the conditions that decide victory. Check before taking an
-  item, after taking it, on reload and at departure. A change of outcome
-  must not expose a secret route before the player chooses it.
+  against the objective, independently of prior XP credit. Keep the
+  briefing broad enough to leave discoveries to play. In the
+  [objective view](../src/objectives-5e.ts), show only completed targets.
+  Reveal the total with the first completion. Never list unfinished tasks
+  or suggest optional routes. Count each target once, even if the player
+  later uses it. Keep decisions separate from recovery counts. Check a
+  fresh start, examination without acquisition, partial and full recovery,
+  reload and departure. One recovery can suffice for a successful exit.
 - **Revelations and optional leads.** Write the conclusion, name the facts
   needed to support it, then list alternative sources for each fact in
   [the journal projection](../src/journal-5e.ts). Dispatch by adventure ID.
@@ -286,8 +287,8 @@ explains its output and the sketch format.
   In Bramblecote the receipt names the buyer, but proving the commission
   needs the letters or the confession. The short payment needs both an
   independent count of twelve and the examined seven-barrel receipt.
-  Keep puzzles and decisions with the player. Add optional leads separately
-  in the objective view and remove spent opportunities after commitments.
+  Keep puzzles and decisions with the player. Put leads in the world and
+  explanations in the journal. Only report decisions once made.
   Check each source alone, both orders, repeated actions, missed witnesses,
   flight, reload and a fresh session. Compare the same player-visible
   screen with and without the journal before the choice. Record answers

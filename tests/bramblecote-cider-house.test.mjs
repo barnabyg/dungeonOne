@@ -883,8 +883,7 @@ test("an early loft fight loses the alliance but documents survive even a noisy 
   ];
   const late = play([...fight, ...up, ["examine", "loading-pegs"]], level1, 4);
   assert.equal(journal(late).length, 4);
-  assert.doesNotMatch(options(late), /Challenge/u);
-  assert.match(options(late), /File the original/u);
+  assert.deepEqual(progress(late).completed, ["Pell press seal"]);
   assert.ok(late.state.clearedEncounterIds.includes("hayloft-fight"));
   assert.deepEqual(late.state.surrenderedOpponents, []);
   refused(late, post);
@@ -962,10 +961,9 @@ test("fleeing the loft or Vey closes that negotiation", () => {
     assert.equal(away.state.roomId, state.roomId);
     refused({ runtime, state: away.state }, blocked);
     if (destinationId === "hayloft") {
-      assert.match(options({ runtime, state }), /Challenge/u);
-      assert.doesNotMatch(
-        options({ runtime, state: away.state }),
-        /Challenge/u,
+      assert.deepEqual(
+        progress({ runtime, state: away.state }),
+        progress({ runtime, state }),
       );
       assert.deepEqual(journal(away), journal({ state }));
     }
@@ -1038,10 +1036,8 @@ test("indiscriminate interaction never files a case across four classes and six 
 });
 
 const journal = ({ state }) => journalView({ adventure: cider, state });
-const options = ({ state, runtime }) =>
-  objectiveView({ adventure: cider, state, runtime })
-    .items.map((i) => i.label)
-    .join(" ");
+const progress = ({ state, runtime }) =>
+  objectiveView({ adventure: cider, state, runtime });
 test("the journal separates buyer, payee, deliveries and commission without relying on dialogue", () => {
   const ids = (steps) => journal(play(steps)).map((entry) => entry.id);
   assert.deepEqual(ids([leave]), []);
@@ -1059,16 +1055,16 @@ test("the journal separates buyer, payee, deliveries and commission without rely
     "commission",
     "shortfall",
   ]);
-  assert.match(options(play([...late, post])), /Call the witnesses/u);
+  assert.deepEqual(progress(play([...late, post])), progress(play(late)));
   assert.deepEqual(ids([...early, ...getOrders]), ids([...late, post]));
-  assert.match(options(play(early)), /Challenge/u);
+  assert.deepEqual(progress(play(early)).completed, ["Pell press seal"]);
   const signed = play([...early, sign, ...getOrders]);
   assert.equal(journal(signed).length, 4);
-  assert.match(options(signed), /case is closed/u);
-  assert.doesNotMatch(options(signed), /Optional/u);
+  assert.match(progress(signed).decision, /case is closed/u);
+  assert.deepEqual(progress(signed).completed, ["Pell press seal"]);
   const filed = play([...backed, ...gate, ["use", "deposition", "orders"]]);
-  assert.match(options(filed), /Orders filed/u);
-  assert.doesNotMatch(options(filed), /Optional/u);
+  assert.match(progress(filed).decision, /Orders filed/u);
+  assert.deepEqual(progress(filed).completed, ["Pell press seal"]);
 });
 
 test("alternate observations support only their own claims", () => {

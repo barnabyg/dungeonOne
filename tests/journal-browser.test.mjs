@@ -39,6 +39,11 @@ test(
         panel = page.locator("#objectives");
       const act = (a, t) => clickAction(page, a, t);
       assert.equal(await journal.isVisible(), false);
+      assert.equal(await panel.innerText(), "Objectives in progress");
+      assert.doesNotMatch(
+        await page.locator("#log").innerText(),
+        /Pell press seal|christening cup|family savings/iu,
+      );
       await act("move", "kitchen");
       await act("move", "press-house");
       assert.match(await notice.innerText(), /organised/u);
@@ -52,12 +57,17 @@ test(
       assert.doesNotMatch(await panel.innerText(), /File|payment/u);
       await act("examine", "spigot-rack");
       assert.match(await notice.innerText(), /five barrels/u);
+      assert.equal(await panel.innerText(), "Objectives in progress");
       await act("take", "press-seal");
       assert.equal(await notice.innerText(), "");
       await act("move", "bottling-room");
       await act("examine", "farmhands-cot");
       assert.match(await notice.innerText(), /hired/u);
-      assert.match(await panel.innerText(), /File the original/u);
+      assert.equal(
+        await panel.locator("strong").innerText(),
+        "Objectives 1 of 3 (Pell press seal)",
+      );
+      assert.doesNotMatch(await panel.innerText(), /File|Challenge|Optional/u);
       await page.reload();
       await journal.waitFor();
       assert.equal(await notice.innerText(), "");
@@ -69,6 +79,10 @@ test(
       await act("move", "cask-gallery");
       await act("use-on", "bond");
       assert.match(await panel.innerText(), /case is closed/u);
+      assert.equal(
+        await panel.locator("strong").innerText(),
+        "Objectives 1 of 3 (Pell press seal)",
+      );
       assert.doesNotMatch(await panel.innerText(), /Optional/u);
       await assertNoSideScroll(page);
       await act("move", "river-door");

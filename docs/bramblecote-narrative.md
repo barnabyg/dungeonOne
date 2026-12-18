@@ -119,12 +119,14 @@ narration and typed requests.
 npm.cmd ci && npm.cmd run build && npm.cmd run browser -- --seed 138 --characters ./.scratch/journal-666/characters.json
 ```
 
-1. Create Ada with the default Fighter choices. Start Bramblecote. No
-   journal yet. Go through Kitchen to Press House. Look beside **What
+1. Create Ada with the default Fighter choices. Start Bramblecote. Expect
+   **Objectives in progress** with no list or total and no journal yet. Go through Kitchen to Press House. Look beside **What
    happened** for the first conclusion. Defeat Nib.
 2. Go to Cellar Stair, examine Chalk Tally and enter Cask Gallery. The
    buyer is known. The commission remains unproven. Examine Spigot Rack.
    The journal explains the missing five payments. Take the press seal.
+   Expect **Objectives 1 of 3 (Pell press seal)** and **Goal met**.
+   The other two treasures stay unnamed in the tracker.
 3. Go to Bottling Room and examine Farmhand's Cot. The reason for the
    raid appears. Reload and open Journal. Four conclusions remain, with
    evidence and no repeat announcement.

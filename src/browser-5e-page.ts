@@ -19,7 +19,7 @@
 //   shown when the room's latest arrival scrolls out of view; the description
 //   itself is only in the history. Then #leave-confirm, #room-actions (the
 //   row for what acts on no one thing: a search of the room, Tactical
-//   Mind) and #room-alarm. The collapsible #objectives tracks the job. Then the room's things, one card each
+//   Mind) and #room-alarm. #objectives shows completed goals. Then the room's things, one card each
 //   (li.thing[data-id]), in the order Here (#creatures), Items here
 //   (#room-items), Look at (#features) and Ways on (#exits); an empty list
 //   is left out (#157). While the character is unseen in a fight's room or
@@ -404,7 +404,7 @@ ${SETTINGS_SOUND(sound)}
 </section>
 <section id="room" aria-labelledby="room-title"><p id="room-region" class="eyebrow dark" hidden></p><div id="room-heading"><h3 id="room-title"></h3><div id="leave-controls" class="controls"></div><button id="room-history-link" type="button" class="quiet" hidden>Description in history</button></div>
 <div id="leave-confirm" class="confirm" hidden><p id="leave-question"></p><p id="leave-warning"></p><div class="controls"><button id="confirm-leave" type="button" class="primary" aria-describedby="leave-question leave-warning">Leave now</button><button id="cancel-leave" type="button" class="secondary">Stay</button></div></div>
-<details id="objectives" open><summary>Objectives <span id="objective-status" role="status"></span></summary><p id="objective-brief"></p><ul id="objective-items"></ul></details>
+<div id="objectives" role="status" aria-atomic="true"></div>
 <div id="room-actions" class="controls"></div>
 <p id="room-alarm" class="alarm" role="status" hidden></p>
 <button id="room-fold" type="button" class="quiet disclosure" aria-expanded="false" aria-controls="room-things" hidden></button>
@@ -566,13 +566,9 @@ h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:va
 #journal-entries{font:var(--text-sm)/1.5 var(--font-sans)}
 #journal-entries section{border-top:1px solid var(--color-line)}
 #journal-entries ul{padding-left:1.2em}
-#objectives summary{cursor:pointer;font-weight:600}
-#objective-status{color:var(--color-text-muted);margin-left:var(--space-1);font-weight:400}
 #objectives.ready{border-left-color:var(--color-success)}
-#objectives.ready #objective-status,#objective-items .done{color:var(--color-success);font-weight:600}
-#objective-brief{margin:4px 0 0}
-#objective-items{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0}
-#objective-items:not(:empty){margin-top:4px}
+#objectives.ready #objective-status{color:var(--color-success);font-weight:600}
+#objective-status{display:block}
 #room-alarm{color:var(--color-danger);font-weight:600}#room-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#room .controls:empty{display:none}#room #leave-controls,#room-actions{margin:0}#room #room-history-link{display:inline-block;padding:1px 6px;font-size:var(--text-xs)}#room-actions{margin-bottom:var(--space-2)}#leave-controls button{padding:1px 10px;border-radius:999px;border-color:var(--color-gold);color:var(--color-gold-text);font-size:var(--text-xs);font-weight:600}#room #leave-confirm{margin:0 0 var(--space-2)}.thing-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-3)}.thing-text{flex:1 1 14em;min-width:0;overflow-wrap:anywhere;padding-top:3px}.things .thing-controls{flex:0 1 auto;justify-content:flex-end;gap:var(--space-1) var(--space-2);margin:0 0 0 auto;min-width:0}#exits{--go-width:3.5em}#exits button[data-action=move]{min-width:var(--go-width)}#exits .shut-door{align-items:center;margin-top:var(--space-1)}#exits .shut-door .thing-controls{padding-inline-end:calc(var(--go-width) + var(--space-2))}.thing-controls .action{align-items:flex-end;max-width:16em}.ask-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-2);margin-top:6px}.ask-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-label);padding-top:7px}#purse,#carrying{font:var(--text-sm) var(--font-sans);margin:6px 0 0}.things button{padding:6px 10px}.things li.opponents-card{display:grid;gap:var(--space-2);border:2px solid var(--color-danger);border-left-width:6px;background:linear-gradient(var(--color-danger-soft),var(--color-surface));padding:var(--space-2) var(--space-3)}.opponents-state{justify-self:start;margin:0;color:var(--color-on-ink);background:var(--color-danger);border-color:var(--color-danger)}.opponent{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);overflow-wrap:anywhere}.opponent-name{font:700 var(--text-lg)/1.3 var(--font-sans);color:var(--color-danger)}.things .opponent>.icon{width:1.9em;height:1.9em;margin:0;align-self:center;color:var(--color-danger)}.opponent-text{flex:1 1 14em;min-width:0}.things .opponents-controls{justify-content:flex-start;margin:0}.opponents-controls .action{align-items:flex-start}#character-hp{font-weight:600}
 #ending{flex-basis:100%;border:2px solid var(--ending-color);border-left-width:6px;border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);font-family:var(--font-sans)}#ending[data-kind=victory]{--ending-color:var(--color-success)}#ending[data-kind=escape-with-loot]{--ending-color:var(--color-gold-text)}#ending[data-kind=escape-without-loot]{--ending-color:var(--color-ink)}#ending[data-kind=defeat]{--ending-color:var(--color-danger)}#ending-rewards h4{margin:var(--space-2) 0 var(--space-1)}#ending-rewards ul{margin:0 0 var(--space-2);padding-left:18px;font-size:var(--text-sm)}.level-up{border:1px solid var(--color-gold);border-radius:var(--radius-md);background:var(--color-highlight);padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2)}.level-up h4{margin-top:0;color:var(--color-text)}#level-choice{margin:var(--space-3) 0}#level-choice h3{margin-top:0}#level-choice ul{padding-left:18px;font-size:var(--text-sm)}#level-choice h4{margin-top:var(--space-3)}#level-choice fieldset{background:var(--color-surface)}#level-choice .choice-row{background:none}#ending .level-up p{margin:0}#level-up-features{list-style:none;margin:var(--space-1) 0 0;padding:0;font-size:var(--text-sm)}#level-up-features summary{cursor:pointer;padding:var(--space-1) 0;font-weight:600}#ending #level-up-features p{margin:0 0 var(--space-1) 1.1em}.confirm{flex-basis:100%;border:1px solid var(--color-control-border);border-left:4px solid var(--color-ink);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);margin-bottom:var(--space-3);font-family:var(--font-sans)}.confirm p{margin:0;font-size:var(--text-sm)}#leave-warning{margin-top:var(--space-1);font-weight:600;color:var(--color-danger)}#leave-warning:empty{display:none}#leave-confirm:has(#leave-warning:not(:empty)){border-left-color:var(--color-danger)}#session-actions .confirm{margin-bottom:0}#ending h3{margin:0 0 var(--space-1);font-family:var(--font-serif)}#ending-kind{color:var(--ending-color);margin:0 0 var(--space-2)}#ending p:not(.tag){margin:0 0 var(--space-2);font-size:var(--text-sm)}#ending-consequence{font-weight:600;color:var(--color-danger)}#ending-consequence:empty{display:none}#ending-next{margin-top:var(--space-1)}#composer-reason{margin:var(--space-1) 0 0}#composer-reason:empty{display:none}#message-form label{display:block;font-weight:600;font-size:var(--text-sm)}
 #session-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;gap:0 var(--space-5)}#session-status p{margin:0}#session-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;padding-right:var(--space-2)}#session-character{display:contents}#inventory-group,#rest-group{order:1}#session-status{order:-1;position:sticky;top:0;z-index:1;background:var(--color-paper);padding-bottom:var(--space-3)}
@@ -1684,7 +1680,6 @@ function showAdventure(value) {
   const form = element("message-form");
   if (form.dataset.session !== session.id) {
     form.dataset.session = session.id;
-    element("objectives").open = true;
     element("journal-entries").replaceChildren();
     openCarried.clear();
     shownPlace = "";
@@ -2949,25 +2944,25 @@ element("open-journal").addEventListener("click", () => {
 
 function renderObjectives() {
   const box = element("objectives");
-  box.hidden = session.status !== "playing";
+  const {status, completed, total, decision} = session.objectiveProgress;
+  box.hidden = session.status !== "playing" || status === "untracked";
   if (box.hidden) return;
-  const {status, instruction, items} = session.objectiveProgress;
   const ready = status === "met" || status === "alternative";
-  const atExit = session.actions.some(action => action.leaving);
-  let message = status === "pending" ? "In progress" : "";
+  const title = completed.length
+    ? "Objectives " + completed.length + " of " + total + " (" + completed.join(", ") + ")"
+    : ready ? "Objectives" : "Objectives in progress";
+  const lines = [make("strong", title)];
+  if (decision) lines.push(make("div", decision));
   if (ready) {
     const result = status === "met" ? "Goal met" : "Different outcome secured";
-    message = result + (atExit ? " · You can leave here" : " · Reach an exit");
+    const atExit = session.actions.some(action => action.leaving);
+    const line = make("span", result + (atExit ? " · You can leave here" : " · Reach an exit"));
+    line.id = "objective-status";
+    lines.push(line);
   }
-  const live = element("objective-status");
-  if (live.textContent !== message) live.textContent = message;
   box.classList.toggle("ready", ready);
-  element("objective-brief").textContent = (status === "alternative" ? "Original job: " : "") + instruction;
-  element("objective-items").replaceChildren(...items.map(({label,done}) => {
-    const row = make("li", (done ? "✓ " : "○ ") + label, done ? "done" : "");
-    row.setAttribute("aria-label", label + (done ? ", completed" : ", outstanding"));
-    return row;
-  }));
+  // Avoid re-announcing unchanged progress after each turn.
+  if (box.textContent !== lines.map(line => line.textContent).join("")) box.replaceChildren(...lines);
 }
 
 function renderRoom(room) {

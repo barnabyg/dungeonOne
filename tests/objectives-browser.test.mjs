@@ -18,8 +18,7 @@ import { validateModule } from "./fixtures/bestiary.mjs";
 function recoveryJob() {
   const file = moduleFile("lever-weir");
   file.id = "bramblecote-cider-house";
-  file.objective =
-    "Recover the Pell press seal, the family savings or the christening cup and get out alive.";
+  file.objective = "Recover a family treasure for the Pells and get out alive.";
   file.flags.push("family", "case-filed");
 
   delete file.endings[0].objective;
@@ -100,14 +99,7 @@ test(
       await createAndStart(page, server.url, adventure.id);
       const status = page.locator("#objective-status");
       const panel = page.locator("#objectives");
-      const done = panel.locator(".done");
-      assert.equal(await status.innerText(), "In progress");
-      assert.match(await panel.innerText(), /any one/u);
-      assert.doesNotMatch(
-        await panel.innerText(),
-        /Secret ending|case-filed|50 XP/u,
-      );
-      assert.equal(await panel.locator("li").count(), 3);
+      assert.equal(await panel.innerText(), "Objectives in progress");
       await assertNoSideScroll(page);
       await page.locator("#leave-controls button").click();
       assert.match(
@@ -118,15 +110,30 @@ test(
       await clickAction(page, "move", "toll-booth");
       await clickAction(page, "examine", "cash-box");
       await clickAction(page, "take", "toll-silver");
-      assert.equal(await status.innerText(), "In progress");
-      assert.equal(await done.count(), 0);
-      await panel.locator("summary").click();
+      assert.equal(await panel.innerText(), "Objectives in progress");
       await clickAction(page, "take", "pell-savings");
       assert.match(await status.innerText(), /Goal met.*Reach an exit/u);
-      assert.equal(await panel.locator("ul").isVisible(), false);
+      const title = panel.locator("strong");
+      assert.equal(
+        await title.innerText(),
+        "Objectives 1 of 3 (Family savings)",
+      );
       await page.reload();
-      await done.waitFor();
-      assert.match(await done.innerText(), /Family savings/u);
+      await panel.waitFor();
+      assert.equal(
+        await title.innerText(),
+        "Objectives 1 of 3 (Family savings)",
+      );
+      await clickAction(page, "take", "press-seal");
+      assert.equal(
+        await title.innerText(),
+        "Objectives 2 of 3 (Pell press seal, Family savings)",
+      );
+      await clickAction(page, "take", "christening-cup");
+      assert.equal(
+        await title.innerText(),
+        "Objectives 3 of 3 (Pell press seal, Family savings, Christening cup)",
+      );
       await clickAction(page, "move", "weir-gate");
       assert.match(await status.innerText(), /Goal met.*You can leave here/u);
       await page.locator("#leave-controls button").click();
@@ -143,8 +150,7 @@ test(
       assert.equal(await panel.isVisible(), false);
       await page.locator("#ending-next").click();
       await startAdventure(page, adventure.id);
-      assert.equal(await status.innerText(), "In progress");
-      assert.equal(await done.count(), 0);
+      assert.equal(await panel.innerText(), "Objectives in progress");
     } finally {
       await browser.close();
       await server.close();
