@@ -23,6 +23,8 @@
  * the choice; until then the character starts no adventure.
  * A library in another format is refused before the server listens.
  */
+import { journalView } from "./journal-5e.js";
+import { objectiveView } from "./objectives-5e.js";
 import { createServer } from "node:http";
 import {
   loadBuiltInFifthAdventures,
@@ -263,6 +265,8 @@ function sessionView(session: FifthSession) {
     sequence: session.transitions.length,
     adventure: adventureView(adventure),
     room: runtime.projectRoom(state),
+    journal: journalView(session),
+    objectiveProgress: objectiveView(session),
     // The known rooms (#405), by region, each visited one with its record.
     knownRooms: runtime.projectKnownRooms(state),
     // The fog-of-war map (#457): the rooms visited and the passages out of them.

@@ -22,6 +22,17 @@ the house rules and the rules left out.
 
 ## Playing
 
+Open **Objectives** under the room name to review the job. **Goal met**
+means you have done enough to finish at an exit. **Different outcome
+secured** means another resolution now applies. **You can leave here**
+appears when the Leave action is available. The journey to an exit can
+still be dangerous. Check the Leave preview before committing.
+
+In Bramblecote, **Journal** appears beside **What happened** when clues
+first fit together. Open it to review the conclusions and their evidence,
+even after reloading. **Objectives** shows optional leads while you can
+still pursue them. You decide how to act on each discovery.
+
 By default, **Key rolls** animates only your first check, attack or saving throw per action. Advantage and disadvantage dice appear together, and an attack shows its damage alongside the result. Click the dice or press Space to skip. The full record stays in **What happened**.
 
 In **Settings → Dice animation**, choose **All rolls** to include initiative, damage dice and enemy rolls, or **Off** to skip animations. Set the speed separately to **Full** or **Fast**. The browser remembers both choices and skips animations when reduced motion is enabled.

@@ -279,7 +279,7 @@ for (const outcome of ["narrated", "failed", "player acted"]) {
         await startAdventure(page, "bramblecote-cider-house");
         const opening = page.locator("#log [data-arrival]").first();
         const authored = await text(opening);
-        assert.match(authored, /windfall apples/u);
+        assert.match(authored, /Windfall apples/u);
         assert.equal(requests.length, 1);
         assert.deepEqual(Object.keys(requests[0]).sort(), [
           "description",
@@ -292,7 +292,7 @@ for (const outcome of ["narrated", "failed", "player acted"]) {
         ]);
         assert.equal(
           requests[0].focus.name,
-          outcome === "failed" ? "Widow Ressa Pell" : "Cart Ruts",
+          outcome === "failed" ? "Widow Ressa Pell" : "Orchard Hedge",
         );
         assert.doesNotMatch(
           JSON.stringify(requests[0]),
@@ -314,6 +314,13 @@ for (const outcome of ["narrated", "failed", "player acted"]) {
           await opening.filter({ hasText: "Soft apples scent" }).waitFor();
         }
         const first = await text(opening);
+        assert.match(
+          await page
+            .locator('[data-id="ressa-pell"] .thing-text')
+            .first()
+            .innerText(),
+          /Corran Vey still wants to buy/u,
+        );
         if (outcome !== "narrated") {
           assert.equal(first, authored);
         }
@@ -407,10 +414,10 @@ test(
       /You unlock the Strongroom Door with the Strongroom Key\./u,
       /You take the Pell Savings and put 25 gp in your purse\./u,
     ]);
-    assert.match(card, /^Out with the Pells' goods\nEscaped with loot\n/u);
+    assert.match(card, /^A few things saved\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Nib: +25 XP\nDefeated Snagtooth; spared Wick: +75 XP\nOut with the Pells' goods: +300 XP",
+        "Defeated Nib: +25 XP\nDefeated Snagtooth; spared Wick: +75 XP\nA few things saved: +300 XP",
       ),
       card,
     );
