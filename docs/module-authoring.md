@@ -251,11 +251,13 @@ explains its output and the sketch format.
 - **The XP path.** The main endings' awards (escape with loot, or victory where
   the module has one), taken in level order, add up to SRD 5.2's thresholds for
   levels 2 to 5 (`LEVEL_XP`), so each award carries the whole step to the next
-  module's level on its own, and fight XP is slack. A module whose story ends
-  two ways may pay two endings, a victory and the escape with loot, each the
-  same full step: the Delve's 600 XP for paying the dead, or for carrying the
-  garrison's pay out. They share one award, so a character earns it once,
-  whichever it reaches. Other endings pay nothing. A career plays a module
+  module's level on its own, and fight XP is slack. A module may have several mutually
+  exclusive resolutions worth the same full step. They share a single
+  career award across visits. The Delve pays 600 XP for paying the dead or
+  escaping with the garrison's pay. Bramblecote pays 300 XP for any one of
+  four victories on departure. Its loose-coin escape pays no ending XP.
+  Mark only the stated job as the objective and test the Leave preview for
+  each outcome. Keep the original award ID when reworking a module. A career plays a module
   only once it reaches the module's minimum level, so a career that falls
   short of a level stalls.
 - **An objective that leaves the best ending to be found.** Mark the ending

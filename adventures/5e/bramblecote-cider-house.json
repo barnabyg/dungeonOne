@@ -3,7 +3,7 @@
   "formatVersion": 52,
   "id": "bramblecote-cider-house",
   "title": "The Bramblecote Cider House",
-  "objective": "Get back what you can of the Pell family's goods from the goblins in the cider house, and come out alive.",
+  "objective": "Recover the Pell press seal, the family savings or the christening cup and get out alive.",
   "recommendedLevels": {
     "min": 1,
     "max": 1
@@ -22,10 +22,21 @@
       "backdrop": "cellar"
     }
   ],
-  "flags": ["vaults-roused"],
+  "flags": [
+    "vaults-roused",
+    "family",
+    "counted",
+    "loft-shut",
+    "backed",
+    "offer-over",
+    "closed",
+    "signed",
+    "filed",
+    "witnessed"
+  ],
   "alarm": {
     "flag": "vaults-roused",
-    "text": "Your noise has carried through the cider house. Down in the vaults a man swears, and boots hurry toward the river door."
+    "text": "The crash echoes down the river passage. Anyone guarding the stock could head you off at the river door."
   },
   "routes": [
     {
@@ -45,7 +56,7 @@
       "id": "lane-gate",
       "name": "Lane Gate",
       "at": [2, 3],
-      "description": "A five-bar gate hangs open on the lane, and the air smells of windfall apples going soft in the grass. Beyond it a cobbled yard runs up to a long stone press house and a thatched farmhouse.",
+      "description": "Windfall apples rot under a broken gate. Behind the hedge Ressa Pell binds her son's torn arm. A cart track skirts the dog yard.",
       "region": "yard",
       "exit": true,
       "features": [
@@ -58,12 +69,80 @@
           "id": "cart-ruts",
           "name": "Cart Ruts",
           "description": "Deep ruts in the lane mud, cut by a heavy cart.",
-          "discovery": "Among the hoofprints are the prints of small bare feet, many of them, going in and out of the yard."
+          "discovery": "Among the hoofprints are the prints of small bare feet alongside a carter's hobnails. Both sets lead towards the shed."
         },
         {
           "id": "orchard-hedge",
           "name": "Orchard Hedge",
-          "description": "A thick hawthorn hedge round the orchard, heavy with red berries and the last of the apples."
+          "description": "The hedge hides a hollow on the lane side. From here you can reach the kitchen without crossing the dog yard."
+        },
+        {
+          "id": "deposition",
+          "name": "Sworn Deposition",
+          "description": "Ressa has laid out paper for a sworn account. Original papers accepted here. Only one account can be lodged.",
+          "changed": [
+            {
+              "when": "signed",
+              "description": "You sealed a denial. No testimony can be lodged."
+            },
+            {
+              "when": "closed",
+              "description": "Your account is lodged. Leave here to see what comes of it."
+            },
+            {
+              "when": "backed",
+              "description": "File orders alone or use the receipt to call your witnesses. Only one account can be lodged."
+            }
+          ],
+          "uses": [
+            {
+              "item": "orders",
+              "offeredUntil": "closed",
+              "text": "You file the correspondence alone. Ressa reads the signature twice. ‘He held the ladder while my boy picked his apples.’",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "closed"
+                },
+                {
+                  "type": "set",
+                  "flag": "offer-over"
+                },
+                {
+                  "type": "set",
+                  "flag": "loft-shut"
+                },
+                {
+                  "type": "set",
+                  "flag": "filed"
+                }
+              ]
+            },
+            {
+              "item": "receipt",
+              "offeredWhile": "backed",
+              "offeredUntil": "closed",
+              "text": "You call the two witnesses. Wick counts out the marks while Snagtooth dictates exactly what Vey hired them to do. Ressa adds the cost of the damage.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "closed"
+                },
+                {
+                  "type": "set",
+                  "flag": "offer-over"
+                },
+                {
+                  "type": "set",
+                  "flag": "loft-shut"
+                },
+                {
+                  "type": "set",
+                  "flag": "witnessed"
+                }
+              ]
+            }
+          ]
         }
       ],
       "items": [],
@@ -71,17 +150,17 @@
         {
           "id": "ressa-pell",
           "name": "Widow Ressa Pell",
-          "description": "A grey-haired woman in a cider-stained apron, leaning on a stick at the gate. She watches the yard with a hard, tired face.",
+          "description": "“Goblins stole every barrel of cider. We can't trade. Thank the gods Corran Vey still wants to buy the place.” Ressa traces a V in a ring. “His mark. A fair man. Our seal could reclaim the shipments. Savings and cup are in the strongroom below.”",
           "topics": [
             {
               "id": "the-goblins",
               "name": "the goblins",
-              "reply": "\"Four or five of them, maybe more. They came the night after the pressing and drove me and my lad out with knives. Their chief sleeps it off in the hayloft. You can hear him snore from the press house. Don't go up that ladder lightly: Snagtooth is quick with his blade, and Wick never leaves his side. Two blades against one is how my lad got cut.\""
+              "reply": "“They came the night after pressing and drove us out with knives. Snagtooth took the loft for his bedroom. Wick kept watch. Two blades against one is how my lad got cut.”"
             },
             {
               "id": "the-strongroom",
               "name": "the strongroom",
-              "reply": "\"Our savings are in the strongroom under the cask gallery. Snagtooth's runt, Wick, took the key off my belt. He keeps it on a string round his neck.\""
+              "reply": "“We kept our savings under the cask gallery. Snagtooth's lad Wick took my key and hung it round his neck.”"
             },
             {
               "id": "the-old-well",
@@ -91,7 +170,7 @@
             {
               "id": "about-brack",
               "name": "Brack",
-              "reply": "\"Brack was a good dog. They've chained him in the dog yard and starved him mean. He'll go for anyone now.\""
+              "reply": "“Brack took a boot in the ribs when they chained him up. He'll go for anyone who comes within reach.”"
             },
             {
               "id": "the-sump",
@@ -104,19 +183,31 @@
               "reply": "She looks back at the farmhouse. \"My husband never trusted one key. He hung a spare inside the long-case clock in the parlour, behind the pendulum. I'd near forgotten it.\"",
               "check": {
                 "approaches": [
-                  { "skill": "insight", "dc": 12 },
-                  { "skill": "persuasion", "dc": 12 }
+                  {
+                    "skill": "insight",
+                    "dc": 12
+                  },
+                  {
+                    "skill": "persuasion",
+                    "dc": 12
+                  }
                 ],
                 "bands": {
                   "success": {
                     "effects": [
-                      { "type": "discovery", "feature": "long-case-clock" },
-                      { "type": "item", "item": "pells-spare-key" }
+                      {
+                        "type": "discovery",
+                        "feature": "long-case-clock"
+                      },
+                      {
+                        "type": "item",
+                        "item": "pells-spare-key"
+                      }
                     ]
                   }
                 }
               },
-              "failure": "\"There's only the one key, and Wick has it round his neck.\""
+              "failure": "“Wick took my key. Did my husband keep another? I can't think.”"
             }
           ]
         }
@@ -126,7 +217,7 @@
       "id": "dog-yard",
       "name": "Dog Yard",
       "at": [2, 1],
-      "description": "A muddy yard behind the farmhouse, ringed with gnawed bones and stinking of dog. A long chain runs from a post to a kennel of broken boards.",
+      "description": "A chain has scoured an arc right across the dog yard. The cart track skirts the fence outside it. Scraps of fresh meat lie beside the kennel.",
       "region": "yard",
       "encounterId": "dog-yard-fight",
       "features": [
@@ -137,14 +228,21 @@
           "discovery": "A gnawed goblin sandal lies in the straw. Brack has been eating better than his masters think.",
           "fightAction": {
             "once": "adventure",
-            "check": { "skill": "animal-handling", "dc": 13 },
+            "check": {
+              "skill": "animal-handling",
+              "dc": 13
+            },
             "bands": {
               "failure": {
                 "text": "Brack snarls at the sound of his kennel and lunges to the end of his chain."
               },
               "success": {
                 "text": "You call Brack by name, low and steady, and point to his kennel. He stops, whines, and slinks back into the straw. He won't trouble you again.",
-                "effects": [{ "type": "remove" }]
+                "effects": [
+                  {
+                    "type": "remove"
+                  }
+                ]
               }
             }
           }
@@ -152,7 +250,7 @@
         {
           "id": "water-trough",
           "name": "Water Trough",
-          "description": "A stone trough, its water green and scummed over."
+          "description": "Clear water. A freight tag stamped with a ringed V floats in it."
         },
         {
           "id": "chain-post",
@@ -185,7 +283,7 @@
         {
           "id": "dresser",
           "name": "Dresser",
-          "description": "A tall dresser of blue plates, half of them smashed on the flagstones."
+          "description": "Among the smashed plates a packing list survives. ‘Pad the press. Mind the glass.’"
         }
       ],
       "items": [
@@ -216,7 +314,7 @@
         {
           "id": "settle",
           "name": "Settle",
-          "description": "A high-backed settle with a patched cushion, long enough to sleep on."
+          "description": "Under the cushion lies a letter dated the day before pressing. ‘Mr Vey, we won't sell at half value. R. Pell.’ The offer bears a ringed V."
         },
         {
           "id": "long-case-clock",
@@ -225,15 +323,29 @@
           "discovery": "On a nail behind the pendulum hangs an iron key.",
           "check": {
             "approaches": [
-              { "skill": "investigation", "dc": 13 },
-              { "skill": "perception", "dc": 14 }
+              {
+                "skill": "investigation",
+                "dc": 13
+              },
+              {
+                "skill": "perception",
+                "dc": 14
+              }
             ],
             "bands": {
-              "failure": { "text": "Weights, a pendulum, dust." },
+              "failure": {
+                "text": "Weights, a pendulum, dust."
+              },
               "success": {
                 "effects": [
-                  { "type": "discovery", "feature": "long-case-clock" },
-                  { "type": "item", "item": "pells-spare-key" }
+                  {
+                    "type": "discovery",
+                    "feature": "long-case-clock"
+                  },
+                  {
+                    "type": "item",
+                    "item": "pells-spare-key"
+                  }
                 ]
               }
             }
@@ -267,12 +379,12 @@
         {
           "id": "stave-pile",
           "name": "Stave Pile",
-          "description": "Split oak staves, stacked to season. Some have been pulled out and burned."
+          "description": "Old hoops went on the fire. The seasoned staves are carefully sheeted."
         },
         {
           "id": "half-made-cask",
           "name": "Half-made Cask",
-          "description": "A cask with half its staves in the hoop, left where the cooper dropped his tools."
+          "description": "The cooper left his tools beside a half-built cask. The carrier has already branded the head with a ringed V."
         }
       ],
       "items": [
@@ -290,7 +402,7 @@
       "id": "press-house",
       "name": "Press House",
       "at": [1, 1],
-      "description": "The long press house reeks of fermenting mash, and wasps drone over a heap of brown pulp. A great wooden press stands in the middle, and a trapdoor lies open in the floor. A ladder climbs to the hayloft.",
+      "description": "Quilts protect the press. A tag reads ‘Collect before dawn after pressing. Leave the screw intact. Vey Freight (ringed V).’ Twelve red apple brands run along the loading pegs below the loft ladder. A barrel ramp slopes through an open trapdoor.",
       "region": "yard",
       "encounterId": "press-house-fight",
       "features": [
@@ -303,7 +415,7 @@
         {
           "id": "cider-press",
           "name": "Cider Press",
-          "description": "An oak press with a screw as thick as your leg. Something is wedged in its threads.",
+          "description": "Under the padding, a Vey Freight docket dated BEFORE the raid. ‘Take the pressing. Spare every working part.’ Bark sticks out of the screw.",
           "discovery": "Jammed in the screw is a strip of bark scratched with a goblin tally: rows of barrels, each crossed out beside a little drawing of a boat. \"To the river man,\" someone has scrawled. At the bottom, one last barrel isn't crossed out. Beside it are a grinning goblin face and a bag of coins, drawn next to one of the great casks in the vaults. Every other barrel is marked with a V inside a ring, but that cask's V has no ring. The goblins have hidden their share of the money in the cask with the bare V.",
           "check": {
             "approaches": [
@@ -348,6 +460,41 @@
           "id": "trapdoor",
           "name": "Trapdoor",
           "description": "A wide trapdoor, propped open, with a barrel ramp running down into the dark. Cold air comes up it."
+        },
+        {
+          "id": "loading-pegs",
+          "name": "Loading Pegs",
+          "description": "Wick's twelve Red Apple pegs. A clip on a cord takes paperwork up to the loft before you climb.",
+          "discovery": "Wick's tally. Twelve red apples, each with a barrel number. The clip runs on a cord to the loft.",
+          "sets": "counted",
+          "changed": [
+            {
+              "when": "backed",
+              "description": "The clip hangs empty. Snagtooth and Wick agreed to testify and pledged the sack towards restitution."
+            },
+            {
+              "when": "loft-shut",
+              "description": "The moment to send up papers has passed. Twelve red apple marks remain."
+            }
+          ],
+          "uses": [
+            {
+              "item": "receipt",
+              "offeredWhile": "counted",
+              "offeredUntil": "loft-shut",
+              "text": "You send the receipt up. A long silence. ‘Seven? Vey hired us to drive her out so he could buy cheap, and he robs ME?’ A merchant's hat appears over the edge. ‘We'll testify. Keep the sack against damages.’ Wick pockets the key. Call them with the receipt at the lane gate.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "backed"
+                },
+                {
+                  "type": "set",
+                  "flag": "loft-shut"
+                }
+              ]
+            }
+          ]
         }
       ],
       "items": [
@@ -379,7 +526,7 @@
       "name": "Hayloft",
       "at": [1, 1],
       "floor": 1,
-      "description": "Loud snoring fills a dusty loft under the thatch, and the hay smells of mice and stale cider. Empty jugs roll on the boards.",
+      "description": "Two nests in the hay, a sack for a pillow and a trader's hat box. On the lid, in sprawling letters, ‘SNAGTOOTH & STAFF’.",
       "region": "yard",
       "avoidable": true,
       "encounterId": "hayloft-fight",
@@ -387,18 +534,18 @@
         {
           "id": "snagtooths-sack",
           "name": "Snagtooth's Sack",
-          "description": "A greasy sack that the goblin chief uses as a pillow.",
+          "description": "A greasy sack with the imprint of a goblin ear on it.",
           "discovery": "Inside, among apple cores and a broken pipe, is a fistful of silver coins."
         },
         {
           "id": "hay-bales",
           "name": "Hay Bales",
-          "description": "Bales of last summer's hay, pulled apart into goblin nests."
+          "description": "Someone has carved ‘Count them AGAIN, Wick’ into a beam above the nests."
         },
         {
           "id": "loft-door",
           "name": "Loft Door",
-          "description": "A hay door open to the orchard, two storeys up. It's a long drop."
+          "description": "From this high door you can see every load go from the well to the cart lane."
         }
       ],
       "items": [
@@ -440,13 +587,14 @@
           "hiddenIn": "wick"
         }
       ],
-      "creatures": []
+      "creatures": [],
+      "sets": "loft-shut"
     },
     {
       "id": "well-yard",
       "name": "Well Yard",
       "at": [3, 1],
-      "description": "A walled yard at the orchard's edge, its cobbles green with moss. An old well head stands in the middle under a wooden windlass.",
+      "description": "Padded runners line the well head. Two parallel grooves run from the orchard wall to the lip, exactly a barrel's width apart. The windlass has lost its rope.",
       "region": "yard",
       "features": [
         {
@@ -530,12 +678,12 @@
         {
           "id": "bucket-windlass",
           "name": "Bucket Windlass",
-          "description": "A wooden windlass with no rope on it. The bucket is gone."
+          "description": "Padded runners for lowering freight. The empty drum takes a rope like those in a cooper's shed."
         },
         {
           "id": "orchard-wall",
           "name": "Orchard Wall",
-          "description": "A dry-stone wall, with apple boughs hanging over it heavy with fruit."
+          "description": "Barrow tracks squeeze through a gap towards the cart lane."
         }
       ],
       "items": [],
@@ -545,7 +693,7 @@
       "id": "cart-shed",
       "name": "Cart Shed",
       "at": [3, 3],
-      "description": "An open-fronted shed smelling of horse and axle grease. A flat cart stands empty, waiting for barrels.",
+      "description": "A cart fitted with padded barrel cradles fills the shed. A V in a ring is burned into the tailboard above the words ‘Corran Vey, River Merchant’.",
       "region": "yard",
       "avoidable": true,
       "encounterId": "cart-shed-fight",
@@ -554,17 +702,17 @@
           "id": "flat-cart",
           "name": "Cart",
           "description": "A flat river cart with high sides, its bed stained with cider.",
-          "discovery": "The tailboard is branded with a V inside a ring: the same mark is chalked on barrels all over the farm."
+          "discovery": "The ringed V on Vey's cart matches the marks on the freight. The wheels fit the ruts at the gate."
         },
         {
           "id": "harness-pegs",
           "name": "Harness Pegs",
-          "description": "Pegs hung with a carthorse's harness. The horse is nowhere to be seen."
+          "description": "A note pinned to a harness reads ‘Dace, watch the cart while I check the river stock. C.V.’"
         },
         {
           "id": "feed-sack",
           "name": "Feed Sack",
-          "description": "A sack of oats, slit open. Something has been eating from it."
+          "description": "‘Collect after pressing while the family sleeps.’ Someone used the sack to blot wet ink."
         }
       ],
       "items": [],
@@ -575,7 +723,7 @@
       "name": "Cellar Stair",
       "at": [1, 1],
       "floor": -1,
-      "description": "Worn steps run down from the trapdoor into a cool, dark passage that smells of wet stone and apples. A barrel ramp runs beside them.",
+      "description": "Steps flank a cask ramp. A trail of red apple prints runs down into the cool dark, as if somebody rolled the inked barrels straight off the press floor.",
       "region": "vaults",
       "features": [
         {
@@ -586,13 +734,13 @@
         {
           "id": "lamp-niche",
           "name": "Lamp Niche",
-          "description": "A niche in the wall, blackened by a lamp that has gone."
+          "description": "A carrier's timetable covers the soot. One boat before dawn, one for the remaining load."
         },
         {
           "id": "chalk-tally",
           "name": "Chalk Tally",
           "description": "Chalk marks on the wall, in rows.",
-          "discovery": "It's a careful human hand, not a goblin's: twenty-two barrels, each marked \"paid\" with a V inside a ring."
+          "discovery": "A clerk has ticked off twelve red apples, one per barrel, all sent down to the gallery."
         }
       ],
       "items": [],
@@ -603,7 +751,7 @@
       "name": "Cask Gallery",
       "at": [2, 1],
       "floor": -1,
-      "description": "A long vault cut into the hill, lined with great casks on stone cradles. The air is thick and sweet. Passages lead off in every direction, and an iron-bound door is set in the far wall.",
+      "description": "Red Apple barrels sorted for the river stand in rows beside the spigot rack. A settlement bond is nailed above a cashbox. The iron-bound strongroom door bears a family crest.",
       "region": "vaults",
       "features": [
         {
@@ -650,7 +798,84 @@
         {
           "id": "spigot-rack",
           "name": "Spigot Rack",
-          "description": "A rack of brass spigots, every one of them missing but two."
+          "description": "The Pell press seal beside a receipt. ‘Bought by Corran Vey, seven Red Apple barrels, paid in full.’ The bottler kept the orders under his cot.",
+          "discovery": "The Pells' press seal can reclaim disputed shipments. On Vey's receipt seven red apples bear his stamp. Five more are blank. ‘PAID IN FULL to Snagtooth.’"
+        },
+        {
+          "id": "bond",
+          "name": "False Bond — Lie for Vey and Give Up the Case",
+          "description": "Stamping this bond now swears the goblins acted alone. It ends the Pells' case immediately, even if you leave Vey's bribe behind (20 gp at standard rates, paid once). No savings, key or safe passage. The bottler kept a copy of the orders.",
+          "changed": [
+            {
+              "when": "signed",
+              "description": "Your denial bears the Pell seal. No testimony now. The cashbox pays once only."
+            },
+            {
+              "when": "offer-over",
+              "description": "Offer void. The firm will accept no signature."
+            }
+          ],
+          "uses": [
+            {
+              "item": "press-seal",
+              "offeredUntil": "offer-over",
+              "text": "The seal bites. Your sworn denial binds you even if you leave the money. The cashbox releases any unclaimed settlement.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "closed"
+                },
+                {
+                  "type": "set",
+                  "flag": "offer-over"
+                },
+                {
+                  "type": "set",
+                  "flag": "loft-shut"
+                },
+                {
+                  "type": "set",
+                  "flag": "signed"
+                },
+                {
+                  "type": "item",
+                  "item": "settlement"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cashbox",
+          "name": "Settlement Cashbox",
+          "description": "A sealed drawer. One payment per signer, no second claim.",
+          "discovery": "The guarantee bears the firm's mark. The money is already set aside for whoever seals the denial.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "insight",
+                "dc": 10
+              },
+              {
+                "skill": "investigation",
+                "dc": 10
+              }
+            ],
+            "bands": {
+              "failure": {
+                "text": "The small print swims."
+              },
+              "success": {
+                "text": "You decipher the guarantee.",
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "cashbox"
+                  }
+                ]
+              }
+            }
+          }
         }
       ],
       "items": [
@@ -663,6 +888,31 @@
             "sp": 44
           },
           "hiddenIn": "great-casks"
+        },
+        {
+          "id": "press-seal",
+          "name": "Pell Press Seal",
+          "description": "The Pells' apple in brass. Proof of ownership.",
+          "kind": "tool",
+          "hiddenIn": "spigot-rack",
+          "sets": "family"
+        },
+        {
+          "id": "receipt",
+          "name": "Seven-Barrel Receipt",
+          "description": "Seven of twelve Red Apple marks stamped, five blank. Paid in full to Snagtooth by Vey. A hole for a loading clip.",
+          "kind": "tool",
+          "hiddenIn": "spigot-rack"
+        },
+        {
+          "id": "settlement",
+          "name": "Settlement",
+          "description": "Gold for a sworn lie.",
+          "kind": "coin",
+          "coins": {
+            "gp": 20
+          },
+          "hiddenIn": "cashbox"
         }
       ],
       "creatures": []
@@ -672,7 +922,7 @@
       "name": "Well Bottom",
       "at": [3, 1],
       "floor": -1,
-      "description": "A round chamber at the foot of the well shaft, damp and dripping. Daylight is a coin of white far above.",
+      "description": "Daylight is a white coin overhead. A padded sling trails from a split bucket marked ‘Red Apple lot, bought by Corran Vey’. A high stone sill divides the well from the flooded sump.",
       "region": "vaults",
       "features": [
         {
@@ -684,12 +934,12 @@
         {
           "id": "dropped-bucket",
           "name": "Dropped Bucket",
-          "description": "The well's bucket, split open where it fell."
+          "description": "A padded sling and a split bucket. ‘Red Apple lot, bought by Corran Vey.’"
         },
         {
           "id": "sump-arch",
           "name": "Sump Arch",
-          "description": "A low arch leading down. Black water laps beyond it, and the air is foul."
+          "description": "A high sill and a snarl of fishing net bar the way out. Mind your feet going in."
         }
       ],
       "items": [
@@ -724,12 +974,12 @@
         {
           "id": "ledger-shelf",
           "name": "Ledger Shelf",
-          "description": "Fifty years of Bramblecote's accounts, in a row of leather ledgers."
+          "description": "The cost of this year's pressing fills a page. Without a sale of cider there is nothing left for next year's wages."
         },
         {
           "id": "cider-wifes-shrine",
           "name": "Cider-Wife's Shrine",
-          "description": "A little shrine of an apple-cheeked woman holding a cup, with a dried wreath of apple blossom."
+          "description": "A christening list under the little shrine records each name engraved on the family cup."
         }
       ],
       "items": [
@@ -739,7 +989,8 @@
           "description": "A small silver cup, engraved with four generations of Pell children's names.",
           "kind": "treasure",
           "treasure": "art-25gp",
-          "hiddenIn": "iron-chest"
+          "hiddenIn": "iron-chest",
+          "sets": "family"
         },
         {
           "id": "pell-savings",
@@ -750,7 +1001,8 @@
             "gp": 15,
             "sp": 100
           },
-          "hiddenIn": "iron-chest"
+          "hiddenIn": "iron-chest",
+          "sets": "family"
         }
       ],
       "creatures": []
@@ -760,7 +1012,7 @@
       "name": "Bottling Room",
       "at": [1, 0],
       "floor": -1,
-      "description": "A dry side vault with a heavy door that bars from inside. Rows of empty bottles glint on racks, and a cot stands in the corner.",
+      "description": "Intact rows of green bottles. A corner of paper sticks out under the bottler's cot. The door bars from inside.",
       "region": "vaults",
       "restSite": true,
       "features": [
@@ -773,12 +1025,13 @@
         {
           "id": "bottle-racks",
           "name": "Bottle Racks",
-          "description": "Racks of green glass bottles, every one empty."
+          "description": "Even the thinnest glasses have been wrapped against breakage."
         },
         {
           "id": "farmhands-cot",
           "name": "Farmhand's Cot",
-          "description": "The farmhand's cot, his blanket still folded on it."
+          "description": "Dispatch papers sewn into the ticking. ‘Bottler's copy.’",
+          "discovery": "Two letters stitched together. Ressa refuses half price. The next day, before the raid, Vey writes to Snagtooth. ‘Drive them out after pressing. Take the cider but leave the works sound. Without the crop she'll take my price.’ Sworn accounts are lodged at the lane gate."
         }
       ],
       "items": [
@@ -788,6 +1041,13 @@
           "description": "A stoppered vial of red liquid that glimmers when shaken.",
           "kind": "potion-of-healing",
           "hiddenIn": "corking-bench"
+        },
+        {
+          "id": "orders",
+          "name": "Original Orders",
+          "kind": "tool",
+          "description": "Vey to Snagtooth, before the raid. ‘Drive them out ... she'll take my price.’ To contest the sale, file at Lane Gate via Cellar Stair, Press House and Kitchen. Leaving with unfiled papers won't stop it.",
+          "hiddenIn": "farmhands-cot"
         }
       ],
       "creatures": []
@@ -797,7 +1057,7 @@
       "name": "Cider Store",
       "at": [1, 2],
       "floor": -1,
-      "description": "Lamplight falls over rows of full barrels, each chalked with a V inside a ring. The room smells of cider and pipe smoke.",
+      "description": "Full casks line the private store. A clerk's slate hangs beside a row of twelve red apple marks.",
       "region": "vaults",
       "encounterId": "cider-store-fight",
       "features": [
@@ -816,7 +1076,7 @@
           "id": "tally-slate",
           "name": "Tally Slate",
           "description": "A slate hung on a nail.",
-          "discovery": "\"Snagtooth: 2 sp a barrel. Sells at the quay for 2 gp.\" The fence has done well."
+          "discovery": "Vey Freight. Red Apple lot booked the day before pressing. Twelve dispatched, twelve aboard. Snagtooth at 2 sp a barrel. Quay price 2 gp."
         }
       ],
       "items": [
@@ -849,7 +1109,7 @@
       "name": "Flooded Sump",
       "at": [3, 2],
       "floor": -1,
-      "description": "The low cellar is knee-deep in black water that smells of river mud and rot. A rusted grating lets in the sound of the river.",
+      "description": "Black water laps against the high sill. A tangle of netting stretches tight across the entrance at shin height. Beyond it a rusted grating lets in the sound of the river.",
       "region": "vaults",
       "backdrop": "culvert",
       "avoidable": true,
@@ -909,7 +1169,7 @@
         {
           "id": "river-steps",
           "name": "River Steps",
-          "description": "Stone steps down to the water, slick with weed."
+          "description": "Slick stone steps lead to the water. Boot prints run both ways."
         }
       ],
       "items": [],
@@ -920,7 +1180,11 @@
     {
       "id": "lane-to-dog-yard",
       "between": ["lane-gate", "dog-yard"],
-      "description": "A muddy track round the back of the farmhouse. A chain rattles somewhere."
+      "description": "The muddy track leads behind the farmhouse.",
+      "presence": {
+        "encounter": "dog-yard-fight",
+        "text": "A brindled dog strains against its chain."
+      }
     },
     {
       "id": "lane-to-kitchen",
@@ -930,7 +1194,11 @@
     {
       "id": "lane-to-cart-shed",
       "between": ["lane-gate", "cart-shed"],
-      "description": "The cart track to an open shed."
+      "description": "The cart track to an open shed.",
+      "presence": {
+        "encounter": "cart-shed-fight",
+        "text": "An armed carter watches the approach."
+      }
     },
     {
       "id": "dog-yard-to-shed",
@@ -961,7 +1229,11 @@
       "id": "hayloft-ladder",
       "between": ["press-house", "hayloft"],
       "vertical": "ladder",
-      "description": "A ladder up into the hayloft. Snoring comes down it."
+      "description": "A ladder between press and loft.",
+      "presence": {
+        "encounter": "hayloft-fight",
+        "text": "Two blades in the loft. ‘My first commercial venture!’ boasts a voice. ‘Chief, I counted twelve. The money's short.’"
+      }
     },
     {
       "id": "press-house-trapdoor",
@@ -979,7 +1251,7 @@
     {
       "id": "stair-to-gallery",
       "between": ["cellar-stair", "cask-gallery"],
-      "description": "The passage at the foot of the steps."
+      "description": "The cellar stair leads back up through Press House and Kitchen to the Lane Gate."
     },
     {
       "id": "gallery-to-well-bottom",
@@ -1024,22 +1296,34 @@
     {
       "id": "gallery-to-bottling-room",
       "between": ["cask-gallery", "bottling-room"],
-      "description": "A side door, its bar hanging loose."
+      "description": "Bottling Room. A cot stands just inside."
     },
     {
       "id": "gallery-to-cider-store",
       "between": ["cask-gallery", "cider-store"],
-      "description": "An archway. Lamplight and pipe smoke drift through it."
+      "description": "An archway leads into the private store.",
+      "presence": {
+        "encounter": "cider-store-fight",
+        "text": "A man in a boatman's coat guards the stock, scimitar to hand."
+      }
     },
     {
       "id": "gallery-to-river-door",
       "between": ["cask-gallery", "river-door"],
-      "description": "The smugglers' passage, sloping down toward the sound of the river."
+      "description": "The smugglers' passage slopes towards the river.",
+      "presence": {
+        "encounter": "cider-store-fight",
+        "text": "A man with a scimitar guards the river door."
+      }
     },
     {
       "id": "well-bottom-to-sump",
       "between": ["well-bottom", "flooded-sump"],
-      "description": "The low arch, down into black water."
+      "description": "A low arch over a high sill tangled with nets.",
+      "presence": {
+        "encounter": "sump-fight",
+        "text": "A dead man drags a foot through black water beyond the net."
+      }
     }
   ],
   "encounters": [
@@ -1074,7 +1358,7 @@
           "id": "snagtooth",
           "monster": "goblin-warrior",
           "name": "Snagtooth",
-          "description": "A goblin with one long yellow tusk rolls off his sack, snatches up a scimitar and snarls."
+          "description": "A goblin in a merchant's hat rolls off his sack and draws a scimitar. “Business hours are over!”"
         },
         {
           "id": "wick",
@@ -1093,12 +1377,12 @@
               {
                 "id": "about-snagtooth",
                 "name": "Snagtooth",
-                "reply": "\"The chief will be angry. He hits very hard, and he never shares.\""
+                "reply": "“I counted twelve. Chief said count again. I can count, you know.”"
               },
               {
                 "id": "the-river-man",
                 "name": "the river man",
-                "reply": "\"The river man buys the barrels. He counts them in the cider store, and his big man waits with the cart.\""
+                "reply": "“Corran Vey buys the barrels. Dace minds his cart. I saw twelve go. Where's our pay?”"
               },
               {
                 "id": "the-water",
@@ -1110,7 +1394,8 @@
           }
         }
       ],
-      "defeatEndingId": "fallen-at-bramblecote"
+      "defeatEndingId": "fallen-at-bramblecote",
+      "presentUntil": "backed"
     },
     {
       "id": "cart-shed-fight",
@@ -1131,11 +1416,18 @@
           "id": "corran-vey",
           "monster": "bandit",
           "name": "Corran Vey",
-          "description": "A lean man in a river-boatman's coat puts down his chalk, takes the pipe from his mouth and draws a scimitar."
+          "description": "A lean man in a boatman's coat draws a scimitar. “My stock. My river. Private.”"
         }
       ],
       "defeatEndingId": "fallen-at-bramblecote",
-      "movesTo": { "roomId": "river-door", "when": "vaults-roused" }
+      "movesTo": {
+        "roomId": "river-door",
+        "when": "vaults-roused"
+      },
+      "sets": {
+        "won": "offer-over",
+        "fled": "offer-over"
+      }
     },
     {
       "id": "sump-fight",
@@ -1152,11 +1444,43 @@
   ],
   "endings": [
     {
-      "id": "out-with-the-pells-goods",
-      "kind": "escape-with-loot",
-      "title": "Out with the Pells' goods",
-      "text": "You come out of Bramblecote with what you could carry. Ressa Pell counts it with shaking hands, and for the first time since the pressing, she smiles.",
+      "id": "honest-businessman",
+      "kind": "victory",
+      "onEscapeWhen": "witnessed",
+      "title": "The honest businessman",
+      "text": "Vey's firm loses the cider house deal on the sworn word of its own raiders. Ressa puts them to work repairing the damage. Snagtooth straightens his hat. ‘My first legitimate business venture.’ ‘Unpaid,’ says Wick.",
       "xp": 300
+    },
+    {
+      "id": "real-thief",
+      "kind": "victory",
+      "onEscapeWhen": "filed",
+      "title": "The real thief",
+      "text": "The dates and signature settle it. Vey ordered the raid to force a cheap sale. The shipments are impounded for the Pells. Come autumn Ressa presses under her own name.",
+      "xp": 300
+    },
+    {
+      "id": "sound-investment",
+      "kind": "victory",
+      "onEscapeWhen": "signed",
+      "title": "A sound investment",
+      "text": "Your denial stands. With no case against the buyer, Ressa sells at half price. Next autumn the same press turns under a ringed V.",
+      "xp": 300
+    },
+    {
+      "id": "out-with-the-pells-goods",
+      "kind": "victory",
+      "onEscapeWhen": "family",
+      "title": "A few things saved",
+      "text": "What you've secured buys the Pells time. Ressa folds the offer away for another day. Without a sworn case the buyer is still in the running.",
+      "xp": 300,
+      "objective": true
+    },
+    {
+      "id": "other-loot",
+      "kind": "escape-with-loot",
+      "title": "Something for your trouble",
+      "text": "You leave with spoils, but nothing that will keep the Pells in business. The offer still lies on Ressa's table."
     },
     {
       "id": "out-of-bramblecote",

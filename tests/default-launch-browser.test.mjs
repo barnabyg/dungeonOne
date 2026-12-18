@@ -2,7 +2,7 @@
 // API → storage. Create a Fighter, start The Bramblecote Cider House, move
 // between views with Back and Forward, continue from the library row, fight
 // Nib in the press house, reload and restart the launcher mid-fight, then
-// escape with loot and see the level-up. (The Abandoned Delve until #611
+// recover the seal and see the level-up. (The Abandoned Delve until #611
 // made its escape with loot need the vault's chest.)
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -40,8 +40,11 @@ const TO_THE_FIGHT = [
 const AFTER_THE_FIGHT = [
   ["examine", "pomace-heap"],
   ["take", "nibs-hoard"],
-  ["move", "kitchen"],
-  ["move", "lane-gate"],
+  ["move", "cellar-stair"],
+  ["move", "cask-gallery"],
+  ["examine", "spigot-rack"],
+  ["take", "press-seal"],
+  ["move", "river-door"],
 ];
 const ENGINE = {
   examine: (id) => ({ type: "examine", targetId: id }),
@@ -197,14 +200,23 @@ test(
       }
       for (const [action, target] of AFTER_THE_FIGHT) {
         await explore(page, action, target);
+        if (target === "cask-gallery") {
+          assert.match(
+            await page.locator('[data-id="bond"] .thing-text').innerText(),
+            /ends the Pells' case immediately, even if you leave/u,
+          );
+        }
+        if (target === "press-seal") {
+          await page.reload();
+          await page
+            .locator('[data-id="bond"] button[data-action="use-on"]')
+            .waitFor();
+        }
       }
       await page.locator("#leave-controls button").click();
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor({ state: "visible" });
-      assert.equal(
-        await page.locator("#ending-kind").textContent(),
-        "Escaped with loot",
-      );
+      assert.equal(await page.locator("#ending-kind").textContent(), "Victory");
       const ending = await page.locator("#ending").innerText();
       assert.match(ending, /Ada has 325 XP\./);
       assert.match(ending, /Level up: Ada is now level 2/);

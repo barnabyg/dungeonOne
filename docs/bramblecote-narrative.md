@@ -2,9 +2,9 @@
 
 **Approved direction through Stage 4.** This is a design record for
 [#658](https://github.com/barnabyg/dungeonOne/issues/658). The existing
-adventure at `8efa215` is the baseline. The proposed story and outcomes
-have not been implemented. Follow the [authoring stages](module-authoring.md)
-for the map, estimates and separate design approval.
+adventure at `8efa215` is the baseline. The [approved Stage 5 design](https://github.com/barnabyg/dungeonOne/issues/661)
+and [Stage 6 build and playtest](https://github.com/barnabyg/dungeonOne/issues/663)
+record the implementation and play evidence.
 
 ## What should a player be able to tell a friend?
 
