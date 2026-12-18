@@ -27,6 +27,25 @@ The objective text is the job as the character is told it. The best ending is
 left to be found (see the objective rule under
 [Settled authoring rules](#settled-authoring-rules)).
 
+### Fit the story to the journey
+
+At premise review, write the story someone might retell in two sentences.
+At the clue web, count distinct revelations, principal actors, consequential
+decisions and endings. Several clues can support one revelation. Count the
+starting job separately. Use the [Adventure Quality Review handbook](https://github.com/barnabyg/adventure-quality-review)
+for guidance on narrative depth. The ranges are prompts for judgement.
+
+Compare the shortest plausible success with ordinary pursuit of the job and
+a thorough investigation. Record where each route first presents a clue,
+when it can change a decision and what survives skipping a conversation.
+Use the order of events, including repeat visits, rather than the map total
+alone. If the ordinary route runs out of opportunities to use what it teaches,
+combine related revelations, move one earlier or leave a subplot optional.
+Check again against the actual paths at map review.
+
+See [Bramblecote's worked design](bramblecote-narrative.md) for an example
+of simplifying a mystery while keeping several ways to solve it.
+
 ### What the engine can carry
 
 Check every promise in stages 2 to 4 against these before the owner approves it.
