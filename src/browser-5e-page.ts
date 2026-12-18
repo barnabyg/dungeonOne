@@ -153,6 +153,8 @@
 //   level-up card, #133, #208)
 //   and #ending-next back to the character sheet. Focus moves to
 //   #ending-title when the ending appears or is opened again.
+// - #open-journal opens earned conclusions and supporting observations.
+//   #revelation announces only additions in the current action.
 // - #session-history: the conversation history, #log, a live region in its own
 //   scroll area, newest at the bottom; each turn shows from its top (#529),
 //   its first entry midway down the view with older entries above it, or
@@ -416,7 +418,8 @@ ${SETTINGS_SOUND(sound)}
 </div>
 </div>
 <div id="session-composer"><form id="message-form" novalidate><label for="message">Tell the Dungeon Master what you do</label><div class="composer-row"><input id="message" maxlength="1000" autocomplete="off"><button id="send-message" type="submit" class="primary">Send</button></div><p id="composer-reason" class="reason"></p><p id="dm-notice" class="hint" hidden>${FIFTH_DM_OFF_NOTICE}</p></form></div>
-<section id="session-history" aria-labelledby="history-title"><div id="history-panel"><h3 id="history-title">What happened</h3>
+<section id="session-history" aria-labelledby="history-title"><div id="history-panel"><div id="history-heading"><h3 id="history-title">What happened</h3><button id="open-journal" class="secondary" type="button" aria-haspopup="dialog" hidden>Journal</button></div>
+<div id="revelation" role="status" aria-atomic="true"></div>
 <div id="dice-tray" hidden aria-hidden="true"><div id="dice-title"></div><div id="dice-row"></div><div id="dice-result"></div><small>Click or press Space to skip</small></div>
 <ol id="log" class="log" aria-live="polite" aria-labelledby="history-title" tabindex="0"></ol></div>
 <section id="inline-map" aria-label="Exploration map"><div id="map-panel"><div class="map-head"><h3 id="map-title">Map</h3><div id="map-floors" role="group" aria-label="Floors" hidden></div><button id="close-map" type="button" class="secondary">Close</button></div>
@@ -448,6 +451,11 @@ ${SETTINGS_SOUND(sound)}
 <dialog id="end-turn-dialog" aria-labelledby="end-turn-title" aria-describedby="end-turn-question">
 <h2 id="end-turn-title">End your turn?</h2><p id="end-turn-question"></p>
 <div class="controls"><button id="keep-turn" type="button" class="secondary" autofocus>Keep playing</button><button id="confirm-end-turn" type="button" class="primary">End turn</button></div>
+</dialog>
+<dialog id="journal-dialog" aria-labelledby="journal-title">
+<h3 id="journal-title">Adventure journal</h3>
+<div id="journal-entries"></div>
+<form method="dialog"><button class="secondary">Close journal</button></form>
 </dialog>
 <dialog id="map-dialog" aria-labelledby="map-title">
 </dialog></body></html>`;
@@ -552,6 +560,12 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .card,.log .player,.log .reply,.log .narration{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:6px 10px;margin-top:6px}.card.rejection{border-color:var(--color-danger);background:var(--color-danger-soft)}.card.rejection::before{content:"Action rejected"/"";color:var(--color-danger)}
 .log .roll{color:var(--color-text-muted);font-size:var(--text-xs);margin-top:2px}.compact .who{font-weight:600}.compact .tag,.compact .roll-die{display:inline}.compact *{line-height:1}.card.has-more{position:relative;margin-top:10px}.card-more::before{content:"▸ "/""}.card-more[aria-expanded=true]::before{content:"▾ "/""}.card.has-more>.card-more{position:absolute;top:0;right:var(--space-2);transform:translateY(-50%);padding:0 4px;font-size:var(--text-xs);line-height:1.3;color:var(--color-text-label);background:inherit}.full-text{white-space:pre-line;margin-top:var(--space-1);font-size:var(--text-sm)}.initiative-how,.items-found{font:var(--text-xs) var(--font-sans);color:var(--color-text-muted);margin-top:2px}.initiative-how summary,.items-found summary{cursor:pointer;width:max-content;color:var(--color-text-label)}.initiative-how p,.items-found p{margin-top:2px}.roll-label{font-weight:600;color:var(--color-text-label)}.roll-die{display:inline-block;padding:0 4px;border:1px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-paper);color:var(--color-text);font-variant-numeric:tabular-nums;white-space:nowrap}.roll-die.dropped{border-style:dashed;color:var(--color-text-muted);text-decoration:line-through}.roll strong{color:var(--color-text);font-size:var(--text-sm)}.tag.hit,.tag.critical,.tag.success{color:var(--color-success)}.tag.miss{color:var(--color-text-muted)}.tag.failure{color:var(--color-danger)}.roll-die.counted{font-weight:700}.tag.applies{color:var(--color-success)}.tag.no-effect{color:var(--color-text-muted)}.style-use-line{font:var(--text-sm) var(--font-sans)}
 h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:var(--color-text-label)}.things{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-family:var(--font-sans);font-size:var(--text-sm)}.things li{border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:6px 10px;background:var(--color-surface)}.things li.none{border:0;background:none;padding:0;color:var(--color-text-muted)}.things p{margin:0}.things .discovery{color:var(--color-discovery);margin-top:var(--space-1)}.way-mark{display:inline-block;min-width:1.1em;margin-right:4px;font-weight:600;cursor:help}.way-mark[data-mark="came-from"]{color:var(--color-text-muted)}.way-mark[data-mark="unvisited"]{color:var(--color-gold-text)}.things .controls{margin-top:6px}#sale-confirm,#sell-all-confirm{margin:var(--space-2) 0 0}#objectives{background:var(--color-surface);border:1px solid var(--color-line);border-left:3px solid var(--color-gold-text);border-radius:var(--radius-md);padding:6px 10px;margin:0 0 var(--space-2);font:var(--text-sm)/1.4 var(--font-sans);overflow-wrap:anywhere}
+#history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+#open-journal{padding:2px 10px;font-size:var(--text-sm)}
+#revelation:not(:empty){background:var(--color-surface);border-left:3px solid var(--color-gold-text);padding:5px 8px;margin-bottom:6px;max-height:35%;overflow:auto;font:600 var(--text-sm)/1.4 var(--font-sans)}
+#journal-entries{font:var(--text-sm)/1.5 var(--font-sans)}
+#journal-entries section{border-top:1px solid var(--color-line)}
+#journal-entries ul{padding-left:1.2em}
 #objectives summary{cursor:pointer;font-weight:600}
 #objective-status{color:var(--color-text-muted);margin-left:var(--space-1);font-weight:400}
 #objectives.ready{border-left-color:var(--color-success)}
@@ -908,6 +922,7 @@ function route(focus) {
     restoreFocusOnClose = false;
     element("delete-dialog").close();
   }
+  if (element("journal-dialog").open) element("journal-dialog").close();
   if (element("map-dialog").open) closeMap(false);
   if (element("end-turn-dialog").open) element("end-turn-dialog").close();
   const hash = location.hash;
@@ -1670,6 +1685,7 @@ function showAdventure(value) {
   if (form.dataset.session !== session.id) {
     form.dataset.session = session.id;
     element("objectives").open = true;
+    element("journal-entries").replaceChildren();
     openCarried.clear();
     shownPlace = "";
     openStats.clear();
@@ -1679,6 +1695,7 @@ function showAdventure(value) {
   }
   // The shop is page state only (#515): opening the adventure shows the room.
   resetShop();
+  element("revelation").textContent = "";
   element("adventure-error").textContent = "";
   renderAdventure();
   const entry = findEntry(session.characterId);
@@ -1713,6 +1730,9 @@ function renderAdventure() {
   const fighting = Boolean(encounter && encounter.currentTurn !== null);
   renderRoom(session.room);
   renderObjectives();
+  const journal = element("open-journal");
+  journal.hidden = !session.journal.length;
+  journal.textContent = "Journal (" + session.journal.length + ")";
   // A new room, or a fight beginning or ending, shows the centre column from
   // its top, where a fight's panel is (#523, #525); the room folds again.
   const place = session.room.id + (fighting ? " fighting" : "");
@@ -2916,6 +2936,17 @@ function carriedEntry(entry) {
   return item;
 }
 
+element("open-journal").addEventListener("click", () => {
+  element("journal-entries").replaceChildren(...session.journal.map(({conclusion,evidence}) => {
+    const entry = make("section");
+    const clues = make("ul");
+    clues.append(...evidence.map(text => make("li", text)));
+    entry.append(make("h4", conclusion), clues);
+    return entry;
+  }));
+  element("journal-dialog").showModal();
+});
+
 function renderObjectives() {
   const box = element("objectives");
   box.hidden = session.status !== "playing";
@@ -3203,7 +3234,12 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   try {
     const result = await request(path, { sessionId: session.id, sequence: session.sequence, ...body });
     library = result.library;
+    const known = new Set(session.journal.map(entry => entry.id));
     session = result.session;
+    const learned = session.journal.filter(entry => !known.has(entry.id));
+    element("revelation").textContent = learned.length
+      ? "New in journal: " + learned.map(entry => entry.conclusion).join(" ")
+      : "";
     if (result.rejection) element("adventure-error").textContent = result.rejection;
     answered = true;
     return true;

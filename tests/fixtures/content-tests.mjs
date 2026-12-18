@@ -8,6 +8,10 @@
  */
 export const CONTENT_TESTS = new Map([
   [
+    "tests/journal-browser.test.mjs",
+    "Bramblecote revelations, progress and reload",
+  ],
+  [
     "tests/objectives-browser.test.mjs",
     "Bramblecote family recovery checklist on a compact test map",
   ],

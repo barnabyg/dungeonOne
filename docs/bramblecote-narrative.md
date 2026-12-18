@@ -108,3 +108,43 @@ See [the portable coverage requirements](https://github.com/barnabyg/adventure-q
 At Stage 5 check that actual actions can record the bargains, that rival
 endings exclude each other and that neither presentation nor button order
 gives away the deduction.
+
+## Journal playtest
+
+From the DungeonOne checkout in PowerShell 7 with Node 24 and npm installed,
+use a fresh library. The buttons work offline. Set `OPENAI_API_KEY` for AI
+narration and typed requests.
+
+```powershell
+npm.cmd ci && npm.cmd run build && npm.cmd run browser -- --seed 138 --characters ./.scratch/journal-666/characters.json
+```
+
+1. Create Ada with the default Fighter choices. Start Bramblecote. No
+   journal yet. Go through Kitchen to Press House. Look beside **What
+   happened** for the first conclusion. Defeat Nib.
+2. Go to Cellar Stair, examine Chalk Tally and enter Cask Gallery. The
+   buyer is known. The commission remains unproven. Examine Spigot Rack.
+   The journal explains the missing five payments. Take the press seal.
+3. Go to Bottling Room and examine Farmhand's Cot. The reason for the
+   raid appears. Reload and open Journal. Four conclusions remain, with
+   evidence and no repeat announcement.
+4. Return to Cask Gallery. Signing the false bond closes the case even
+   without taking payment. The journal still holds the evidence. Leave
+   via River Door and start a fresh adventure to check it starts empty.
+
+### Blind reading check (#666)
+
+Two independent agents saw the same synthetic route above, taking the
+orders before returning. Each received the job, current room and feature
+text, carried item names and, only at the end, ending text. One also
+received journal conclusions and evidence. Each reported before seeing
+the next screen. Neither received earlier turns or the author's solution.
+
+| Checkpoint | Without journal | With journal |
+| --- | --- | --- |
+| Gallery after seal, before cot | Saw five blanks, unsure who lost money | Identified Snagtooth's five unpaid barrels and withheld judgement on the organiser |
+| Back in gallery before signing | Knew signing closed the case, could only suspect underpayment and had no motive | Explained the commission, cheap sale and shortfall, and knew signing closed the case |
+| After leaving, signed | Understood Ressa sold for half price, uncertain who bought it | Connected the sale to Vey's plan, uncertain whether the bribe was collected |
+
+This checks recoverability with limited recall on one path. It cannot show
+how often people notice the announcement or choose to open the journal.

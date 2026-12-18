@@ -11,6 +11,8 @@
 // door rouses the vaults and sends Corran Vey to wait at the river door.
 // Journeys reach its endings by both ways; shipped-modules.test.mjs checks
 // it qualifies at its declared difficulty, with its quoted figures.
+import { journalView } from "../dist/journal-5e.js";
+import { objectiveView } from "../dist/objectives-5e.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -880,6 +882,9 @@ test("an early loft fight loses the alliance but documents survive even a noisy 
     ...getOrders,
   ];
   const late = play([...fight, ...up, ["examine", "loading-pegs"]], level1, 4);
+  assert.equal(journal(late).length, 4);
+  assert.doesNotMatch(options(late), /Challenge/u);
+  assert.match(options(late), /File the original/u);
   assert.ok(late.state.clearedEncounterIds.includes("hayloft-fight"));
   assert.deepEqual(late.state.surrenderedOpponents, []);
   refused(late, post);
@@ -956,6 +961,14 @@ test("fleeing the loft or Vey closes that negotiation", () => {
     assert.equal(away.rejection, undefined);
     assert.equal(away.state.roomId, state.roomId);
     refused({ runtime, state: away.state }, blocked);
+    if (destinationId === "hayloft") {
+      assert.match(options({ runtime, state }), /Challenge/u);
+      assert.doesNotMatch(
+        options({ runtime, state: away.state }),
+        /Challenge/u,
+      );
+      assert.deepEqual(journal(away), journal({ state }));
+    }
   }
 });
 
@@ -1022,4 +1035,66 @@ test("indiscriminate interaction never files a case across four classes and six 
     }
   }
   assert.ok(signed > 0);
+});
+
+const journal = ({ state }) => journalView({ adventure: cider, state });
+const options = ({ state, runtime }) =>
+  objectiveView({ adventure: cider, state, runtime })
+    .items.map((i) => i.label)
+    .join(" ");
+test("the journal separates buyer, payee, deliveries and commission without relying on dialogue", () => {
+  const ids = (steps) => journal(play(steps)).map((entry) => entry.id);
+  assert.deepEqual(ids([leave]), []);
+  assert.deepEqual(ids([...toPress, ...down]), ["shipment", "buyer"]);
+  assert.deepEqual(ids(gallery), ["shipment", "buyer"]);
+  const count = ["examine", "loading-pegs"];
+  const early = [...toPress, count, ...down, ...rack];
+  const late = [...gallery, ...up, count];
+  assert.deepEqual(ids(early), ["shipment", "buyer", "shortfall"]);
+  assert.deepEqual(ids(late), ids(early));
+  assert.deepEqual(ids([...late, count]), ids(early));
+  assert.deepEqual(ids([...late, post]), [
+    "shipment",
+    "buyer",
+    "commission",
+    "shortfall",
+  ]);
+  assert.match(options(play([...late, post])), /Call the witnesses/u);
+  assert.deepEqual(ids([...early, ...getOrders]), ids([...late, post]));
+  assert.match(options(play(early)), /Challenge/u);
+  const signed = play([...early, sign, ...getOrders]);
+  assert.equal(journal(signed).length, 4);
+  assert.match(options(signed), /case is closed/u);
+  assert.doesNotMatch(options(signed), /Optional/u);
+  const filed = play([...backed, ...gate, ["use", "deposition", "orders"]]);
+  assert.match(options(filed), /Orders filed/u);
+  assert.doesNotMatch(options(filed), /Optional/u);
+});
+
+test("alternate observations support only their own claims", () => {
+  const { state } = play(gallery);
+  for (const observation of [
+    { talkedTopicIds: ["the-river-man"] },
+    { examinedFeatureIds: ["spigot-rack", "chalk-tally"] },
+    { examinedFeatureIds: ["spigot-rack", "tally-slate"] },
+  ]) {
+    const entries = journal({ state: { ...state, ...observation } });
+    assert.deepEqual(
+      entries.map((e) => e.id),
+      ["shipment", "buyer", "shortfall"],
+    );
+    assert.match(entries.at(-1).evidence.join(" "), /twelve.*seven/u);
+  }
+  const well = journal({
+    state: {
+      ...state,
+      visitedRoomIds: ["lane-gate", "well-yard", "well-bottom"],
+      examinedFeatureIds: [],
+    },
+  });
+  assert.deepEqual(
+    well.map((e) => e.id),
+    ["shipment", "buyer"],
+  );
+  assert.doesNotMatch(JSON.stringify(well), /receipt|Snagtooth|hired/u);
 });

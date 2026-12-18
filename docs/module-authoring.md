@@ -274,6 +274,24 @@ explains its output and the sketch format.
   separate from the conditions that decide victory. Check before taking an
   item, after taking it, on reload and at departure. A change of outcome
   must not expose a secret route before the player chooses it.
+- **Revelations and optional leads.** Write the conclusion, name the facts
+  needed to support it, then list alternative sources for each fact in
+  [the journal projection](../src/journal-5e.ts). Dispatch by adventure ID.
+  Give each conclusion a stable ID. Pass one group per required fact to
+  `infer`. Each group needs at least one observed source. A room visit
+  supports public descriptions only. Require a discovery for hidden text,
+  a successful outcome for a checked clue, or a heard reply for testimony.
+  Use lasting evidence even if the witness leaves or the item is used.
+  Never infer from the author's solution, a nearby room, or AI prose.
+  In Bramblecote the receipt names the buyer, but proving the commission
+  needs the letters or the confession. The short payment needs both an
+  independent count of twelve and the examined seven-barrel receipt.
+  Keep puzzles and decisions with the player. Add optional leads separately
+  in the objective view and remove spent opportunities after commitments.
+  Check each source alone, both orders, repeated actions, missed witnesses,
+  flight, reload and a fresh session. Compare the same player-visible
+  screen with and without the journal before the choice. Record answers
+  before showing the ending. See [the worked example](bramblecote-narrative.md#journal-playtest).
 - **No loot in the start or exit room.** The gate's cautious run takes it and
   leaves, which flatters the module. Put the first loot behind a fight.
 - **Treasure.** Low levels are mostly copper and silver; from level 3, give a
