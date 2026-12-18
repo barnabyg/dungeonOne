@@ -27,3 +27,15 @@ Select Ada and **Last Shift at Cinder Mint**. Talk to Mara about the job. At the
 - **Look for side prizes.** At the Weigh House, leave the dog run bolted to walk straight through, or unbolt it, fight the mastiff and collect the clerk's fines. The Acid Bench drain basket, Cart Shed hamper and Cooling Beds pen each warn you what guards the prize. For a peaceful find on each route, examine the sealing stand in the Paymaster's Office for stamp fees or the fire bucket at the Lift Foot for the ferryman's change.
 - **Claim the reward.** Unlock the Proof Vault with the order or the service key. Examine the foreman's drawer, take Third Bell, and draw the wharf release. Leave at the Ash Wharf. The hearing ends with **Six names restored**. The breakout ends with **The empty return**. The character keeps Third Bell with seven charges. On a fresh run, leaving the front steps immediately leaves six names in the arrest book.
 - **Continue next sitting.** Wait for a complete reply and enabled input, stop the launcher with Ctrl+C and rerun `npm.cmd run browser -- --seed 24 --characters $mintLibrary` in the same shell. Select Ada's current adventure. Her leads and any choice already made survive the restart.
+
+## Reproduce the editorial review
+
+From this repository root in PowerShell 7 with Node 24.13 and a sibling [adventure-quality-review](https://github.com/barnabyg/adventure-quality-review) checkout supporting evidence v1 (32b3658 or later), run
+
+```powershell
+npm.cmd --prefix ../adventure-quality-review ci && New-Item -ItemType Directory -Force .scratch | Out-Null
+node scripts/cinder-mint-review.mjs | Set-Content -Encoding utf8NoBOM .scratch/mint.json
+node ../adventure-quality-review/src/report.ts .scratch/mint.json docs/acceptance/cinder-mint-review.json
+```
+
+At game baseline 1ede503 the read-only exporter identifies the module by SHA-256 after LF normalization. Look up JSON fragments by id. The start and route describe a matched scenario based on tests/cinder-mint-browser.test.mjs lines 196–219. No session is loaded or played. Run the renderer without the final file to review independently. With notes, expect the missed testimony risk first, both endings preserved, the typed inspection question open and spending power unknown. Check notes and supporting line references again on any change to runtime or test sources, even if the module digest still matches.
