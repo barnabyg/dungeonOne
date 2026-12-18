@@ -25,9 +25,7 @@ the house rules and the rules left out.
 **Objectives in progress** appears under the room name. For adventures
 with multiple tracked targets, the first completion reveals the count
 and the names of completed objectives. In Bramblecote, one family treasure
-is enough to meet the goal. **Goal met** means you can finish at an exit.
-**Different outcome secured** means another resolution now applies.
-**You can leave here** appears when the Leave action is available.
+is enough to meet the goal. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
 In Bramblecote, **Journal** appears beside **What happened** when clues

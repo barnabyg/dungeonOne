@@ -97,9 +97,10 @@ test(
       });
       page.setDefaultTimeout(15000);
       await createAndStart(page, server.url, adventure.id);
-      const status = page.locator("#objective-status");
       const panel = page.locator("#objectives");
       assert.equal(await panel.innerText(), "Objectives in progress");
+      const height = () => panel.evaluate((el) => el.offsetHeight);
+      const singleLine = await height();
       await assertNoSideScroll(page);
       await page.locator("#leave-controls button").click();
       assert.match(
@@ -112,36 +113,38 @@ test(
       await clickAction(page, "take", "toll-silver");
       assert.equal(await panel.innerText(), "Objectives in progress");
       await clickAction(page, "take", "pell-savings");
-      assert.match(await status.innerText(), /Goal met.*Reach an exit/u);
-      const title = panel.locator("strong");
       assert.equal(
-        await title.innerText(),
+        await panel.innerText(),
         "Objectives 1 of 3 (Family savings)",
       );
       await page.reload();
       await panel.waitFor();
       assert.equal(
-        await title.innerText(),
+        await panel.innerText(),
         "Objectives 1 of 3 (Family savings)",
       );
       await clickAction(page, "take", "press-seal");
       assert.equal(
-        await title.innerText(),
+        await panel.innerText(),
         "Objectives 2 of 3 (Pell press seal, Family savings)",
       );
       await clickAction(page, "take", "christening-cup");
       assert.equal(
-        await title.innerText(),
+        await panel.innerText(),
         "Objectives 3 of 3 (Pell press seal, Family savings, Christening cup)",
       );
       await clickAction(page, "move", "weir-gate");
-      assert.match(await status.innerText(), /Goal met.*You can leave here/u);
+      assert.equal(await height(), singleLine);
+      assert.equal(
+        await panel.innerText(),
+        "Objectives 3 of 3 (Pell press seal, Family savings, Christening cup)",
+      );
       await page.locator("#leave-controls button").click();
       assert.equal(await page.locator("#leave-warning").innerText(), "");
       await page.locator("#cancel-leave").click();
       await clickAction(page, "move", "toll-booth");
       await clickAction(page, "examine", "statement");
-      assert.match(await status.innerText(), /Different outcome secured/u);
+      assert.equal(await height(), singleLine);
       assert.doesNotMatch(await panel.innerText(), /Secret ending/u);
       await clickAction(page, "move", "weir-gate");
       await page.locator("#leave-controls button").click();

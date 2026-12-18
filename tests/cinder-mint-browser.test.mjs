@@ -315,7 +315,7 @@ for (const [scenario, title, route, choice, alternative, caches] of [
       assert.match(
         await panel.innerText(),
         choice === "enter-proof"
-          ? /2 of 2 .*Six apprentices saved, Third Bell claimed.*\s+Goal met/u
+          ? /^Objectives 2 of 2 \(Six apprentices saved, Third Bell claimed\)$/u
           : /^Objectives 1 of 2 \(Third Bell claimed\)$/u,
       );
       if (choice === undefined) {

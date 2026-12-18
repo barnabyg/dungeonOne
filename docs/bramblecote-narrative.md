@@ -125,7 +125,7 @@ npm.cmd ci && npm.cmd run build && npm.cmd run browser -- --seed 138 --character
 2. Go to Cellar Stair, examine Chalk Tally and enter Cask Gallery. The
    buyer is known. The commission remains unproven. Examine Spigot Rack.
    The journal explains the missing five payments. Take the press seal.
-   Expect **Objectives 1 of 3 (Pell press seal)** and **Goal met**.
+   Expect a single line reading **Objectives 1 of 3 (Pell press seal)**.
    The other two treasures stay unnamed in the tracker.
 3. Go to Bottling Room and examine Farmhand's Cot. The reason for the
    raid appears. Reload and open Journal. Four conclusions remain, with

@@ -77,7 +77,12 @@ test(
       assert.match(await entries.innerText(), /twelve[^]*seven/u);
       await page.keyboard.press("Escape");
       await act("move", "cask-gallery");
+      const beforeSigning = await panel.evaluate((el) => el.offsetHeight);
       await act("use-on", "bond");
+      assert.equal(
+        await panel.evaluate((el) => el.offsetHeight),
+        beforeSigning,
+      );
       assert.match(await panel.innerText(), /case is closed/u);
       assert.equal(
         await panel.locator("strong").innerText(),
