@@ -1,0 +1,105 @@
+{
+  "title": "Last Shift at Cinder Mint",
+  "revision": "module sha256 250736905bf26a4b527f061b7a325bed61fbe1ee2ff3a6bfafd4620de82625ab",
+  "notes": [
+    {
+      "id": "ENG-001/01",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#six-voices",
+        "adventures/5e/last-shift-at-cinder-mint.json#kits-wish",
+        "adventures/5e/last-shift-at-cinder-mint.json#enter-proof",
+        "adventures/5e/last-shift-at-cinder-mint.json#transfer-six"
+      ],
+      "text": "Concern · major potential impact, medium confidence. Immediate settlement can hide the split between Kit and the five. A procedural victory might satisfy detectives anyway. First compare spontaneous next-day retellings for both solutions with and without hearing the six, separating earlier Kit encounters. If the split gets lost, try a raised hand at the stamp, sacrificing surprise. Keep both choices available without talking first."
+    },
+    {
+      "id": "NAR-001",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#petitioners-steps",
+        "adventures/5e/last-shift-at-cinder-mint.json#enter-proof",
+        "adventures/5e/last-shift-at-cinder-mint.json#names-restored",
+        "adventures/5e/last-shift-at-cinder-mint.json#return-selector",
+        "adventures/5e/last-shift-at-cinder-mint.json#transfer-six",
+        "adventures/5e/last-shift-at-cinder-mint.json#wharf-release",
+        "adventures/5e/last-shift-at-cinder-mint.json#empty-return"
+      ],
+      "text": "Supported. The arrest book pays off in a public release even after failed persuasion. Transfer plus pulling the pin frees six wanted people. Preserve both outcomes through escape and check who reads the names."
+    },
+    {
+      "id": "INF-001/01",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#sample-cases",
+        "adventures/5e/last-shift-at-cinder-mint.json#guard-docket",
+        "src/runtime-5e.ts#L1850-L1850",
+        "tests/cinder-mint-browser.test.mjs#L277-L282"
+      ],
+      "text": "Unverified concern · major potential impact, medium confidence. The break label may deter clicks, but a passive inspection might invoke the destructive action. Type “Can I inspect the cord without touching it?” Record model, warnings, action and fight onset. If it cuts, require explicit intent even at the cost of clarification. Recheck peaceful passage and deliberate cuts."
+    },
+    {
+      "id": "CRE-003",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#guard-docket",
+        "adventures/5e/last-shift-at-cinder-mint.json#bonded-gold",
+        "adventures/5e/last-shift-at-cinder-mint.json#store-guards"
+      ],
+      "text": "Supported. Guards respect the docket and protect their own surety. Check that a witness can pass and both guards respond to cutting."
+    },
+    {
+      "id": "AGY-001",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#counterfoil-register",
+        "adventures/5e/last-shift-at-cinder-mint.json#sample-lock-to-records-landing",
+        "adventures/5e/last-shift-at-cinder-mint.json#sample-lock",
+        "adventures/5e/last-shift-at-cinder-mint.json#sample-cases",
+        "adventures/5e/last-shift-at-cinder-mint.json#store-guards",
+        "adventures/5e/last-shift-at-cinder-mint.json#held-at-the-mint",
+        "adventures/5e/last-shift-at-cinder-mint.json#silk-drain",
+        "adventures/5e/last-shift-at-cinder-mint.json#drain-spider",
+        "adventures/5e/last-shift-at-cinder-mint.json#wax-press",
+        "adventures/5e/last-shift-at-cinder-mint.json#acid-bench-to-sample-lock",
+        "adventures/5e/last-shift-at-cinder-mint.json#proofing-press-to-acid-bench"
+      ],
+      "text": "Supported. With the order and basket untouched, restraint avoids the guards and spider. Cutting risks defeat before proof. Try both from equal health and check surviving witnesses can still make the strike."
+    },
+    {
+      "id": "REW-004",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#guild-chain",
+        "adventures/5e/last-shift-at-cinder-mint.json#bonded-gold",
+        "adventures/5e/last-shift-at-cinder-mint.json#store-guards",
+        "adventures/5e/last-shift-at-cinder-mint.json#wax-press",
+        "src/runtime-5e.ts#L6301-L6320"
+      ],
+      "text": "Supported locally. Scarce preserves both prizes. After victory check for 65 gp and art appraised at 250 gp over bypass at the press. Neither unlocks the strike."
+    },
+    {
+      "id": "ECO-001",
+      "requires": [
+        "module"
+      ],
+      "sources": [
+        "adventures/5e/last-shift-at-cinder-mint.json#guild-chain",
+        "adventures/5e/last-shift-at-cinder-mint.json#bonded-gold"
+      ],
+      "text": "Unknown. Follow the haul through escape and check actual sale offers and useful purchases."
+    }
+  ]
+}

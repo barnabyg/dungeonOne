@@ -16,6 +16,10 @@ export const CONTENT_TESTS = new Map([
     "the Hollow Moon's gauge: the mended and sold endings rule each other out, and the clicker never mends (#643)",
   ],
   [
+    "tests/cinder-mint-review.test.mjs",
+    "exports the Cinder Mint witness route and rescue choices for editorial review",
+  ],
+  [
     "tests/cinder-mint.test.mjs",
     "Last Shift at Cinder Mint's content: Bale's testimony and the Wharf release (#628)",
   ],
