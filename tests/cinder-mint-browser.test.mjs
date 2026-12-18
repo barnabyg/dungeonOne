@@ -309,13 +309,14 @@ for (const [scenario, title, route, choice, alternative, caches] of [
       }
       await act("move", "proof-vault");
       await act("examine", "foremans-drawer");
-      const completed = page.locator("#objective-items .done");
-      assert.equal(await completed.count(), choice === "enter-proof" ? 1 : 0);
+      const panel = page.locator("#objectives");
+      assert.doesNotMatch(await panel.innerText(), /Third Bell/u);
       await act("take", "foremans-wand");
-      assert.equal(await completed.count(), choice === "enter-proof" ? 2 : 1);
       assert.match(
-        await page.locator("#objective-status").innerText(),
-        choice === "enter-proof" ? /Goal met/u : /In progress/u,
+        await panel.innerText(),
+        choice === "enter-proof"
+          ? /^Objectives 2 of 2 \(Six apprentices saved, Third Bell claimed\)$/u
+          : /^Objectives 1 of 2 \(Third Bell claimed\)$/u,
       );
       if (choice === undefined) {
         await act("examine", "bond-tin");
@@ -347,7 +348,10 @@ for (const [scenario, title, route, choice, alternative, caches] of [
           );
         }
       }
-      assert.equal(await completed.count(), choice === undefined ? 1 : 2);
+      assert.match(
+        await panel.innerText(),
+        choice === undefined ? /1 of 2/u : /2 of 2/u,
+      );
       await act("move", "ash-wharf");
       if (choice === undefined) {
         assert.match(await page.locator("#turn").innerText(), /Round/u);

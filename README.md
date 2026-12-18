@@ -22,16 +22,15 @@ the house rules and the rules left out.
 
 ## Playing
 
-Open **Objectives** under the room name to review the job. **Goal met**
-means you have done enough to finish at an exit. **Different outcome
-secured** means another resolution now applies. **You can leave here**
-appears when the Leave action is available. The journey to an exit can
-still be dangerous. Check the Leave preview before committing.
+**Objectives in progress** appears under the room name. For adventures
+with multiple tracked targets, the first completion reveals the count
+and the names of completed objectives. In Bramblecote, one family treasure
+is enough to meet the goal. Hover over a shortened line to see the full text.
+Check the Leave preview before committing.
 
 In Bramblecote, **Journal** appears beside **What happened** when clues
 first fit together. Open it to review the conclusions and their evidence,
-even after reloading. **Objectives** shows optional leads while you can
-still pursue them. You decide how to act on each discovery.
+even after reloading. You decide how to act on each discovery.
 
 By default, **Key rolls** animates only your first check, attack or saving throw per action. Advantage and disadvantage dice appear together, and an attack shows its damage alongside the result. Click the dice or press Space to skip. The full record stays in **What happened**.
 

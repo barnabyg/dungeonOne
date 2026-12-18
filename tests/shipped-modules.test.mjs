@@ -108,7 +108,7 @@ test("leaving any shipped module at its start warns of the objective's award los
       600,
     ],
     "bramblecote-cider-house": [
-      "Objective not met: Recover the Pell press seal, the family savings or the christening cup and get out alive.",
+      "Objective not met: Recover a family treasure for the Pells and get out alive.",
       "A few things saved",
       300,
     ],
