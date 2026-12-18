@@ -251,11 +251,13 @@ explains its output and the sketch format.
 - **The XP path.** The main endings' awards (escape with loot, or victory where
   the module has one), taken in level order, add up to SRD 5.2's thresholds for
   levels 2 to 5 (`LEVEL_XP`), so each award carries the whole step to the next
-  module's level on its own, and fight XP is slack. A module whose story ends
-  two ways may pay two endings, a victory and the escape with loot, each the
-  same full step: the Delve's 600 XP for paying the dead, or for carrying the
-  garrison's pay out. They share one award, so a character earns it once,
-  whichever it reaches. Other endings pay nothing. A career plays a module
+  module's level on its own, and fight XP is slack. A module may have several mutually
+  exclusive resolutions worth the same full step. They share a single
+  career award across visits. The Delve pays 600 XP for paying the dead or
+  escaping with the garrison's pay. Bramblecote pays 300 XP for any one of
+  four victories on departure. Its loose-coin escape pays no ending XP.
+  Mark only the stated job as the objective and test the Leave preview for
+  each outcome. Keep the original award ID when reworking a module. A career plays a module
   only once it reaches the module's minimum level, so a career that falls
   short of a level stalls.
 - **An objective that leaves the best ending to be found.** Mark the ending
@@ -264,6 +266,32 @@ explains its output and the sketch format.
   with loot that should mean one prize, not any coin, names it with
   `needsItem`: the Delve's needs the vault's chest, so the easy road still
   leads to the Castellan and his deal.
+- **Progress during play.** The browser checks the current departure outcome
+  against the objective, independently of prior XP credit. It shows the
+  briefing alone for adventures without a measurable departure goal. For
+  a checklist of public targets, add only what the briefing already names
+  to [the objective view](../src/objectives-5e.ts). Keep checklist labels
+  separate from the conditions that decide victory. Check before taking an
+  item, after taking it, on reload and at departure. A change of outcome
+  must not expose a secret route before the player chooses it.
+- **Revelations and optional leads.** Write the conclusion, name the facts
+  needed to support it, then list alternative sources for each fact in
+  [the journal projection](../src/journal-5e.ts). Dispatch by adventure ID.
+  Give each conclusion a stable ID. Pass one group per required fact to
+  `infer`. Each group needs at least one observed source. A room visit
+  supports public descriptions only. Require a discovery for hidden text,
+  a successful outcome for a checked clue, or a heard reply for testimony.
+  Use lasting evidence even if the witness leaves or the item is used.
+  Never infer from the author's solution, a nearby room, or AI prose.
+  In Bramblecote the receipt names the buyer, but proving the commission
+  needs the letters or the confession. The short payment needs both an
+  independent count of twelve and the examined seven-barrel receipt.
+  Keep puzzles and decisions with the player. Add optional leads separately
+  in the objective view and remove spent opportunities after commitments.
+  Check each source alone, both orders, repeated actions, missed witnesses,
+  flight, reload and a fresh session. Compare the same player-visible
+  screen with and without the journal before the choice. Record answers
+  before showing the ending. See [the worked example](bramblecote-narrative.md#journal-playtest).
 - **No loot in the start or exit room.** The gate's cautious run takes it and
   leaves, which flatters the module. Put the first loot behind a fight.
 - **Treasure.** Low levels are mostly copper and silver; from level 3, give a

@@ -93,9 +93,9 @@ New-Item -ItemType Directory -Force .\.scratch\release-448\cider | Out-Null; npm
    Strongroom Door: "You unlock the Strongroom Door with the Strongroom
    Key."
 7. **Go** Pell Strongroom. **Examine** Iron Chest; **Take** the Pell
-   Christening Cup and the Pell Savings (30 gp).
+   Christening Cup and the Pell Savings (25 gp).
 8. **Go** Cask Gallery, River Door, then **Leave** and confirm.
-9. Expect **Out with the Pells' goods**: +25 XP for Nib, +75 for Snagtooth
+9. Expect **A few things saved**: +25 XP for Nib, +75 for Snagtooth
    with Wick spared, +300 for the ending; the cup kept. Ada has 400 XP and
    is level 2 (13 → 22 HP, Action Surge and Tactical Mind).
 

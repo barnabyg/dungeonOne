@@ -24,6 +24,7 @@ import {
   renderEnding,
   renderView,
 } from "./text-view-5e.js";
+import { journalView } from "./journal-5e.js";
 import { FifthTraceRun, type FifthTrace } from "./trace-5e.js";
 
 export const BLIND_PLAYER_PROMPT_VERSION = "blind-player-v2";
@@ -253,6 +254,10 @@ function screen(session: FifthSession, travels: Travels): string {
       : [title, ...entries.map(({ name, text }) => `  ${name}: ${text}`)];
   return [
     `The room: ${room.description}`,
+    ...journalView(session).map(
+      ({ conclusion, evidence }) =>
+        "Journal: " + conclusion + " " + evidence.join(" "),
+    ),
     ...listed(
       "Ways on:",
       room.exits.map(({ name, description }) => ({ name, text: description })),

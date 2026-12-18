@@ -309,7 +309,14 @@ for (const [scenario, title, route, choice, alternative, caches] of [
       }
       await act("move", "proof-vault");
       await act("examine", "foremans-drawer");
+      const completed = page.locator("#objective-items .done");
+      assert.equal(await completed.count(), choice === "enter-proof" ? 1 : 0);
       await act("take", "foremans-wand");
+      assert.equal(await completed.count(), choice === "enter-proof" ? 2 : 1);
+      assert.match(
+        await page.locator("#objective-status").innerText(),
+        choice === "enter-proof" ? /Goal met/u : /In progress/u,
+      );
       if (choice === undefined) {
         await act("examine", "bond-tin");
         assert.equal(
@@ -340,6 +347,7 @@ for (const [scenario, title, route, choice, alternative, caches] of [
           );
         }
       }
+      assert.equal(await completed.count(), choice === undefined ? 1 : 2);
       await act("move", "ash-wharf");
       if (choice === undefined) {
         assert.match(await page.locator("#turn").innerText(), /Round/u);
