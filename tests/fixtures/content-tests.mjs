@@ -8,6 +8,10 @@
  */
 export const CONTENT_TESTS = new Map([
   [
+    "tests/objectives-browser.test.mjs",
+    "Bramblecote family recovery checklist on a compact test map",
+  ],
+  [
     "tests/hollow-moon-browser.test.mjs",
     "plays the Hollow Moon expedition through the browser, both victories, and checks the carried-out treasure",
   ],

@@ -5627,6 +5627,10 @@ export type FifthRuntime = Omit<
     projectRests(state: FifthState, kind: RestKind): RestsView;
     /** The player-safe room for the browser's room panel. */
     projectRoom(state: FifthState): RoomView;
+    /** Progress at any location, independent of awards and exit availability. */
+    projectObjective(
+      state: FifthState,
+    ): "untracked" | "pending" | "met" | "alternative";
     /**
      * The rooms the character knows (#405), by region: those visited, each
      * with its record, and those seen through their exits.
@@ -14717,6 +14721,20 @@ export function createFifthRuntime(
     projectHitDice,
     projectEffects: (state: FifthState) => effectViews(self(state)),
     projectRests,
+    projectObjective(state) {
+      // Fight-only adventures need no escape endings. Never predict a fight.
+      if (
+        objective === undefined ||
+        !adventure.endings.some((e) => e.kind === "escape-without-loot")
+      ) {
+        return "untracked";
+      }
+      const outcome = leavingEnding(state);
+      if (outcome === objective) {
+        return "met";
+      }
+      return outcome.kind === "victory" ? "alternative" : "pending";
+    },
     projectKnownRooms,
     projectMap,
     projectRoom,

@@ -264,6 +264,14 @@ explains its output and the sketch format.
   with loot that should mean one prize, not any coin, names it with
   `needsItem`: the Delve's needs the vault's chest, so the easy road still
   leads to the Castellan and his deal.
+- **Progress during play.** The browser checks the current departure outcome
+  against the objective, independently of prior XP credit. It shows the
+  briefing alone for adventures without a measurable departure goal. For
+  a checklist of public targets, add only what the briefing already names
+  to [the objective view](../src/objectives-5e.ts). Keep checklist labels
+  separate from the conditions that decide victory. Check before taking an
+  item, after taking it, on reload and at departure. A change of outcome
+  must not expose a secret route before the player chooses it.
 - **No loot in the start or exit room.** The gate's cautious run takes it and
   leaves, which flatters the module. Put the first loot behind a fight.
 - **Treasure.** Low levels are mostly copper and silver; from level 3, give a
