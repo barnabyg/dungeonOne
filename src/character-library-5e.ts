@@ -692,6 +692,35 @@ export class FifthCharacterLibrary {
     });
   }
 
+  // The persisted session is the receipt. Mirror only the committed debit
+  // onto the baseline that abandonment and defeat retain. An interrupted
+  // mirror can be retried from the immutable arrival purse, never subtracted twice.
+  async commitPayment(
+    characterId: string,
+    sessionId: string,
+    opening: number,
+    cost: number,
+  ): Promise<FifthLibraryData> {
+    return this.update(undefined, (data) => {
+      const record = data.characters.find(
+        (r) => r.sheet.id === characterId && r.session?.id === sessionId,
+      );
+      if (!record || record.sheet.purse === opening - cost) {
+        return false;
+      }
+      if (record.sheet.purse !== opening || cost <= 0 || cost > opening) {
+        throw new Error("Invalid session payment.");
+      }
+      const index = data.characters.indexOf(record);
+      data.characters[index] = {
+        ...record,
+        sheet: { ...record.sheet, purse: opening - cost },
+        revision: record.revision + 1,
+      };
+      return true;
+    });
+  }
+
   /**
    * Ends `characterId`'s session `sessionId`. After a victory or an escape the
    * character is settled by `settlement` (its possessions replaced with what
@@ -735,12 +764,13 @@ export class FifthCharacterLibrary {
   /**
    * Gives up `characterId`'s adventure in progress: the character is free
    * again, with its sheet (possessions, finds, XP and health) as it was at
-   * the start.
+   * the start, less any committed payment.
    * Its session file is left as it is, and nothing can settle it any more.
    */
   async abandonSession(
     characterId: string,
     revision: string,
+    committedPurse?: number,
   ): Promise<FifthLibraryData> {
     return this.update(revision, (data) => {
       const index = data.characters.findIndex(
@@ -753,8 +783,12 @@ export class FifthCharacterLibrary {
       if (record.session === undefined) {
         throw new Error(`${record.sheet.name} is not on an adventure.`);
       }
+      // Also recover a saved payment when abandoning directly after a crash.
       data.characters[index] = {
-        sheet: record.sheet,
+        sheet:
+          committedPurse === undefined
+            ? record.sheet
+            : { ...record.sheet, purse: committedPurse },
         revision: record.revision + 1,
       };
     });

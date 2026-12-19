@@ -219,6 +219,12 @@ for (const [scenario, title, route, choice, alternative, caches] of [
         settled(page, () => actionButton(page, action, target).first().click());
       for (const [action, target] of route) {
         await act(action, target);
+        if (target === "shift-diagram") {
+          assert.match(
+            await page.locator("#log").textContent(),
+            /still on the peg.*Take/u,
+          );
+        }
         if (caches?.[target]) {
           const [feature, reward, action = "examine"] = caches[target];
           assert.equal(await actionButton(page, "take", reward).count(), 0);
@@ -383,6 +389,196 @@ for (const [scenario, title, route, choice, alternative, caches] of [
           charges: 7,
         },
       );
+    },
+  );
+}
+
+for (const outcome of ["leave", "abandon", "direct", "short"]) {
+  test(
+    "Personal relief payment, restart and " + outcome,
+    { timeout: 240000 },
+    async (t) => {
+      const directory = await mkdtemp(join(tmpdir(), "relief-"));
+      const libraryPath = join(directory, "characters.json");
+      const library = JSON.parse(
+        await readFile(
+          new URL("./fixtures/libraries/level-5-ada.json", import.meta.url),
+          "utf8",
+        ),
+      );
+      library.characters[0].sheet.purse = outcome === "short" ? 14999 : 22500;
+      await writeFile(libraryPath, JSON.stringify(library));
+      const start = () =>
+        startFifthBrowserServer({
+          libraryPath,
+          seed: 24,
+          qualifies: () => true,
+        });
+      const initial = await start();
+      let server = initial;
+      const browser = await launch();
+      t.after(async () => {
+        await browser.close();
+        await server?.close();
+        await rm(directory, { recursive: true, force: true });
+      });
+      const page = await browser.newPage({
+        viewport: { width: 1200, height: 900 },
+      });
+      page.setDefaultTimeout(30000);
+      await page.goto(initial.url);
+      await page.locator("#characters .open-character").first().click();
+      await startAdventure(page, mint);
+      const act = (action, target) =>
+        settled(page, () => actionButton(page, action, target).first().click());
+      const back = [
+        "paymasters-office",
+        "engravers-bench",
+        "weigh-house",
+        "pay-window",
+        "petitioners-steps",
+        "delivery-yard",
+      ];
+      const split =
+        evidence.findIndex(([, id]) => id === "certified-order") + 1;
+      for (const [action, target] of [
+        ...evidence.slice(0, split),
+        ...moves(...back),
+        ["use-on", "delivery-ledger"],
+        ["take", "relief-account"],
+        ...moves(...back.slice(0, -1).reverse(), "payroll-archive"),
+        ...evidence.slice(split),
+      ]) {
+        await act(action, target);
+      }
+      assert.match(
+        await page.locator("#revelation").textContent(),
+        /Five want the boat/u,
+      );
+      await page.locator("#open-journal").click();
+      assert.equal(
+        await page.locator("#journal-entries").locator(":scope > *").count(),
+        6,
+      );
+      await page.getByText("Close journal").click();
+      const terms = page.locator("#relief-terms");
+      await terms.waitFor();
+      const old = await readFile(libraryPath, "utf8");
+      const id = (await readAda(libraryPath)).session.id;
+      const post = (path, body) =>
+        page.evaluate(
+          async ([url, data]) => {
+            const response = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            });
+            return { ok: response.ok, body: await response.json() };
+          },
+          [path, body],
+        );
+      const snapshot = async () =>
+        (await post("/api/5e/session", { sessionId: id })).body.session;
+      const request = { sessionId: id, sequence: (await snapshot()).sequence };
+      const endpoint = "/api/5e/session/sign-relief";
+      assert.equal(
+        (
+          await post("/api/5e/session/explore", {
+            ...request,
+            action: "use-on",
+            target: "relief-register:relief-account",
+          })
+        ).ok,
+        false,
+      );
+      assert.equal(
+        (await post(endpoint, { ...request, confirm: false })).ok,
+        false,
+      );
+      assert.equal(
+        (await post(endpoint, { ...request, confirm: true, purse: 90000 })).ok,
+        false,
+      );
+      if (outcome === "short") {
+        assert.equal(await page.locator("#review-relief").isVisible(), false);
+        assert.equal(
+          (await post(endpoint, { ...request, confirm: true })).ok,
+          false,
+        );
+        await act("talk", "enter-proof");
+        assert.equal((await readAda(libraryPath)).sheet.purse, 14999);
+        return;
+      }
+      await page.locator("#review-relief").click();
+      assert.match(
+        await page.locator("#relief-summary").innerText(),
+        /225 gp.*75 gp/u,
+      );
+      await page.locator("#cancel-relief").click();
+      assert.equal((await snapshot()).sequence, request.sequence);
+      assert.equal(await readFile(libraryPath, "utf8"), old);
+      await page.locator("#review-relief").click();
+      await settled(page, () => page.locator("#sign-relief").click());
+      assert.match(
+        await page.locator("#log").textContent(),
+        /Receipt.*150 gp/u,
+      );
+      assert.match(
+        await page.locator("#objectives").innerText(),
+        /Six apprentices saved/u,
+      );
+      assert.equal(
+        (await post(endpoint, { ...request, confirm: true })).ok,
+        false,
+      );
+      assert.equal((await readAda(libraryPath)).sheet.purse, 7500);
+      await initial.close();
+      // Simulate interruption after the session was saved but before the library mirror.
+      if (outcome === "abandon" || outcome === "direct") {
+        await writeFile(libraryPath, old);
+      }
+      const resumed = await start();
+      server = resumed;
+      await page.goto(server.url);
+      if (outcome !== "direct") {
+        await page.locator("#characters .continue-adventure").click();
+        await page.locator("#log li").first().waitFor();
+        assert.equal((await snapshot()).journal.length, 6);
+        assert.equal(await page.locator("#relief").isVisible(), false);
+        assert.equal(
+          await actionButton(page, "talk", "enter-proof").count(),
+          0,
+        );
+      }
+      if (outcome === "leave") {
+        await act("unlock", "proof-door");
+        await act("move", "proof-vault");
+        await act("examine", "wharf-release");
+        await act("move", "ash-wharf");
+        await page.locator("#leave-controls button").click();
+        assert.match(
+          await page.locator("#leave-question").innerText(),
+          /seventh signature/u,
+        );
+        await page.locator("#confirm-leave").click();
+        await page.locator("#ending").waitFor();
+        assert.equal(
+          await page.locator("#ending-title").innerText(),
+          "The seventh signature",
+        );
+      } else {
+        await page.goto(server.url);
+        await page.locator("#characters .open-character").first().click();
+        await page.locator("#abandon-adventure").click();
+        await page.locator("#confirm-abandon").click();
+        await page
+          .locator("#feedback")
+          .filter({ hasText: "abandoned" })
+          .waitFor({ state: "attached" });
+      }
+      const result = await readAda(libraryPath);
+      assert.equal(result.sheet.purse, 7500);
+      assert.equal(result.session, undefined);
     },
   );
 }

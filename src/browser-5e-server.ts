@@ -1,3 +1,10 @@
+import {
+  signature,
+  reliefOffer,
+  endingText,
+  MINT,
+  RELIEF_COST,
+} from "./cinder-mint-5e.js";
 /**
  * The browser server: 5e is the browser's only mode (#137).
  *
@@ -266,6 +273,7 @@ function sessionView(session: FifthSession) {
     adventure: adventureView(adventure),
     room: runtime.projectRoom(state),
     journal: journalView(session),
+    relief: reliefOffer(session),
     objectiveProgress: objectiveView(session),
     // The known rooms (#405), by region, each visited one with its record.
     knownRooms: runtime.projectKnownRooms(state),
@@ -278,7 +286,7 @@ function sessionView(session: FifthSession) {
           ending: {
             kind: ending.kind,
             title: ending.title,
-            text: ending.text,
+            text: endingText(adventure.id, state, ending),
             // Whether it meets the module's objective, for its sound (#487).
             objective:
               ending.kind === "victory" ||
@@ -1064,10 +1072,25 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   };
 
   /** Resolves a clicked action; a refusal changes, draws and saves nothing. */
-  const click = (body: Record<string, unknown>, action: FifthAction) =>
+  const click = (
+    body: Record<string, unknown>,
+    action: FifthAction,
+    signing = false,
+  ) =>
     serialized(async () => {
       const session = await openSession(body.sessionId);
       requireCurrent(session, body.sequence);
+      if (
+        signing
+          ? !reliefOffer(session)?.eligible
+          : session.adventure.id === MINT &&
+            action.type === "use-on" &&
+            action.featureId === signature.featureId
+      ) {
+        throw new Error(
+          "A personal payment requires an eligible signed account.",
+        );
+      }
       const previouslyVisited = session.state.visitedRoomIds.length;
       const { result, rolls } = session.act(action, "click");
       if (result.rejection !== undefined) {
@@ -1130,10 +1153,15 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           // A session that ended before its character was settled (a crash
           // between the two saves) has its ending recorded, never discarded.
           let ended: FifthSession | undefined;
+          let active: FifthSession | undefined;
           if (before?.session !== undefined) {
             try {
               const session = await openSession(before.session.id);
-              ended = session.state.status === "playing" ? undefined : session;
+              if (session.state.status === "playing") {
+                active = session;
+              } else {
+                ended = session;
+              }
             } catch {
               // An unreadable session is exactly what abandoning is for.
             }
@@ -1147,6 +1175,10 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           const data = await library.abandonSession(
             body.characterId as string,
             body.revision as string,
+            active?.adventure.id === MINT &&
+              active.state.flags.includes("relief-funded")
+              ? active.character.purse - RELIEF_COST
+              : undefined,
           );
           // The abandoned session takes no more actions.
           if (before?.session !== undefined) {
@@ -1189,9 +1221,11 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           const session = await openSession(body.sessionId);
           // A session that ended before its character was settled (a crash
           // between the two saves) is settled now.
-          return session.state.status === "playing"
-            ? respondWith(session)
-            : save(session);
+          if (session.state.status !== "playing") {
+            return save(session);
+          }
+          await settleFifthSession(library, session);
+          return respondWith(session);
         });
       case "/api/5e/session/attack":
       case "/api/5e/session/light-attack": {
@@ -1351,6 +1385,15 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           throw new Error("Invalid long rest request.");
         }
         return click(body, { type: "long-rest" });
+      case "/api/5e/session/sign-relief": {
+        if (
+          !hasExactKeys(body, ["sessionId", "sequence", "confirm"]) ||
+          body.confirm !== true
+        ) {
+          throw new Error("Confirm the payment first.");
+        }
+        return click(body, signature, true);
+      }
       case "/api/5e/session/explore": {
         // A check's approach (#283) and a retry (#284) come with the
         // actions that make checks.
