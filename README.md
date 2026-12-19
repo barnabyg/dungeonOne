@@ -28,7 +28,7 @@ and the names of completed objectives. In Bramblecote, one family treasure
 is enough to meet the goal. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
-In Bramblecote, **Journal** appears beside **What happened** when clues
+In Bramblecote and Cinder Mint, **Journal** appears beside **What happened** when clues
 first fit together. Open it to review the conclusions and their evidence,
 even after reloading. You decide how to act on each discovery.
 
@@ -90,7 +90,7 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 
 A sheet offers only the modules that pass the balance gate.
 
-In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
+In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. Some choices require a separate confirmation in the browser. Signed payments remain spent even on defeat or abandonment. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
 
 In The Well of the Hollow Moon, follow a silver crescent down four floors of an abandoned well, and learn what the wardens built it for before a valley buyer gets the moon. Carry it out for the price, or leave it and mend the gauge. [Play the 28-room expedition](docs/acceptance/hollow-moon.md).
 

@@ -1,3 +1,10 @@
+import {
+  riskyControls,
+  MINT,
+  signature,
+  endingText,
+  RELIEF_COST,
+} from "./cinder-mint-5e.js";
 /**
  * The 5e adventure runtime: one character in a 5e adventure module, behind
  * the generic `AdventureRuntime` interface.
@@ -3548,7 +3555,13 @@ export function renderFifthEvent(
       // A separate item list lets the browser fold it under the authored
       // discovery while keeping the full names and icon positions in history.
       const items = `You find the ${listed(event.found, "and")}.`;
-      return said + (event.discovery === undefined ? " " : "\n") + items;
+      const pickup =
+        event.targetId === "shift-diagram"
+          ? " It is still on the peg. Choose Take before you leave."
+          : "";
+      return (
+        said + (event.discovery === undefined ? " " : "\n") + items + pickup
+      );
     }
     case "taken":
       return event.coin !== undefined
@@ -5309,6 +5322,8 @@ export type ActionView = Readonly<{
    * check's other try is never marked.
    */
   examined?: true;
+  /** The target already names a consequential action, not an inspection. */
+  directAction?: true;
   /**
    * An attack with Cunning Strike's effect (#308): listed only while the
    * engine would accept it, beside the plain attack on the same target.
@@ -6636,7 +6651,8 @@ export function createFifthRuntime(
     const kind =
       withLoot !== undefined &&
       (withLoot.needsItem === undefined
-        ? carried(state).some((item) => LOOT_KINDS.includes(item.kind)) ||
+        ? (adventure.id === MINT && state.flags.includes("bell-claimed")) ||
+          carried(state).some((item) => LOOT_KINDS.includes(item.kind)) ||
           coinFound(state).length > 0 ||
           treasureSold(state).length > 0
         : foundHere(state, withLoot.needsItem))
@@ -6711,6 +6727,9 @@ export function createFifthRuntime(
       ending: brings,
       warning: [
         unmet,
+        ...(adventure.id === MINT && state.flags.includes("hearing-opened")
+          ? ["You leave alone. All six are still locked in the cart."]
+          : []),
         ...award,
         "You keep the XP for any fights you have won.",
       ].join(" "),
@@ -11054,9 +11073,21 @@ export function createFifthRuntime(
           );
         }
         // A use's price (#600) comes from the purse, as a toll does, and
-        // rolls back with the adventure like any other spending.
+        // normally rolls back. A signed contribution also commits to the library.
         const price = use.coins === undefined ? 0 : coinsInCopper(use.coins);
         const held = state.possessions.purse;
+        if (
+          adventure.id === MINT &&
+          feature.id === signature.featureId &&
+          (price !== RELIEF_COST ||
+            sheet.purse < price ||
+            !state.flags.includes("hearing-opened"))
+        ) {
+          return reject(
+            "too-little-coin",
+            "Penn requires 150 gp of your own. Coin found here cannot qualify.",
+          );
+        }
         if (held < price) {
           return reject(
             "too-little-coin",
@@ -11781,7 +11812,7 @@ export function createFifthRuntime(
               endingId: ending.id,
               kind: ending.kind,
               title: ending.title,
-              text: ending.text,
+              text: endingText(adventure.id, state, ending),
             },
           ],
         };
@@ -11917,6 +11948,14 @@ export function createFifthRuntime(
       ) {
         // An Examine already made says so (#491); another try does not.
         entry.examined = true;
+      }
+      if (
+        adventure.id === MINT &&
+        action.type === "examine" &&
+        !entry.examined &&
+        riskyControls.has(action.targetId)
+      ) {
+        entry.directAction = true;
       }
       // The spell a cast names (#336), and the slot it would spend.
       if (action.type === "cast" && isSpellId(action.spellId)) {
@@ -12608,7 +12647,9 @@ export function createFifthRuntime(
       // Each item the character carries that a feature here accepts (#400).
       ...(!asked("use-on") ? [] : here.features).flatMap((feature) =>
         (feature.uses ?? []).flatMap(({ item, ...use }) =>
-          state.inventory.includes(item) && offeredNow(state, use)
+          !(adventure.id === MINT && feature.id === signature.featureId) &&
+          state.inventory.includes(item) &&
+          offeredNow(state, use)
             ? [
                 view(
                   "use-on",
@@ -13878,7 +13919,9 @@ export function createFifthRuntime(
       ...targetTool(
         "examine",
         "Examine a feature or item closely: look at, search, read, inspect or open it. A feature with a check rolls it the first time; the engine says the band and what the character finds. Targets:",
-        choices("examine"),
+        choices("examine").filter(
+          ({ id }) => adventure.id !== MINT || !riskyControls.has(id),
+        ),
         "The id of the feature or item to examine.",
         approachChoices("examine"),
         retryChoices("examine"),
@@ -14466,6 +14509,14 @@ export function createFifthRuntime(
                       : undefined,
                   retry === true,
                 );
+    // These irreversible actions need their labelled player controls.
+    if (
+      adventure.id === MINT &&
+      ((action.type === "use-on" && action.featureId === signature.featureId) ||
+        (action.type === "examine" && riskyControls.has(action.targetId)))
+    ) {
+      return invalid("invalid-arguments");
+    }
     const result = handleAction(state, action, random);
     if (result.rejection !== undefined) {
       return {

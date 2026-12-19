@@ -3,7 +3,7 @@
   "formatVersion": 52,
   "id": "last-shift-at-cinder-mint",
   "title": "Last Shift at Cinder Mint",
-  "objective": "Clear six apprentices by proving who ordered the false pennies, or send them to safety aboard the prison barge. Claim Third Bell from the Proof Vault before leaving.",
+  "objective": "Get six apprentices out of the mint before dawn.",
   "recommendedLevels": {
     "min": 5,
     "max": 5
@@ -42,7 +42,9 @@
     "run-unbolted",
     "hamper-tipped",
     "basket-raised",
-    "pen-opened"
+    "pen-opened",
+    "relief-funded",
+    "hearing-opened"
   ],
   "alarm": {
     "flag": "alarm-raised",
@@ -91,19 +93,25 @@
       "floor": 0,
       "region": "mint",
       "exit": true,
-      "description": "A baker's knife sticks in the steps between the two halves of a silver penny. Mara Venn stands beside it with flour on her cuffs. Behind the mint gates six voices call out six names for the arrest book.",
+      "description": "Hobb Crust saws a silver penny in half with his bread knife. ‘First loaf I’ve sold that came back copper.’ Engraver Mara Venn grips his sleeve. Behind the gates, six apprentices give their names for the arrest book. The prison cart leaves at dawn. ‘Bring my daughter Kit and the others home,’ Mara says. ‘My husband’s wand is yours if you do.’",
       "features": [
         {
           "id": "bakers-knife",
           "name": "Baker's knife",
           "description": "A steel blade lies across two halves of a coin.",
-          "discovery": "The cut exposes a red copper heart beneath the silver skin."
+          "discovery": "The cut exposes a red copper heart beneath the silver skin. A tiny nick bites into its rim."
         },
         {
           "id": "delivery-plan",
           "name": "Delivery plan",
           "description": "This smudged plan is drawn on the back of a flour bill.",
           "discovery": "Mara has drawn a line from the Pay Window to the Witness Stair and a second from the Delivery Yard to the Bullion Lift. Both end under the mint."
+        },
+        {
+          "id": "relief-box",
+          "name": "Kitchen collection",
+          "description": "Copper pieces rattle in a flour tin.",
+          "discovery": "The bakers have almost enough for one last delivery. The merchant keeps the books in the Delivery Yard."
         }
       ],
       "creatures": [
@@ -115,12 +123,27 @@
             {
               "id": "maras-bargain",
               "name": "The price of bringing six people home",
-              "reply": "“My husband's wand is yours if you get Kit and the five others out. Third Bell. Seven charges of Magic Missile. He kept it in the Proof Vault. The pay window has the records; the delivery yard has their boat.”"
+              "reply": "“My husband's wand is yours if you get Kit and the five others out. Third Bell. Seven charges of Magic Missile. He kept it in the Proof Vault. The pay window has the records; the delivery yard has their boat.”",
+              "offeredUntil": "case-settled"
             },
             {
               "id": "arrest-book",
               "name": "Why the apprentices were arrested",
-              "reply": "“They signed for good silver. The baker cut my penny at breakfast and showed me copper. Six signatures, six arrests. The prison barge leaves at dawn.”"
+              "reply": "‘I reported Hobb’s penny. The silver issue had six signatures. One was my daughter Kit’s. Now she wants her name cleared, even if the others take the boat. What have I done?’",
+              "offeredUntil": "case-settled"
+            }
+          ]
+        },
+        {
+          "id": "hobb",
+          "name": "Hobb Crust",
+          "description": "The baker sweeps up every crumb.",
+          "topics": [
+            {
+              "id": "bread-line",
+              "name": "The queue",
+              "reply": "‘Eleven days since the bridge went. No Crown wagons. Three times the mint has bought us rye. Tomorrow the merchant wants every penny tested.’",
+              "offeredUntil": "case-settled"
             }
           ]
         }
@@ -145,7 +168,7 @@
           "id": "claim-tickets",
           "name": "Claim tickets",
           "description": "Six signatures show under a brass clip.",
-          "discovery": "Six apprentices collected silver blanks by weight. Their signatures survive on a detachable slip."
+          "discovery": "A silver issue sheet lies over a detachable strip of six signatures. The staple has pierced the strip twice. The silver heading bears Bale’s initials."
         }
       ],
       "items": []
@@ -168,7 +191,7 @@
           "id": "balance-beam",
           "name": "Balance beam",
           "description": "The beam holds two equal stacks of pennies.",
-          "discovery": "The false batch weighs exactly what the apprentices signed for. Someone changed the metal after weighing."
+          "discovery": "The six weights on the trainees’ receipt match practice copper. Silver blanks would have weighed more."
         },
         {
           "id": "dog-run",
@@ -266,6 +289,12 @@
           "name": "Sealing stand",
           "description": "Orrel's handstamp stands beside a pot of cold ink.",
           "discovery": "A note in Orrel's hand orders the real die issued for copper blanks. The receiving clerk left space for a witness."
+        },
+        {
+          "id": "personal-papers",
+          "name": "Personal papers",
+          "description": "A child has drawn a loaf beside the collection totals.",
+          "discovery": "‘Dad, Elsie saved you the heel.’ Underneath, a column of kitchen donations stops short of the merchant’s price."
         }
       ],
       "items": [
@@ -294,12 +323,12 @@
       "at": [5, 0],
       "floor": 0,
       "region": "mint",
-      "description": "Payroll volumes stand spine-inward on a long shelf. The clerk has tied a handkerchief over the ink on his right thumb.",
+      "description": "Bale lays out the payroll stubs. ‘Penn offers protection if I turn witness. But I need something to back my word.’",
       "features": [
         {
           "id": "counterfoil-register",
           "name": "Counterfoil register",
-          "description": "Bale's counterfoils are bound with numbered pins.",
+          "description": "The numbered pins match Orrel’s paperwork. Bale says he can certify the original issue against a supplier’s invoice.",
           "check": {
             "approaches": [
               {
@@ -313,7 +342,7 @@
             ],
             "bands": {
               "success": {
-                "text": "The pinholes line up. Bale initials the exposed issue order before your eyes.",
+                "text": "The pinholes align. Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Bale certifies the order.",
                 "effects": [
                   {
                     "type": "item",
@@ -327,11 +356,11 @@
               }
             }
           },
-          "discovery": "The witness line is still blank.",
+          "discovery": "The register has separate pins for the issue sheet and its signatures.",
           "uses": [
             {
               "item": "grain-invoice",
-              "text": "Bale fits the invoice to the stubs. Six honest signatures, a different top sheet. He signs the issue order and signals the guards to admit its bearer.",
+              "text": "Bale fits the invoice to the stubs. Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ He certifies the order and waves you through. ‘Give Penn this. He promised me protection.’ Compare the batch references at the Delivery Yard.",
               "effects": [
                 {
                   "type": "item",
@@ -345,7 +374,8 @@
                   "type": "set",
                   "flag": "order-certified"
                 }
-              ]
+              ],
+              "offeredUntil": "order-certified"
             }
           ]
         },
@@ -354,13 +384,19 @@
           "name": "Spare blotter",
           "description": "An ink-stiff sheet covers the desk.",
           "discovery": "The pressure marks spell six names in one column. A thumbprint interrupts the place where the page number should be."
+        },
+        {
+          "id": "relief-ledger",
+          "name": "Relief ledger",
+          "description": "Three payments carry night batch numbers.",
+          "discovery": "Each batch went straight to the rye merchant for the kitchens. Match the certified order at the Delivery Yard for the outstanding account."
         }
       ],
       "items": [
         {
           "id": "certified-order",
           "name": "Certified issue order",
-          "description": "Orrel's order and the original counterfoil, initialled by the clerk. Take these to the wax press.",
+          "description": "Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Take this to the wax press for proof. Compare the batch numbers with the Delivery Yard ledger for the money trail.",
           "kind": "key",
           "hiddenIn": "counterfoil-register",
           "sets": "witness-ready"
@@ -369,20 +405,20 @@
       "creatures": [
         {
           "id": "bale",
-          "name": "Bale, payroll clerk",
+          "name": "Edric Bale, payroll clerk",
           "description": "He has six thumb-sized scraps of paper arranged on his blotter.",
           "topics": [
             {
               "id": "bales-testimony",
               "name": "Stand witness to the issue order",
               "offeredUntil": "order-certified",
-              "reply": "“They'll ask who signed the counterfoil. I did.” Bale initials the issue order.",
+              "reply": "‘I kept the originals. In triplicate. One copy for the file and two for my nerves.’",
               "check": {
                 "skill": "persuasion",
                 "dc": 12,
                 "bands": {
                   "success": {
-                    "text": "He lifts the certified order out of the register.",
+                    "text": "Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Bale certifies both sheets.",
                     "effects": [
                       {
                         "type": "item",
@@ -414,7 +450,7 @@
           "id": "witness-rail",
           "name": "Witness rail",
           "description": "Letters are cut into a brass handrail.",
-          "discovery": "A guide for witnesses reads: take your certified order to the wax press, then bring the impression to the hearing."
+          "discovery": "A guide for witnesses reads: take your certified order to the wax press, then bring the impression to the hearing. The register logs master die strikes after all six clocked out."
         },
         {
           "id": "landing-lamp",
@@ -431,7 +467,7 @@
       "at": [0, 1],
       "floor": 0,
       "region": "mint",
-      "description": "A prison cart stands between two delivery tracks. Barge hooks swing from its roof. The driver has already chalked six strokes on the tailboard.",
+      "description": "Two delivery tracks meet under a prison gantry. The driver has chalked six strokes on the cart schedule.",
       "features": [
         {
           "id": "grain-sacks",
@@ -444,9 +480,44 @@
           "name": "Barge bill",
           "description": "A strip of pink docket paper is pinned to the cart.",
           "discovery": "The transport boat takes custody when the cart reaches the ash wharf. Upstream it passes a landing outside the county."
+        },
+        {
+          "id": "delivery-ledger",
+          "name": "Merchant ledger",
+          "description": "Bring the certified order from the Payroll Archive to trace the merchant’s payments. Tomorrow’s delivery requires verified silver.",
+          "discovery": "The merchant refuses credit on tomorrow’s rye. He needs verified silver from the kitchens.",
+          "check": {
+            "skill": "investigation",
+            "dc": 10,
+            "bands": {
+              "success": {
+                "text": "Three receipts bear the same kitchen seal. The merchant asks for a certified order to identify the payer."
+              }
+            }
+          },
+          "uses": [
+            {
+              "item": "certified-order",
+              "text": "Matched receipts. Orrel’s first false batch bought six wagons of rye, the next two fed the kitchens. Tonight Orrel plans a fourth run. Brokers will change the coins for good silver to cover tomorrow’s shortfall. The merchant requires verified funds. Penn’s dispatch puts Crown aid two days away. Take the relief account to Penn with the proof.",
+              "effects": [
+                {
+                  "type": "item",
+                  "item": "relief-account"
+                }
+              ]
+            }
+          ]
         }
       ],
-      "items": []
+      "items": [
+        {
+          "id": "relief-account",
+          "name": "Relief account",
+          "description": "Matched receipts. Orrel’s first false batch bought six wagons of rye, the next two fed the kitchens. Tonight Orrel plans a fourth run. Brokers will change the coins for good silver to cover tomorrow’s shortfall. The merchant requires verified funds. Penn’s dispatch puts Crown aid two days away.",
+          "kind": "tool",
+          "hiddenIn": "delivery-ledger"
+        }
+      ]
     },
     {
       "id": "coal-scales",
@@ -466,7 +537,7 @@
           "id": "shift-diagram",
           "name": "Shift diagram",
           "description": "A brass card is hung on a chain peg.",
-          "discovery": "The diagram labels the crank socket at the winding house and the return notch at the ash lock. Lift off its brass copy to use below."
+          "discovery": "You have read the diagram. Take the brass copy from the peg to pass the watch and set the empty return at the Ash Lock."
         }
       ],
       "items": [
@@ -492,13 +563,13 @@
           "id": "chalk-wheel",
           "name": "Chalk wheel",
           "description": "One hub bears a red chalk slash.",
-          "discovery": "A red chalk slash lets a worker find the right cart in the smoke. Kit has marked the prison cart the same way."
+          "discovery": "Tomm has chalked six seats and a boat on Kit’s red wheel mark."
         },
         {
           "id": "stowage-pocket",
           "name": "Stowage pocket",
           "description": "A jacket is folded in the driver's pocket.",
-          "discovery": "A patched jacket has six crusts in its pockets. Someone was feeding the prisoners on shift."
+          "discovery": "Six crusts and three kitchen tickets for Tomm Rusk’s little brothers fill a patched jacket."
         },
         {
           "id": "gnawed-hamper",
@@ -526,7 +597,7 @@
       "at": [3, 1],
       "floor": 0,
       "region": "mint",
-      "description": "Two hired watchmen eat standing up. Their stew bowls jump each time the press descends.",
+      "description": "Two bowls of stew jump each time the press descends. A duty roster exempts the empty-return crew from searches.",
       "features": [
         {
           "id": "mess-strongbox",
@@ -666,7 +737,7 @@
       "at": [5, 1],
       "floor": 0,
       "region": "mint",
-      "description": "The winding drum towers over a bench of neatly laid tools. The bell line trembles overhead.",
+      "description": "The winding drum towers over a bench of neatly laid tools. The bell line trembles overhead. Fresh oil and a fourth set of night rollers wait beside it.",
       "features": [
         {
           "id": "crank-socket",
@@ -688,8 +759,8 @@
         },
         {
           "id": "brake-pawl",
-          "name": "Brake pawl",
-          "description": "Iron teeth run beneath a taut bell line.",
+          "name": "Force the brake pawl and ring the alarm",
+          "description": "Prying the teeth trips the alarm even on success. For a quiet release, take the winding crank and fit it to the socket.",
           "check": {
             "skill": "athletics",
             "dc": 12,
@@ -763,18 +834,18 @@
               "description": "Three small hollows show where the brass bells rested in the felt."
             }
           ],
-          "discovery": "Third Bell lies in its faded blue holster, the brass bells wrapped in felt to keep them quiet."
+          "discovery": "Third Bell, the wand Mara promised for bringing the six home, rests in a blue holster. Seven charges of Magic Missile. Three bells wrapped in felt."
         },
         {
           "id": "wharf-release",
           "name": "Wharf release",
           "description": "A docket slot and a signal plate flank the gangway lever.",
           "sets": "vault-opened",
-          "discovery": "You lower the gangway. The docket slot takes a release for the six cell pins, and the signal plate passes a crew's knock to the ferryman.",
+          "discovery": "You lower the gangway. This lever alone frees nobody. The docket slot controls the cell pin. The signal plate passes a crew’s knock to the watch.",
           "uses": [
             {
               "item": "shift-card",
-              "text": "You tap two short knocks and one long against the gangway. The ferryman answers. The wharf watch lets your crew through, even under alarm.",
+              "text": "You tap two short knocks and one long. The watch recognises the crew signal and stands aside, even under alarm.",
               "effects": [
                 {
                   "type": "set",
@@ -784,7 +855,7 @@
             },
             {
               "item": "transfer-docket",
-              "text": "You fit Penn's docket into the release, throw the lever and pull the pin. Six cell doors spring back. The cart rolls aboard; Kit hangs her apron on the mooring post before the ferryman casts off.",
+              "text": "Penn’s docket lifts the cell pin. All six board. Kit leaves her apron for Mara. Jory casts off for a landing beyond the county.",
               "effects": [
                 {
                   "type": "set",
@@ -852,14 +923,18 @@
       "at": [1, 0],
       "floor": -1,
       "region": "works",
-      "description": "An assay table has been pushed up against the cart rail. Six names are written on its slate. At the far end of the room, the vault wheel gleams in lamplight.",
+      "description": "An assay table straddles the cart rail. Six names on the slate face the vault wheel. A notice bears Captain Sella Ward’s seal. ‘Witnesses may pass.’",
       "features": [
         {
           "id": "hearing-table",
           "name": "Hearing table",
-          "description": "The varnish has worn off a clerk's table.",
-          "discovery": "The rules permit a test strike and a signed issue order as evidence. The clerk can enter a finding here before the cart moves.",
+          "description": "Five hands for flight. ‘Who feeds my three brothers if the mint shuts?’ asks Tomm. Kit says, ‘Clear my name. I want my trade back.’ Penn warns that filing stops production and risks tomorrow’s bread. Flight leaves warrants open. You can still investigate.",
+          "discovery": "The court accepts a signed issue order with a witnessed test strike.",
           "changed": [
+            {
+              "when": "transfer-ordered",
+              "description": "Transfer entered. The six names remain on the warrant."
+            },
             {
               "when": "six-cleared",
               "description": "Penn's open register now records all six releases. The cart stands empty beside the table."
@@ -869,12 +944,24 @@
         {
           "id": "transfer-board",
           "name": "Transfer board",
-          "description": "A chalk diagram shows the cart rail.",
-          "discovery": "With the barge rigged, the clerk can countersign an empty return and send the cart across. Once the entry is made, the other course is lost.",
+          "description": "For flight, set the return selector at the Ash Lock. Jory will put them ashore beyond the county.",
+          "discovery": "The diagram distinguishes a gangway lever from a separate cell pin controlled by a docket.",
           "changed": [
+            {
+              "when": "six-cleared",
+              "description": "All six are free. The transfer line is struck out."
+            },
+            {
+              "when": "six-escaped",
+              "description": "The six have sailed. A spent docket stub hangs beside the empty rail."
+            },
             {
               "when": "transfer-ordered",
               "description": "Penn has filed the transfer docket. Take it to the gangway release inside the Proof Vault to free the prisoners."
+            },
+            {
+              "when": "barge-ready",
+              "description": "Jory has the boat ready. Order transfer here, then take the docket to the vault and release the pin."
             }
           ],
           "check": {
@@ -886,24 +973,67 @@
               }
             }
           }
+        },
+        {
+          "id": "relief-register",
+          "name": "Relief register",
+          "description": "Penn records verified merchant accounts here.",
+          "uses": [
+            {
+              "item": "relief-account",
+              "coins": {
+                "gp": 150
+              },
+              "offeredWhile": "proof-ready",
+              "offeredUntil": "case-settled",
+              "text": "Receipt · 150 gp paid from your purse for tomorrow’s rye. Penn witnesses your signature, frees all six and orders Orrel’s arrest. The merchant releases the grain.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "case-settled"
+                },
+                {
+                  "type": "set",
+                  "flag": "six-cleared"
+                },
+                {
+                  "type": "set",
+                  "flag": "relief-funded"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "relief-funded",
+              "description": "Your signed receipt for 150 gp lies beside the merchant’s release."
+            }
+          ]
+        },
+        {
+          "id": "royal-dispatch",
+          "name": "Royal dispatch",
+          "description": "A broken crown seal lies on a map of the fallen bridge.",
+          "discovery": "Two days until the first royal flour convoy. The town has bread only through tonight."
         }
       ],
       "creatures": [
         {
           "id": "assay-clerk",
-          "name": "Deputy Clerk Penn",
-          "description": "The watch captain's countersignature lies on Penn's desk. As clerk of the hearing he can record a release or order a transfer.",
+          "name": "Deputy Magistrate Penn",
+          "description": "Penn can suspend production and order arrests. Crown bullion is beyond his authority. ‘You can still go back and investigate.’",
           "topics": [
             {
               "id": "six-voices",
               "name": "Hear the prisoners before deciding",
-              "reply": "Kit puts her apron down. “Read my name in the open. I want to go home.” A boy beside her says his little brother can meet a boat. Five hands go up for the boat; Kit squeezes the boy's hand.",
-              "offeredUntil": "case-settled"
+              "reply": "Five hands for the boat. ‘Three little brothers,’ Tomm says. ‘If the mint stops, who feeds them?’ Kit takes his hand. ‘Read my name out clean. I want to work here. But I’ll board if you do.’",
+              "offeredUntil": "case-settled",
+              "offeredWhile": "hearing-opened"
             },
             {
               "id": "enter-proof",
-              "name": "Enter the evidence and clear all six names",
-              "reply": "Penn reads Orrel's order against your test strike. All six names come off the warrant.",
+              "name": "Commit to free filing · clear six, freeze deliveries",
+              "reply": "Penn clears the six and issues Orrel’s warrant. The presses stop. So does the grain payment.",
               "offeredWhile": "proof-ready",
               "offeredUntil": "case-settled",
               "check": {
@@ -938,11 +1068,11 @@
                   }
                 }
               },
-              "failure": "Penn pushes the impression back across the table. Bale rises to speak."
+              "failure": "Penn freezes production and orders Orrel’s arrest. Tomorrow’s rye goes unpaid."
             },
             {
               "id": "transfer-six",
-              "name": "Send all six down the empty-return rail",
+              "name": "Commit to transfer · warrants stand, pin still needed",
               "reply": "Penn stamps the transfer docket. The cell pin can only be pulled at the Proof Vault. Kit folds her apron while you take the paper.",
               "offeredWhile": "barge-ready",
               "offeredUntil": "case-settled",
@@ -986,7 +1116,7 @@
                   }
                 }
               },
-              "failure": "Penn lowers his voice. The ferryman puts a thumb on the docket and waits."
+              "failure": "Penn hesitates. A stoker offers to witness the transfer."
             }
           ]
         }
@@ -1000,7 +1130,8 @@
           "kind": "tool",
           "hiddenIn": "transfer-board"
         }
-      ]
+      ],
+      "sets": "hearing-opened"
     },
     {
       "id": "die-room",
@@ -1014,7 +1145,7 @@
           "id": "die-cradle",
           "name": "Die cradle",
           "description": "Die patterns are chalked around the empty hooks.",
-          "discovery": "The master die has a tiny nick in its rim. The same tiny defect survives in every coin it strikes."
+          "discovery": "The master die has a tiny nick in its rim. The same tiny defect survives in every coin it strikes. Orrel withdrew it for night work."
         },
         {
           "id": "retirement-cabinet",
@@ -1049,6 +1180,12 @@
           "description": "A brass summons button hangs under the master die rack.",
           "discovery": "A porter brings chairs for witnesses. With the hearing now public, the captain puts her blades away and leaves Penn to take evidence.",
           "sets": "captain-stands-down"
+        },
+        {
+          "id": "practice-die",
+          "name": "Kit’s practice die",
+          "description": "A first attempt at a letter K.",
+          "discovery": "Kit dated it at dismissal. The master die was signed out an hour later."
         }
       ],
       "items": [
@@ -1077,7 +1214,7 @@
           "uses": [
             {
               "item": "certified-order",
-              "text": "Bale's numbered seal fits the guide. The wax takes a nick identical to the one in the false pennies. You lift the proof, still attached to his signed order.",
+              "text": "The nick in the master die repeats the flaw on Hobb’s false penny. The press log dates that run after dismissal. Your test strike seals the certified order.",
               "effects": [
                 {
                   "type": "set",
@@ -1140,7 +1277,28 @@
           ]
         }
       ],
-      "items": []
+      "items": [],
+      "creatures": [
+        {
+          "id": "orrel",
+          "name": "Aldren Orrel",
+          "description": "The paymaster measures out copper beside a fourth tray.",
+          "topics": [
+            {
+              "id": "orrels-order",
+              "name": "The night work",
+              "reply": "‘I ordered the plated coins. I told Bale to put silver over those signatures. The Crown would have stopped the press if I’d signed myself.’",
+              "offeredUntil": "case-settled"
+            },
+            {
+              "id": "orrels-price",
+              "name": "The fourth tray",
+              "reply": "‘The first false batch bought six wagons of rye, the next two kept the kitchens open. Tonight I strike a fourth to close tomorrow’s gap. The merchant wants tested coin, so I’ll change it through brokers. Royal aid is two days out.’",
+              "offeredUntil": "case-settled"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "acid-bench",
@@ -1188,7 +1346,7 @@
       "at": [5, 0],
       "floor": -1,
       "region": "works",
-      "description": "Two bonded store guards sit on sample cases under a grill. A wicket leads round the cases to the acid bench.",
+      "description": "The guards’ station overlooks a wicket round the cases. A brass notice reads ‘Inspect docket freely. Breaking the seal means a fight.’",
       "features": [
         {
           "id": "sample-cases",
@@ -1200,8 +1358,15 @@
         {
           "id": "guard-docket",
           "name": "Guard docket",
-          "description": "The week's duty list hangs on the wicket.",
-          "discovery": "A clerk's certification entitles a witness to walk straight through. The guards have signed to acknowledge it."
+          "description": "Inspect the bonded seal safely here. The red cord protects a gold surety and a guild chain.",
+          "discovery": "A certified order or supervised sign-in grants safe passage. The guards protect their own surety."
+        },
+        {
+          "id": "reverse-slate",
+          "name": "Sign for escorted passage",
+          "description": "Sign here. A porter escorts witnesses upstairs to Bale without disturbing the seals.",
+          "sets": "witness-ready",
+          "discovery": "The porter opens the wicket. Your signature grants passage only."
         }
       ],
       "items": [
@@ -1257,7 +1422,7 @@
       "floor": -1,
       "region": "works",
       "exit": true,
-      "description": "A flat black barge knocks on the quay. On the opposite bank, morning bread is already going into the ovens.",
+      "description": "A rope knocks on the quay. Across the river a bakery chimney smokes.",
       "features": [
         {
           "id": "mooring-post",
@@ -1293,16 +1458,16 @@
       "at": [1, 1],
       "floor": -1,
       "region": "works",
-      "description": "Three notches have been filed in the chain drum. The prison cart track meets the return rail here.",
+      "description": "Three notches have been filed in the chain drum. The prison cart track meets the return rail here. A speaking tube runs to the ferry.",
       "features": [
         {
           "id": "return-selector",
           "name": "Return selector",
-          "description": "Three settings surround a greasy drum.",
+          "description": "Three settings surround a greasy drum. If you cannot find the notch, take the brass shift diagram from the Coal Scales and use it here.",
           "uses": [
             {
               "item": "shift-card",
-              "text": "The selector clicks into empty return. Through the slats you see the unscheduled barge slide under the cart rail.",
+              "text": "The selector clicks into empty return. Through the slats you see the unscheduled barge slide under the cart rail. Jory calls up the tube. ‘Tomm’s arranged it. I’ll put them ashore beyond the county.’",
               "effects": [
                 {
                   "type": "set",
@@ -1352,6 +1517,21 @@
           "hiddenIn": "service-hooks",
           "sets": "captain-stands-down"
         }
+      ],
+      "creatures": [
+        {
+          "id": "jory",
+          "name": "Jory, through the tube",
+          "description": "A ferryman whistles into the mouthpiece.",
+          "topics": [
+            {
+              "id": "jorys-run",
+              "name": "Tomm’s booking",
+              "reply": "‘Tomm booked six. Five want out, Kit wants a hearing. The service key gets you past Ward. Bring the docket to the vault release or they stay locked in.’",
+              "offeredUntil": "case-settled"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1377,7 +1557,7 @@
         {
           "id": "quench-pen",
           "name": "Quench pen winch",
-          "description": "A dire wolf paces behind a grate with a square winch socket. A wolf-catcher's pay bag hangs inside. The cart rails skirt the pen.",
+          "description": "Flood wardens impounded a dire wolf here after the bridge fell. Its chain has snagged the catcher’s pay bag. A square crank lifts the grate. The rails pass safely outside.",
           "discovery": "The winding crank fits the socket. Raising the grate will loose the wolf and put the pay bag within reach.",
           "check": {
             "skill": "investigation",
@@ -1431,7 +1611,7 @@
         {
           "id": "scorched-hatch",
           "name": "Scorched hatch",
-          "description": "A steel handle gleams in the hot boards.",
+          "description": "A latch sized for the brass shift diagram leads up to the proofing press.",
           "check": {
             "approaches": [
               {
@@ -1500,7 +1680,7 @@
           "id": "kiln-account",
           "name": "Kiln account",
           "description": "A fuel account lies beneath a wet scarf.",
-          "discovery": "Orrel ordered the furnace lit after dismissal. Against the fuel charge he wrote the name of the grain merchant."
+          "discovery": "Orrel ordered tonight’s fourth run after dismissal. ‘Change through brokers for tomorrow’s grain. The kitchen fund is short.’"
         },
         {
           "id": "blast-screen",
@@ -1528,8 +1708,14 @@
         {
           "id": "cart-grille",
           "name": "Cart grille",
-          "description": "A face appears against a grille at floor level.",
-          "discovery": "Five voices ask about the boat. Kit wants to know if anyone looked at the payroll. The press and casting pit share a maintenance hatch."
+          "description": "A speaking grille connects the cart siding to the refuge. Kit has scratched a route to payroll into the brick.",
+          "discovery": "Kit scratched directions here. ‘Use the shift diagram at the casting hatch. Past the press and acid bench, sign at the Sample Lock to reach Bale.’",
+          "changed": [
+            {
+              "when": "case-settled",
+              "description": "The cart siding is silent. Kit’s directions survive in the brick."
+            }
+          ]
         }
       ],
       "restSite": true,
@@ -1542,7 +1728,20 @@
             {
               "id": "kits-wish",
               "name": "What Kit wants",
-              "reply": "“Mum thinks home means the kitchen. On the boat I'd be a forger for life. If there's a way to clear me, take it. But if you get us a boat, I'll get on. I won't leave the others.”",
+              "reply": "“Mum thinks home means the kitchen. On the boat I'd be a forger for life. If there's a way to clear me, take it. But if you get us a boat, I'll get on. I won't leave the others.” ‘My die was back on its hook when the master die struck those bad pennies.’",
+              "offeredUntil": "case-settled"
+            }
+          ]
+        },
+        {
+          "id": "tomm",
+          "name": "Tomm Rusk",
+          "description": "A voice carries from the prison rail.",
+          "topics": [
+            {
+              "id": "tomms-brothers",
+              "name": "The kitchen tickets",
+              "reply": "‘I unloaded rye bought with the false pennies. My three little brothers eat there. Five of us want the boat. Kit wants her name back, but she’ll board.’",
               "offeredUntil": "case-settled"
             }
           ]
@@ -1848,7 +2047,7 @@
       "opponents": [
         {
           "id": "bond-captain",
-          "name": "Bond Captain",
+          "name": "Captain Sella Ward",
           "monster": "bandit-captain",
           "reacts": true
         }
@@ -1952,30 +2151,37 @@
   ],
   "endings": [
     {
+      "id": "seventh-signature",
+      "kind": "victory",
+      "title": "The seventh signature",
+      "text": "Penn releases the six. Bale testifies at Orrel’s prosecution. Your receipt opens the grain store. At breakfast Hobb pushes a hot loaf into your hands. ‘Put your purse away. You’ve paid for this one.’",
+      "onEscapeWhen": "relief-funded"
+    },
+    {
       "id": "names-restored",
       "kind": "victory",
       "onEscapeWhen": "six-cleared",
       "title": "Six names restored",
-      "text": "Mara waits outside the mint. When Kit reaches her, she unfolds the release and reads all six names aloud. Through the open pay window, Bale sits down to give evidence against his own employer."
+      "text": "Kit reads all six names aloud, then asks Mara for her tools. Penn takes Orrel into custody. Bale stays to testify. Across the street the rye wagon turns back. Hobb shuts the bakery."
     },
     {
       "id": "empty-return",
       "kind": "victory",
       "onEscapeWhen": "six-escaped",
       "title": "The empty return",
-      "text": "The prison barge rounds the bend with all six apprentices aboard. Mara holds Kit's folded apron against her face. At noon six wanted notices go up on the quay. Downriver, six people step ashore."
+      "text": "Jory puts all six ashore beyond the county. Mara holds Kit’s folded apron against her face. At noon six wanted notices go up on the quay. Orrel changes false pennies through brokers for tomorrow’s grain. The kitchens get another day. The press keeps running."
     },
     {
       "id": "left-with-pay",
       "kind": "escape-with-loot",
       "title": "A pocketful of mint money",
-      "text": "Your finds leave the mint with you. The six names are still in the arrest book, and the prison cart is still booked for dawn."
+      "text": "You keep your finds. The six remain locked in the cart, their names in the arrest book."
     },
     {
       "id": "left-the-six",
       "kind": "escape-without-loot",
       "title": "Six names in the book",
-      "text": "Mara watches you leave. From beyond the mint wall comes the scrape of the prison cart being made ready."
+      "text": "Mara watches you go. Six prisoners still sit behind the cart’s locked grille."
     },
     {
       "id": "held-at-the-mint",

@@ -1,3 +1,4 @@
+import { endingText, reliefOffer } from "./cinder-mint-5e.js";
 /**
  * The game as text: what the command-line adapter prints and what a blind
  * player is shown. A card is one history entry; the view is the room as it
@@ -120,6 +121,7 @@ export function renderCard(card: HistoryCard, rolls = true): string {
  * Door" or "Force Swollen Door — Too little coin" for one that is disabled.
  */
 export function actionText({
+  directAction,
   action,
   target,
   item,
@@ -132,7 +134,7 @@ export function actionText({
   available,
   reason,
 }: ActionView): string {
-  return `${retry === undefined ? "" : "Try again: "}${ACTION_LABELS[action]}${mode === undefined ? "" : `(${mode}) at `}${spell === undefined ? "" : `${spell.name}${spell.damageType === undefined ? "" : ` ${spell.damageTypeUse === "dealt" ? "of" : "against"} ${spell.damageType}`}${spell.curseName === undefined ? "" : ` (${spell.curseName})`}${spell.item === undefined ? (spell.slotLevel === undefined ? "" : ` (level ${spell.slotLevel} slot)`) : ` from ${spell.item.name}${spell.slotLevel === undefined ? "" : ` at level ${spell.slotLevel}`}`} at `}${item === undefined ? "" : `${item.name} on `}${feature === undefined ? "" : `${feature.name} against `}${target === undefined || action === "leave" ? "" : target.name}${approach === undefined ? "" : ` with ${approach.name}${approach.dc === undefined ? "" : ` DC ${approach.dc}`}`}${cunningStrike === undefined ? "" : ` with Cunning Strike (${cunningStrike.name})`}${retry === undefined ? "" : ` (${retry.reason})`}${available ? "" : ` — ${String(reason)}`}`;
+  return `${retry === undefined ? "" : "Try again: "}${directAction ? "" : ACTION_LABELS[action]}${mode === undefined ? "" : `(${mode}) at `}${spell === undefined ? "" : `${spell.name}${spell.damageType === undefined ? "" : ` ${spell.damageTypeUse === "dealt" ? "of" : "against"} ${spell.damageType}`}${spell.curseName === undefined ? "" : ` (${spell.curseName})`}${spell.item === undefined ? (spell.slotLevel === undefined ? "" : ` (level ${spell.slotLevel} slot)`) : ` from ${spell.item.name}${spell.slotLevel === undefined ? "" : ` at level ${spell.slotLevel}`}`} at `}${item === undefined ? "" : `${item.name} on `}${feature === undefined ? "" : `${feature.name} against `}${target === undefined || action === "leave" ? "" : target.name}${approach === undefined ? "" : ` with ${approach.name}${approach.dc === undefined ? "" : ` DC ${approach.dc}`}`}${cunningStrike === undefined ? "" : ` with Cunning Strike (${cunningStrike.name})`}${retry === undefined ? "" : ` (${retry.reason})`}${available ? "" : ` — ${String(reason)}`}`;
 }
 
 export function renderView(
@@ -149,6 +151,7 @@ export function renderView(
   const room = runtime.projectRoom(state);
   const fight = runtime.projectFight(state).encounter;
   const actions = runtime.projectActions(state);
+  const relief = reliefOffer(session);
   return [
     `== ${room.name} == ${session.character.name} HP ${room.character.hp}/${room.character.maxHp} (${room.character.health})`,
     // Once raised, the alarm (#401).
@@ -167,6 +170,7 @@ export function renderView(
       ? []
       : [`Carrying: ${room.inventory.map(({ name }) => name).join(", ")}`]),
     ...(room.purse === undefined ? [] : [`Purse: ${room.purse}`]),
+    ...(relief ? [relief.text + " Sign only in the browser."] : []),
     "Actions:",
     ...actions.map(
       (view, index) =>
@@ -183,6 +187,8 @@ export function renderEnding(session: FifthSession): string {
     `The adventure is over: ${session.state.status}.`,
     ...(ending === undefined
       ? []
-      : [`${ending.title} (${ending.kind}). ${ending.text}`]),
+      : [
+          `${ending.title} (${ending.kind}). ${endingText(session.adventure.id, session.state, ending)}`,
+        ]),
   ].join("\n");
 }
