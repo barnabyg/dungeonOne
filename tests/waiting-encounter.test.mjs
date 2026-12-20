@@ -50,6 +50,8 @@ test("unseen after a sneak, the encounter waits until the ambush begins the figh
   assert.deepEqual(runtime.projectRoom(unseen).waiting, {
     id: fight.id,
     state: "unseen",
+    // One giant rat against the Fighter (matchup-5e.ts).
+    matchup: "easy",
     // Unseen (#620), their descriptions wait for the fight.
     opponents: shown(ratTunnels, fight.id).map(({ id, name, icon }) => ({
       id,
@@ -80,6 +82,7 @@ test("reacting opponents wait by their band, which a parley moves", () => {
   const expected = (state) => ({
     id: "cellar-bandit",
     state,
+    matchup: "even",
     opponents: shown(banditToll, "cellar-bandit"),
   });
   assert.deepEqual(

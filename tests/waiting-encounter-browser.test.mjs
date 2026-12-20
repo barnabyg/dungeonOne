@@ -4,8 +4,9 @@
 // (#620), says "Hasn't seen you" and holds the room's only
 // Ambush, which starts the fight with them surprised and gives way to the
 // fight panel. Reacting, it shows the band in words and the band's options,
-// and a parley that moves the band updates it. The card is stronger than
-// the others, and nothing scrolls sideways.
+// and a parley that moves the band updates it. Beside its state, a tag
+// rates how well matched the fight is, which the fight panel's bar takes
+// over. The card is stronger than the others, and nothing scrolls sideways.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -61,6 +62,7 @@ const cards = (page) =>
       first: document.querySelector("#room-things li.thing")?.className,
       card: card && {
         state: card.querySelector(".opponents-state").textContent,
+        matchup: card.querySelector(".tag.matchup")?.textContent,
         opponents: [...card.querySelectorAll(".opponent")].map((line) => ({
           name: line.querySelector(".opponent-name").textContent,
           icon: line
@@ -128,6 +130,7 @@ test(
       assert.equal(shown.first, "thing opponents-card");
       assert.deepEqual(shown.card, {
         state: "Hasn't seen you",
+        matchup: "Easy fight",
         // Unseen (#620), its description waits for the fight.
         opponents: [{ name: rat.name, icon: true, text: undefined }],
         buttons: [["ambush", "rat-cellar"]],
@@ -166,6 +169,29 @@ test(
       assert.equal(await foe.count(), 1);
       assert.match(await text(foe), new RegExp(rat.name, "u"));
       assert.equal(await foe.locator(".tag.surprised").count(), 1);
+      // The fight's bar rates it as the card did, the character's share in
+      // green and no words under it.
+      const bar = await page.evaluate(() => {
+        const meter = document.querySelector("#matchup-bar");
+        const you = document.querySelector("#matchup-you");
+        return {
+          hidden: meter.hidden,
+          text: meter.getAttribute("aria-valuetext"),
+          value: Number(meter.getAttribute("aria-valuenow")),
+          words: meter.innerText.trim(),
+          share: you.getBoundingClientRect().width / meter.clientWidth,
+          green: getComputedStyle(you).backgroundColor,
+        };
+      });
+      assert.equal(bar.hidden, false);
+      assert.equal(bar.text, "Easy fight");
+      assert.equal(bar.words, "");
+      assert.ok(bar.value > 50 && bar.value <= 100, JSON.stringify(bar));
+      assert.ok(
+        Math.abs(bar.share - bar.value / 100) < 0.05,
+        JSON.stringify(bar),
+      );
+      assert.equal(bar.green, "rgb(47, 107, 58)");
     } finally {
       await browser.close();
       await server.close();
@@ -221,6 +247,7 @@ test(
       assert.equal(met.first, "thing opponents-card");
       assert.deepEqual(met.card, {
         state: "Unfriendly",
+        matchup: "Even fight",
         opponents: [
           { name: bandit.name, icon: true, text: bandit.description },
         ],

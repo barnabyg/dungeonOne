@@ -25,8 +25,10 @@
 //   is left out (#157). While the character is unseen in a fight's room or
 //   its opponents react, Here opens with the encounter's card (#530),
 //   li.opponents-card[data-id] (the encounter's id) with data-state
-//   (unseen or the band): .opponents-state ("Hasn't seen you", or the band
-//   in words), an .opponent line each (icon, .opponent-name, description)
+//   (unseen or the band): .opponents-tags with .opponents-state ("Hasn't
+//   seen you", or the band in words) and .tag.matchup[data-matchup]
+//   ("Easy fight", "Even fight", "Tough fight" or "Deadly fight"), an
+//   .opponent line each (icon, .opponent-name, description)
 //   and .opponents-controls with Ambush, or the reaction's options and
 //   Trade. It goes when the fight begins. A card's .thing-head has its
 //   name and description (.thing-text) and, on the right, its buttons
@@ -49,7 +51,9 @@
 //   the room, shown only while a fight is under way: #fight-top (h3
 //   #encounter-title "Fight · Round N" and #turn-order, each combatant's
 //   .turn-entry[data-combatant] with its initiative, the current one a
-//   strong with aria-current, " · your turn"), #fight-sides (#fight-you
+//   strong with aria-current, " · your turn"), #matchup-bar (a meter of
+//   how well matched the fight is now, data-matchup, its #matchup-you
+//   share against #matchup-foes, hidden with no matchup), #fight-sides (#fight-you
 //   with #you-card: .card-head (.card-name, .card-ac), .card-hp and
 //   .hp-bar, .card-tags (its conditions, Hidden, Surprised), then
 //   #heal-controls, the ways to heal (Second Wind, Drink each potion, each
@@ -398,7 +402,7 @@ ${SETTINGS_SOUND(sound)}
 </section>
 <div id="session-scene">
 <section id="session-actions" aria-label="Actions"><p id="adventure-error" class="error" role="alert"></p><section id="ending" aria-labelledby="ending-title" hidden><h3 id="ending-title" tabindex="-1"></h3><p id="ending-kind" class="tag"></p><p id="ending-text"></p><p id="ending-consequence"></p><div id="ending-rewards"></div><button id="ending-next" type="button" class="primary"></button></section><div id="action-bar"><div id="attack-controls" class="controls"></div><div id="feature-controls" class="controls"></div></div></section>
-<section id="encounter" class="fight-panel" aria-labelledby="encounter-title" hidden><div id="fight-top"><h3 id="encounter-title">Fight</h3><p id="turn-order"></p></div>
+<section id="encounter" class="fight-panel" aria-labelledby="encounter-title" hidden><div id="fight-top"><h3 id="encounter-title">Fight</h3><p id="turn-order"></p><div id="matchup-bar" role="meter" aria-label="How well matched" aria-valuemin="0" aria-valuemax="100" hidden><span id="matchup-you"></span><span id="matchup-foes"></span></div></div>
 <div id="fight-sides"><section id="fight-you" class="fight-side" aria-labelledby="fight-you-title"><h4 id="fight-you-title">You</h4><div id="you-card" class="fight-card"></div><div id="attack-chooser" hidden><div id="chooser-chips" role="radiogroup" aria-label="Attack with"></div><p id="chooser-detail"></p></div><div id="strike-control" class="controls"></div></section><section id="fight-foes" class="fight-side" aria-labelledby="fight-foes-title"><h4 id="fight-foes-title">Enemies</h4><ul id="foe-cards" aria-labelledby="fight-foes-title"></ul><div id="area-cast" class="controls"></div></section></div>
 <div id="fight-foot"><div id="flee-control" hidden><button id="flee-toggle" type="button" class="danger" aria-expanded="false" aria-controls="flee-menu" aria-label="Flee"><span>Flee ▾</span></button><div id="flee-menu" hidden><p id="flee-attacks"></p><div id="flee-ways" role="group" aria-labelledby="flee-attacks"></div></div><span id="flee-reason" class="reason"></span></div><ul id="turn-resources" class="resources" aria-label="This turn"></ul><div id="end-controls"></div></div>
 </section>
@@ -594,7 +598,7 @@ body:has(#adventure:not([hidden])){height:100dvh;min-height:560px;display:flex;f
 #shop-details{align-self:start;border:1px solid var(--color-control-border);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3)}#shop-detail p{margin:0 0 var(--space-2);font-size:var(--text-sm)}#shop-item-name{margin:0 0 var(--space-2);font:600 var(--text-md) var(--font-serif);color:var(--color-text)}#shop-detail .item-stats{margin:0 0 var(--space-2);font-size:var(--text-sm);color:var(--color-text)}#shop-detail .item-compare{margin:0 0 var(--space-1);font-size:var(--text-sm)}#shop-detail .action{margin-top:var(--space-2)}#shop-detail .shop-note{color:var(--color-text-muted)}
 .shop-list{list-style:none;padding:0;margin:0;display:grid;gap:var(--space-1)}.shop-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-1) var(--space-2);border-color:transparent;color:var(--color-text);text-align:left}.shop-item[aria-pressed=true]{background:var(--color-highlight);border-color:var(--color-ink)}.shop-name{min-width:0;overflow-wrap:anywhere}.shop-state{margin-left:var(--space-1);font-size:var(--text-xs);color:var(--color-text-muted)}.shop-price{flex:none;padding:0 var(--space-2) 0 var(--space-3);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--color-gold);color:var(--color-text);font:600 var(--text-xs)/1.6 var(--font-sans);font-variant-numeric:tabular-nums;clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}.purse-after{font:var(--text-xs) var(--font-sans);color:var(--color-text-label)}.shop-group[data-shelf=unsold] .shop-item{color:var(--color-text-muted)}.shop-group-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-2);margin:var(--space-2) 0 var(--space-1)}.shop-group h5{margin:0;font:600 var(--text-xs) var(--font-sans);color:var(--color-text-muted)}.shop-group-head button{padding:var(--space-1) var(--space-2);font-size:var(--text-xs)}:is(.shop-list,.shop-heading) .icon{width:1.3em;height:1.3em;vertical-align:-.3em;margin:-.15em .25em -.15em 0}
 #shop-receipt{margin:0;min-height:2em;border-left:4px solid var(--color-gold);border-radius:var(--radius-sm);background:var(--color-surface);padding:var(--space-1) var(--space-3);font-size:var(--text-sm)}#shop-receipt:empty{visibility:hidden}#shop-receipt.error{color:var(--color-danger);border-left-color:var(--color-danger);font-weight:600}
-#encounter{flex-basis:100%;min-width:0;border:1px solid var(--color-danger);border-radius:var(--radius-md);background:color-mix(in srgb,var(--color-danger-soft) 40%,var(--color-surface));padding:var(--space-2) var(--space-3);margin-bottom:var(--space-4);font-family:var(--font-sans)}#session-scene>#session-actions+#encounter h3{margin:0}#fight-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#encounter-title{font-size:var(--text-lg);color:var(--color-danger)}#turn-order{margin:0 0 0 auto;font-size:var(--text-xs);color:var(--color-text-muted);overflow-wrap:anywhere}#turn-order strong{color:var(--color-ink)}
+#encounter{flex-basis:100%;min-width:0;border:1px solid var(--color-danger);border-radius:var(--radius-md);background:color-mix(in srgb,var(--color-danger-soft) 40%,var(--color-surface));padding:var(--space-2) var(--space-3);margin-bottom:var(--space-4);font-family:var(--font-sans)}#session-scene>#session-actions+#encounter h3{margin:0}#fight-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#encounter-title{font-size:var(--text-lg);color:var(--color-danger)}#turn-order{margin:0 0 0 auto;font-size:var(--text-xs);color:var(--color-text-muted);overflow-wrap:anywhere}#matchup-bar{flex:1 0 100%;display:flex;height:8px;border:1px solid var(--color-control-border);border-radius:999px;overflow:hidden;background:var(--color-surface)}#matchup-bar[hidden]{display:none}#matchup-you{background:var(--color-success)}#matchup-foes{flex:1;background:var(--color-danger)}.opponents-tags{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);margin:0}.tag.matchup{margin:0;background:var(--color-surface)}.tag.matchup[data-matchup=easy]{color:var(--color-success)}.tag.matchup[data-matchup=even]{color:var(--color-ink)}.tag.matchup[data-matchup=tough]{color:var(--color-warning)}.tag.matchup[data-matchup=deadly]{color:var(--color-on-ink);background:var(--color-danger);border-color:var(--color-danger)}#turn-order strong{color:var(--color-ink)}
 #fight-sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--space-3);margin:var(--space-2) 0}.fight-side{min-width:0}.fight-side h4{margin:0 0 var(--space-1);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em}#foe-cards{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}.fight-card{min-width:0;background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font-size:var(--text-sm);--hp-color:var(--color-danger)}.foe-summary{display:flex;align-items:baseline;gap:var(--space-1);min-width:0;padding:0 var(--space-2);font-size:var(--text-xs)}.foe-summary .card-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe-summary .card-state{flex:none}.foe-card[aria-current=true]{border-color:var(--color-danger)}.foe-card[data-state]{color:var(--color-text-muted);--hp-color:var(--color-hp-down)}#you-card{--hp-color:var(--color-hp-healthy)}#you-card[data-health=bloodied]{--hp-color:var(--color-hp-wounded)}#you-card[data-health=critical]{--hp-color:var(--color-hp-critical)}#you-card[data-health=down]{--hp-color:var(--color-hp-down)}
 .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2)}.card-name{min-width:0;overflow-wrap:anywhere}.card-ac{flex:none;font-size:var(--text-xs);color:var(--color-text-muted)}.card-hp{margin:2px 0 0;line-height:1.2}.hp-now{font-size:1.3rem;font-weight:700}.hp-max{font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted)}.fight-card .hp-bar{height:8px;margin:var(--space-1) 0 var(--space-2)}.card-tags{margin:0 0 var(--space-1);font-size:var(--text-xs);line-height:1.7}.card-state{margin:0;font-weight:600}#encounter .card-controls{gap:var(--space-1)}#heal-controls{flex-direction:column;align-items:stretch}#heal-controls .action{display:flex}#heal-controls button{text-align:left}.act-detail{font-size:var(--text-xs);font-weight:400;white-space:nowrap}
 #fight-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);border-top:1px solid var(--color-line);padding-top:var(--space-2)}#fight-foot:not(:has(#flee-control:not([hidden]),li,button:not(#flee-toggle))){display:none}#flee-control{position:relative;display:flex;align-items:center;gap:var(--space-2)}#flee-control[hidden]{display:none}#flee-reason:empty{display:none}#turn-resources{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);list-style:none;margin:0 0 0 auto;padding:0}#end-controls{display:flex;min-width:0}#end-controls:empty{display:none}
@@ -3046,13 +3050,23 @@ function renderRoom(room) {
 // panel's foe cards take over once the fight begins.
 // Unseen, by one opponent or several.
 const UNSEEN_TAGS = ["Hasn't seen you", "Haven't seen you"];
+// How well matched the character is (matchup-5e.ts), on the card and the
+// fight's bar.
+const MATCHUP_TAGS = { easy: "Easy fight", even: "Even fight", tough: "Tough fight", deadly: "Deadly fight" };
 function waitingCard(waiting) {
   const item = make("li", undefined, "thing opponents-card");
   item.dataset.id = waiting.id;
   item.dataset.state = waiting.state;
   const several = waiting.opponents.length > 1;
   const state = waiting.state === "unseen" ? UNSEEN_TAGS[several ? 1 : 0] : REACTION_TAGS[waiting.state];
-  item.append(make("p", state, "tag opponents-state"));
+  const tags = make("div", undefined, "opponents-tags");
+  tags.append(make("p", state, "tag opponents-state"));
+  if (waiting.matchup) {
+    const matchup = make("p", MATCHUP_TAGS[waiting.matchup], "tag matchup");
+    matchup.dataset.matchup = waiting.matchup;
+    tags.append(matchup);
+  }
+  item.append(tags);
   for (const opponent of waiting.opponents) {
     const line = make("p", undefined, "opponent");
     line.append(...iconned(opponent.icon, make("strong", opponent.name, "opponent-name")));
@@ -3142,6 +3156,20 @@ function hpNodes({ hp, maxHp }) {
   return [line, bar];
 }
 
+// The fight's matchup as a bar: the character's share in green against the
+// foes' in red, its rating in words for a screen reader and on hover.
+function renderMatchupBar(matchup) {
+  const bar = element("matchup-bar");
+  bar.hidden = !matchup;
+  if (!matchup) return;
+  const percent = Math.round(matchup.share * 100);
+  bar.dataset.matchup = matchup.matchup;
+  bar.setAttribute("aria-valuenow", String(percent));
+  bar.setAttribute("aria-valuetext", MATCHUP_TAGS[matchup.matchup]);
+  bar.title = MATCHUP_TAGS[matchup.matchup];
+  element("matchup-you").style.width = percent + "%";
+}
+
 function renderFight(encounter) {
   element("encounter-title").textContent = "Fight · Round " + encounter.round;
   // The turn order on one line, the current turn in bold.
@@ -3153,6 +3181,7 @@ function renderFight(encounter) {
     if (current) entry.setAttribute("aria-current", "true");
     return [...(index > 0 ? [unspoken(make("span", " → ", "turn-arrow")), spoken(", ")] : []), entry];
   }));
+  renderMatchupBar(encounter.matchup);
   const self = encounter.combatants.find(({ id }) => id === encounter.playerId);
   // The character's card: its healing goes in #heal-controls (renderActions).
   const you = element("you-card");
