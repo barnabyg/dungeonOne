@@ -173,10 +173,96 @@ function cinderMint(state: FifthState) {
   return entries;
 }
 
+export function coldwaterJournal(state: FifthState) {
+  const { entries, infer, examined, visited, flag, heard } =
+    observations(state);
+  infer(
+    "flood-risk",
+    state.flags.includes("sluices-open")
+      ? flag("drained-fast")
+        ? "The full release flooded the kobold nests."
+        : "A full release through the ordinary drive would have flooded the nests."
+      : "A full release through the ordinary drive floods the kobold nests.",
+    [
+      visited("gear-hall") &&
+        "The brass overflow diagram runs straight to the inhabited burrow.",
+      visited("lock-chamber") &&
+        "The lock warning shows the nests under water. Moving the clan first will cost the lower barns.",
+      examined("keepers-desk") &&
+        "The keeper refused the all-at-once order beside a sketch of endangered nests.",
+      examined("water-gauge") && "The keeper marked the lethal waterline.",
+      examined("tally-board") && "Fennick’s letter acknowledges the danger.",
+      examined("sluice-levers") && "The lever plate warns of drowning.",
+      examined("lock-gates") &&
+        examined("tide-marks") &&
+        "The gate board traces the overflow to the culverts. The flood line covers the nursery tunnel.",
+      heard("tikka-reeve") &&
+        "Tikka warned the reeve the rush would drown the eggs.",
+      examined("petition") && "Fennick knew the flood would take the eggs.",
+      heard("the-levers") && "Tikka said the water reaches her people first.",
+      heard("fennick-kobolds") &&
+        "The reeve admitted he had seen the threatened eggs.",
+    ],
+  );
+  infer("reeve-knew", "Fennick knew about the nests when he gave the order.", [
+    examined("tally-board") &&
+      "His signed reply accepts the loss of the nests.",
+    examined("petition") && "Fennick turned down the clan’s petition.",
+    heard("tikka-reeve") && "Tikka showed him the eggs and warned him.",
+    heard("fennick-kobolds") && "Fennick admitted withholding the danger.",
+  ]);
+  infer("night-fish", "The kobolds secretly fed Hobb during his captivity.", [
+    (heard("hobbs-kobolds") || heard("hobbs-kobolds-bunks")) &&
+      "Hobb described supper arriving through the drain.",
+    heard("tikka-fish") && "Tikka sent the boy the clan’s supper.",
+    examined("hobbs-shackle") &&
+      examined("eel-traps") &&
+      "The fish bones and claw marks match the fishers’ drawing of a chained child.",
+  ]);
+  infer("jammed-drive", "Grisk deliberately disabled the auxiliary drive.", [
+    flag("grisk-yielded") &&
+      "Grisk admitted jamming the shaft to control the river.",
+    examined("stamped-wedge") &&
+      "The obstruction bears Grisk’s stamp and fresh hammer blows.",
+    examined("keepers-desk") &&
+      heard("larrows-cut") &&
+      "The keeper recorded a working shaft. Larrow saw Grisk stop it.",
+  ]);
+  infer(
+    "forgotten-course",
+    "The spare machinery connects to a third flood channel at the old bank arch.",
+    [
+      examined("gate-arch") &&
+        "The relief shows a third stream ending at a toothed arch.",
+      (heard("dry-hideout") || heard("dry-hideout-bunks")) &&
+        "Hobb remembers the three waves carved into his hiding place.",
+      examined("bank-mark") &&
+        "The third-wave sign points to a flood-scoured arch.",
+      examined("bank-drive") &&
+        "Debris marks the old flood line inside the arch.",
+    ],
+    [
+      examined("keepers-desk") &&
+        "The ledger links the auxiliary shaft to that symbol.",
+      examined("stamped-wedge") && "The third-wave shaft runs to the bank.",
+      examined("prayer-wheel") &&
+        "The ritual pictures connect the spare wheel to the arch.",
+      heard("tikka-song") && "Tikka traced the arch and wheel together.",
+    ],
+  );
+  return entries;
+}
+
 export function journalView({
   adventure,
   state,
 }: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  if (
+    adventure.id === "coldwater-weirgate" &&
+    adventure.flags?.includes("third-drive")
+  ) {
+    return coldwaterJournal(state);
+  }
   if (
     adventure.id === "last-shift-at-cinder-mint" &&
     adventure.flags?.includes("hearing-opened")

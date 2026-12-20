@@ -14,6 +14,20 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       : { completed };
   };
   if (
+    adventure.id === "coldwater-weirgate" &&
+    adventure.flags?.includes("third-drive")
+  ) {
+    const flag = (id: string) => state.flags.includes(id);
+    return {
+      status: flag("sluices-open") ? "met" : status,
+      ...progress([
+        ["Free Hobb", flag("hobb-free")],
+        ["Save the kobold clan", flag("clan-out") || flag("drained-third")],
+        ["Save the harvest", flag("drained-fast") || flag("drained-third")],
+      ]),
+    };
+  }
+  if (
     adventure.id === "bramblecote-cider-house" &&
     objectiveEnding(adventure)?.onEscapeWhen === "family"
   ) {
