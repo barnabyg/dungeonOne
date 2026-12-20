@@ -1,10 +1,5 @@
-import {
-  signature,
-  reliefOffer,
-  endingText,
-  MINT,
-  RELIEF_COST,
-} from "./cinder-mint-5e.js";
+import { endingText } from "./adventure-ending-5e.js";
+import { signature, reliefOffer, MINT, RELIEF_COST } from "./cinder-mint-5e.js";
 /**
  * The browser server: 5e is the browser's only mode (#137).
  *
@@ -286,7 +281,12 @@ function sessionView(session: FifthSession) {
           ending: {
             kind: ending.kind,
             title: ending.title,
-            text: endingText(adventure.id, state, ending),
+            text: endingText(
+              adventure.id,
+              state,
+              ending,
+              session.character.finds,
+            ),
             // Whether it meets the module's objective, for its sound (#487).
             objective:
               ending.kind === "victory" ||

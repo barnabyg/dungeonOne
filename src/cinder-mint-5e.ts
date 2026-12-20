@@ -1,6 +1,4 @@
-import type { FifthEnding } from "./adventure-5e.js";
 import { formatCoins } from "./equipment-5e.js";
-import type { FifthState } from "./runtime-5e.js";
 import type { FifthSession } from "./session-5e.js";
 
 export const MINT = "last-shift-at-cinder-mint";
@@ -48,17 +46,6 @@ export function reliefOffer({
         : " You can still file the proof for free."),
   };
 }
-export function endingText(id: string, state: FifthState, ending: FifthEnding) {
-  if (
-    id !== MINT ||
-    ending.id !== "left-with-pay" ||
-    !state.flags.includes("bell-claimed")
-  ) {
-    return ending.text;
-  }
-  return "Mara recognises the blue holster. ‘I promised you Third Bell for bringing my daughter home.’ You keep the stolen wand. The six remain locked in the cart.";
-}
-
 // These features perform the named action immediately. An inspection
 // request must never open a cage or trigger an alarm.
 export const riskyControls = new Set([

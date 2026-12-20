@@ -288,7 +288,7 @@ test(
         [
           "Toll Hall",
           "Fight with Sergeant Larrow, Lockjaw Tollman: won.",
-          "Toll Chest: Under the day's takings lies a stoppered vial of red liquid. You have taken the Potion of Healing and Day's Takings.",
+          "Toll Chest: The boot held the lid open above the day’s takings. A red vial left a ring in the dust. You have taken the Potion of Healing and Day's Takings.",
           "Sergeant Larrow's body: Grate Key and Sergeant Larrow's Coins",
         ].join("\n"),
       );
@@ -314,7 +314,7 @@ test(
       says(log, [
         /Sergeant Larrow sees you\. Reaction roll: 2d6 \(6 \+ 1\) − 1 Charisma = 6: uncertain\./u,
         /Lockjaw Tollman is defeated\./u,
-        /The alarm is raised by the fight in the Toll Hall going on past round 3\. The weir bell is clanging; boots drum on the wall-walk above\./u,
+        /The alarm is raised by the fight in the Toll Hall going on past round 3\. The weir bell booms\. Boots pound overhead\./u,
         /Sergeant Larrow is defeated\./u,
         /The alarm carries through the dark: d100 32, over 15: nothing stirs\./u,
         /You find the Grate Key and Sergeant Larrow's Coins\./u,
@@ -364,6 +364,10 @@ const ROGUE_ROUTE = [
   ["move", "pump-room"],
   ["move", "lock-chamber"],
   ["move", "gear-hall"],
+  ["examine", "stamped-wedge"],
+  ["take", "drive-pin"],
+  ["use", "stamped-wedge", "windlass-crank"],
+  ["use", "ordinary-socket", "drive-pin"],
   ["use", "master-lever", "windlass-crank"],
   ["move", "pump-room"],
   ["move", "outfall"],
@@ -442,7 +446,7 @@ test(
         /Grisk is defeated\./u,
         /You use the Windlass Crank on the Master Lever\. [^\n]*all the sluices open together/u,
       ]);
-      assert.match(await ending(page), /^The sluices open\nVictory\n/u);
+      assert.match(await ending(page), /^The Price of Winter\nVictory\n/u);
       const record = await readAda(libraryPath);
       assert.equal(record.session, undefined);
       // The patrol's 50, Grisk's and his gear-goblin's 225 and the ending's
@@ -481,6 +485,10 @@ const SAFE_ROUTE = [
   ["use", "lock-paddles", "windlass-crank"],
   ["move", "pump-room"],
   ["move", "gear-hall"],
+  ["examine", "stamped-wedge"],
+  ["take", "drive-pin"],
+  ["use", "stamped-wedge", "windlass-crank"],
+  ["use", "ordinary-socket", "drive-pin"],
   ["use", "sluice-levers", "windlass-crank"],
   ["move", "pump-room"],
   ["move", "outfall"],
@@ -542,6 +550,137 @@ test(
         [record.sheet.level, record.sheet.xp],
         [4, ada.xp + 2087],
       );
+    } finally {
+      await close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+);
+
+// Through the real controls, including a reload after trying the blocked shaft.
+test(
+  "Coldwater: Hobb and both communities, a blocked drive, resume and one fee",
+  { timeout: 240000 },
+  async () => {
+    const route = [
+      ["examine", "gate-arch"],
+      ["move", "barge-yard"],
+      ["move", "keepers-office"],
+      ["examine", "chart-cupboard"],
+      ["take", "windlass-crank"],
+      ["take", "shackle-pick"],
+      ["examine", "keepers-desk"],
+      ["examine", "water-gauge"],
+      ["move", "barge-yard"],
+      ["move", "kennel-larder"],
+      ["talk", "hobbs-kobolds"],
+      ["talk", "dry-hideout"],
+      ["use", "hobbs-shackle", "shackle-pick"],
+      ["move", "barge-yard"],
+      ["move", "sluice-house"],
+      ["use", "drain-gear", "windlass-crank"],
+      ["move", "drain-mouth"],
+      ["move", "outfall"],
+      ["move", "pump-room"],
+      ["talk", "grisk-terms", "persuasion"],
+      ["move", "gear-hall"],
+      ["talk", "bind-grisk"],
+      ["examine", "stamped-wedge"],
+      ["take", "drive-pin"],
+      ["use", "stamped-wedge", "windlass-crank"],
+      ["move", "pump-room"],
+      ["move", "outfall"],
+      ["move", "wheel-pit"],
+      ["use", "test-drive", "drive-pin"],
+      ["use", "screen-chain", "windlass-crank"],
+      ["use", "bank-drive", "drive-pin"],
+      ["move", "outfall"],
+      ["move", "pump-room"],
+      ["move", "gear-hall"],
+      ["use", "third-release", "windlass-crank"],
+      ["move", "pump-room"],
+      ["move", "outfall"],
+      ["leave", "outfall"],
+    ];
+    const directory = await mkdtemp(join(tmpdir(), "coldwater-third-"));
+    const libraryPath = join(directory, "characters.json");
+    await copyFile(ADA_LIBRARY, libraryPath);
+    const before = await readAda(libraryPath);
+    const { page, close } = await open(libraryPath, 2);
+    try {
+      await page
+        .locator("#characters button")
+        .filter({ hasText: "Ada" })
+        .click();
+      await startAdventure(page, "coldwater-weirgate");
+      const panel = page.locator("#objectives");
+      assert.equal(await panel.innerText(), "Objectives in progress");
+      const cut = route.findIndex((x) => x[1] === "screen-chain");
+      const arrival = route.findIndex((x) => x[1] === "gear-hall") + 1;
+      await play(page, route.slice(0, arrival), []);
+      await page.locator("#open-journal").click();
+      assert.match(
+        await page.locator("#journal-entries").innerText(),
+        /floods the kobold nests/u,
+      );
+      await page.getByText("Close journal").click();
+      const log = await play(page, route.slice(arrival, cut), []);
+      assert.match(log, /pin springs back/u);
+      assert.equal(await panel.innerText(), "Objectives 1 of 3 (Free Hobb)");
+      await page.reload();
+      await page.locator("#adventure").waitFor({ state: "visible" });
+      await page.locator("#log li").first().waitFor();
+      await page.locator("#open-journal").click();
+      assert.equal(
+        await page.locator("#journal-entries").locator(":scope > *").count(),
+        4,
+      );
+      await page.getByText("Close journal").click();
+      await play(page, route.slice(cut, -1), []);
+      assert.equal(
+        await panel.innerText(),
+        "Objectives 3 of 3 (Free Hobb, Save the kobold clan, Save the harvest)",
+      );
+      await play(page, route.slice(-1), []);
+      const result = await ending(page);
+      assert.match(result, /The Third Channel/u);
+      assert.match(result, /Fennick honours the contract/u);
+      assert.match(result, /Grisk faces the reeve/u);
+      const after = await readAda(libraryPath);
+      assert.equal(after.sheet.purse, before.sheet.purse + 10000);
+      assert.ok(after.sheet.finds.includes("coldwater-weirgate/reeves-fee"));
+      assert.equal(after.session, undefined);
+    } finally {
+      await close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "a paid character who later evacuates the clan receives only new encounter XP",
+  { timeout: 180000 },
+  async () => {
+    const library = JSON.parse(await readFile(ADA_LIBRARY, "utf8"));
+    const sheet = library.characters[0].sheet;
+    sheet.finds.push("coldwater-weirgate/reeves-fee");
+    sheet.xpAwards.push("coldwater-weirgate/ending/third-channel");
+    const directory = await mkdtemp(join(tmpdir(), "coldwater-repeat-"));
+    const libraryPath = join(directory, "characters.json");
+    await writeFile(libraryPath, JSON.stringify(library));
+    const { page, close } = await open(libraryPath, SAFE_SEED);
+    try {
+      await page
+        .locator("#characters button")
+        .filter({ hasText: "Ada" })
+        .click();
+      await startAdventure(page, "coldwater-weirgate");
+      await play(page, SAFE_ROUTE, [], GEAR_TRAIN);
+      assert.match(await ending(page), /fee has already been paid/u);
+      const after = await readAda(libraryPath);
+      assert.equal(after.sheet.purse, sheet.purse);
+      assert.equal(after.sheet.xp, sheet.xp + 287);
+      assert.deepEqual(after.sheet.finds, sheet.finds);
     } finally {
       await close();
       await rm(directory, { recursive: true, force: true });
