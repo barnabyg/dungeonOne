@@ -103,6 +103,17 @@ or outcome argument.
 - **Refused actions** (out of turn, at an absent, friendly or defeated target,
   with a spent action, a feature not usable now, after the fight) get an
   engine-written reason, change nothing and draw no dice.
+- **Matchup** (house rule, display only): the waiting opponents' card shows
+  Easy, Even, Tough or Deadly fight. The fight panel shows the same rating as a
+  green-against-red bar under the turn order, updated as HP changes. It is
+  expected damage, not a simulation (`src/matchup-5e.ts`): each side's damage a
+  round from hit chance, average damage, critical hits and damage defences, and
+  the best damaging cantrip. The character drops the foes one at a time, the
+  most dangerous for the time it takes first. The damage it takes meanwhile, as
+  a share of its HP now plus its potions and Second Wind, rates the fight:
+  under 25% easy, under 60% even, under 100% tough, otherwise deadly. The bar
+  gives the character 1 / (1 + that share). Healing spells, slot spells,
+  areas and conditions are left out. Nothing in the game or the gate reads it.
 
 ### Conditions
 

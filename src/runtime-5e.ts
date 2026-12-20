@@ -1,4 +1,5 @@
 import { coldwaterJournal } from "./journal-5e.js";
+import { matchupOf, type Matchup, type MatchupView } from "./matchup-5e.js";
 import {
   WEIR,
   canOperate,
@@ -5094,6 +5095,8 @@ export type RoomView = Readonly<{
   waiting?: Readonly<{
     id: string;
     state: "unseen" | ReactionBand;
+    /** How well the character is matched against them (matchup-5e.ts). */
+    matchup?: Matchup;
     opponents: readonly Readonly<{
       id: string;
       name: string;
@@ -5772,6 +5775,11 @@ export type FightView = Readonly<{
       effects: readonly EffectView[];
       initiative: Omit<InitiativeRoll, "combatantId">;
     }>[];
+    /**
+     * How well the character is matched against the foes still in the
+     * fight, as they stand now (matchup-5e.ts); none once none are.
+     */
+    matchup?: MatchupView;
   }>;
   targets: readonly Readonly<{ id: string; name: string }>[];
   /**
@@ -6171,6 +6179,32 @@ function spellSlotsText(self: Combatant): string {
     .join(", ")} left`;
 }
 
+/**
+ * The fight's matchup (matchup-5e.ts): the character's side as it stands,
+ * the character first with its HP now, against the foes still in it.
+ */
+function fightMatchup(
+  encounter: EncounterState,
+  self: Combatant,
+): Readonly<{ matchup?: MatchupView }> {
+  const ours = encounter.combatants.find(({ id }) => id === PLAYER_ID)!.side;
+  const inFight = (entrant: Combatant) => {
+    const morale = moraleStatus(encounter, entrant.id);
+    return morale !== "fled" && morale !== "surrendered";
+  };
+  const side = encounter.combatants
+    .filter(({ id, side }) => side === ours && id !== PLAYER_ID)
+    .filter(inFight);
+  const foes = encounter.combatants
+    .filter(({ side }) => side !== ours)
+    .filter(inFight);
+  const matchup = matchupOf(
+    [{ ...combatant(encounter, PLAYER_ID), hp: self.hp }, ...side],
+    foes,
+  );
+  return matchup === undefined ? {} : { matchup };
+}
+
 function projectFight(
   state: FifthState,
   self: Combatant,
@@ -6227,6 +6261,7 @@ function projectFight(
                       : { weapon: encounter.pendingReaction.weapon.name }),
                   },
                 }),
+            ...fightMatchup(encounter, self),
             combatants: encounter.order.map(
               ({ combatantId, d20, mode, bonus, total, tieBreaks }) => {
                 const entrant = combatant(encounter, combatantId);
@@ -12845,6 +12880,14 @@ export function createFifthRuntime(
     return `${roll.total}, ${roll.band}${now === roll.band ? "" : `, and a parley has made it ${now}`}`;
   };
 
+  /** How the character as it stands is matched against the room's opponents. */
+  const waitingMatchup = (
+    state: FifthState,
+  ): Readonly<{ matchup?: Matchup }> => {
+    const matchup = matchupOf([self(state)], opponents(state));
+    return matchup === undefined ? {} : { matchup: matchup.matchup };
+  };
+
   /** The room's encounter while unseen by it or reacting (#530). */
   const waitingOf = (state: FifthState): Pick<RoomView, "waiting"> => {
     const fight = encounterOf(state);
@@ -12859,6 +12902,7 @@ export function createFifthRuntime(
           waiting: {
             id: fight!.id,
             state: unseen ? "unseen" : band!,
+            ...waitingMatchup(state),
             // Unseen (#620), an opponent's description, written for the
             // fight, waits for it.
             opponents: standing(state).map((opponent) => ({
