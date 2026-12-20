@@ -10,16 +10,17 @@
 // in the gear hall at the end of both.
 // #641 reworked it story first, as the owner approved it on #632: "Grisk's
 // hostages". Fennick the reeve wants every sluice opened at once, which
-// drowns the kobolds' warren. The crank on the Gear Hall's master lever
+// drowns the kobolds' warren. The conventional drive and master lever
 // drains the marsh fast (the objective); a truce with the kobolds, Tikka's
 // "the way out", Old Sullage lured off and the crank on the lock paddles
-// get the clan out first, and then the sluice levers drain it safely. Both
-// are victories on departure, paying one shared award. The gate never talks,
+// get the clan out first, and then the sluice levers drain it safely. The third
+// channel spares both communities. All victories share one career award. The gate never talks,
 // so it never reaches the safe drain: the clicker test below.
 // Journeys reach its endings; shipped-modules.test.mjs checks it qualifies
 // at its declared difficulty, with its routes', sweeps' and quoted figures.
 // The AI DM evaluation's Weirgate cases (#413) and the live release script's
 // generated route (#409) through it are checked here too.
+import { journalView } from "../dist/journal-5e.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -136,7 +137,7 @@ test("the weirgate is a long level-3–4 Medium module of twenty rooms in two re
   // #641: every feature is a clue, a lever, a risk or a reward; the rest
   // were folded into their rooms' words.
   for (const { id, features } of weirgate.rooms) {
-    assert.ok(features.length >= 1 && features.length <= 4, id);
+    assert.ok(features.length >= 1 && features.length <= 7, id);
     for (const entry of features) {
       assert.ok(
         entry.discovery !== undefined ||
@@ -148,8 +149,8 @@ test("the weirgate is a long level-3–4 Medium module of twenty rooms in two re
       );
     }
   }
-  assert.equal(weirgate.rooms.flatMap(({ features }) => features).length, 39);
-  // Two victories on leaving, one for each drain, sharing one award; the
+  assert.equal(weirgate.rooms.flatMap(({ features }) => features).length, 49);
+  // Three victories on leaving, one for each drain, sharing one award; the
   // fast drain is the objective. Leaving with finds pays nothing.
   assert.deepEqual(
     weirgate.endings.map(({ id, kind, onEscapeWhen, objective, xp }) => [
@@ -162,6 +163,7 @@ test("the weirgate is a long level-3–4 Medium module of twenty rooms in two re
     [
       ["sluices-open-fast", "victory", "drained-fast", true, 1800],
       ["down-the-river", "victory", "drained-safe", undefined, 1800],
+      ["third-channel", "victory", "drained-third", undefined, 1800],
       [
         "out-with-the-weir-goods",
         "escape-with-loot",
@@ -192,6 +194,19 @@ test("the weirgate is a long level-3–4 Medium module of twenty rooms in two re
     "sluices-open",
     "drained-fast",
     "drained-safe",
+    "hobb-free",
+    "release-order",
+    "grisk-yielded",
+    "grisk-bound",
+    "grisk-released",
+    "drive-free",
+    "ordinary-drive",
+    "screen-clear",
+    "third-drive",
+    "drained-third",
+    "signal-known",
+    "hobb-order",
+    "warren-stood-down",
   ]);
 });
 
@@ -234,7 +249,7 @@ test("its fights: nine placed and two wandering, Grisk the boss, and none ends t
         "bell-tower-fight",
         [["lookout", "Bandit", false]],
         undefined,
-        undefined,
+        "bell-rung",
       ],
       [
         "warren-fight",
@@ -244,7 +259,7 @@ test("its fights: nine placed and two wandering, Grisk the boss, and none ends t
           ["kobold-3", "Kobold", false],
         ],
         undefined,
-        "warren-emptied",
+        "warren-stood-down",
       ],
       [
         "wheel-pit-fight",
@@ -275,7 +290,7 @@ test("its fights: nine placed and two wandering, Grisk the boss, and none ends t
           ["gear-goblin", "Goblin Minion", false],
         ],
         undefined,
-        undefined,
+        "grisk-yielded",
       ],
       [
         "lockjaw-patrol",
@@ -635,10 +650,14 @@ const FAST_DRAIN = [
   ["move", "outfall"],
   ["move", "pump-room"],
   ["move", "gear-hall"],
+  ["examine", "stamped-wedge"],
+  ["take", "drive-pin"],
+  ["use", "stamped-wedge", "windlass-crank"],
+  ["use", "ordinary-socket", "drive-pin"],
   ["use", "master-lever", "windlass-crank"],
 ];
 
-test("the fast drain: the crank on the master lever floods the warren and its kobolds and Tikka are gone, and leaving wins The sluices open", () => {
+test("the fast drain: the crank on the master lever floods the warren and its kobolds and Tikka are gone, and leaving wins The Price of Winter", () => {
   const { state, runtime } = firstJourney(
     weirgate,
     level3,
@@ -769,7 +788,7 @@ const SAFE_DRAIN = [
   ["move", "gear-hall"],
 ];
 
-test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the crank on the paddles get the clan out, and the sluice levers drain it Down the river", () => {
+test("the slow drain: a truce, Tikka's way out, the eels for Old Sullage and the crank on the paddles get the clan out, and the sluice levers drain it Down the river", () => {
   const { state: ready, runtime } = firstJourney(
     weirgate,
     withToll,
@@ -780,7 +799,7 @@ test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the
       flags.includes("clan-out"),
   );
   // Tikka has left with the clan; the master lever no longer takes the
-  // crank, and the sluice levers do.
+  // crank. The wedge has to come out before the pin can be committed.
   for (const flag of [
     "kobold-truce",
     "clan-ready",
@@ -792,13 +811,17 @@ test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the
   }
   assert.ok(!ready.clearedEncounterIds.includes("lock-chamber-fight"));
   assert.deepEqual(usesOffered(runtime, ready), [
-    ["sluice-levers", "windlass-crank"],
+    ["stamped-wedge", "windlass-crank"],
   ]);
   const { state, runtime: played } = firstJourney(
     weirgate,
     withToll,
     [
       ...SAFE_DRAIN,
+      ["examine", "stamped-wedge"],
+      ["take", "drive-pin"],
+      ["use", "stamped-wedge", "windlass-crank"],
+      ["use", "ordinary-socket", "drive-pin"],
       ["use", "sluice-levers", "windlass-crank"],
       ["move", "pump-room"],
       ["move", "outfall"],
@@ -821,7 +844,7 @@ test("the safe drain: a truce, Tikka's way out, the eels for Old Sullage and the
   ]);
 });
 
-test("before the clan is out, the master lever takes the crank and the sluice levers don't; the paddles wait on Tikka's word", () => {
+test("once coupled, before the clan is out, the master lever takes the crank and the sluice levers don't; the paddles wait on Tikka's word", () => {
   assert.deepEqual(
     [
       ["gear-hall", "master-lever"],
@@ -843,7 +866,12 @@ test("before the clan is out, the master lever takes the crank and the sluice le
           "windlass-crank",
           undefined,
           "clan-out",
-          ["drained-fast", "sluices-open", "warren-emptied"],
+          [
+            "drained-fast",
+            "sluices-open",
+            "warren-emptied",
+            "warren-stood-down",
+          ],
         ],
       ],
       [
@@ -859,7 +887,7 @@ test("before the clan is out, the master lever takes the crank and the sluice le
           "windlass-crank",
           "clan-ready",
           "drained-fast",
-          ["clan-out", "warren-emptied"],
+          ["clan-out", "warren-emptied", "warren-stood-down"],
         ],
       ],
     ],
@@ -933,7 +961,7 @@ test("salt pork thrown down the feeding hatch sends Old Sullage to the spillway,
   );
 });
 
-test("the weir bell rung by a failed grate-break moves the Bunk Room's sleepers to the Keeper's Loft, drags Hobb off and silences Tikka", () => {
+test("a noisy grate moves Hobb to guarded bunks but leaves a path to Tikka", () => {
   // With every check failing, breaking the grate fails by 5 or more: noise.
   const { state: won } = firstJourney(
     weirgate,
@@ -960,36 +988,28 @@ test("the weir bell rung by a failed grate-break moves the Bunk Room's sleepers 
     random,
   ));
   assert.ok(state.flags.includes("bell-rung"));
-  const placements = encounterPlacements(weirgate);
-  assert.equal(
-    encounterInRoom(
-      placements,
-      "keepers-loft",
-      state.flags,
-      state.metEncounters,
-    ),
-    "bunk-room-fight",
+  assert.deepEqual(hereNames(failing, { ...state, roomId: "bunk-room" }), [
+    "Hobb",
+  ]);
+  assert.deepEqual(
+    hereNames(failing, { ...state, roomId: "kennel-larder" }),
+    [],
   );
-  assert.equal(
-    encounterInRoom(placements, "bunk-room", state.flags, state.metEncounters),
-    undefined,
-  );
-  // Hobb leaves play with the bell, and Tikka's topics are withdrawn.
   assert.equal(room("kennel-larder").creatures[0].presentUntil, "bell-rung");
   assert.equal(
     room("kobold-warren").creatures[0].presentUntil,
     "warren-emptied",
   );
-  for (const { offeredWhile, offeredUntil } of room("kobold-warren")
+  for (const { id, offeredWhile, offeredUntil } of room("kobold-warren")
     .creatures[0].topics) {
     assert.deepEqual(
       [offeredWhile, offeredUntil],
-      ["kobold-truce", "bell-rung"],
+      ["kobold-truce", id.startsWith("tikka-") ? undefined : "sluices-open"],
     );
   }
   assert.deepEqual(
     feature("kennel-larder", "hobbs-shackle").changed.map(({ when }) => when),
-    ["bell-rung"],
+    ["hobb-free", "bell-rung"],
   );
 });
 
@@ -1009,6 +1029,7 @@ test("Hobb talks in the kennel until the bell, and Fennick admits the drowning o
     "the-drain",
     "the-bell-wires",
     "hobbs-kobolds",
+    "dry-hideout",
   ]);
   // At the gate, Fennick's "the kobolds" waits on knows-drowning, which the
   // keeper's desk sets.
@@ -1027,18 +1048,36 @@ test("Hobb talks in the kennel until the bell, and Fennick admits the drowning o
     "the-lockjaw",
     "fennick-kobolds",
   ]);
-  // Four features tell of the drowning.
+  for (const examinedFeatureIds of [
+    ["lock-gates"],
+    ["lock-gates", "tide-marks"],
+  ]) {
+    assert.equal(
+      topicsOffered(gate, { ...atGate, examinedFeatureIds }).includes(
+        "fennick-kobolds",
+      ),
+      examinedFeatureIds.length === 2,
+    );
+  }
+  // Six features tell of the drowning.
   assert.deepEqual(
     weirgate.rooms.flatMap(({ features }) =>
       features.flatMap(({ id, sets }) =>
         sets === "knows-drowning" ? [id] : [],
       ),
     ),
-    ["keepers-desk", "water-gauge", "tide-marks", "sluice-levers"],
+    [
+      "tally-board",
+      "keepers-desk",
+      "water-gauge",
+      "tide-marks",
+      "petition",
+      "sluice-levers",
+    ],
   );
 });
 
-test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
+test("a truce lets Tikka talk even after an alarm", () => {
   const tikka = room("kobold-warren").creatures[0];
   assert.deepEqual(
     tikka.topics.map(({ id, offeredWhile, offeredUntil }) => [
@@ -1047,11 +1086,16 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
       offeredUntil,
     ]),
     [
-      ["the-big-one", "kobold-truce", "bell-rung"],
-      ["the-silt-tunnel", "kobold-truce", "bell-rung"],
-      ["about-grisk", "kobold-truce", "bell-rung"],
-      ["the-levers", "kobold-truce", "bell-rung"],
-      ["the-way-out", "kobold-truce", "bell-rung"],
+      ["the-big-one", "kobold-truce", "sluices-open"],
+      ["the-silt-tunnel", "kobold-truce", "sluices-open"],
+      ["about-grisk", "kobold-truce", "sluices-open"],
+      ["the-levers", "kobold-truce", "sluices-open"],
+      ["the-way-out", "kobold-truce", "sluices-open"],
+      ...["tikka-reeve", "tikka-fish", "tikka-song"].map((id) => [
+        id,
+        "kobold-truce",
+        undefined,
+      ]),
     ],
   );
   assert.deepEqual(encounter("warren-fight").sets, {
@@ -1078,6 +1122,9 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
     "about-grisk",
     "the-levers",
     "the-way-out",
+    "tikka-reeve",
+    "tikka-fish",
+    "tikka-song",
   ]);
 });
 
@@ -1090,7 +1137,7 @@ test("a truce with the kobolds lets Tikka talk, until the bell rings", () => {
 // with the crank throws the master lever, the fast drain, and since #645
 // every judged run plans to: it fetches the crank, goes to Grisk, throws
 // the lever and leaves.
-test("the clicker never drains the marsh safely: no judged run ends Down the river, and every one that survives drains it fast", () => {
+test("the clicker never evacuates or restores the third channel: no judged run ends Down the river, and every one that survives drains it fast", () => {
   const SEEDS = 20;
   const judged = [
     {},
@@ -1128,9 +1175,12 @@ test("the clicker never drains the marsh safely: no judged run ends Down the riv
               options.route?.id ?? options.sweep?.region ?? "fewest fights";
             const label = `${classId} ${checks} ${reactions} ${along} seed ${seed}`;
             assert.notEqual(run.endingId, "down-the-river", label);
+            assert.notEqual(run.endingId, "third-channel", label);
             assert.ok(
               !run.uses.some((use) =>
-                /^(lock-paddles|sluice-levers):/u.test(use),
+                /^(lock-paddles|sluice-levers|bank-drive|third-release):/u.test(
+                  use,
+                ),
               ),
               label,
             );
@@ -1176,7 +1226,7 @@ test("its release run plays a generated route, the gate's cautious run, to the f
   const directory = await mkdtemp(join(tmpdir(), "issue-412-release-"));
   try {
     const output = join(directory, "report.json");
-    // Seed 2, on which the run takes every step.
+    // Seed 3, on which the run takes every step.
     const result = spawnSync(
       process.execPath,
       [
@@ -1184,7 +1234,7 @@ test("its release run plays a generated route, the gate's cautious run, to the f
         "--dry-run",
         "--generated",
         "--seed",
-        "2",
+        "3",
         "--adventure",
         "coldwater-weirgate",
         "--output",
@@ -1203,7 +1253,7 @@ test("its release run plays a generated route, the gate's cautious run, to the f
     assert.equal(report.issue, 409);
     assert.equal(report.generated, true);
     assert.equal(report.adventureId, "coldwater-weirgate");
-    assert.equal(report.seed, 2);
+    assert.equal(report.seed, 3);
     // #645: the gate's cautious run plans toward the fast drain.
     assert.equal(report.ending.kind, "victory");
     assert.equal(report.summary.skipped, 0);
@@ -1512,4 +1562,320 @@ test("a DM that uses the wrong item on the drain gear fails the Weirgate case (#
   });
   assert.equal(report.runs[0].checks.state, false);
   assert.equal(report.passed, false);
+});
+
+// A deterministic check at the action boundary. Both projected offers and
+// hand-crafted actions must respect the point of no return.
+test("the two sockets and evacuation are mutually exclusive in either order", () => {
+  const { runtime, state } = firstWalk(level3, []);
+  const use = (at, target, item) =>
+    runtime.handleAction(
+      at,
+      routeAction(["use", target, item]),
+      createSeededRandom(3),
+    );
+  const ready = {
+    ...state,
+    clearedEncounterIds: [
+      "wheel-pit-fight",
+      "gear-hall-fight",
+      "lock-chamber-fight",
+    ],
+    roomId: "wheel-pit",
+    inventory: ["drive-pin", "windlass-crank"],
+    flags: ["drive-free", "clan-ready"],
+  };
+  const tested = use(ready, "test-drive", "drive-pin").state;
+  assert.ok(tested.inventory.includes("drive-pin"));
+  assert.ok(use(tested, "bank-drive", "drive-pin").rejection);
+  const clear = use(tested, "screen-chain", "windlass-crank").state;
+  const bank = use(clear, "bank-drive", "drive-pin").state;
+  assert.ok(bank.flags.includes("third-drive"));
+  assert.ok(!bank.inventory.includes("drive-pin"));
+  const go = (s, roomId) => ({ ...s, roomId });
+  const q = (s) => go(s, "lock-chamber"),
+    t = (s) => go(s, "gear-hall");
+  assert.ok(use(q(bank), "lock-paddles", "windlass-crank").rejection);
+  assert.ok(use(t(bank), "master-lever", "windlass-crank").rejection);
+  assert.ok(use(t(ready), "master-lever", "windlass-crank").rejection);
+  const evacuated = use(q(clear), "lock-paddles", "windlass-crank").state;
+  assert.ok(evacuated.flags.includes("clan-out"));
+  assert.ok(
+    use(go(evacuated, "wheel-pit"), "bank-drive", "drive-pin").rejection,
+  );
+  const ordinary = use(t(clear), "ordinary-socket", "drive-pin").state;
+  assert.ok(
+    use(go(ordinary, "wheel-pit"), "bank-drive", "drive-pin").rejection,
+  );
+  assert.ok(use(ordinary, "third-release", "windlass-crank").rejection);
+  const full = use(t(bank), "third-release", "windlass-crank").state;
+  assert.ok(full.flags.includes("drained-third"));
+  assert.equal(
+    encounterInRoom(
+      encounterPlacements(weirgate),
+      "kobold-warren",
+      full.flags,
+      full.metEncounters,
+    ),
+    undefined,
+  );
+  assert.deepEqual(hereNames(runtime, go(full, "kobold-warren")), ["Tikka"]);
+  for (const roomId of ["towpath-gate", "outfall"]) {
+    const leave = runtime.handleAction(go(full, roomId), {
+      type: "leave",
+      roomId,
+    }).state;
+    assert.equal(leave.endingId, "third-channel");
+    const paid = runtime.projectSettlement(leave);
+    assert.equal(paid.possessions.purse, state.possessions.purse + 10000);
+    const repeat = createFifthRuntime(weirgate, {
+      ...level3,
+      finds: paid.coin.map((x) => x.id),
+      xpAwards: ["coldwater-weirgate/ending/sluices-open-fast"],
+    });
+    assert.deepEqual(repeat.projectSettlement(leave).coin, []);
+    assert.deepEqual(
+      repeat
+        .projectSettlement(leave)
+        .xp.filter((x) => x.id.includes("/ending/")),
+      [],
+    );
+  }
+});
+
+test("the warning in either control room is public, the deeper story needs evidence", () => {
+  const { state } = firstWalk(level3, []);
+  const ids = (overrides) =>
+    journalView({ adventure: weirgate, state: { ...state, ...overrides } }).map(
+      (x) => x.id,
+    );
+  assert.deepEqual(ids({}), []);
+  for (const id of ["gear-hall", "lock-chamber"]) {
+    assert.match(room(id).description, /kobold nests/u);
+    assert.deepEqual(ids({ visitedRoomIds: [id] }), ["flood-risk"]);
+  }
+  for (const [a, b, expected] of [
+    ["gate-arch", "stamped-wedge", "forgotten-course"],
+    ["hobbs-shackle", "eel-traps", "night-fish"],
+    ["lock-gates", "tide-marks", "flood-risk"],
+  ]) {
+    for (const part of [a, b]) {
+      assert.ok(!ids({ examinedFeatureIds: [part] }).includes(expected));
+    }
+    for (const pair of [
+      [a, b],
+      [b, a],
+    ]) {
+      assert.equal(
+        ids({ examinedFeatureIds: pair }).filter((id) => id === expected)
+          .length,
+        1,
+      );
+    }
+  }
+  assert.deepEqual(ids({ talkedTopicIds: ["grisk-terms"] }), []);
+  assert.deepEqual(ids({ examinedFeatureIds: ["petition"] }), [
+    "flood-risk",
+    "reeve-knew",
+  ]);
+  assert.deepEqual(
+    ids({
+      examinedFeatureIds: ["keepers-desk"],
+      talkedTopicIds: ["larrows-cut"],
+    }),
+    ["flood-risk", "jammed-drive"],
+  );
+  assert.deepEqual(
+    ids({
+      talkedTopicIds: ["tikka-reeve", "hobbs-kobolds-bunks"],
+      flags: ["grisk-yielded", "bell-rung"],
+    }),
+    ["flood-risk", "reeve-knew", "night-fish", "jammed-drive"],
+  );
+});
+
+test("the alarm transfers a captive only once and cannot undo a rescue", () => {
+  const { state, runtime } = firstWalk(level3, []);
+  for (const bell of [true, false]) {
+    const before = {
+      ...state,
+      clearedEncounterIds: ["kennel-fight", "bunk-room-fight"],
+      inventory: ["shackle-pick"],
+      roomId: bell ? "bunk-room" : "kennel-larder",
+      flags: bell ? ["bell-rung"] : [],
+    };
+    assert.deepEqual(hereNames(runtime, before), ["Hobb"]);
+    const writ = {
+      ...before,
+      inventory: ["release-writ"],
+      flags: [...before.flags, "release-order"],
+    };
+    const action = routeAction([
+      "use",
+      bell ? "guard-chain" : "hobbs-shackle",
+      "release-writ",
+    ]);
+    assert.ok(runtime.handleAction(writ, action).rejection);
+    const signed = runtime.handleAction(
+      { ...writ, flags: [...writ.flags, "hobb-order"] },
+      action,
+    );
+    assert.ok(signed.state.flags.includes("hobb-free"));
+    assert.ok(!signed.state.inventory.includes("release-writ"));
+    const result = runtime.handleAction(
+      before,
+      routeAction([
+        "use",
+        bell ? "guard-chain" : "hobbs-shackle",
+        "shackle-pick",
+      ]),
+    );
+    assert.equal(result.rejection, undefined);
+    assert.ok(result.state.flags.includes("hobb-free"));
+    for (const roomId of ["kennel-larder", "bunk-room"]) {
+      const after = {
+        ...result.state,
+        roomId,
+        flags: ["bell-rung", "hobb-free"],
+      };
+      assert.deepEqual(hereNames(runtime, after), []);
+      assert.deepEqual(usesOffered(runtime, after), []);
+    }
+  }
+});
+
+test("a cleared outlet wins surrender even after a failed parley; the clan can stay without Tikka", () => {
+  const { state, runtime } = firstJourney(
+    weirgate,
+    level3,
+    [
+      ...TO_THE_CULVERT,
+      ["use", "drain-gear", "windlass-crank"],
+      ["move", "drain-mouth"],
+      ["move", "outfall"],
+      ["move", "wheel-pit"],
+      ["use", "screen-chain", "windlass-crank"],
+      ["move", "outfall"],
+      ["move", "pump-room"],
+    ],
+    (s) => s.status === "playing" && s.flags.includes("screen-clear"),
+  );
+  const failing = createFifthRuntime(weirgate, level3, {
+    checks: "always-fail",
+  });
+  const ask = (s, topic) =>
+    failing.handleAction(
+      s,
+      routeAction(["talk", topic, "intimidation"]),
+      createSeededRandom(1),
+    ).state;
+  const refused = ask(state, "grisk-terms");
+  assert.ok(!refused.flags.includes("grisk-yielded"));
+  const yielded = ask(refused, "grisk-bluff");
+  assert.ok(yielded.flags.includes("grisk-yielded"));
+  assert.equal(
+    runtime.projectActions(yielded).some((a) => a.target?.id === "grisk-terms"),
+    false,
+  );
+});
+
+test("the ogre follows bait after meeting it, but a cleared lock never creates a second ogre", () => {
+  const { runtime, state } = firstWalk(level3, []);
+  const pump = {
+    ...state,
+    roomId: "pump-room",
+    inventory: ["eel-string"],
+    metEncounters: [
+      { encounterId: "lock-chamber-fight", roomId: "lock-chamber" },
+    ],
+  };
+  const bait = (s) =>
+    runtime.handleAction(
+      s,
+      routeAction(["use", "feeding-hatch", "eel-string"]),
+    );
+  const lured = bait(pump).state;
+  assert.equal(
+    encounterInRoom(
+      encounterPlacements(weirgate),
+      "lock-chamber",
+      lured.flags,
+      lured.metEncounters,
+    ),
+    undefined,
+  );
+  assert.equal(
+    encounterInRoom(
+      encounterPlacements(weirgate),
+      "spillway",
+      lured.flags,
+      lured.metEncounters,
+    ),
+    "lock-chamber-fight",
+  );
+  assert.ok(
+    bait({ ...pump, clearedEncounterIds: ["lock-chamber-fight"] }).rejection,
+  );
+});
+
+test("a failed inspection still leaves the bank path and the keeper’s note opens the shortcut on return", () => {
+  const { state } = firstWalk(level3, []);
+  const runtime = createFifthRuntime(weirgate, level3, {
+    checks: "always-fail",
+  });
+  const look = (s) =>
+    runtime.handleAction(
+      s,
+      routeAction(["examine", "inspection-hatch", "perception"]),
+      createSeededRandom(4),
+    );
+  const failed = look({
+    ...state,
+    roomId: "drain-mouth",
+    flags: ["culvert-drained"],
+  });
+  assert.equal(failed.rejection, undefined);
+  const moves = (s) =>
+    runtime
+      .projectActions(s)
+      .filter((a) => a.action === "move" && a.available)
+      .map((a) => a.target.id);
+  assert.ok(moves(failed.state).includes("outfall"));
+  assert.ok(!moves(failed.state).includes("wheel-pit"));
+  const found = look({
+    ...failed.state,
+    examinedFeatureIds: [...failed.state.examinedFeatureIds, "keepers-desk"],
+  });
+  assert.equal(found.rejection, undefined);
+  assert.ok(moves(found.state).includes("wheel-pit"));
+});
+test("each account of the old arch needs an independent mechanical link, in either order", () => {
+  const { state } = firstWalk(level3, []);
+  const known = (...facts) =>
+    journalView({
+      adventure: weirgate,
+      state: {
+        ...state,
+        examinedFeatureIds: facts.filter((x) => !x.startsWith("@")),
+        talkedTopicIds: facts
+          .filter((x) => x.startsWith("@"))
+          .map((x) => x.slice(1)),
+      },
+    }).filter((x) => x.id === "forgotten-course").length;
+  const arch = [
+    "gate-arch",
+    "@dry-hideout",
+    "@dry-hideout-bunks",
+    "bank-mark",
+    "bank-drive",
+  ];
+  const link = ["keepers-desk", "stamped-wedge", "prayer-wheel", "@tikka-song"];
+  assert.equal(known(...arch), 0);
+  assert.equal(known(...link), 0);
+  for (const a of arch) {
+    for (const b of link) {
+      assert.equal(known(a, b), 1);
+      assert.equal(known(b, a), 1);
+    }
+  }
 });

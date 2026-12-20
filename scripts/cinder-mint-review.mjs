@@ -101,8 +101,8 @@ record("state", defeat, defeat.kind + ". " + defeat.text);
 const steps = room("petitioners-steps");
 record("place", steps, steps.description);
 use("ash-lock", "return-selector", "shift-card");
-for (const place of ["stokers-refuge", "assay-chamber"]) {
-  for (const topic of room(place).creatures[0].topics) {
+for (const place of ["stokers-refuge", "assay-chamber", "proofing-press"]) {
+  for (const topic of room(place).creatures.flatMap((actor) => actor.topics)) {
     const outcomes = Object.entries(topic.check?.bands ?? {}).map(
       ([band, result]) =>
         band +
@@ -126,6 +126,18 @@ for (const place of ["stokers-refuge", "assay-chamber"]) {
     );
   }
 }
+record(
+  "knowledge",
+  byId(lock.features, "reverse-slate"),
+  "Escorted passage only. No certification.",
+);
+use("delivery-yard", "delivery-ledger", "certified-order");
+use("assay-chamber", "relief-register", "relief-account");
+record(
+  "knowledge",
+  room("assay-chamber").features[0],
+  room("assay-chamber").features[0].description,
+);
 use("proof-vault", "wharf-release", "transfer-docket");
 for (const ending of mint.endings.filter((e) => e.kind === "victory")) {
   record(
@@ -150,10 +162,10 @@ function excerpt(file, first, last, pattern, detail) {
 }
 excerpt(
   "src/runtime-5e.ts",
-  1850,
-  1850,
-  /inspect or open something in the room.*call examine/u,
-  "Model instruction routes inspection to examine.",
+  14505,
+  14525,
+  /riskyControls.*invalid-arguments/su,
+  "Dispatch rejects DM attempts at the dangerous controls and the private signature.",
 );
 excerpt(
   "src/runtime-5e.ts",
@@ -165,7 +177,7 @@ excerpt(
 excerpt(
   "tests/cinder-mint-browser.test.mjs",
   277,
-  282,
+  292,
   /act\("examine", "sample-cases"\).*Round.*fight.*guild-chain/su,
   "Button test expects combat on examining cases, then takes the chain after combat.",
 );
@@ -180,10 +192,10 @@ console.log(
       start:
         "Level 5 Ada, medium, seed 24, Scarce. Payroll invoice presented, certified order carried. At Sample Lock match HP and kit, docket read, seal intact, contents unknown.",
       route:
-        "Walk past or break the seal and collect both prizes after victory. Leave the basket down and make the test strike if alive. At Penn compare submitting immediately with hearing the six first. Contrast proof with a rigged barge, transfer and pin release.",
+        "Walk past or break the seal and collect both prizes after victory. Leave the basket down and make the test strike if alive. At Penn hear the dissent before choosing. Compare free filing with presenting the reconciled account and signing for 150 gp of personal funds. Contrast proof with a rigged barge, transfer and pin release.",
       capabilities: ["module"],
       gaps: [
-        "Authored evidence and test expectations only. Record typed actions, warning timing, prior Kit contact and next-day recall in fresh sessions.",
+        "Authored evidence and test expectations only. Separate player observations from simulated routes. Check typed requests and refusal of automatic payment.",
         "No combat sample or later transactions. Measure HP, supplies and survival, then check retention, resale and reachable stock.",
       ],
       evidence,

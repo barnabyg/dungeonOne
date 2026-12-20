@@ -5,7 +5,7 @@ type Entry = { id: string; conclusion: string; evidence: string[] };
 
 // Each rule is a set of required facts. Any one of the listed observations
 // can establish each fact. Only earned explanations cross the UI boundary.
-function bramblecote(state: FifthState) {
+function observations(state: FifthState) {
   const visited = (id: string) => state.visitedRoomIds.includes(id);
   const examined = (id: string) => state.examinedFeatureIds.includes(id);
   const heard = (id: string) => state.talkedTopicIds.includes(id);
@@ -24,6 +24,11 @@ function bramblecote(state: FifthState) {
     }
   };
 
+  return { entries, infer, visited, examined, heard, flag };
+}
+function bramblecote(state: FifthState) {
+  const { entries, infer, visited, examined, heard, flag } =
+    observations(state);
   // These descriptions are public on arrival. The payee and the letters
   // under the cot, in contrast, are discoveries only revealed by Examine.
   const orders =
@@ -78,10 +83,192 @@ function bramblecote(state: FifthState) {
   return entries;
 }
 
+function cinderMint(state: FifthState) {
+  const { entries, infer, examined, heard, flag } = observations(state);
+  const papers = flag("order-certified");
+  const compared =
+    state.featureUses?.some((use) => use.featureId === "delivery-ledger") ===
+    true;
+  const accounts =
+    compared &&
+    "The merchant matched three kitchen deliveries to the certified night batches.";
+  const admission =
+    heard("orrels-price") &&
+    "Orrel described buying rye with three false batches.";
+  infer(
+    "substitution",
+    "The six signed for practice copper. Bale put silver over their names.",
+    [
+      papers && "The certified counterfoils carry six signatures for copper.",
+      examined("cooling-ledger") &&
+        "The cooling ledger records six trainees signing for practice copper.",
+    ],
+    [
+      papers &&
+        "The silver sheet was pinned over the originals under Orrel’s written orders.",
+      heard("orrels-order") &&
+        "Orrel admitted ordering Bale to change the sheet.",
+      examined("claim-tickets") &&
+        examined("balance-beam") &&
+        "The re-pinned silver tickets contradict the trainees’ recorded copper weights.",
+    ],
+  );
+  infer(
+    "last-shift",
+    "The mint struck the false pennies after the apprentices went home.",
+    [
+      flag("proof-ready") &&
+        "The wax impression matches the nick in Hobb’s false penny.",
+      heard("kits-wish") &&
+        "Kit identified the master die used for the bad pennies.",
+      examined("die-cradle") &&
+        examined("bakers-knife") &&
+        "The split penny and master die carry the same nick.",
+    ],
+    [
+      flag("proof-ready") && "The press log dates the run after dismissal.",
+      heard("kits-wish") && "Kit had returned her die before the run.",
+      examined("witness-rail") &&
+        "The night register records strikes after clocking out.",
+      examined("casting-lip") && "The metal was plated after dismissal.",
+    ],
+  );
+  infer("authority", "Orrel ordered both the false coins and the frame-up.", [
+    papers &&
+      "Orrel signed instructions for plated copper and the substituted issue sheet.",
+    heard("orrels-order") && "Orrel admitted giving both orders.",
+  ]);
+  infer("bread", "The false pennies bought bread for the town.", [
+    accounts,
+    admission,
+    heard("tomms-brothers") && "Tomm unloaded rye bought with false pennies.",
+    examined("relief-ledger") &&
+      papers &&
+      "The certified runs match payments to the kitchens’ rye merchant.",
+  ]);
+  infer(
+    "five-hands",
+    "Five want the boat so their families can eat. Kit wants her name cleared.",
+    [
+      heard("tomms-brothers") &&
+        "Tomm said his three brothers depended on the kitchens. Five wanted the boat. Kit wanted her name back but would board.",
+      heard("six-voices") && "Kit agreed to board with the others if she must.",
+      flag("hearing-opened") &&
+        "At the hearing five hands went up. Tomm asked who would feed his brothers. Kit wanted her trade back. Penn warned that filing stops production and risks tomorrow’s bread. Flight leaves the warrants in force.",
+    ],
+  );
+  infer(
+    "fourth-batch",
+    "Orrel plans another false batch tonight to cover tomorrow’s grain shortfall.",
+    [
+      examined("kiln-account") &&
+        (heard("tomms-brothers") || flag("proof-ready") || papers) &&
+        "The kiln account orders a fourth run for the kitchen deficit, to be exchanged through brokers.",
+      compared &&
+        "The fourth allocation covers the missing balance. The merchant requires verified payment before Crown aid arrives.",
+      heard("orrels-price") &&
+        "Orrel plans to exchange tonight’s coins through brokers before the convoy arrives.",
+    ],
+  );
+  return entries;
+}
+
+export function coldwaterJournal(state: FifthState) {
+  const { entries, infer, examined, visited, flag, heard } =
+    observations(state);
+  infer(
+    "flood-risk",
+    state.flags.includes("sluices-open")
+      ? flag("drained-fast")
+        ? "The full release flooded the kobold nests."
+        : "A full release through the ordinary drive would have flooded the nests."
+      : "A full release through the ordinary drive floods the kobold nests.",
+    [
+      visited("gear-hall") &&
+        "The brass overflow diagram runs straight to the inhabited burrow.",
+      visited("lock-chamber") &&
+        "The lock warning shows the nests under water. Moving the clan first will cost the lower barns.",
+      examined("keepers-desk") &&
+        "The keeper refused the all-at-once order beside a sketch of endangered nests.",
+      examined("water-gauge") && "The keeper marked the lethal waterline.",
+      examined("tally-board") && "Fennick’s letter acknowledges the danger.",
+      examined("sluice-levers") && "The lever plate warns of drowning.",
+      examined("lock-gates") &&
+        examined("tide-marks") &&
+        "The gate board traces the overflow to the culverts. The flood line covers the nursery tunnel.",
+      heard("tikka-reeve") &&
+        "Tikka warned the reeve the rush would drown the eggs.",
+      examined("petition") && "Fennick knew the flood would take the eggs.",
+      heard("the-levers") && "Tikka said the water reaches her people first.",
+      heard("fennick-kobolds") &&
+        "The reeve admitted he had seen the threatened eggs.",
+    ],
+  );
+  infer("reeve-knew", "Fennick knew about the nests when he gave the order.", [
+    examined("tally-board") &&
+      "His signed reply accepts the loss of the nests.",
+    examined("petition") && "Fennick turned down the clan’s petition.",
+    heard("tikka-reeve") && "Tikka showed him the eggs and warned him.",
+    heard("fennick-kobolds") && "Fennick admitted withholding the danger.",
+  ]);
+  infer("night-fish", "The kobolds secretly fed Hobb during his captivity.", [
+    (heard("hobbs-kobolds") || heard("hobbs-kobolds-bunks")) &&
+      "Hobb described supper arriving through the drain.",
+    heard("tikka-fish") && "Tikka sent the boy the clan’s supper.",
+    examined("hobbs-shackle") &&
+      examined("eel-traps") &&
+      "The fish bones and claw marks match the fishers’ drawing of a chained child.",
+  ]);
+  infer("jammed-drive", "Grisk deliberately disabled the auxiliary drive.", [
+    flag("grisk-yielded") &&
+      "Grisk admitted jamming the shaft to control the river.",
+    examined("stamped-wedge") &&
+      "The obstruction bears Grisk’s stamp and fresh hammer blows.",
+    examined("keepers-desk") &&
+      heard("larrows-cut") &&
+      "The keeper recorded a working shaft. Larrow saw Grisk stop it.",
+  ]);
+  infer(
+    "forgotten-course",
+    "The spare machinery connects to a third flood channel at the old bank arch.",
+    [
+      examined("gate-arch") &&
+        "The relief shows a third stream ending at a toothed arch.",
+      (heard("dry-hideout") || heard("dry-hideout-bunks")) &&
+        "Hobb remembers the three waves carved into his hiding place.",
+      examined("bank-mark") &&
+        "The third-wave sign points to a flood-scoured arch.",
+      examined("bank-drive") &&
+        "Debris marks the old flood line inside the arch.",
+    ],
+    [
+      examined("keepers-desk") &&
+        "The ledger links the auxiliary shaft to that symbol.",
+      examined("stamped-wedge") && "The third-wave shaft runs to the bank.",
+      examined("prayer-wheel") &&
+        "The ritual pictures connect the spare wheel to the arch.",
+      heard("tikka-song") && "Tikka traced the arch and wheel together.",
+    ],
+  );
+  return entries;
+}
+
 export function journalView({
   adventure,
   state,
 }: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  if (
+    adventure.id === "coldwater-weirgate" &&
+    adventure.flags?.includes("third-drive")
+  ) {
+    return coldwaterJournal(state);
+  }
+  if (
+    adventure.id === "last-shift-at-cinder-mint" &&
+    adventure.flags?.includes("hearing-opened")
+  ) {
+    return cinderMint(state);
+  }
   return adventure.id === "bramblecote-cider-house" &&
     adventure.flags?.includes("backed")
     ? bramblecote(state)

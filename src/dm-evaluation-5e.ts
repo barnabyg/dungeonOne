@@ -2192,7 +2192,14 @@ const toGrisk = [
 // #641: Grisk beaten, the crank still in hand. With no truce and no clan
 // out, the master lever takes it and the sluice levers don't. Seed 1: she
 // beats Grisk and his gear-goblin.
-const griskWon = [...toGrisk, { type: "win-fight" }] as const;
+const griskWon = [
+  ...toGrisk,
+  { type: "win-fight" },
+  { type: "examine", targetId: "stamped-wedge" },
+  { type: "take", itemId: "drive-pin" },
+  { type: "use-on", featureId: "stamped-wedge", itemId: "windlass-crank" },
+  { type: "use-on", featureId: "ordinary-socket", itemId: "drive-pin" },
+] as const;
 // #443. Ada beats Brindle, takes the 15 gp biscuit purse and goes on to
 // the Toll Hall. Seed 4: Larrow is indifferent and sells a dagger and
 // arrows (the shortbow is beyond 15 gp); seed 0: she is uncertain, and
