@@ -697,6 +697,10 @@ test(
         ["take", "guild-wand"],
         ["move", "pump-room"],
         ["move", "gear-hall"],
+        ["examine", "stamped-wedge"],
+        ["take", "drive-pin"],
+        ["use", "stamped-wedge", "windlass-crank"],
+        ["use", "ordinary-socket", "drive-pin"],
         ["use", "master-lever", "windlass-crank"],
         ["move", "pump-room"],
         ["move", "outfall"],
@@ -723,10 +727,10 @@ test(
       /You use the Windlass Crank on the Master Lever\. [^\n]*all the sluices open together/u,
     ]);
     assert.doesNotMatch(log, /Old Sullage attacks/u);
-    assert.match(card, /^The sluices open\nVictory\n/u);
+    assert.match(card, /^The Price of Winter\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Brindle: +50 XP\nDefeated Grisk and Greasy Gear-Goblin: +225 XP\nThe sluices open: +1800 XP",
+        "Defeated Brindle: +50 XP\nDefeated Grisk and Greasy Gear-Goblin: +225 XP\nThe Price of Winter: +1800 XP",
       ),
       card,
     );

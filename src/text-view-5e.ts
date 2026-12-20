@@ -1,4 +1,5 @@
-import { endingText, reliefOffer } from "./cinder-mint-5e.js";
+import { endingText } from "./adventure-ending-5e.js";
+import { reliefOffer } from "./cinder-mint-5e.js";
 /**
  * The game as text: what the command-line adapter prints and what a blind
  * player is shown. A card is one history entry; the view is the room as it
@@ -188,7 +189,7 @@ export function renderEnding(session: FifthSession): string {
     ...(ending === undefined
       ? []
       : [
-          `${ending.title} (${ending.kind}). ${endingText(session.adventure.id, session.state, ending)}`,
+          `${ending.title} (${ending.kind}). ${endingText(session.adventure.id, session.state, ending, session.character.finds)}`,
         ]),
   ].join("\n");
 }

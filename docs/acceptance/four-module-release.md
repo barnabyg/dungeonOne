@@ -227,10 +227,11 @@ Ada is a level-4 Fighter with 4,100 XP (36 HP, AC 14) and a mace.
    Strongbox; **Take** the Wand of Magic Missiles.
 7. **Go** Pump Room, Gear Hall. Grisk and his Greasy Gear-Goblin fight; Ada
    wins at 12/36.
-8. Press **Use Windlass Crank** on the Master Lever (#641): "all the
+8. Examine **Jammed Auxiliary Shaft**, take the Drive Pin and use the crank on the shaft.
+   Seat the pin in **Ordinary Drive**. Use the crank on the Master Lever. Expect "all the
    sluices open together". **Go** Pump Room, Outfall, then **Leave** and
    confirm.
-9. Expect **The sluices open**: +50 XP for Brindle, +225 for Grisk and the
+9. Expect **The Price of Winter**, 100 gp from Fennick, +50 XP for Brindle, +225 for Grisk and the
    gear-goblin, +1,800 for the ending. Ada has 6,175 XP and keeps the wand (7
    charges).
 

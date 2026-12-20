@@ -1,8 +1,16 @@
+import { coldwaterJournal } from "./journal-5e.js";
+import {
+  WEIR,
+  canOperate,
+  weirWitness,
+  weirUseResult,
+  commission,
+} from "./coldwater-5e.js";
+import { endingText } from "./adventure-ending-5e.js";
 import {
   riskyControls,
   MINT,
   signature,
-  endingText,
   RELIEF_COST,
 } from "./cinder-mint-5e.js";
 /**
@@ -7332,7 +7340,10 @@ export function createFifthRuntime(
     offer: Pick<FifthTopic, "offeredWhile" | "offeredUntil">,
   ) =>
     (offer.offeredWhile === undefined ||
-      state.flags.includes(offer.offeredWhile)) &&
+      state.flags.includes(offer.offeredWhile) ||
+      (adventure.id === WEIR &&
+        offer.offeredWhile === "knows-drowning" &&
+        coldwaterJournal(state).some((entry) => entry.id === "flood-risk"))) &&
     (offer.offeredUntil === undefined ||
       !state.flags.includes(offer.offeredUntil));
   /**
@@ -7352,8 +7363,9 @@ export function createFifthRuntime(
       [
         // One present until a flag has left play once it is set (#639).
         ...room(state).creatures.filter(
-          ({ presentUntil }) =>
-            presentUntil === undefined || !state.flags.includes(presentUntil),
+          ({ id, presentUntil }) =>
+            (adventure.id !== WEIR || weirWitness(state, id)) &&
+            (presentUntil === undefined || !state.flags.includes(presentUntil)),
         ),
         ...captives(state),
         ...(trader === undefined ? [] : [trader]),
@@ -11054,7 +11066,11 @@ export function createFifthRuntime(
           return reject("not-carried", "You don't carry that.");
         }
         const use = useOf(feature.id, item.id);
-        if (use === undefined || !offeredNow(state, use)) {
+        if (
+          use === undefined ||
+          !offeredNow(state, use) ||
+          (adventure.id === WEIR && !canOperate(state, feature.id))
+        ) {
           return reject(
             "wrong-item",
             `The ${item.name} is no use on the ${feature.name}.`,
@@ -11123,7 +11139,10 @@ export function createFifthRuntime(
               },
         );
         return {
-          state: outcome.state,
+          state:
+            adventure.id === WEIR
+              ? weirUseResult(outcome.state, feature.id)
+              : outcome.state,
           events: [
             {
               type: "used-on",
@@ -11812,7 +11831,7 @@ export function createFifthRuntime(
               endingId: ending.id,
               kind: ending.kind,
               title: ending.title,
-              text: endingText(adventure.id, state, ending),
+              text: endingText(adventure.id, state, ending, sheet.finds),
             },
           ],
         };
@@ -12649,6 +12668,7 @@ export function createFifthRuntime(
         (feature.uses ?? []).flatMap(({ item, ...use }) =>
           !(adventure.id === MINT && feature.id === signature.featureId) &&
           state.inventory.includes(item) &&
+          (adventure.id !== WEIR || canOperate(state, feature.id)) &&
           offeredNow(state, use)
             ? [
                 view(
@@ -14656,12 +14676,15 @@ export function createFifthRuntime(
             },
           ]),
     ];
+    const fee =
+      adventure.id === WEIR ? commission(ending, sheet.finds) : undefined;
     const finds = carried(state)
       .filter((item) => item.kind === "treasure")
       .map(treasureRecord);
     return {
       possessions: {
         ...state.possessions,
+        purse: state.possessions.purse + (fee?.copper ?? 0),
         treasure: [...state.possessions.treasure, ...finds],
       },
       // Each award at the adventure's XP rate (#509), scaled and rounded
@@ -14671,10 +14694,13 @@ export function createFifthRuntime(
         .map((award) => ({ ...award, xp: scaled(award.xp) })),
       finds: finds.filter(({ id }) => !found.has(id)),
       sold: treasureSold(state).map(treasureId),
-      coin: coinFound(state).map((item) => ({
-        id: treasureId(item),
-        copper: asFound(coinsInCopper(item.coins!)),
-      })),
+      coin: [
+        ...(fee ? [fee] : []),
+        ...coinFound(state).map((item) => ({
+          id: treasureId(item),
+          copper: asFound(coinsInCopper(item.coins!)),
+        })),
+      ],
       // Gear, scrolls and wands (#346) taken here, kept or not.
       gear: state.usedItemIds
         .map((id) => items.get(id)!)

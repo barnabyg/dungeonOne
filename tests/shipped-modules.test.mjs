@@ -115,8 +115,8 @@ test("leaving any shipped module at its start warns of the objective's award los
     // Its objective names the fast drain (#641): draining the marsh
     // safely, once the kobolds are out, is found in play, never named.
     "coldwater-weirgate": [
-      "Objective not met: Fennick, the reeve, wants the flooded marsh drained tonight. Get past the Lockjaw bandits and Grisk the goblin to the gear hall below the weirgate, open its sluices, and get out.",
-      "The sluices open",
+      "Objective not met: Fennick offers 100 gp to drain the marsh tonight. Frost will ruin the seed in the flooded barns. Find the keeper’s crank, open every sluice together in the Gear Hall and get out.",
+      "The Price of Winter",
       1800,
     ],
     // Its objective names bringing the verderer's horn out (#642): Hesk
@@ -390,7 +390,7 @@ const QUOTED_FIGURES = {
   // Three kobolds and, for the Fighter and Rogue, the gear-goblin of 17
   // ordinary foes are over the cap at level 4, the level too easy judges;
   // Grisk is the boss. The survival figures are level 3's. Every fight's
-  // XP, the wandering ones' included, and the 1,800 both drains share.
+  // XP, the wandering ones' included, and the 1,800 all three releases share.
   "coldwater-weirgate": {
     fighter: {
       survival: [3, "mace", 0.95],
@@ -413,55 +413,55 @@ const QUOTED_FIGURES = {
         50 +
         1800,
       routes: [
-        ["keepers-stair", 3, "mace", 0.935],
+        ["keepers-stair", 3, "mace", 0.945],
         ["drained-culvert", 3, "mace", 0.97],
       ],
       sweeps: [
-        ["keep", 3, "mace", 0.915],
+        ["keep", 3, "two-daggers", 0.925],
         ["culverts", 3, "mace", 0.95],
       ],
     },
     rogue: {
-      survival: [3, "shortsword-and-dagger", 0.945],
+      survival: [3, "shortsword", 0.955],
       alwaysFail: [3, 0.96],
       overCap: ["kobold-1", "kobold-2", "kobold-3", "gear-goblin"],
       xp: 3125,
       routes: [
-        ["keepers-stair", 3, "shortsword", 0.92],
-        ["drained-culvert", 3, "shortsword-and-dagger", 0.955],
+        ["keepers-stair", 3, "shortsword-and-dagger", 0.95],
+        ["drained-culvert", 3, "shortsword", 0.96],
       ],
       sweeps: [
-        ["keep", 3, "shortsword", 0.91],
-        ["culverts", 3, "shortsword-and-dagger", 0.945],
+        ["keep", 3, "shortsword", 0.93],
+        ["culverts", 3, "shortsword", 0.955],
       ],
     },
     cleric: {
-      survival: [3, "mace-and-shield", 0.895],
-      alwaysFail: [3, 0.865],
+      survival: [3, "mace-and-shield", 0.935],
+      alwaysFail: [3, 0.94],
       overCap: ["kobold-1", "kobold-2", "kobold-3"],
       xp: 3125,
       routes: [
-        ["keepers-stair", 3, "mace-and-shield", 0.88],
-        ["drained-culvert", 3, "mace-and-shield", 0.93],
+        ["keepers-stair", 3, "mace-and-shield", 0.92],
+        ["drained-culvert", 3, "mace-and-shield", 0.985],
       ],
       sweeps: [
-        ["keep", 3, "mace-and-shield", 0.785],
-        ["culverts", 3, "mace-and-shield", 0.895],
+        ["keep", 3, "mace-and-shield", 0.79],
+        ["culverts", 3, "mace-and-shield", 0.935],
       ],
     },
     // The Wizard finds the keeper's wand on its way (#540).
     wizard: {
-      survival: [3, "quarterstaff-and-dagger", 0.955],
+      survival: [3, "quarterstaff-and-dagger", 0.97],
       alwaysFail: [3, 0.975],
       overCap: ["kobold-1", "kobold-2", "kobold-3"],
       xp: 3125,
       routes: [
-        ["keepers-stair", 3, "quarterstaff-and-dagger", 0.955],
-        ["drained-culvert", 3, "quarterstaff-and-dagger", 0.99],
+        ["keepers-stair", 3, "quarterstaff-and-dagger", 0.95],
+        ["drained-culvert", 3, "quarterstaff-and-dagger", 0.995],
       ],
       sweeps: [
-        ["keep", 3, "quarterstaff-and-dagger", 0.86],
-        ["culverts", 3, "quarterstaff-and-dagger", 0.955],
+        ["keep", 3, "quarterstaff-and-dagger", 0.935],
+        ["culverts", 3, "quarterstaff-and-dagger", 0.97],
       ],
     },
   },
