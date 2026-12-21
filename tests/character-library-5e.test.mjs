@@ -314,3 +314,100 @@ test("deleting a character removes only it and keeps the pending dice", async ()
     assert.equal(await readFile(path, "utf8"), after);
   });
 });
+
+test("a character between adventures saves to a file and loads back as a copy", async () => {
+  await withDirectory(async (directory) => {
+    const path = join(directory, "characters.json");
+    const library = new FifthCharacterLibrary(path, 7);
+    let data = await library.create(
+      "Ada",
+      CHOICES,
+      (await library.startCreation()).revision,
+    );
+    const [ada] = data.characters;
+    const file = await library.exportCharacter(ada.sheet.id);
+    assert.deepEqual(file, {
+      kind: "dungeon-one-character",
+      formatVersion: FIFTH_LIBRARY_FORMAT,
+      sheet: ada.sheet,
+    });
+    const text = JSON.stringify(file);
+
+    // Saving is refused while she is on an adventure, and once defeated.
+    const sessionId = "a".repeat(32);
+    data = await library.attachSession(
+      ada.sheet.id,
+      { id: sessionId, adventureId: "tunnels" },
+      data.sessionsStarted + 1,
+      data.revision,
+    );
+    await assert.rejects(
+      library.exportCharacter(ada.sheet.id),
+      /Ada is on an adventure\. Finish or abandon it/,
+    );
+    data = await library.settleSession(ada.sheet.id, sessionId, "defeat");
+    await assert.rejects(
+      library.exportCharacter(ada.sheet.id),
+      /Ada was defeated/,
+    );
+
+    // Loading beside the fallen original gives the copy a new identity.
+    data = await library.importCharacter(text, "ada.json", data.revision);
+    assert.equal(data.characters.length, 2);
+    const [fallen, copy] = data.characters;
+    assert.equal(fallen.defeated, true);
+    assert.notEqual(copy.sheet.id, ada.sheet.id);
+    assert.deepEqual({ ...copy.sheet, id: ada.sheet.id }, ada.sheet);
+    assert.equal(copy.defeated, undefined);
+    assert.equal(copy.session, undefined);
+    assert.equal(copy.revision, 1);
+
+    // With the original deleted, a copy keeps the identity it was saved with.
+    data = await library.delete(ada.sheet.id, "Ada", data.revision);
+    data = await library.importCharacter(text, "ada.json", data.revision);
+    assert.equal(data.characters[1].sheet.id, ada.sheet.id);
+    assert.equal((await library.read()).characters.length, 2);
+  });
+});
+
+test("a file that is not a current character file loads nothing", async () => {
+  await withDirectory(async (directory) => {
+    const path = join(directory, "characters.json");
+    const library = new FifthCharacterLibrary(path, 7);
+    const data = await library.create(
+      "Ada",
+      CHOICES,
+      (await library.startCreation()).revision,
+    );
+    const file = await library.exportCharacter(data.characters[0].sheet.id);
+    const before = await readFile(path, "utf8");
+    const refusals = [
+      ["not json", /old\.json is not a Dungeon One character file/],
+      [JSON.stringify(data), /not a Dungeon One character file/],
+      [
+        JSON.stringify({ ...file, formatVersion: FIFTH_LIBRARY_FORMAT - 1 }),
+        new RegExp(
+          `old\\.json is a character file in format version ${FIFTH_LIBRARY_FORMAT - 1}, not ${FIFTH_LIBRARY_FORMAT}`,
+        ),
+      ],
+      [JSON.stringify({ ...file, extra: 1 }), /not a Dungeon One character/],
+      [
+        JSON.stringify({ ...file, sheet: { ...file.sheet, name: "" } }),
+        /old\.json holds an invalid character/,
+      ],
+      [JSON.stringify({ ...file, sheet: { ...file.sheet, hp: 0 } }), /at 0 HP/],
+    ];
+    for (const [text, message] of refusals) {
+      await assert.rejects(
+        library.importCharacter(text, "old.json", data.revision),
+        message,
+      );
+      assert.equal(await readFile(path, "utf8"), before);
+    }
+    await assert.rejects(
+      library.importCharacter(JSON.stringify(file), "a.json", "0".repeat(32)),
+      /stale/,
+    );
+    assert.equal(await readFile(path, "utf8"), before);
+  });
+});

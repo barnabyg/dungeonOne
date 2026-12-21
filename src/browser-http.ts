@@ -5,13 +5,16 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-export async function readBody(request: IncomingMessage): Promise<unknown> {
+export async function readBody(
+  request: IncomingMessage,
+  byteLimit = 8192,
+): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request) {
     const bytes = Buffer.from(chunk as Uint8Array);
     size += bytes.length;
-    if (size > 8192) {
+    if (size > byteLimit) {
       throw new Error("Request too large.");
     }
     chunks.push(bytes);

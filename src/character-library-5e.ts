@@ -28,6 +28,9 @@
  *
  * A library in any other format version is refused with a message naming the
  * file, and left untouched.
+ *
+ * A character between adventures can be saved to a character file and loaded
+ * back as a copy; the file carries the library's format version.
  */
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
@@ -126,6 +129,67 @@ export type FifthLibraryData = {
 };
 
 const SESSION_ID = /^[a-f0-9]{32}$/;
+
+/**
+ * A character saved to a file: one sheet, between adventures. It carries the
+ * library's format version, so a build whose sheets differ refuses it.
+ */
+export const CHARACTER_FILE_KIND = "dungeon-one-character";
+export const MAX_CHARACTER_FILE_BYTES = 256 * 1024;
+
+export type CharacterFile = Readonly<{
+  kind: typeof CHARACTER_FILE_KIND;
+  formatVersion: typeof FIFTH_LIBRARY_FORMAT;
+  sheet: CharacterSheet;
+}>;
+
+/** The sheet in character file `text`; refusals name `fileName`. */
+export function readCharacterFile(
+  text: string,
+  fileName: string,
+): CharacterSheet {
+  const notOne = new Error(
+    `${fileName} is not a Dungeon One character file; nothing was loaded.`,
+  );
+  let file: unknown;
+  try {
+    file = parseBoundedJson(text, MAX_CHARACTER_FILE_BYTES, 48);
+  } catch {
+    throw notOne;
+  }
+  if (
+    file === null ||
+    typeof file !== "object" ||
+    Array.isArray(file) ||
+    !("kind" in file) ||
+    file.kind !== CHARACTER_FILE_KIND
+  ) {
+    throw notOne;
+  }
+  const version = (file as Record<string, unknown>).formatVersion;
+  if (version !== FIFTH_LIBRARY_FORMAT) {
+    throw new Error(
+      `${fileName} is a character file in format version ${String(version)}, not ${FIFTH_LIBRARY_FORMAT}. This build cannot load it; nothing was loaded and the file has not been changed.`,
+    );
+  }
+  if (Object.keys(file).sort().join(",") !== "formatVersion,kind,sheet") {
+    throw notOne;
+  }
+  let sheet: CharacterSheet;
+  try {
+    sheet = validateCharacter((file as Record<string, unknown>).sheet);
+  } catch (error) {
+    throw new Error(
+      `${fileName} holds an invalid character (${error instanceof Error ? error.message : "unreadable"}); nothing was loaded.`,
+    );
+  }
+  if (sheet.hp < 1) {
+    throw new Error(
+      `${fileName} holds a character at 0 HP; nothing was loaded.`,
+    );
+  }
+  return sheet;
+}
 
 function missing(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -822,6 +886,64 @@ export class FifthCharacterLibrary {
         );
       }
       data.characters.splice(data.characters.indexOf(record), 1);
+    });
+  }
+
+  /**
+   * `characterId` as a character file, to keep outside the library. Only a
+   * character between adventures can be saved: neither on one nor defeated.
+   */
+  async exportCharacter(characterId: string): Promise<CharacterFile> {
+    const data = await this.read();
+    const record = data.characters.find(
+      ({ sheet }) => sheet.id === characterId,
+    );
+    if (record === undefined) {
+      throw new Error("There is no such character in the library.");
+    }
+    if (record.defeated === true) {
+      throw new Error(
+        `${record.sheet.name} was defeated and cannot be saved to a file.`,
+      );
+    }
+    if (record.session !== undefined) {
+      throw new Error(
+        `${record.sheet.name} is on an adventure. Finish or abandon it before saving the character to a file.`,
+      );
+    }
+    return {
+      kind: CHARACTER_FILE_KIND,
+      formatVersion: FIFTH_LIBRARY_FORMAT,
+      sheet: record.sheet,
+    };
+  }
+
+  /**
+   * Adds the character in `text`, a character file named `fileName`, to the
+   * library, between adventures. It keeps its identity unless a character
+   * in the library already has it, such as the one it was saved from; then
+   * it gets a new one. A file in another format version, or not a character
+   * file, is refused and nothing is written.
+   */
+  async importCharacter(
+    text: string,
+    fileName: string,
+    revision: string,
+  ): Promise<FifthLibraryData> {
+    const sheet = readCharacterFile(text, fileName);
+    return this.update(revision, (data) => {
+      if (data.characters.length >= MAX_CHARACTERS) {
+        throw new Error("Character library is full.");
+      }
+      const taken = data.characters.some(
+        (record) => record.sheet.id === sheet.id,
+      );
+      data.characters.push({
+        sheet: taken
+          ? { ...sheet, id: randomBytes(16).toString("hex") }
+          : sheet,
+        revision: 1,
+      });
     });
   }
 

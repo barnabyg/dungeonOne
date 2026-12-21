@@ -36,6 +36,7 @@ import {
 } from "./adventure-5e.js";
 import {
   FifthCharacterLibrary,
+  MAX_CHARACTER_FILE_BYTES,
   pendingBase,
   type FifthLibraryData,
   type PendingCreation,
@@ -1669,6 +1670,33 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             ),
           ),
         );
+      case "/api/5e/characters/export":
+        if (
+          !hasExactKeys(body, ["characterId"]) ||
+          typeof body.characterId !== "string"
+        ) {
+          throw new Error("Invalid character save request.");
+        }
+        return library.exportCharacter(body.characterId);
+      case "/api/5e/characters/import":
+        if (
+          !hasExactKeys(body, ["revision", "fileName", "text"]) ||
+          typeof body.revision !== "string" ||
+          typeof body.fileName !== "string" ||
+          body.fileName.length > 255 ||
+          typeof body.text !== "string"
+        ) {
+          throw new Error("Invalid character load request.");
+        }
+        return view(
+          await serialized(() =>
+            library.importCharacter(
+              body.text as string,
+              body.fileName as string,
+              body.revision as string,
+            ),
+          ),
+        );
       case "/api/5e/characters/delete":
         if (
           !hasExactKeys(body, ["revision", "characterId", "name"]) ||
@@ -1757,7 +1785,13 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
       }
       if (request.method === "POST") {
         try {
-          const body = await readBody(request);
+          // A character file may be bigger than any other request.
+          const body = await readBody(
+            request,
+            request.url === "/api/5e/characters/import"
+              ? MAX_CHARACTER_FILE_BYTES + 8192
+              : undefined,
+          );
           if (
             body === null ||
             typeof body !== "object" ||

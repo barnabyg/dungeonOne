@@ -56,6 +56,13 @@ with each discarded die struck through.
 - **Deleting.** Deleting a character is permanent and removes only that
   character. A pending creation keeps its dice and any unused reroll, so
   deleting is never a reroll.
+- **Saving to a file.** A character between adventures, neither on one nor
+  defeated, can be saved to a file: its sheet as it is now. Loading the file
+  adds that character to the library, free to start an adventure. It keeps its
+  identity unless a character in the library has it, such as the one it was
+  saved from; then the copy gets a new one and starts with no visited
+  adventures. A file from a build with another library format version is
+  refused by name, and nothing is loaded.
 - **Background increase.** After placement the player adds +2 to one ability and
   +1 to another, or +1 to three. No score can exceed 20. Backgrounds' other
   features are not used. Placement and the increase can change until the
