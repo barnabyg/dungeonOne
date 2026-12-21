@@ -77,7 +77,7 @@ function bramblecote(state: FifthState) {
     ],
     [
       examined("spigot-rack") &&
-        "At the spigot rack, Vey's receipt marked Snagtooth paid in full for seven barrels. Five stamps were missing.",
+        "At the spigot rack, Vey's receipt marked Snagtooth paid in full for seven barrels, but five stamps were missing.",
     ],
   );
   return entries;
@@ -97,7 +97,7 @@ function cinderMint(state: FifthState) {
     "Orrel described buying rye with three false batches.";
   infer(
     "substitution",
-    "The six signed for practice copper. Bale put silver over their names.",
+    "The six signed for practice copper, and Bale put silver over their names.",
     [
       papers && "The certified counterfoils carry six signatures for copper.",
       examined("cooling-ledger") &&
@@ -148,13 +148,13 @@ function cinderMint(state: FifthState) {
   ]);
   infer(
     "five-hands",
-    "Five want the boat so their families can eat. Kit wants her name cleared.",
+    "Five want the boat so their families can eat, but Kit wants her name cleared.",
     [
       heard("tomms-brothers") &&
-        "Tomm said his three brothers depended on the kitchens. Five wanted the boat. Kit wanted her name back but would board.",
+        "Tomm said his three brothers depended on the kitchens. Five wanted the boat, and Kit wanted her name back but would board.",
       heard("six-voices") && "Kit agreed to board with the others if she must.",
       flag("hearing-opened") &&
-        "At the hearing five hands went up. Tomm asked who would feed his brothers. Kit wanted her trade back. Penn warned that filing stops production and risks tomorrow’s bread. Flight leaves the warrants in force.",
+        "At the hearing five hands went up. Tomm asked who would feed his brothers, and Kit wanted her trade back. Penn warned that filing stops production and risks tomorrow’s bread, while flight leaves the warrants in force.",
     ],
   );
   infer(
@@ -226,7 +226,7 @@ export function coldwaterJournal(state: FifthState) {
       "The obstruction bears Grisk’s stamp and fresh hammer blows.",
     examined("keepers-desk") &&
       heard("larrows-cut") &&
-      "The keeper recorded a working shaft. Larrow saw Grisk stop it.",
+      "The keeper recorded a working shaft, and Larrow saw Grisk stop it.",
   ]);
   infer(
     "forgotten-course",
