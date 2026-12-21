@@ -36,7 +36,7 @@ export function openRoomNarrator(apiKey: string): RoomNarrator {
         ...(reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {}),
         store: false,
         instructions:
-          "Write a first impression for a player entering this location. Use only the visible facts in the supplied JSON. In two or three sentences, draw the eye from the setting to the focus if supplied. Keep clues open to interpretation. The engine introduces opponents and resolves actions separately. Do not invent objects, sounds, dialogue, or outcomes. Write a single paragraph of at most 65 words without a heading or question.",
+          "Write a first impression for a player entering this location. Use only the visible facts in the supplied JSON. In two or three sentences, draw the eye from the setting to the focus if supplied. Write connected prose that joins related details, not a run of clipped fragments. Keep clues open to interpretation. The engine introduces opponents and resolves actions separately. Do not invent objects, sounds, dialogue, or outcomes. Write a single paragraph of at most 65 words without a heading or question.",
         input: JSON.stringify(facts),
       },
       { timeout: openAiDmTimeoutMs(reasoningEffort) },
