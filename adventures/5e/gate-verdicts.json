@@ -2,19 +2,19 @@
   "format": 1,
   "verdicts": {
     "abandoned-delve": {
-      "hash": "18e14c5b8f98b8e4b48800a939bc5e7c904371368836f9eccd9f4444f75c5e0c",
+      "hash": "0d1c6a25bda381968419f3483383a5f2c23ab1b6a722a219b9635dfc3172805d",
       "qualified": true
     },
     "bramblecote-cider-house": {
-      "hash": "93e97b2fa2f3dbd6ae91b6fc8b5a14ec1917d81eabf07cf64a0905cc84ff99a3",
+      "hash": "265f56e8e3794e1a99b7433090894e80137fd23770dc61b72c2211b9b71495a2",
       "qualified": true
     },
     "coldwater-weirgate": {
-      "hash": "ec1ff9bae8405c6012b66be29860d2bdc4d20bc64149140a0bd6c89e13677646",
+      "hash": "24337dac5422f9621160e33794eb47d5d3ab6c5cc69abb10b1d4eb7434ce9b9d",
       "qualified": true
     },
     "last-shift-at-cinder-mint": {
-      "hash": "0b08dfaef357d7ec27ec7c869e00066e71decc09fdef4c3c3d4c8312725f8c22",
+      "hash": "e2699071f3f898e166442cbafe71cb759af6bd149170af6439e225932d428cca",
       "qualified": true
     },
     "thornwood-lodge": {

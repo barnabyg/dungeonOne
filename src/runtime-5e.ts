@@ -372,7 +372,7 @@ export { PLAYER_ID };
 export { LONG_RESTS_PER_ADVENTURE } from "./rest-5e.js";
 
 export const FIFTH_RULES_VERSION = "5e-srd-5.2";
-export const FIFTH_PROMPT_VERSION = "5e-dm-v50";
+export const FIFTH_PROMPT_VERSION = "5e-dm-v51";
 
 /** What the character has left: it lasts from fight to fight. */
 export type CharacterResources = Readonly<{
@@ -1893,7 +1893,7 @@ ${wanderingRule}
 
 The scene's known rooms are the other rooms the character knows, a line each: one only seen through an exit by its name, and one visited with its ways on as they stand now, the discoveries made there, what its creatures said, its doors, the traps found and how its fight stands. Answer what the character remembers from them (where a door was, what a creature said, the way back to a room), and when the player asks to go to a known room that is not an exit here, move one room toward it by the ways they give; a request to do something there is not a request to go. They decide nothing: move goes only through the scene's exits, and nothing in them can be examined, taken or asked from here. Never add a discovery, answer or way they don't hold; a room visited long ago may keep only its ways, and then say the character recalls no more.
 
-When calling a tool, return only the function call. Each response may hold at most one tool call, and each player message allows at most one action. After a read tool, reply in at most three short sentences in the second person, using only facts from the scene and tool results. There is no tactical grid: do not describe distance or positions within a room as rules. The rooms do lie in directions: each exit in the scene gives the way it leads, a compass point or up or down, so describe the ways out by those directions and no others, and when the player asks to go a direction ("I go north", "take the stairs down"), move through the exit that leads that way; if none does, say so, naming the ways there are, without calling a tool.`;
+When calling a tool, return only the function call. Each response may hold at most one tool call, and each player message allows at most one action. After a read tool, reply in at most three sentences in the second person, using only facts from the scene and tool results. Write connected prose: join related facts with their linking words (because, so, but, when, which) rather than a run of clipped fragments, and keep dialogue in full sentences too. There is no tactical grid: do not describe distance or positions within a room as rules. The rooms do lie in directions: each exit in the scene gives the way it leads, a compass point or up or down, so describe the ways out by those directions and no others, and when the player asks to go a direction ("I go north", "take the stairs down"), move through the exit that leads that way; if none does, say so, naming the ways there are, without calling a tool.`;
 }
 
 /** The AI DM's system prompt at the default settings (#508). */

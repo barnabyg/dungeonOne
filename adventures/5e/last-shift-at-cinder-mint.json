@@ -123,13 +123,13 @@
             {
               "id": "maras-bargain",
               "name": "The price of bringing six people home",
-              "reply": "“My husband's wand is yours if you get Kit and the five others out. Third Bell. Seven charges of Magic Missile. He kept it in the Proof Vault. The pay window has the records; the delivery yard has their boat.”",
+              "reply": "“My husband's wand is yours if you get Kit and the five others out. It's Third Bell, with seven charges of Magic Missile, and he kept it in the Proof Vault. The pay window has the records, and the delivery yard has their boat.”",
               "offeredUntil": "case-settled"
             },
             {
               "id": "arrest-book",
               "name": "Why the apprentices were arrested",
-              "reply": "‘I reported Hobb’s penny. The silver issue had six signatures. One was my daughter Kit’s. Now she wants her name cleared, even if the others take the boat. What have I done?’",
+              "reply": "‘I reported Hobb’s penny. Six people signed for the silver issue, and one of them was my daughter Kit. Now she wants her name cleared, even if the others take the boat. What have I done?’",
               "offeredUntil": "case-settled"
             }
           ]
@@ -142,7 +142,7 @@
             {
               "id": "bread-line",
               "name": "The queue",
-              "reply": "‘Eleven days since the bridge went. No Crown wagons. Three times the mint has bought us rye. Tomorrow the merchant wants every penny tested.’",
+              "reply": "‘It’s eleven days since the bridge went, and no Crown wagons have come. The mint has bought us rye three times, and tomorrow the merchant wants every penny tested.’",
               "offeredUntil": "case-settled"
             }
           ]
@@ -342,7 +342,7 @@
             ],
             "bands": {
               "success": {
-                "text": "The pinholes align. Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Bale certifies the order.",
+                "text": "The pinholes align. The six signatures were for practice copper, and Bale pinned silver over them. Two signed orders from Orrel match: ‘Night shift, master die, plate the copper’ and ‘Bale, refile those six under silver.’ Bale certifies the order.",
                 "effects": [
                   {
                     "type": "item",
@@ -360,7 +360,7 @@
           "uses": [
             {
               "item": "grain-invoice",
-              "text": "Bale fits the invoice to the stubs. Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ He certifies the order and waves you through. ‘Give Penn this. He promised me protection.’ Compare the batch references at the Delivery Yard.",
+              "text": "Bale fits the invoice to the stubs: the six signatures were for practice copper, and he pinned silver over them. Two signed orders from Orrel match: ‘Night shift, master die, plate the copper’ and ‘Bale, refile those six under silver.’ He certifies the order and waves you through. ‘Give Penn this, because he promised me protection.’ Compare the batch references at the Delivery Yard.",
               "effects": [
                 {
                   "type": "item",
@@ -396,7 +396,7 @@
         {
           "id": "certified-order",
           "name": "Certified issue order",
-          "description": "Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Take this to the wax press for proof. Compare the batch numbers with the Delivery Yard ledger for the money trail.",
+          "description": "The six signatures were for practice copper, and Bale pinned silver over them. Two signed orders from Orrel match: ‘Night shift, master die, plate the copper’ and ‘Bale, refile those six under silver.’ Take this to the wax press for proof, and compare the batch numbers with the Delivery Yard ledger for the money trail.",
           "kind": "key",
           "hiddenIn": "counterfoil-register",
           "sets": "witness-ready"
@@ -418,7 +418,7 @@
                 "dc": 12,
                 "bands": {
                   "success": {
-                    "text": "Six signatures for practice copper. Bale pinned silver over them. Two signed orders from Orrel match. ‘Night shift, master die, plate the copper.’ ‘Bale, refile those six under silver.’ Bale certifies both sheets.",
+                    "text": "The six signatures were for practice copper, and Bale pinned silver over them. Two signed orders from Orrel match: ‘Night shift, master die, plate the copper’ and ‘Bale, refile those six under silver.’ Bale certifies both sheets.",
                     "effects": [
                       {
                         "type": "item",
@@ -498,7 +498,7 @@
           "uses": [
             {
               "item": "certified-order",
-              "text": "Matched receipts. Orrel’s first false batch bought six wagons of rye, the next two fed the kitchens. Tonight Orrel plans a fourth run. Brokers will change the coins for good silver to cover tomorrow’s shortfall. The merchant requires verified funds. Penn’s dispatch puts Crown aid two days away. Take the relief account to Penn with the proof.",
+              "text": "The receipts match. Orrel’s first false batch bought six wagons of rye, and the next two fed the kitchens. Tonight Orrel plans a fourth run, with brokers changing the coins for good silver to cover tomorrow’s shortfall, because the merchant requires verified funds. Penn’s dispatch puts Crown aid two days away. Take the relief account to Penn with the proof.",
               "effects": [
                 {
                   "type": "item",
@@ -513,7 +513,7 @@
         {
           "id": "relief-account",
           "name": "Relief account",
-          "description": "Matched receipts. Orrel’s first false batch bought six wagons of rye, the next two fed the kitchens. Tonight Orrel plans a fourth run. Brokers will change the coins for good silver to cover tomorrow’s shortfall. The merchant requires verified funds. Penn’s dispatch puts Crown aid two days away.",
+          "description": "The receipts match. Orrel’s first false batch bought six wagons of rye, and the next two fed the kitchens. Tonight Orrel plans a fourth run, with brokers changing the coins for good silver to cover tomorrow’s shortfall, because the merchant requires verified funds. Penn’s dispatch puts Crown aid two days away.",
           "kind": "tool",
           "hiddenIn": "delivery-ledger"
         }
@@ -841,7 +841,7 @@
           "name": "Wharf release",
           "description": "A docket slot and a signal plate flank the gangway lever.",
           "sets": "vault-opened",
-          "discovery": "You lower the gangway. This lever alone frees nobody. The docket slot controls the cell pin. The signal plate passes a crew’s knock to the watch.",
+          "discovery": "You lower the gangway, but this lever alone frees nobody: the docket slot controls the cell pin, and the signal plate passes a crew’s knock to the watch.",
           "uses": [
             {
               "item": "shift-card",
@@ -855,7 +855,7 @@
             },
             {
               "item": "transfer-docket",
-              "text": "Penn’s docket lifts the cell pin. All six board. Kit leaves her apron for Mara. Jory casts off for a landing beyond the county.",
+              "text": "Penn’s docket lifts the cell pin and all six board. Kit leaves her apron for Mara, and Jory casts off for a landing beyond the county.",
               "effects": [
                 {
                   "type": "set",
@@ -923,12 +923,12 @@
       "at": [1, 0],
       "floor": -1,
       "region": "works",
-      "description": "An assay table straddles the cart rail. Six names on the slate face the vault wheel. A notice bears Captain Sella Ward’s seal. ‘Witnesses may pass.’",
+      "description": "An assay table straddles the cart rail, and six names on the slate face the vault wheel. A notice bears Captain Sella Ward’s seal: ‘Witnesses may pass.’",
       "features": [
         {
           "id": "hearing-table",
           "name": "Hearing table",
-          "description": "Five hands for flight. ‘Who feeds my three brothers if the mint shuts?’ asks Tomm. Kit says, ‘Clear my name. I want my trade back.’ Penn warns that filing stops production and risks tomorrow’s bread. Flight leaves warrants open. You can still investigate.",
+          "description": "Five hands are raised for flight. ‘Who feeds my three brothers if the mint shuts?’ asks Tomm. Kit says, ‘Clear my name, because I want my trade back.’ Penn warns that filing stops production and risks tomorrow’s bread, while flight leaves the warrants open. You can still investigate.",
           "discovery": "The court accepts a signed issue order with a witnessed test strike.",
           "changed": [
             {
@@ -1021,12 +1021,12 @@
         {
           "id": "assay-clerk",
           "name": "Deputy Magistrate Penn",
-          "description": "Penn can suspend production and order arrests. Crown bullion is beyond his authority. ‘You can still go back and investigate.’",
+          "description": "Penn can suspend production and order arrests, but Crown bullion is beyond his authority. ‘You can still go back and investigate.’",
           "topics": [
             {
               "id": "six-voices",
               "name": "Hear the prisoners before deciding",
-              "reply": "Five hands for the boat. ‘Three little brothers,’ Tomm says. ‘If the mint stops, who feeds them?’ Kit takes his hand. ‘Read my name out clean. I want to work here. But I’ll board if you do.’",
+              "reply": "Five hands go up for the boat. ‘I’ve three little brothers,’ Tomm says, ‘and if the mint stops, who feeds them?’ Kit takes his hand. ‘Read my name out clean, because I want to work here. But I’ll board if you do.’",
               "offeredUntil": "case-settled",
               "offeredWhile": "hearing-opened"
             },
@@ -1527,7 +1527,7 @@
             {
               "id": "jorys-run",
               "name": "Tomm’s booking",
-              "reply": "‘Tomm booked six. Five want out, Kit wants a hearing. The service key gets you past Ward. Bring the docket to the vault release or they stay locked in.’",
+              "reply": "‘Tomm booked six places. Five want out, but Kit wants a hearing. The service key gets you past Ward, and you must bring the docket to the vault release or they stay locked in.’",
               "offeredUntil": "case-settled"
             }
           ]
@@ -2154,7 +2154,7 @@
       "id": "seventh-signature",
       "kind": "victory",
       "title": "The seventh signature",
-      "text": "Penn releases the six. Bale testifies at Orrel’s prosecution. Your receipt opens the grain store. At breakfast Hobb pushes a hot loaf into your hands. ‘Put your purse away. You’ve paid for this one.’",
+      "text": "Penn releases the six, and Bale testifies at Orrel’s prosecution. Your receipt opens the grain store. At breakfast Hobb pushes a hot loaf into your hands. ‘Put your purse away. You’ve paid for this one.’",
       "onEscapeWhen": "relief-funded"
     },
     {
@@ -2162,7 +2162,7 @@
       "kind": "victory",
       "onEscapeWhen": "six-cleared",
       "title": "Six names restored",
-      "text": "Kit reads all six names aloud, then asks Mara for her tools. Penn takes Orrel into custody. Bale stays to testify. Across the street the rye wagon turns back. Hobb shuts the bakery."
+      "text": "Kit reads all six names aloud, then asks Mara for her tools. Penn takes Orrel into custody, and Bale stays to testify. Across the street the rye wagon turns back, and Hobb shuts the bakery."
     },
     {
       "id": "empty-return",

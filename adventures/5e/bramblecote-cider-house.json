@@ -150,7 +150,7 @@
         {
           "id": "ressa-pell",
           "name": "Widow Ressa Pell",
-          "description": "“Goblins stole every barrel of cider. We can't trade. Thank the gods Corran Vey still wants to buy the place.” Ressa traces a V in a ring. “His mark. A fair man. Our seal could reclaim the shipments. Savings and cup are in the strongroom below.”",
+          "description": "“Goblins stole every barrel of cider, so we've nothing to trade. Thank the gods Corran Vey still wants to buy the place.” Ressa traces a V in a ring. “That's his mark, and he's a fair man. Our seal could reclaim the shipments, and the savings and the cup are in the strongroom below.”",
           "topics": [
             {
               "id": "the-goblins",
@@ -207,7 +207,7 @@
                   }
                 }
               },
-              "failure": "“Wick took my key. Did my husband keep another? I can't think.”"
+              "failure": "“Wick took my key, and I can't think whether my husband kept another.”"
             }
           ]
         }
@@ -314,7 +314,7 @@
         {
           "id": "settle",
           "name": "Settle",
-          "description": "Under the cushion lies a letter dated the day before pressing. ‘Mr Vey, we won't sell at half value. R. Pell.’ The offer bears a ringed V."
+          "description": "Under the cushion lies a letter dated the day before pressing: ‘Mr Vey, we won't sell at half value. R. Pell.’ The offer it refuses bears a ringed V."
         },
         {
           "id": "long-case-clock",
@@ -402,7 +402,7 @@
       "id": "press-house",
       "name": "Press House",
       "at": [1, 1],
-      "description": "Quilts protect the press. A tag reads ‘Collect before dawn after pressing. Leave the screw intact. Vey Freight (ringed V).’ Twelve red apple brands run along the loading pegs below the loft ladder. A barrel ramp slopes through an open trapdoor.",
+      "description": "Quilts protect the press, and a tag on them reads ‘Collect before dawn after pressing. Leave the screw intact. Vey Freight (ringed V).’ Twelve red apple brands run along the loading pegs below the loft ladder, and a barrel ramp slopes through an open trapdoor.",
       "region": "yard",
       "encounterId": "press-house-fight",
       "features": [
@@ -415,7 +415,7 @@
         {
           "id": "cider-press",
           "name": "Cider Press",
-          "description": "Under the padding, a Vey Freight docket dated BEFORE the raid. ‘Take the pressing. Spare every working part.’ Bark sticks out of the screw.",
+          "description": "Under the padding is a Vey Freight docket dated BEFORE the raid, which reads ‘Take the pressing. Spare every working part.’ Bark sticks out of the screw.",
           "discovery": "Jammed in the screw is a strip of bark scratched with a goblin tally: rows of barrels, each crossed out beside a little drawing of a boat. \"To the river man,\" someone has scrawled. At the bottom, one last barrel isn't crossed out. Beside it are a grinning goblin face and a bag of coins, drawn next to one of the great casks in the vaults. Every other barrel is marked with a V inside a ring, but that cask's V has no ring. The goblins have hidden their share of the money in the cask with the bare V.",
           "check": {
             "approaches": [
@@ -482,7 +482,7 @@
               "item": "receipt",
               "offeredWhile": "counted",
               "offeredUntil": "loft-shut",
-              "text": "You send the receipt up. A long silence. ‘Seven? Vey hired us to drive her out so he could buy cheap, and he robs ME?’ A merchant's hat appears over the edge. ‘We'll testify. Keep the sack against damages.’ Wick pockets the key. Call them with the receipt at the lane gate.",
+              "text": "You send the receipt up, and after a long silence a voice splutters. ‘Seven? Vey hired us to drive her out so he could buy cheap, and now he robs ME?’ A merchant's hat appears over the edge. ‘We'll testify, and you keep the sack against damages.’ Wick pockets the key. When you want them, call them with the receipt at the lane gate.",
               "effects": [
                 {
                   "type": "set",
@@ -808,7 +808,7 @@
           "changed": [
             {
               "when": "signed",
-              "description": "Your denial bears the Pell seal. No testimony now. The cashbox pays once only."
+              "description": "Your denial bears the Pell seal, so there will be no testimony now, and the cashbox pays only once."
             },
             {
               "when": "offer-over",
@@ -1031,7 +1031,7 @@
           "id": "farmhands-cot",
           "name": "Farmhand's Cot",
           "description": "Dispatch papers sewn into the ticking. ‘Bottler's copy.’",
-          "discovery": "Two letters stitched together. Ressa refuses half price. The next day, before the raid, Vey writes to Snagtooth. ‘Drive them out after pressing. Take the cider but leave the works sound. Without the crop she'll take my price.’ Sworn accounts are lodged at the lane gate."
+          "discovery": "Two letters are stitched together. In the first Ressa refuses half price; in the second, written the next day and before the raid, Vey writes to Snagtooth: ‘Drive them out after pressing. Take the cider but leave the works sound. Without the crop she'll take my price.’ Sworn accounts are lodged at the lane gate."
         }
       ],
       "items": [
@@ -1046,7 +1046,7 @@
           "id": "orders",
           "name": "Original Orders",
           "kind": "tool",
-          "description": "Vey to Snagtooth, before the raid. ‘Drive them out ... she'll take my price.’ To contest the sale, file at Lane Gate via Cellar Stair, Press House and Kitchen. Leaving with unfiled papers won't stop it.",
+          "description": "A letter from Vey to Snagtooth, written before the raid: ‘Drive them out ... she'll take my price.’ To contest the sale, file it at the Lane Gate, by way of the Cellar Stair, Press House and Kitchen; leaving with the papers unfiled won't stop the sale.",
           "hiddenIn": "farmhands-cot"
         }
       ],
@@ -1076,7 +1076,7 @@
           "id": "tally-slate",
           "name": "Tally Slate",
           "description": "A slate hung on a nail.",
-          "discovery": "Vey Freight. Red Apple lot booked the day before pressing. Twelve dispatched, twelve aboard. Snagtooth at 2 sp a barrel. Quay price 2 gp."
+          "discovery": "Vey Freight booked the Red Apple lot the day before pressing, and twelve barrels were dispatched and twelve went aboard. Snagtooth was paid 2 sp a barrel, against a quay price of 2 gp."
         }
       ],
       "items": [
@@ -1232,7 +1232,7 @@
       "description": "A ladder between press and loft.",
       "presence": {
         "encounter": "hayloft-fight",
-        "text": "Two blades in the loft. ‘My first commercial venture!’ boasts a voice. ‘Chief, I counted twelve. The money's short.’"
+        "text": "Two blades wait in the loft. ‘My first commercial venture!’ boasts a voice, and another answers, ‘Chief, I counted twelve, and the money's short.’"
       }
     },
     {
@@ -1377,12 +1377,12 @@
               {
                 "id": "about-snagtooth",
                 "name": "Snagtooth",
-                "reply": "“I counted twelve. Chief said count again. I can count, you know.”"
+                "reply": "“I counted twelve, but the chief said count again. I can count, you know.”"
               },
               {
                 "id": "the-river-man",
                 "name": "the river man",
-                "reply": "“Corran Vey buys the barrels. Dace minds his cart. I saw twelve go. Where's our pay?”"
+                "reply": "“Corran Vey buys the barrels, and Dace minds his cart. I saw twelve go, so where's our pay?”"
               },
               {
                 "id": "the-water",
@@ -1416,7 +1416,7 @@
           "id": "corran-vey",
           "monster": "bandit",
           "name": "Corran Vey",
-          "description": "A lean man in a boatman's coat draws a scimitar. “My stock. My river. Private.”"
+          "description": "A lean man in a boatman's coat draws a scimitar. “This is my stock and my river, and it's private.”"
         }
       ],
       "defeatEndingId": "fallen-at-bramblecote",
@@ -1448,7 +1448,7 @@
       "kind": "victory",
       "onEscapeWhen": "witnessed",
       "title": "The honest businessman",
-      "text": "Vey's firm loses the cider house deal on the sworn word of its own raiders. Ressa puts them to work repairing the damage. Snagtooth straightens his hat. ‘My first legitimate business venture.’ ‘Unpaid,’ says Wick.",
+      "text": "Vey's firm loses the cider house deal on the sworn word of its own raiders, and Ressa puts them to work repairing the damage. Snagtooth straightens his hat. ‘My first legitimate business venture.’ ‘Unpaid,’ says Wick.",
       "xp": 300
     },
     {

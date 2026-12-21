@@ -124,6 +124,12 @@ Every room automatically gets a first impression from its description and one vi
   room's or a passage's `presence`, which goes with the fight. The engine itself
   says when a find was taken, on this visit or an earlier one, and holds an
   opponent's description while it has not noticed the character.
+- **Write connected prose, not fragments.** Join related facts into full
+  sentences with their linking words (because, so, but, when, which). Don't
+  string short sentences together for drama: a run of four- and five-word
+  sentences reads as clipped and hides how the facts relate. One short sentence
+  is fine for a beat that must land. Dialogue follows the same rule: people
+  explain themselves in sentences, not slogans.
 - **Teach a pattern, then vary it.** Introduce a trap or secret safely, then
   repeat it with a twist, using features, checks, hidden passages and traps.
 - **Loops and a second route.** Give the way to the objective more than one

@@ -314,7 +314,7 @@ test(
       says(log, [
         /Sergeant Larrow sees you\. Reaction roll: 2d6 \(6 \+ 1\) − 1 Charisma = 6: uncertain\./u,
         /Lockjaw Tollman is defeated\./u,
-        /The alarm is raised by the fight in the Toll Hall going on past round 3\. The weir bell booms\. Boots pound overhead\./u,
+        /The alarm is raised by the fight in the Toll Hall going on past round 3\. The weir bell booms and boots pound overhead\./u,
         /Sergeant Larrow is defeated\./u,
         /The alarm carries through the dark: d100 32, over 15: nothing stirs\./u,
         /You find the Grate Key and Sergeant Larrow's Coins\./u,

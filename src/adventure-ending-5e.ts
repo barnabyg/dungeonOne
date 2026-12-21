@@ -18,5 +18,5 @@ export function endingText(
   ) {
     return ending.text;
   }
-  return "Mara recognises the blue holster. ‘I promised you Third Bell for bringing my daughter home.’ You keep the stolen wand. The six remain locked in the cart.";
+  return "Mara recognises the blue holster. ‘I promised you Third Bell for bringing my daughter home.’ You keep the stolen wand, but the six remain locked in the cart.";
 }
