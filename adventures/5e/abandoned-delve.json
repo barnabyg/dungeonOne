@@ -296,7 +296,7 @@
             {
               "id": "the-vault",
               "name": "the vault",
-              "reply": "\"The dead never left. They stand where they were put: one in the guard post, bones in the barracks. They don't chase. There's a big spider in the crypt, and a thing in the vault past the shaft that talks through the door. The vault key? On the altar in the shrine. The dead can't go in there.\"",
+              "reply": "\"The dead never left; they stand where they were put, one in the guard post and the bones in the barracks, and they don't chase. There's a big spider in the crypt, and past the shaft there's a thing in the vault that talks through the door. The vault key is on the altar in the shrine, where the dead can't go.\"",
               "offeredUntil": "mags-dealt"
             },
             {
@@ -867,7 +867,7 @@
             {
               "id": "the-goblin",
               "name": "the goblin",
-              "reply": "\"He'll tell you I cut his rope. He wanted half, for showing me a hole in the ground. Ropes are old down here. They part.\" She does not look at her satchel.",
+              "reply": "\"He'll tell you I cut his rope, because he wanted half just for showing me a hole in the ground. Ropes are old down here, and they part.\" She does not look at her satchel.",
               "offeredWhile": "mags-dealt",
               "offeredUntil": "goblin-freed"
             },
@@ -1265,7 +1265,7 @@
               "shift": 1
             },
             "success-by-5": {
-              "text": "Mags laughs, short and dry. \"All right. There's bones enough for two. We'll call it terms.\"",
+              "text": "Mags laughs, short and dry. \"All right, there's bones enough for two of us. We'll call it terms.\"",
               "outcome": "let-pass"
             }
           }
@@ -1289,7 +1289,7 @@
           },
           "friendly": {
             "options": ["let-pass", "attack"],
-            "text": "Mags grins, a gold tooth of her own showing. \"Company with a pulse, at last. Leave my rows be and we're friends. Ask me what you like.\""
+            "text": "Mags grins, showing a gold tooth of her own. \"Company with a pulse, at last! Leave my rows be and we're friends, so ask me what you like.\""
           }
         }
       },

@@ -83,7 +83,7 @@
   ],
   "alarm": {
     "flag": "bell-rung",
-    "text": "The weir bell booms. Boots pound overhead. “Lookout, fetch help! Prisoners to the bunks! Guard the loft!” Below, baskets clatter.",
+    "text": "The weir bell booms and boots pound overhead. “Lookout, fetch help! Get the prisoners to the bunks and guard the loft!” Below, baskets clatter.",
     "fights": [
       {
         "region": "keep",
@@ -148,7 +148,7 @@
             {
               "id": "the-job",
               "name": "the job",
-              "reply": "“Every sluice at once. The keeper hung his crank behind the charts in his office off the barge yard. The lower barns will freeze first. I’ve buried children after a bad winter before. I won’t do it again.”"
+              "reply": "“Open every sluice at once. The keeper hung his crank behind the charts in his office, off the barge yard. Hurry, because the lower barns will freeze first. I’ve buried children after a bad winter before, and I won’t do it again.”"
             },
             {
               "id": "the-lockjaw",
@@ -443,7 +443,7 @@
             {
               "id": "the-bell-wires",
               "name": "the bell-wires",
-              "reply": "“Wires down both ways. Shin high. Follow them to the weight. At the bell they move prisoners upstairs and the little ones start packing.”",
+              "reply": "“The wires run both ways, shin high, so follow them to the weight. When the bell goes they move the prisoners upstairs and the little ones start packing.”",
               "check": {
                 "approaches": [
                   {
@@ -597,7 +597,7 @@
             {
               "id": "the-bell-wires-bunks",
               "name": "the bell-wires",
-              "reply": "“Wires down both ways. Shin high. Follow them to the weight. At the bell they move prisoners upstairs and the little ones start packing.”",
+              "reply": "“The wires run both ways, shin high, so follow them to the weight. When the bell goes they move the prisoners upstairs and the little ones start packing.”",
               "check": {
                 "approaches": [
                   {
@@ -1162,7 +1162,7 @@
           "id": "petition",
           "name": "Returned Petition",
           "description": "Wax bears the reeve’s seal.",
-          "discovery": "“I have seen your eggs. The flood will take them. I must save the harvest.” Signed Fennick.",
+          "discovery": "“I have seen your eggs, and the flood will take them, but I must save the harvest.” It is signed Fennick.",
           "sets": "knows-drowning"
         }
       ],
@@ -1268,7 +1268,7 @@
             {
               "id": "the-way-out",
               "name": "the way out",
-              "reply": "She bows low. \"The old way out is the lower lock gates. Open the paddles with the keeper's crank, and we go down the river tonight, all of us.\" “It will take till frost. The lower barns will be lost.”",
+              "reply": "She bows low. \"The old way out is through the lower lock gates. Open the paddles with the keeper's crank, and we go down the river tonight, all of us.\" “It will take till frost, and the lower barns will be lost.”",
               "check": {
                 "approaches": [
                   {
@@ -1360,7 +1360,7 @@
                   }
                 }
               },
-              "failure": "You sound the call again. The packers answer. “Drain the lock and we’ll come!”"
+              "failure": "You sound the call again, and the packers answer: “Drain the lock and we’ll come!”"
             }
           ]
         }
@@ -1389,7 +1389,7 @@
           "uses": [
             {
               "item": "windlass-crank",
-              "text": "The chain hauls a raft of driftwood clear. Air whistles from the shaft. The high walk stays dry. The shaft hums like a speaking tube. Grisk can hear that someone has breached his blockade.",
+              "text": "The chain hauls a raft of driftwood clear, and air whistles from the shaft while the high walk stays dry. The shaft hums like a speaking tube, so Grisk can hear that someone has breached his blockade.",
               "effects": [
                 {
                   "type": "set",
@@ -1480,7 +1480,7 @@
           "uses": [
             {
               "item": "drive-pin",
-              "text": "The shaft strains against the blocked screen. The pin springs back into your hand. Lift the screen with the crank first.",
+              "text": "The shaft strains against the blocked screen, and the pin springs back into your hand: lift the screen with the crank first.",
               "offeredUntil": "screen-clear",
               "effects": [
                 {
@@ -1955,7 +1955,7 @@
           "uses": [
             {
               "item": "windlass-crank",
-              "text": "The wedge comes free. The Drive Pin locks in either socket. One is here. The other is down the bank.",
+              "text": "The wedge comes free. The Drive Pin locks into either socket: one is here, and the other is down the bank.",
               "effects": [
                 {
                   "type": "set",
@@ -1974,11 +1974,11 @@
         {
           "id": "ordinary-socket",
           "name": "Ordinary Drive — locks pin here",
-          "description": "The pin cannot come out under load. This choice disables the bank drive. On this setting opening all gates drowns the clan. Individual release needs evacuation first.",
+          "description": "The pin cannot come out under load, so this setting disables the bank drive. On it, opening all the gates drowns the clan, and releasing them one at a time needs the evacuation first.",
           "uses": [
             {
               "item": "drive-pin",
-              "text": "The pin locks under load. The bank coupling is lost. The ordinary controls are live.",
+              "text": "The pin locks under load, which loses the bank coupling but leaves the ordinary controls live.",
               "effects": [
                 {
                   "type": "set",
@@ -2108,7 +2108,7 @@
             {
               "id": "release-grisk",
               "name": "safe passage for advice",
-              "reply": "“The bank end takes the same pin. Draw the screen first!” He and his helper bolt.",
+              "reply": "“The bank end takes the same pin, but draw the screen first!” He and his helper bolt.",
               "offeredWhile": "grisk-yielded",
               "offeredUntil": "grisk-bound",
               "check": {
@@ -2133,7 +2133,7 @@
                   }
                 }
               },
-              "failure": "“The bank end takes the same pin. Draw the screen first!” He and his helper bolt."
+              "failure": "“The bank end takes the same pin, but draw the screen first!” He and his helper bolt."
             }
           ]
         }
@@ -2521,7 +2521,7 @@
           },
           "friendly": {
             "options": ["let-pass", "trade", "attack"],
-            "text": "Larrow raises her mug to you. \"Not a barge, not my business. Want a bow? Fell off a barge.\""
+            "text": "Larrow raises her mug to you. \"You're not a barge, so you're not my business. Want a bow? One fell off a barge.\""
           }
         }
       },
@@ -2789,7 +2789,7 @@
       "kind": "victory",
       "onEscapeWhen": "drained-third",
       "title": "The Third Channel",
-      "text": "The old arch disappears in white water. By dawn the seed grain is dry. Below, the flood stops short of the nests. Tikka listens to the gears. “Oh,” she says softly. “So that’s what that song was for.”",
+      "text": "The old arch disappears in white water, and by dawn the seed grain is dry. Below, the flood stops short of the nests. Tikka listens to the gears. “Oh,” she says softly. “So that’s what that song was for.”",
       "xp": 1800
     },
     {
