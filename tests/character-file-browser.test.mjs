@@ -48,6 +48,10 @@ test(
       // On an adventure, Save to file is disabled and says why.
       await startAdventure(page, ratlessTunnels.id);
       await page.locator('#breadcrumb a[data-view="sheet"]').click();
+      await page
+        .locator("#export-status")
+        .filter({ hasText: "is on an adventure" })
+        .waitFor();
       assert.equal(await save.isDisabled(), true);
       assert.match(
         await page.locator("#export-status").innerText(),
@@ -68,6 +72,8 @@ test(
       // Gone (abandoned, then deleted), and loaded back from the file.
       await page.locator("#abandon-adventure").click();
       await page.locator("#confirm-abandon").click();
+      // Deleting waits until the abandonment is saved.
+      await page.locator(".start-adventure").first().waitFor();
       await page.locator("#delete-character").click();
       await page.locator("#delete-confirm-name").fill("Ada O'Neil");
       await page.locator("#confirm-delete").click();
