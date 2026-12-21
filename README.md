@@ -71,7 +71,9 @@ to the Dungeon Master. The AI Dungeon Master uses the OpenAI model and thinking
 level the Settings page chooses (default `gpt-6-luna` at the model's own
 level); each adventure keeps the model and level it started with. Treasure, gear, coin and XP are kept only by getting out alive. A
 character at 0 HP is defeated for good, apart from
-[Last Stand](docs/rules/house-rules.md)'s single death saving throw.
+[Last Stand](docs/rules/house-rules.md)'s single death saving throw. To keep a
+way back, select **Save to file** on the character sheet between adventures,
+and later **Load from file** under **Your characters** to add that copy back.
 
 The character sheet marks adventures that character has started as **Visited**. Expand **Visited adventures** to see the titles, including adventures the character abandoned. Repeat visits appear once. The list comes from the current adventure in the library and the readable, current-format session files beside it.
 
@@ -101,6 +103,8 @@ In The Well of the Hollow Moon, follow a silver crescent down four floors of an 
   directory beside the library.
 - The Settings page's choices are saved in `settings.json` beside the
   library ([settings](docs/rules/settings.md)).
+- **Save to file** writes one character to a `.dungeon-one.json` file wherever
+  the browser saves downloads. It carries the library's format version.
 
 Formats are throwaway until a stable release: a loader refuses a file in an
 older format with a message naming it and asking you to move it aside.

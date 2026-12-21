@@ -273,6 +273,7 @@ import { BACKDROP_ART, BACKDROPS } from "./backdrops-5e.js";
 import { diceRenderer, diceSequence } from "./dice-5e.js";
 import { FEATURE_USES_RULE } from "./class-5e.js";
 import { DEFAULT_CLASS } from "./character-5e.js";
+import { MAX_CHARACTER_FILE_BYTES } from "./character-library-5e.js";
 import { TURN_UNDEAD_ID } from "./encounter-5e.js";
 import { formatCoins, parseCoins } from "./equipment-5e.js";
 import { CLASS_ICONS, COIN_ICON, iconCredits, iconSprite } from "./icons-5e.js";
@@ -327,7 +328,7 @@ export const fifthBrowserHtml = (sound: boolean): string => `<!doctype html>
 <p id="feedback" role="status" aria-live="polite"></p>
 <ul id="characters" class="list"></ul>
 <p id="no-characters" class="hint" hidden>No characters yet.</p>
-<button id="open-creation" type="button" class="primary">Create a character</button>
+<div class="controls"><button id="open-creation" type="button" class="primary">Create a character</button><button id="import-character" type="button" class="secondary">Load from file</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </section>
 <section id="settings" class="panel" aria-labelledby="settings-title" hidden>
 <h2 id="settings-title" tabindex="-1">Settings</h2>
@@ -389,7 +390,8 @@ ${SETTINGS_SOUND(sound)}
 <section id="sheet-adventures" aria-labelledby="sheet-adventures-title"><h3 id="sheet-adventures-title">Adventures</h3><div id="adventure-choices"></div><div id="abandon-confirm" class="confirm" hidden><p id="abandon-question"></p><div class="controls"><button id="confirm-abandon" type="button" class="primary danger">Abandon adventure</button><button id="cancel-abandon" type="button" class="secondary">Keep going</button></div></div><p id="start-error" class="error" role="alert"></p></section>
 <div id="visited-adventures"></div>
 <div id="sheet-body"></div>
-<div class="controls"><button id="delete-character" type="button" class="danger">Delete character</button></div>
+<div class="controls"><button id="export-character" type="button" class="secondary">Save to file</button><button id="delete-character" type="button" class="danger">Delete character</button></div>
+<p id="export-status" class="hint" role="status"></p>
 </section>
 <section id="adventure" class="panel" aria-labelledby="adventure-title" hidden>
 <h2 id="adventure-title" class="visually-hidden" tabindex="-1"></h2>
@@ -1399,6 +1401,7 @@ function openSheet(id) {
   renderLevelChoice(entry);
   element("sheet-body").replaceChildren(summary, ...levelPickNodes(entry), ...(profile.fightingStyle ? [styleUseNode(profile.fightingStyle)] : []), ...profileNodes(sheet.abilities, profile, sheet.hp, carrying, entry), ...gearNodes(gear), ...learnNodes(entry), ...magicItemNodes(magicItems, entry), ...treasureNodes(treasure), ...purseNodes(sheet.purse, purse), sheet.abilityRolls ? disclosure("Ability rolls", rolls) : rolls);
   renderAdventureChoices(entry);
+  renderExport(entry);
   show("sheet", sheet.name, [{ label: sheet.name }]);
   element("sheet-name").focus();
 }
@@ -6027,6 +6030,71 @@ async function confirmLevelChoice() {
   feedback(entry.sheet.name + "'s level choices are saved: " + increaseText(increase) + (weapon ? ", and mastery of the " + weapon.name.toLowerCase() : "") + ".");
 }
 
+// A character between adventures can be saved to a file and loaded back
+// later as a copy, such as after it falls on an adventure. Saving is
+// refused while it is on one, and a defeated character has nothing to save.
+function renderExport(entry) {
+  const button = element("export-character");
+  button.hidden = Boolean(entry.defeated);
+  button.disabled = Boolean(entry.session);
+  element("export-status").textContent = entry.defeated ? "" : entry.session ? entry.sheet.name + " is on an adventure. Finish or abandon it to save the character to a file." : "";
+}
+
+const MAX_CHARACTER_FILE_BYTES = ${MAX_CHARACTER_FILE_BYTES};
+const characterFileName = (name) => (name.replace(/[^A-Za-z0-9 _-]+/g, "").trim() || "character") + ".dungeon-one.json";
+
+async function exportCharacter() {
+  const button = element("export-character");
+  if (isBusy(button)) return;
+  const { id, name } = shownSheet();
+  setBusy(button, "Saving…");
+  let file;
+  try {
+    file = await request("/api/5e/characters/export", { characterId: id });
+  } catch (error) {
+    clearBusy(button);
+    button.disabled = false;
+    element("export-status").textContent = error.message;
+    return;
+  }
+  clearBusy(button);
+  button.disabled = false;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + "\n"], { type: "application/json" }));
+  link.download = characterFileName(name);
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  element("export-status").textContent = name + " was saved to " + link.download + ". Load from file on Your characters adds this copy back.";
+}
+
+async function importCharacter(event) {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const button = element("import-character");
+  if (file.size > MAX_CHARACTER_FILE_BYTES) {
+    feedback(file.name + " is too large to be a Dungeon One character file; nothing was loaded.");
+    return;
+  }
+  setBusy(button, "Loading…");
+  try {
+    const before = new Set(library.characters.map(({ sheet }) => sheet.id));
+    library = await request("/api/5e/characters/import", { revision: library.revision, fileName: file.name, text: await file.text() });
+    renderLibrary();
+    const added = library.characters.find(({ sheet }) => !before.has(sheet.id));
+    feedback((added ? added.sheet.name : "The character") + " was loaded from " + file.name + ".");
+  } catch (error) {
+    feedback(error.message);
+  }
+  clearBusy(button);
+  button.disabled = false;
+  button.focus();
+}
+
 // The delete dialog opens only from a shown sheet, which is in the library.
 const shownSheet = () => findEntry(shownSheetId).sheet;
 
@@ -6069,6 +6137,9 @@ async function deleteCharacter(event) {
 }
 
 element("open-creation").addEventListener("click", () => go("#create"));
+element("export-character").addEventListener("click", exportCharacter);
+element("import-character").addEventListener("click", () => element("import-file").click());
+element("import-file").addEventListener("change", importCharacter);
 element("open-settings").addEventListener("click", goToSettings);
 element("reset-settings").addEventListener("click", resetSettings);
 element("creation-form").addEventListener("submit", saveCharacter);
