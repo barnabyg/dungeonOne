@@ -36,7 +36,7 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
     const flag = (id: string) => state.flags.includes(id);
     // Irreversible decisions are separate from the three family treasures.
     const decision = flag("signed")
-      ? "Bond signed. The case is closed."
+      ? "Bond signed; the case is closed."
       : flag("witnessed")
         ? "Witnesses heard at Lane Gate"
         : flag("filed")

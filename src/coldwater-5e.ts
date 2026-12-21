@@ -113,7 +113,7 @@ export function weirEnding(
     ending.text,
     ending.kind === "victory"
       ? commission(ending, finds)
-        ? "Fennick honours the contract. You receive 100 gp."
+        ? "Fennick honours the contract and pays you 100 gp."
         : "The reeve’s fee has already been paid."
       : has("clan-out")
         ? "The baskets made it downriver."
