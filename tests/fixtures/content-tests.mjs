@@ -82,11 +82,7 @@ export const CONTENT_TESTS = new Map([
   ],
   [
     "tests/thornwood-lodge-browser.test.mjs",
-    "the increment 14 handoff runs through the browser",
-  ],
-  [
-    "tests/issue-540-browser.test.mjs",
-    "the caster items Coldwater Weirgate and Thornwood Lodge hide, and a Wizard finding Thornwood's through the browser (#540)",
+    "Thornwood outcomes, reload, caster caches and browser handoffs",
   ],
   [
     "tests/coldwater-weirgate.test.mjs",

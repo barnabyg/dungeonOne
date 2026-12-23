@@ -1,22 +1,4 @@
-// #291, #445, #642: The Thornwood Lodge, the long level 4–5 Hard module.
-// Since #642 it tells a story, The Witness in the Lodge, as the owner
-// approved it on #633: the Forest Reeve sends the character for the King's
-// Verderer's horn, held by Captain Hesk, whom the Reeve calls the
-// verderer's murderer. Hesk saw the Wolfstone Reaver kill the verderer for
-// the Reeve's money, and keeps the horn in a strongbox in his hall as
-// proof. A charcoal-burner trades at the forest gate, the hound and a
-// mastiff hold the kennel yard, whose kennel hides Hesk's spare key, a bear
-// that can be fed baits in the hall, and Hesk talks through his solar door;
-// the Wolfstone above, the Hillfort's six rooms (#289) with a sheepfold and
-// a guardroom, holds the Reaver, his wolf, two ghouls (#557) and the
-// Reeve's letter under a false bottom, and a drover who sells another for
-// the Reeve's warrant and 40 gp. A letter slid under the solar door makes
-// Hesk yield and walk out as the king's witness; killing his hound, taking
-// the verderer's sword or the horn, or fighting him closes his door. Forcing
-// the portcullis sends the Reaver down to the falconer's mews. Journeys
-// reach its endings and its checks; shipped-modules.test.mjs checks it
-// qualifies at its declared difficulty, with the gate figures its proposal
-// quotes.
+// The King's Witness (#684). Keep tests of the existing obstacles alongside the new case.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -61,486 +43,79 @@ const lodge = (await loadBuiltInFifthAdventures()).find(
 const room = (id) => lodge.rooms.find((entry) => entry.id === id);
 const feature = (roomId, id) =>
   room(roomId).features.find((entry) => entry.id === id);
-/** The items in a room, with what each is hidden in. */
-const itemsIn = (roomId) =>
-  room(roomId).items.map(({ id, kind, hiddenIn }) => [id, kind, hiddenIn]);
-const roomIds = (keep) => lodge.rooms.filter(keep).map(({ id }) => id);
 
-test("the lodge is a fifteen-room long level 4–5 Hard module in two regions, left by the forest gate or the drovers' camp", () => {
-  assert.equal(lodge.title, "The Thornwood Lodge");
-  assert.equal(
-    lodge.objective,
-    "The Forest Reeve wants the King's Verderer's horn back from Captain Hesk, the deserter who murdered him, at his lodge in the Thornwood. Bring the horn out.",
-  );
-  assert.deepEqual(lodge.recommendedLevels, { min: 4, max: 5 });
-  assert.equal(lodge.difficulty, "hard");
-  assert.equal(lodge.long, true);
-  assert.equal(lodge.startRoomId, "forest-gate");
+import { journalView } from "../dist/journal-5e.js";
+import { objectiveView } from "../dist/objectives-5e.js";
+import { settleCharacter } from "../dist/character-5e.js";
+import { journey } from "./fixtures/module-journey.mjs";
+const cut = ["move", "oak-cut"],
+  gate = ["move", "forest-gate"];
+const warrant = [
+  ["examine", "reeves-notice"],
+  ["take", "reeves-warrant"],
+];
+test("the 16-room plan puts the public warning ahead of both routes", () => {
+  assert.equal(lodge.rooms.length, 16);
+  assert.equal(lodge.passages.length, 20);
   assert.deepEqual(
-    lodge.regions.map(({ id, name }) => [
-      id,
-      name,
-      roomIds(({ region }) => region === id),
-    ]),
-    [
-      [
-        "lodge",
-        "The Lodge",
-        [
-          "forest-gate",
-          "poachers-hide",
-          "kennel-yard",
-          "falconers-mews",
-          "lodge-kitchen",
-          "lodge-hall",
-          "captains-solar",
-        ],
-      ],
-      [
-        "wolfstone",
-        "The Wolfstone",
-        [
-          "drovers-camp",
-          "sheepfold",
-          "watchtower",
-          "outer-ditch",
-          "gatehouse",
-          "guardroom",
-          "undercroft",
-          "keep-hall",
-        ],
-      ],
-    ],
-  );
-  assert.deepEqual(
-    roomIds(({ exit }) => exit),
+    lodge.rooms.filter((r) => r.exit).map((r) => r.id),
     ["forest-gate", "drovers-camp"],
   );
   assert.deepEqual(
-    roomIds(({ restSite }) => restSite),
+    lodge.rooms.filter((r) => r.restSite).map((r) => r.id),
     ["falconers-mews", "sheepfold"],
   );
-  // The hide only talking opens, Hesk's solar, and the whole fort but its
-  // camp and fold (#633, decision 4): the fort is the optional road to the
-  // Reeve's letter, so each route and sweep holds the kennel fight alone.
+  for (const r of lodge.rooms.filter((r) => r.exit)) {
+    assert.ok(
+      r.items.every(
+        (i) => !["treasure", "coin", "caster-item", "gear"].includes(i.kind),
+      ),
+    );
+  }
+  assert.deepEqual(lodge.recommendedLevels, { min: 4, max: 5 });
+  assert.match(room("oak-cut").description, /Bramble.*whistle/u);
+  assert.deepEqual(requiredPath(lodge).departure, {
+    flag: "job-paid",
+    planned: true,
+  });
+  assert.ok(requiredPath(lodge).roomIds.includes("kennel-yard"));
+  assert.ok(requiredPath(lodge).roomIds.includes("lodge-hall"));
+  const conditional = structuredClone(lodge);
+  const box = conditional.rooms
+    .flatMap((r) => r.features)
+    .find((f) => f.id === "hesk-strongbox");
+  box.uses.find((u) => u.item === "spare-key").offeredWhile = "order-proved";
+  assert.deepEqual(requiredPath(conditional).departure, {
+    flag: "job-paid",
+    planned: false,
+  });
+  assert.equal(lodge.routes[0].rooms[0], "oak-cut");
   assert.deepEqual(
-    roomIds(({ avoidable }) => avoidable),
-    [
-      "poachers-hide",
-      "captains-solar",
-      "watchtower",
-      "outer-ditch",
-      "gatehouse",
-      "guardroom",
-      "undercroft",
-      "keep-hall",
-    ],
+    lodge.regions.map((r) => r.wandering.every),
+    [4, 4],
   );
-  assert.deepEqual(lodge.flags, [
-    "bear-fed",
-    "wolfstone-roused",
-    "reaver-roused",
-    "hesk-closed",
-    "hesk-yields",
-  ]);
-  // Only noise raises the alarm, and no fight runs long enough to (#544).
-  assert.equal(lodge.alarm.flag, "wolfstone-roused");
-  assert.equal(lodge.alarm.fights, undefined);
-  // The Wolfstone's gate route went with the fort's rooms (#633).
+  assert.equal(findableValue(lodge), 90080);
+  assert.ok(findableValue(lodge) + 27500 <= treasureBudget(5, true));
   assert.deepEqual(
-    lodge.routes.map(({ id, rooms }) => [id, rooms]),
-    [["lodge-hall", ["kennel-yard", "lodge-kitchen", "lodge-hall"]]],
-  );
-  // The witness and the horn share one award (#633): a character earns it
-  // once, whichever it reaches.
-  assert.deepEqual(
-    lodge.endings.map(
-      ({ id, kind, xp, objective, needsItem, onEscapeWhen }) => [
-        id,
-        kind,
-        xp,
-        objective,
-        needsItem,
-        onEscapeWhen,
-      ],
+    lodge.rooms.flatMap((r) =>
+      r.creatures.flatMap((c) => (c.merchant ? [c.merchant.stock] : [])),
     ),
     [
-      [
-        "the-kings-witness",
-        "victory",
-        3800,
-        undefined,
-        undefined,
-        "hesk-yields",
-      ],
-      [
-        "out-with-the-horn",
-        "escape-with-loot",
-        3800,
-        true,
-        "hunting-horn",
-        undefined,
-      ],
-      [
-        "out-empty-handed",
-        "escape-without-loot",
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-      ],
-      [
-        "fallen-in-the-thornwood",
-        "defeat",
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-      ],
-    ],
-  );
-  // Two exits: the endings name neither.
-  for (const { text } of lodge.endings) {
-    assert.doesNotMatch(text, /forest gate|drovers' camp/iu);
-  }
-});
-
-test("the hunt ride joins the two holds, the poachers' hide leads round the yard into the kitchen, and the hall door from the kennels is nailed shut", () => {
-  assert.deepEqual(
-    lodge.passages.map(({ id, between, hidden, trap, door }) => [
-      id,
-      between,
-      hidden === true,
-      trap?.id ?? door?.id,
-    ]),
-    [
-      ["gate-to-yard", ["forest-gate", "kennel-yard"], false, undefined],
-      ["gate-to-hide", ["forest-gate", "poachers-hide"], true, undefined],
-      ["hide-to-kitchen", ["poachers-hide", "lodge-kitchen"], false, undefined],
-      ["yard-to-mews", ["kennel-yard", "falconers-mews"], false, undefined],
-      ["yard-to-kitchen", ["kennel-yard", "lodge-kitchen"], false, undefined],
-      ["kitchen-to-hall", ["lodge-kitchen", "lodge-hall"], false, undefined],
-      [
-        "hall-to-solar",
-        ["lodge-hall", "captains-solar"],
-        false,
-        "gallery-man-trap",
-      ],
-      ["hunt-ride", ["forest-gate", "drovers-camp"], false, undefined],
-      ["camp-to-fold", ["drovers-camp", "sheepfold"], false, undefined],
-      ["camp-to-watchtower", ["drovers-camp", "watchtower"], true, undefined],
-      ["camp-to-ditch", ["drovers-camp", "outer-ditch"], false, undefined],
-      [
-        "ditch-to-gatehouse",
-        ["outer-ditch", "gatehouse"],
-        false,
-        "rusted-portcullis",
-      ],
-      ["wolfs-run", ["outer-ditch", "guardroom"], true, undefined],
-      ["gatehouse-to-guardroom", ["gatehouse", "guardroom"], false, undefined],
-      [
-        "gatehouse-to-undercroft",
-        ["gatehouse", "undercroft"],
-        false,
-        undefined,
-      ],
-      ["undercroft-to-keep", ["undercroft", "keep-hall"], false, undefined],
-      ["gatehouse-to-keep-bridge", ["gatehouse", "keep-hall"], true, undefined],
-    ],
-  );
-  assert.match(room("kennel-yard").description, /hall door is nailed shut/u);
-});
-
-test("its fights are sturdy beasts, the undercroft's ghouls and the two bosses: the bear until it is fed, Hesk until he yields, and the Reaver down at the mews once the portcullis is forced", () => {
-  assert.deepEqual(
-    lodge.encounters.map(({ id, opponents, presentUntil, movesTo, sets }) => [
-      id,
-      lodge.rooms.find(({ encounterId }) => encounterId === id)?.id,
-      presentUntil ?? movesTo,
-      sets,
-      opponents.map(({ name, boss, statBlock }) => [
-        name,
-        boss,
-        statBlock.challengeRating,
-      ]),
-    ]),
-    [
-      [
-        "yard-hound",
-        "kennel-yard",
-        undefined,
-        // Killing Hesk's hound, or driving it off, closes his door (#633).
-        { won: "hesk-closed", fled: "hesk-closed" },
-        [
-          ["Hesk's Hound", undefined, "1"],
-          // One mastiff since #310: two made the yard too deadly for a
-          // level-4 Rogue.
-          ["Kennel Mastiff", undefined, "1/8"],
-        ],
-      ],
-      [
-        "hall-bear",
-        "lodge-hall",
-        "bear-fed",
-        undefined,
-        [["Baiting Bear", undefined, "1"]],
-      ],
-      [
-        "solar-captain",
-        "captains-solar",
-        "hesk-yields",
-        { won: "hesk-closed", fled: "hesk-closed" },
-        [["Captain Hesk", true, "3"]],
-      ],
-      [
-        "ditch-wolf",
-        "outer-ditch",
-        undefined,
-        undefined,
-        [["Reaver's Wolf", undefined, "1"]],
-      ],
-      [
-        "guardroom-gaoler",
-        "guardroom",
-        undefined,
-        undefined,
-        [["Reaver's Gaoler", undefined, "1"]],
-      ],
-      [
-        // Ghouls since #557, so Turn Undead and Sear Undead have a foe here.
-        "undercroft-ghouls",
-        "undercroft",
-        undefined,
-        undefined,
-        [
-          ["Barrow Ghoul", undefined, "1"],
-          ["Barrow Hag-Ghoul", undefined, "1"],
-        ],
-      ],
-      [
-        // To the mews, not the kitchen (#633, decision 3): in the kitchen he
-        // sat on every way to the horn.
-        "keep-reaver",
-        "keep-hall",
-        { roomId: "falconers-mews", when: "reaver-roused" },
-        undefined,
-        [["The Wolfstone Reaver", true, "2"]],
-      ],
-      [
-        "loose-mastiff",
-        undefined,
-        undefined,
-        undefined,
-        [["Loose Mastiff", undefined, "1/8"]],
-      ],
-      [
-        "crag-wolf",
-        undefined,
-        undefined,
-        undefined,
-        [["Crag Wolf", undefined, "1/4"]],
-      ],
+      ["longsword", "greatsword"],
+      ["shield", "chain-shirt", "chain-mail"],
     ],
   );
   assert.deepEqual(
-    lodge.regions.map(({ id, wandering }) => [
-      id,
-      wandering.chance,
-      wandering.every,
-      wandering.entries.map(({ encounterId }) => encounterId),
-    ]),
-    [
-      ["lodge", 15, 4, ["loose-mastiff", undefined, undefined]],
-      ["wolfstone", 15, 4, ["crag-wolf", undefined, undefined]],
-    ],
-  );
-  // Words about the bear and the Reaver go with their fights (#621).
-  assert.deepEqual(
-    [
-      room("lodge-hall").presence.encounter,
-      room("falconers-mews").presence.encounter,
-      room("keep-hall").presence.encounter,
-      lodge.passages.find(({ id }) => id === "yard-to-mews").presence.encounter,
-    ],
-    ["hall-bear", "keep-reaver", "keep-reaver", "keep-reaver"],
-  );
-});
-
-test("Brann sells the weapons at the gate and Wenna the armour at the camp; each tells of Hesk, and Wenna of the Reeve's letters until the portcullis is forced", () => {
-  const [brann] = room("forest-gate").creatures;
-  assert.equal(brann.name, "Brann the Charcoal-burner");
-  assert.deepEqual(brann.merchant, {
-    stock: ["longsword", "greatsword"],
-    minutes: 10,
-  });
-  assert.deepEqual(
-    brann.topics.map(({ id, check, offeredUntil }) => [
-      id,
-      check !== undefined,
-      offeredUntil,
-    ]),
-    [
-      ["the-lodge", false, undefined],
-      ["hesk", false, "hesk-closed"],
-      ["the-hound", false, "hesk-closed"],
-      ["the-poachers-path", true, undefined],
-    ],
-  );
-  // His word on the lodge points to the kitchen, where the bear is fed, and
-  // on Hesk to the Reeve's paper at the Wolfstone.
-  assert.match(brann.topics[0].reply, /feeds it from the kitchen/u);
-  assert.match(brann.topics[1].reply, /Reeve's word on paper/u);
-  assert.match(brann.topics[3].reply, /kitchen woodstore/u);
-  const [wenna] = room("drovers-camp").creatures;
-  assert.equal(wenna.name, "Wenna the Drover");
-  assert.deepEqual(wenna.merchant, {
-    stock: ["shield", "chain-shirt", "chain-mail"],
-    minutes: 10,
-  });
-  assert.deepEqual(
-    wenna.topics.map(({ id, check, offeredUntil }) => [
-      id,
-      check !== undefined,
-      offeredUntil,
-    ]),
-    [
-      ["the-hillfort", false, undefined],
-      ["the-verderers-ride", false, undefined],
-      ["the-letters", false, "reaver-roused"],
-      ["hesk-and-the-hound", false, undefined],
-      ["the-bear", false, undefined],
-      ["the-sheep-track", true, undefined],
-    ],
-  );
-  assert.match(wenna.topics[0].reply, /ride down to the lodge/u);
-});
-
-test("Hesk talks through his solar door until his door is closed, and leaves it once he yields", () => {
-  const [door] = room("lodge-hall").creatures;
-  assert.equal(door.id, "hesk-at-the-door");
-  assert.equal(door.presentUntil, "hesk-yields");
-  assert.deepEqual(
-    door.topics.map(({ id, offeredUntil }) => [id, offeredUntil]),
-    [
-      ["the-verderer", "hesk-closed"],
-      ["the-reeve", "hesk-closed"],
-      ["proof", "hesk-closed"],
-      ["my-sword", "hesk-closed"],
-      ["the-reaver", "hesk-closed"],
-    ],
-  );
-  const [solar] = room("captains-solar").creatures;
-  assert.deepEqual(
-    solar.topics.map(({ id, offeredWhile }) => [id, offeredWhile]),
-    [
-      ["the-murder", "hesk-yields"],
-      ["the-reeves-seal", "hesk-yields"],
-      ["the-road-home", "hesk-yields"],
-    ],
-  );
-  // The door's words: open once he yields, silent once it is closed.
-  assert.deepEqual(
-    feature("lodge-hall", "solar-door").changed.map(({ when }) => when),
-    ["hesk-yields", "hesk-closed"],
-  );
-});
-
-test("no loot lies in an exit or a rest site: the first loot is behind the kennel fight", () => {
-  // The Pearl of Power (#540) is a caster item, not loot; the Reeve's
-  // warrant and letters are tools.
-  // The woodpile's potion moved to the mews in #556, after the kennel yard.
-  assert.deepEqual(itemsIn("forest-gate"), [
-    ["reeves-warrant", "tool", "reeves-notice"],
-    ["hooded-lantern", "tool", "woodpile"],
-    ["oilskin-pearl", "caster-item", "woodpile"],
-  ]);
-  assert.deepEqual(itemsIn("drovers-camp"), [
-    ["cart-potion", "potion-of-healing", "drovers-cart"],
-    ["crowbar", "tool", "drovers-cart"],
-    ["reeves-second-letter", "tool", "wennas-satchel"],
-  ]);
-  assert.deepEqual(itemsIn("falconers-mews"), [
-    ["mews-potion", "potion-of-healing", "falconers-bench"],
-  ]);
-  assert.deepEqual(itemsIn("sheepfold"), []);
-  assert.deepEqual(requiredPath(lodge).roomIds, [
-    "forest-gate",
-    "kennel-yard",
-    "lodge-kitchen",
-    "lodge-hall",
-  ]);
-  assert.deepEqual(itemsIn("kennel-yard"), [
-    ["hunting-cup", "treasure", "hounds-kennel"],
-    ["kennel-gold", "coin", "hounds-kennel"],
-    ["spare-key", "key", "hounds-kennel"],
-  ]);
-  assert.deepEqual(itemsIn("lodge-kitchen"), [
-    ["venison-haunch", "tool", "larder-hooks"],
-    ["cooks-purse", "coin", "larder-hooks"],
-  ]);
-  assert.deepEqual(itemsIn("lodge-hall"), [
-    ["trophy-topaz", "treasure", "trophy-wall"],
-    ["trophy-potion", "potion-of-healing", "trophy-wall"],
-    ["kings-hanger", "gear", "hall-hearth"],
-    ["hunting-horn", "treasure", "hesk-strongbox"],
-    ["hesk-gold", "coin", "hesk-strongbox"],
-  ]);
-  assert.deepEqual(itemsIn("captains-solar"), [
-    ["captain-hesk-coins", "coin", "captain-hesk"],
-    ["hesks-key", "key", "captain-hesk"],
-  ]);
-  assert.deepEqual(itemsIn("guardroom"), [
-    ["guardroom-winnings", "coin", "dice-table"],
-    ["ivory-dice", "treasure", "dice-table"],
-    ["reavers-gaoler-coins", "coin", "reavers-gaoler"],
-    ["reavers-gaoler-trinket", "treasure", "reavers-gaoler"],
-  ]);
-  assert.deepEqual(itemsIn("keep-hall"), [
-    ["drinking-horn", "treasure", "reaver-strongbox"],
-    ["reaver-gold", "coin", "reaver-strongbox"],
-    ["wolfstone-reaver-coins", "coin", "wolfstone-reaver"],
-    ["keep-jade", "treasure", "reaver-strongbox"],
-    ["reeves-letter", "tool", "reaver-strongbox"],
-  ]);
-});
-
-const ROLLED_GAOLER_COINS = { sp: 8 };
-
-test("its treasure is 87% of the long level-5 budget, the Gaoler's silver and gem rolled from its treasure type, and its one magic item the King's Hanger", () => {
-  // Rolled with `npm run loot -- adventures/5e/thornwood-lodge.json --seed 445`;
-  // Hesk's and the Reaver's coins came over with their modules (seeds 291
-  // and 289).
-  const carried = (roomId, id) =>
-    room(roomId).items.find((item) => item.id === id);
-  assert.deepEqual(
-    carried("guardroom", "reavers-gaoler-coins").coins,
-    ROLLED_GAOLER_COINS,
+    lodge.encounters
+      .filter((e) => e.opponents.some((o) => o.boss))
+      .map((e) => e.id),
+    ["solar-captain", "keep-reaver"],
   );
   assert.equal(
-    carried("guardroom", "reavers-gaoler-trinket").treasure,
-    "gem-10gp",
+    lodge.encounters.find((e) => e.id === "yard-hound").lurking,
+    true,
   );
-  assert.deepEqual(carried("captains-solar", "captain-hesk-coins").coins, {
-    gp: 8,
-  });
-  assert.deepEqual(carried("keep-hall", "wolfstone-reaver-coins").coins, {
-    gp: 6,
-  });
-  // 1,039 gp of coin, gems and art placed, the Gaoler's 10 gp gem and 8 sp:
-  // the owlbear's jade moved to the keep's false bottom (#633), so the
-  // total is unchanged.
-  assert.equal(findableValue(lodge), 103900 + 1000 + 80);
-  assert.equal(treasureBudget(5, true), 120000);
-  const hanger = carried("lodge-hall", "kings-hanger");
-  assert.deepEqual(
-    [hanger.name, hanger.gear, hanger.sets],
-    ["King's Hanger", "shortsword-plus-1", "hesk-closed"],
-  );
-  assert.equal(carried("lodge-hall", "hunting-horn").sets, "hesk-closed");
 });
-
-// The checks, with scripted dice. testFighterAt(5): Perception +3,
-// History +1, Persuasion −1, Intimidation −1, Dexterity +2.
 const level5 = testFighterAt(5);
 const runtime = createFifthRuntime(lodge, level5);
 
@@ -562,15 +137,18 @@ const exits = (state) =>
     .map(({ target }) => target.id);
 const POACHERS = { type: "talk", topicId: "the-poachers-path" };
 
+const atCut = (s) =>
+  accepted(s, { type: "move", destinationId: "oak-cut" }, dice());
 test("winning Brann over with Persuasion opens the poachers' path to the hide", () => {
-  assert.deepEqual(exits(begun), ["kennel-yard", "drovers-camp"]);
+  assert.deepEqual(exits(begun), ["oak-cut"]);
   // 15 − 1 = 14 meets DC 14.
   const talked = accepted(
     begun,
     { ...POACHERS, approach: "persuasion" },
     dice([20, 15]),
   );
-  assert.deepEqual(exits(talked), [
+  assert.deepEqual(exits(atCut(talked)), [
+    "forest-gate",
     "kennel-yard",
     "poachers-hide",
     "drovers-camp",
@@ -584,7 +162,11 @@ test("failing to frighten Brann leaves the path hidden, and he won't be asked ag
     { ...POACHERS, approach: "intimidation" },
     dice([20, 10]),
   );
-  assert.deepEqual(exits(talked), ["kennel-yard", "drovers-camp"]);
+  assert.deepEqual(exits(atCut(talked)), [
+    "forest-gate",
+    "kennel-yard",
+    "drovers-camp",
+  ]);
   const again = runtime.handleAction(
     talked,
     { ...POACHERS, approach: "persuasion" },
@@ -595,14 +177,14 @@ test("failing to frighten Brann leaves the path hidden, and he won't be asked ag
 
 /** The Fighter at the drovers' camp, up the hunt ride. */
 const atCamp = accepted(
-  begun,
+  atCut(begun),
   { type: "move", destinationId: "drovers-camp" },
   dice(),
 );
 const TRACK = { type: "talk", topicId: "the-sheep-track" };
 
 test("winning Wenna over with Persuasion opens the sheep track to the watchtower", () => {
-  assert.deepEqual(exits(atCamp), ["forest-gate", "sheepfold", "outer-ditch"]);
+  assert.deepEqual(exits(atCamp), ["oak-cut", "sheepfold", "outer-ditch"]);
   // 14 − 1 = 13 meets DC 13.
   const talked = accepted(
     atCamp,
@@ -610,7 +192,7 @@ test("winning Wenna over with Persuasion opens the sheep track to the watchtower
     dice([20, 14]),
   );
   assert.deepEqual(exits(talked), [
-    "forest-gate",
+    "oak-cut",
     "sheepfold",
     "watchtower",
     "outer-ditch",
@@ -637,7 +219,7 @@ const afterKennel = (route) =>
   firstJourney(
     lodge,
     level5,
-    [["move", "kennel-yard"], ...route],
+    [cut, ["move", "kennel-yard"], ...route],
     ({ status, encounter }) =>
       status === "playing" && encounter?.outcome !== "ongoing",
   ).state;
@@ -651,11 +233,7 @@ const FEED = [
 const kitchen = afterKennel(FEED);
 
 test("from the kennel yard the way into the hall is through the kitchen, which the poachers' hide reaches round the yard", () => {
-  assert.deepEqual(exits(yard), [
-    "forest-gate",
-    "falconers-mews",
-    "lodge-kitchen",
-  ]);
+  assert.deepEqual(exits(yard), ["oak-cut", "falconers-mews", "lodge-kitchen"]);
   assert.deepEqual(exits(kitchen), [
     "poachers-hide",
     "kennel-yard",
@@ -671,7 +249,7 @@ test("the haunch thrown through the serving hatch feeds the bear, which lets you
   const inside = accepted(
     kitchen,
     { type: "move", destinationId: "lodge-hall" },
-    dice(),
+    dice([100, 99]),
   );
   assert.equal(inside.roomId, "lodge-hall");
   assert.equal(inside.encounter, undefined);
@@ -792,7 +370,7 @@ test("the King's Hanger hangs over the hearth", () => {
     { type: "examine", targetId: "hall-hearth" },
     dice(),
   );
-  assert.ok(visible(found).includes("kings-hanger"));
+  assert.ok(visible(found).includes("oath-blade"));
 });
 
 // #633: Hesk's strongbox in the hall, opened by his spare key or his own,
@@ -847,7 +425,7 @@ test("Hesk's spare key from the kennel opens the strongbox on the verderer's hor
     { type: "take", itemId: "hunting-horn" },
     dice(),
   );
-  assert.ok(taken.flags.includes("hesk-closed"));
+  assert.ok(taken.flags.includes("horn-held"));
   // His own key opens it too.
   accepted(
     holding(hall, "hesks-key"),
@@ -866,6 +444,7 @@ const quiet = firstJourney(
   level5,
   [
     ["talk", "the-poachers-path", "persuasion"],
+    cut,
     ["move", "poachers-hide"],
     ...FEED,
     ["move", "lodge-hall"],
@@ -874,169 +453,6 @@ const quiet = firstJourney(
     status === "playing" && roomId === "lodge-hall" && encounter === undefined,
   { limit: 200 },
 ).state;
-const DOOR_TOPICS = [
-  "the-verderer",
-  "the-reeve",
-  "proof",
-  "my-sword",
-  "the-reaver",
-];
-
-test("round the yard by the poachers' hide, Hesk talks through his solar door", () => {
-  assert.ok(!quiet.flags.includes("hesk-closed"));
-  assert.ok(
-    !(quiet.metEncounters ?? []).some(
-      ({ encounterId }) => encounterId === "yard-hound",
-    ),
-  );
-  assert.deepEqual(topicsOffered(quiet), DOOR_TOPICS);
-  // Killing his hound closed it: in the yard's way in, he is silent.
-  assert.ok(hall.flags.includes("hesk-closed"));
-  assert.deepEqual(topicsOffered(hall), []);
-  assert.equal(
-    runtime.handleAction(
-      holding(hall, "reeves-letter"),
-      USE("solar-door", "reeves-letter"),
-      dice(),
-    ).rejection?.code !== undefined,
-    true,
-  );
-});
-
-test("a Reeve's letter slid under the solar door makes Hesk yield: he leaves the door, his fight is gone and his strongbox stays shut", () => {
-  const yielded = accepted(
-    holding(quiet, "reeves-second-letter", "spare-key"),
-    USE("solar-door", "reeves-second-letter"),
-    dice(),
-  );
-  assert.ok(yielded.flags.includes("hesk-yields"));
-  assert.ok(!yielded.inventory.includes("reeves-second-letter"));
-  // He has left the door: none of its topics is offered.
-  assert.deepEqual(topicsOffered(yielded), []);
-  // The strongbox's keys are refused once he yields.
-  assert.notEqual(
-    runtime.handleAction(yielded, USE("hesk-strongbox", "spare-key"), dice())
-      .rejection,
-    undefined,
-  );
-  // Up the stair, he waits in the solar to walk out, and there is no fight.
-  const placements = encounterPlacements(lodge);
-  assert.equal(
-    encounterInRoom(
-      placements,
-      "captains-solar",
-      yielded.flags,
-      yielded.metEncounters,
-    ),
-    undefined,
-  );
-  const upstairs = runtime.handleAction(
-    yielded,
-    { type: "move", destinationId: "captains-solar" },
-    createSeededRandom(0),
-  ).state;
-  assert.equal(upstairs.roomId, "captains-solar");
-  assert.equal(upstairs.encounter, undefined);
-  assert.deepEqual(topicsOffered(upstairs), [
-    "the-murder",
-    "the-reeves-seal",
-    "the-road-home",
-  ]);
-});
-
-test("taking the verderer's sword from the hearth, or the horn, closes Hesk's door", () => {
-  const sword = accepted(
-    accepted(quiet, { type: "examine", targetId: "hall-hearth" }, dice()),
-    { type: "take", itemId: "kings-hanger" },
-    dice(),
-  );
-  assert.ok(sword.flags.includes("hesk-closed"));
-  assert.deepEqual(topicsOffered(sword), []);
-  assert.notEqual(
-    runtime.handleAction(
-      holding(sword, "reeves-letter"),
-      USE("solar-door", "reeves-letter"),
-      dice(),
-    ).rejection,
-    undefined,
-  );
-  const horn = accepted(
-    accepted(
-      holding(quiet, "hesks-key"),
-      USE("hesk-strongbox", "hesks-key"),
-      dice(),
-    ),
-    { type: "take", itemId: "hunting-horn" },
-    dice(),
-  );
-  assert.ok(horn.flags.includes("hesk-closed"));
-  assert.deepEqual(topicsOffered(horn), []);
-});
-
-test("Hesk walks out of the Thornwood with you as the king's witness, for the horn's 3,800 XP", () => {
-  const { state, runtime: played } = firstJourney(
-    lodge,
-    level5,
-    [
-      ["examine", "reeves-notice"],
-      ["take", "reeves-warrant"],
-      ["talk", "the-poachers-path", "persuasion"],
-      ["move", "poachers-hide"],
-      ...FEED,
-      ["take", "cooks-purse"],
-      ["move", "poachers-hide"],
-      ["move", "forest-gate"],
-      ["move", "drovers-camp"],
-    ],
-    ({ status, roomId }) => status === "playing" && roomId === "drovers-camp",
-    { limit: 200 },
-  );
-  // 15 gp from the cook's purse; Wenna's price is 40.
-  const paid = { ...state, possessions: { ...state.possessions, purse: 4000 } };
-  const tooPoor = played.handleAction(
-    state,
-    USE("wennas-satchel", "reeves-warrant"),
-    dice(),
-  );
-  assert.match(
-    tooPoor.rejection.reason,
-    /^Using the Reeve's Warrant on the Drover's Satchel costs 40 gp, /u,
-  );
-  const bought = played.handleAction(
-    paid,
-    USE("wennas-satchel", "reeves-warrant"),
-    dice(),
-  );
-  assert.equal(bought.rejection, undefined, bought.rejection?.reason);
-  assert.equal(bought.state.possessions.purse, 0);
-  const lettered = played.handleAction(
-    bought.state,
-    { type: "take", itemId: "reeves-second-letter" },
-    dice(),
-  ).state;
-  assert.ok(lettered.inventory.includes("reeves-second-letter"));
-  const random = createSeededRandom(1);
-  let walked = lettered;
-  for (const action of [
-    { type: "move", destinationId: "forest-gate" },
-    { type: "move", destinationId: "poachers-hide" },
-    { type: "move", destinationId: "lodge-kitchen" },
-    { type: "move", destinationId: "lodge-hall" },
-    USE("solar-door", "reeves-second-letter"),
-    { type: "move", destinationId: "lodge-kitchen" },
-    { type: "move", destinationId: "poachers-hide" },
-    { type: "move", destinationId: "forest-gate" },
-    { type: "leave", roomId: "forest-gate" },
-  ]) {
-    const result = played.handleAction(walked, action, random);
-    assert.equal(result.rejection, undefined, result.rejection?.reason);
-    walked = result.state;
-  }
-  assert.equal(walked.status, "victory");
-  assert.equal(walked.endingId, "the-kings-witness");
-  assert.deepEqual(xpOf(played, walked), [["The king's witness", 3800]]);
-});
-
 test("Wenna sells the Reeve's letter only until the portcullis is forced, and her satchel tells where the Reaver keeps the rest", () => {
   const camp = holding(atCamp, "reeves-warrant");
   const roused = { ...camp, flags: [...camp.flags, "reaver-roused"] };
@@ -1069,7 +485,7 @@ test("Wenna sells the Reeve's letter only until the portcullis is forced, and he
     feature: "wennas-satchel",
     name: "Wenna's word on the false bottom",
   });
-  assert.deepEqual(check.bands.success.effects.slice(-2), [
+  assert.deepEqual(check.bands.success.effects.slice(-3, -1), [
     { type: "item", item: "reeves-letter" },
     { type: "item", item: "keep-jade" },
   ]);
@@ -1116,7 +532,7 @@ const ditchAfterWolf = (route) =>
   firstJourney(
     lodge,
     level4,
-    [["move", "drovers-camp"], ...route, ["move", "outer-ditch"]],
+    [cut, ["move", "drovers-camp"], ...route, ["move", "outer-ditch"]],
     ({ status, roomId, encounter }) =>
       status === "playing" &&
       roomId === "outer-ditch" &&
@@ -1180,8 +596,7 @@ test("a portcullis that holds may be tried again for 1d4 bludgeoning damage", ()
 
 test("the rampart's loose stones are a fight action against the wolf, once an adventure, for 2d6", () => {
   const camp = wolfstone.handleAction(
-    wolfstone.handleAction(wolfstone.createSession(), { type: "begin" }, dice())
-      .state,
+    atCut(begun),
     { type: "move", destinationId: "drovers-camp" },
     dice(),
   ).state;
@@ -1311,6 +726,7 @@ const POTION_AND_LANTERN = [
   ["take", "hooded-lantern"],
 ];
 const KENNEL_LOOT = [
+  cut,
   ["move", "kennel-yard"],
   ["examine", "hounds-kennel"],
   ["take", "hunting-cup"],
@@ -1328,7 +744,9 @@ const HORN = [
 const OUT = [
   ["move", "lodge-kitchen"],
   ["move", "kennel-yard"],
-  ["move", "forest-gate"],
+  cut,
+  gate,
+  ["use", "receiving-desk", "hunting-horn"],
   ["leave", "forest-gate"],
 ];
 
@@ -1337,18 +755,18 @@ test("a level-4 Fighter wins the kennel yard, opens Hesk's strongbox with his sp
     lodge,
     level4,
     [...POTION_AND_LANTERN, ...KENNEL_LOOT, ...HORN, ...OUT],
-    ({ status }) => status === "escaped",
+    ({ status }) => status === "victory",
   );
   assert.equal(state.endingId, "out-with-the-horn");
-  assert.ok(state.inventory.includes("hunting-horn"));
+  assert.ok(state.usedItemIds.includes("hunting-horn"));
   assert.equal(state.possessions.purse, 3000 + 3000);
   // The career's path through the Lodge (#444): a career enters at level 4
   // with about 2,950 XP, and the kennel fight and the ending's 3,800 take it
   // past level 5's 6,500.
   const [fought, ending] = xpOf(played, state);
-  assert.match(fought[0], /Hesk's Hound/u);
+  assert.match(fought[0], /Bramble/u);
   assert.ok(fought[1] >= 200);
-  assert.deepEqual(ending, ["Out with the horn", 3800]);
+  assert.deepEqual(ending, ["An honest day's work", 3800]);
   assert.ok(2950 + fought[1] + ending[1] >= 6500);
 });
 
@@ -1356,7 +774,7 @@ test("the kennel yard can still win at level 4, potion and all", () => {
   const { state } = firstJourney(
     lodge,
     level4,
-    [...POTION_AND_LANTERN, ["move", "kennel-yard"]],
+    [...POTION_AND_LANTERN, cut, ["move", "kennel-yard"]],
     ({ status }) => status === "defeat",
   );
   assert.equal(state.endingId, "fallen-in-the-thornwood");
@@ -1378,9 +796,10 @@ test("a level-4 Fighter kills the Reaver's wolf, forces the portcullis and leave
     lodge,
     level4,
     [
+      cut,
       ["move", "drovers-camp"],
       ["examine", "drovers-cart"],
-      ["take", "cart-potion"],
+
       ["take", "crowbar"],
       ["move", "outer-ditch"],
       ["examine", "wolf-lair", "survival"],
@@ -1396,7 +815,7 @@ test("a level-4 Fighter kills the Reaver's wolf, forces the portcullis and leave
     ],
     ({ status }) => status === "escaped",
   );
-  assert.equal(state.endingId, "out-empty-handed");
+  assert.equal(state.endingId, "left-with-finds");
   for (const id of ["silver-bell", "bloodstone"]) {
     assert.ok(state.inventory.includes(id), id);
   }
@@ -1413,29 +832,24 @@ test("a level-5 Fighter feeds the bear, takes the King's Hanger, the topaz and t
       ...POTION_AND_LANTERN,
       ...KENNEL_LOOT,
       ...FEED,
-      ["take", "cooks-purse"],
+
       ["move", "lodge-hall"],
       ["use", "hesk-strongbox", "spare-key"],
       ["take", "hunting-horn"],
       ["examine", "hall-hearth"],
-      ["take", "kings-hanger"],
+      ["take", "oath-blade"],
       ["examine", "trophy-wall", "history"],
       ["take", "trophy-topaz"],
       ...OUT,
     ],
-    ({ status }) => status === "escaped",
+    ({ status }) => status === "victory",
   );
   assert.equal(state.endingId, "out-with-the-horn");
   assert.ok(!state.clearedEncounterIds.includes("hall-bear"));
-  // Taken gear is stowed until it is wielded.
-  assert.ok(state.possessions.stowed.includes("shortsword-plus-1"));
+  // Taking the oath token is not a royal award.
+  assert.ok(!state.possessions.stowed.includes("shortsword-plus-1"));
 });
-
-/**
- * The release run's seed: Ada escapes with loot on its generated route, every
- * step offered: since #642 seed 1 fails the trophy wall it means to search.
- */
-const RELEASE_SEED = 0;
+const RELEASE_SEED = 1;
 
 test("the release run plays the lodge's generated route from the saved 4,100 XP Ada, feeds the bear and walks out with the horn at level 5, through the server to the library file", async () => {
   const directory = await mkdtemp(join(tmpdir(), "issue-291-"));
@@ -1455,13 +869,13 @@ test("the release run plays the lodge's generated route from the saved 4,100 XP 
       session: await startSavedAdventureOverHttp(server.url, "thornwood-lodge"),
       ...generateReleaseRun(lodge, sheet, { seed: RELEASE_SEED }),
     });
-    assert.equal(session.status, "escaped");
-    assert.equal(session.ending.kind, "escape-with-loot");
+    assert.equal(session.status, "victory");
+    assert.equal(session.ending.kind, "victory");
     assert.deepEqual(
       turns.filter(({ skipped }) => skipped !== undefined),
       [],
     );
-    assert.ok(turns.some(({ phase }) => phase === "fight"));
+    assert.ok(turns.some(({ intent }) => intent === "use-on kennel-call"));
     // The cautious run feeds the bear on its way through the kitchen, so
     // the hall is no fight.
     assert.ok(turns.some(({ intent }) => intent === "use-on serving-hatch"));
@@ -1475,7 +889,7 @@ test("the release run plays the lodge's generated route from the saved 4,100 XP 
     );
     assert.match(turns.at(-1).intent, /^leave /u);
     // The ending's 3,800 and a fight take Ada from level 4 to level 5.
-    assert.ok(session.ending.rewards.totalXp >= sheet.xp + 200 + 3800);
+    assert.ok(session.ending.rewards.totalXp >= sheet.xp + 3800);
     assert.equal(session.ending.rewards.level, 5);
     const [ada] = JSON.parse(await readFile(libraryPath, "utf8")).characters;
     assert.equal(ada.session, undefined);
@@ -1518,7 +932,7 @@ test("the live release script plays the lodge's generated route with --adventure
     assert.equal(report.adventureId, "thornwood-lodge");
     assert.equal(report.seed, RELEASE_SEED);
     assert.equal(report.providerCalls, 10);
-    assert.equal(report.ending.kind, "escape-with-loot");
+    assert.equal(report.ending.kind, "victory");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -1532,6 +946,7 @@ const examinedLair =
       ({ id, band: made }) => id === "examine:wolf-lair" && made === band,
     );
 const TO_LAIR = [
+  cut,
   ["move", "drovers-camp"],
   ["move", "outer-ditch"],
   ["examine", "wolf-lair", "nature"],
@@ -1641,12 +1056,8 @@ test("forcing the portcullis, in any band, sends the Reaver down to the falconer
 });
 
 // #633, the clicker test (docs/module-authoring.md): the gate's runs
-// examine everything, take everything and use every item a feature accepts,
-// so they are a player who clicks every button and chooses nothing. The
-// witness ending needs a choice they never make: in the hall they take the
-// verderer's sword from the hearth, which closes Hesk's door, before they
-// can use a letter on it, and in the yard they kill his hound.
-test("the clicker never brings Hesk out: no gate run uses a letter on the solar door or ends in The king's witness", () => {
+// examine everything, take everything and use every item a feature accepts.
+test("the clicker can open the strongbox but never sends Hesk to court", () => {
   const SEEDS = 20;
   const WITNESS = "the-kings-witness";
   const ways = [
@@ -1682,7 +1093,7 @@ test("the clicker never brings Hesk out: no gate run uses a letter on the solar 
             runs += 1;
             assert.notEqual(run.endingId, WITNESS, label);
             assert.ok(
-              !run.uses.some((use) => use.startsWith("solar-door:")),
+              !run.uses.includes("escort-dispatch:hunting-horn"),
               label,
             );
             if (run.uses.includes("hesk-strongbox:spare-key")) {
@@ -1703,4 +1114,221 @@ test("the clicker never brings Hesk out: no gate run uses a letter on the solar 
   );
   // The clicker does open the strongbox, with the key from the kennel.
   assert.ok(yarded > 0);
+});
+
+const pay = [
+  ...warrant,
+  cut,
+  ["move", "drovers-camp"],
+  ["use", "wennas-satchel", "reeves-warrant"],
+  ["take", "reeves-second-letter"],
+  cut,
+];
+const goQuiet = [
+  ["use", "wagon", "reeves-warrant"],
+  ["move", "poachers-hide"],
+  ...FEED,
+  ["move", "lodge-hall"],
+];
+const compare = ["use", "seal-board", "reeves-second-letter"];
+const escort = ["use", "solar-door", "reeves-warrant"];
+const extract = ["use", "cradle", "hunting-horn"];
+const returnRoad = [
+  ["move", "lodge-kitchen"],
+  ["move", "poachers-hide"],
+  cut,
+  gate,
+];
+const documented = [
+  ...pay,
+  ...goQuiet,
+  compare,
+  escort,
+  ["take", "hunting-horn"],
+  extract,
+  ...returnRoad,
+];
+const rich = { ...level5, purse: 5000 };
+const entries = (state) =>
+  journalView({ adventure: lodge, state }).map((e) => e.id);
+test("The King's Witness: a signed order, witness and opened horn compete with the purse", () => {
+  const { state, runtime: played } = journey(lodge, rich, 0, documented, {
+    browser: true,
+  });
+  assert.equal(state.roomId, "forest-gate");
+  assert.deepEqual(entries(state), [
+    "hesk-doubt",
+    "stolen-oak",
+    "paired-blades",
+    "reeve-commission",
+    "hollow-horn",
+  ]);
+  assert.equal(played.projectObjective(state), "pending");
+  const ways = played
+    .projectActions(state)
+    .filter((a) => a.action === "use-on" && a.available)
+    .map((a) => a.target.id);
+  assert.deepEqual(ways, ["private-offer", "escort-dispatch"]);
+  assert.equal(
+    objectiveView({ adventure: lodge, state, runtime: played }).total,
+    1,
+  );
+  for (const [target, id, payout] of [
+    ["private-offer", "price-of-silence", 27500],
+    ["escort-dispatch", "the-kings-witness", 5000],
+  ]) {
+    const choice = played.handleAction(
+      state,
+      USE(target, "hunting-horn"),
+    ).state;
+    assert.deepEqual(
+      played
+        .projectActions(choice)
+        .filter((a) => a.available)
+        .map((a) => a.action),
+      ["leave"],
+    );
+    assert.ok(
+      played.handleAction(choice, USE("dispatch", "hunting-horn")).rejection,
+    );
+    const out = played.handleAction(choice, {
+      type: "leave",
+      roomId: "forest-gate",
+    }).state;
+    assert.equal(out.endingId, id);
+    const result = played.projectSettlement(out);
+    const updated = settleCharacter(rich, result);
+    assert.equal(updated.purse, 1000 + payout);
+    assert.equal(
+      updated.stowed.includes("shortsword-plus-1"),
+      target === "escort-dispatch",
+    );
+    assert.equal(updated.xp, rich.xp + 3800);
+    const replay = createFifthRuntime(lodge, updated).projectSettlement(out);
+    assert.equal(replay.xp.length, 0);
+    assert.equal(replay.coin.length, 0);
+    assert.equal(replay.gear.length, 0);
+    // The old commission ending and blade keep their IDs across the rework.
+    const veteran = createFifthRuntime(lodge, {
+      ...rich,
+      xpAwards: [...rich.xpAwards, "thornwood-lodge/ending/out-with-the-horn"],
+      finds: [
+        ...rich.finds,
+        "thornwood-lodge/kings-hanger",
+        "thornwood-lodge/commission",
+      ],
+    }).projectSettlement(out);
+    assert.deepEqual([veteran.xp, veteran.coin, veteran.gear], [[], [], []]);
+    assert.ok(!veteran.possessions.stowed.includes("shortsword-plus-1"));
+  }
+});
+test("Bramble's loss needs a pledge, but a retreat or an escaped hound does not", () => {
+  const s = holding(quiet, "reeves-warrant", "reeves-second-letter");
+  const signed = accepted(s, USE("seal-board", "reeves-second-letter"), dice());
+  for (const change of [
+    { fledEncounterIds: ["yard-hound"] },
+    {
+      clearedEncounterIds: ["yard-hound"],
+      fledOpponents: [{ encounterId: "yard-hound", opponentId: "hesks-hound" }],
+    },
+  ]) {
+    assert.ok(
+      accepted(
+        { ...signed, ...change },
+        USE("solar-door", "reeves-warrant"),
+        dice(),
+      ).flags.includes("hesk-escorted"),
+    );
+  }
+  const killed = { ...signed, clearedEncounterIds: ["yard-hound"] };
+  assert.ok(
+    runtime.handleAction(killed, USE("solar-door", "reeves-warrant")).rejection,
+  );
+  const restored = accepted(killed, USE("pledge", "reeves-warrant"), dice());
+  assert.ok(
+    accepted(
+      restored,
+      USE("solar-door", "reeves-warrant"),
+      dice(),
+    ).flags.includes("hesk-escorted"),
+  );
+  assert.ok(topicsOffered(quiet).includes("request-horn"));
+});
+test("the interception follows actual placement and a permanent bar secures the retreat", () => {
+  const s = holding(
+    quiet,
+    "reeves-warrant",
+    "reeves-second-letter",
+    "iron-bar",
+  );
+  const signed = accepted(s, USE("seal-board", "reeves-second-letter"), dice());
+  const threatened = { ...signed, flags: [...signed.flags, "reaver-roused"] };
+  const send = USE("solar-door", "reeves-warrant");
+  assert.ok(runtime.handleAction(threatened, send).rejection);
+  const barred = accepted(threatened, USE("crossbar", "iron-bar"), dice());
+  assert.ok(accepted(barred, send, dice()).flags.includes("hesk-escorted"));
+  assert.ok(
+    runtime.handleAction(barred, USE("service-shutter", "reeves-warrant"))
+      .rejection,
+  );
+  const safe = accepted(
+    threatened,
+    USE("mews-terms", "reeves-warrant"),
+    dice(),
+  );
+  assert.ok(visible(safe).includes("assault-order"));
+  assert.ok(accepted(safe, send, dice()).flags.includes("hesk-escorted"));
+  assert.ok(
+    accepted(
+      {
+        ...threatened,
+        metEncounters: [{ encounterId: "keep-reaver", roomId: "keep-hall" }],
+      },
+      send,
+      dice(),
+    ).flags.includes("hesk-escorted"),
+  );
+});
+test("journal evidence survives reordering, with no self-corroboration or free opening", () => {
+  const single = {
+    ...begun,
+    examinedFeatureIds: ["hesk-desk"],
+    talkedTopicIds: ["the-verderer", "the-reeve"],
+  };
+  assert.deepEqual(entries(single), ["stolen-oak"]);
+  const fail = {
+    ...single,
+    checks: [{ id: "examine:verderers-remains", band: "failure" }],
+  };
+  assert.deepEqual(entries(fail), entries(single));
+  assert.ok(
+    entries({
+      ...fail,
+      checks: [{ id: "examine:verderers-remains", band: "success" }],
+    }).includes("paired-blades"),
+  );
+  assert.deepEqual(
+    entries({ ...begun, flags: ["horn-held", "catch-known"] }),
+    [],
+  );
+  assert.deepEqual(entries({ ...begun, flags: ["records-found"] }), [
+    "stolen-oak",
+    "hollow-horn",
+  ]);
+  assert.deepEqual(entries({ ...begun, flags: ["order-proved"] }), [
+    "reeve-commission",
+  ]);
+  assert.deepEqual(entries({ ...begun, flags: ["rusk-released"] }), [
+    "hesk-doubt",
+    "paired-blades",
+  ]);
+  assert.deepEqual(
+    entries({
+      ...begun,
+      flags: ["rusk-released"],
+      examinedFeatureIds: ["guard-locker", "hesk-desk"],
+    }),
+    ["hesk-doubt", "stolen-oak", "paired-blades", "reeve-commission"],
+  );
+  assert.deepEqual(entries(begun), []);
 });

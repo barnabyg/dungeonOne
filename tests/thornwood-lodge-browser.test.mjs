@@ -1,38 +1,26 @@
-// Browser → API → storage: three level-4 and level-5 Fighter journeys, each
-// on its own library (tests/fixtures/libraries/) and seed:
-// - Scenario 1: the 2,690 XP Ada of #286 wins a fight (the Lone Goblin
-//   fixture, since #438) and settles at level 4, owing her choices.
-// - Scenario 2: a level-4 Ada with 4,100 XP (about a career's after the
-//   earlier modules) finds the Thornwood Lodge under levels 4–5 and Hard, wins
-//   Brann over with Persuasion (a check with two approaches) to open the
-//   poachers' hide, goes on round into the kitchen (#642), wins the kennel
-//   yard and Hesk's spare key, feeds the bear and walks out with the
-//   verderer's horn from Hesk's strongbox; the 4,025 XP takes her to level 5
-//   with Extra Attack.
-// - Scenario 3 (on seed 272 since #642, 1948 since #556): the level-5 Ada of
-//   #287 fails the trophy wall, fetches the lantern for another try,
-//   succeeds by 5, reads Hesk's strongbox with Insight (#642; the ice-house
-//   hatch before it) and finds and disarms the man-trap. The hall is reached
-//   through the kitchen, and she fights the unfed bear.
-// The library file holds what each ending says.
+import { defaultPlacement } from "../dist/character-5e.js";
+import { FifthCharacterLibrary } from "../dist/character-library-5e.js";
+import { WIZARD } from "../dist/wizard-5e.js";
+// Browser → API → saved library. Exercise both levels, the checks and all four commitments.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { writeFile, copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadBuiltInFifthAdventures } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { levelFourCareerLibrary } from "../dist/test-fighter-5e.js";
-import { launch } from "./fixtures/session-layout.mjs";
+import { explore, launch } from "./fixtures/session-layout.mjs";
 import {
   clickAction,
   fight,
+  fightTurn,
   settled,
   startAdventure,
   text,
 } from "./fixtures/browser-journey.mjs";
-import { journey, xpOf } from "./fixtures/module-journey.mjs";
+import { firstJourney, journey, xpOf } from "./fixtures/module-journey.mjs";
 import { loneGoblin } from "./fixtures/modules.mjs";
 import { readAda } from "./fixtures/save-files.mjs";
 
@@ -49,6 +37,7 @@ const ROUTE = [
   ["examine", "woodpile"],
   ["take", "hooded-lantern"],
   ["talk", "the-poachers-path", "persuasion"],
+  ["move", "oak-cut"],
   ["move", "poachers-hide"],
   ["examine", "poachers-cache"],
   ["take", "hide-potion"],
@@ -63,14 +52,17 @@ const ROUTE = [
   ["examine", "larder-hooks"],
   ["take", "venison-haunch"],
   ["use", "serving-hatch", "venison-haunch"],
-  ["take", "cooks-purse"],
   ["move", "lodge-hall"],
+  ["examine", "bear-chain"],
+  ["take", "cooks-purse"],
   ["use", "hesk-strongbox", "spare-key"],
   ["take", "hunting-horn"],
   ["take", "hesk-gold"],
   ["move", "lodge-kitchen"],
   ["move", "poachers-hide"],
+  ["move", "oak-cut"],
   ["move", "forest-gate"],
+  ["use", "receiving-desk", "hunting-horn"],
 ];
 
 // The handoff's seed for scenario 2: Ada's clicks win Brann over, kill both
@@ -81,7 +73,7 @@ const ROUTE = [
 const seed = 3;
 
 test(
-  `Thornwood Lodge handoff: a level-4 Fighter talks her way to the poachers' hide, wins the kennel yard, walks out with the verderer's horn and reaches level 5 (seed ${seed})`,
+  `Thornwood Lodge handoff: a level-4 Fighter talks her way to the poachers' hide, wins the kennel yard, returns the horn to Voss and reaches level 5 (seed ${seed})`,
   { timeout: 120000 },
   async () => {
     const played = journey(
@@ -93,7 +85,7 @@ test(
     );
     assert.equal(played.state.endingId, "out-with-the-horn");
     assert.deepEqual(xpOf(played.runtime, played.state)[0], [
-      "Defeated Hesk's Hound and Kennel Mastiff",
+      "Defeated Bramble and Kennel Mastiff",
       225,
     ]);
     // The library fixture matches its generator; regenerate it when the format changes.
@@ -123,7 +115,7 @@ test(
         .click();
       assert.match(
         await text(page.locator("#adventure-choices")),
-        /The Thornwood Lodge\nStart\nLevels 4–5\nHard\n/u,
+        /The Thornwood Lodge\nStart\nLevels 4–5\nEasy\n/u,
       );
       await startAdventure(page, "thornwood-lodge");
       for (const [action, target, approach] of ROUTE) {
@@ -162,10 +154,10 @@ test(
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor({ state: "visible" });
       const ending = await text(page.locator("#ending"));
-      assert.match(ending, /^Out with the horn\nEscaped with loot\n/u);
+      assert.match(ending, /^An honest day's work\nVictory\n/u);
       assert.ok(
         ending.includes(
-          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the horn: +3800 XP",
+          "Defeated Bramble and Kennel Mastiff: +225 XP\nAn honest day's work: +3800 XP",
         ),
         ending,
       );
@@ -185,10 +177,10 @@ test(
         [record.sheet.level, record.sheet.xp],
         [5, 4100 + 225 + 3800],
       );
-      assert.equal(record.sheet.purse, 3000 + 1500 + 3000);
+      assert.equal(record.sheet.purse, 3000 + 1500 + 3000 + 10000);
       assert.deepEqual(
         record.sheet.treasure.map(({ name }) => name),
-        ["Gilt Hunting Cup", "Verderer's Horn"],
+        ["Gilt Hunting Cup"],
       );
     } finally {
       await browser.close();
@@ -201,18 +193,8 @@ test(
 const LEVEL_FIVE = fileURLToPath(
   new URL("./fixtures/libraries/level-5-ada.json", import.meta.url),
 );
-/**
- * The checks scenario's seed. The handoff quoted seed 1's numbers; with one
- * kennel mastiff (#310) seed 1 no longer tells the story, and seed 92 was
- * the first that did (a failed trophy wall, success by 5 with the lantern,
- * the hatch opened, the man-trap found and disarmed). Since the Champion's
- * initiative advantage (#315) moved the dice, seed 220 was the first; since
- * the Lodge's expansion (#445) moved them again, seed 989 was (on 358 the
- * hound flees); since the kennel yard's beasts lay in wait (#556), 1948 was;
- * since the Lodge's rework (#642), with Hesk's strongbox read in place of
- * the ice-house hatch, 272 is.
- */
-const CHECKS_SEED = 272;
+// Includes the additional Oak Cut crossing on the lantern errand.
+const CHECKS_SEED = 1052;
 
 /** A check's button: by approach, and the retry's own button. */
 const checkButton = (page, action, target, { approach, retry } = {}) =>
@@ -250,6 +232,7 @@ test(
         .click();
       await startAdventure(page, "thornwood-lodge");
       await clickAction(page, "examine", "woodpile");
+      await clickAction(page, "move", "oak-cut");
       await clickAction(page, "move", "kennel-yard");
       await fight(page);
       await clickAction(page, "examine", "hounds-kennel");
@@ -284,8 +267,10 @@ test(
       );
       await clickAction(page, "move", "lodge-kitchen");
       await clickAction(page, "move", "kennel-yard");
+      await clickAction(page, "move", "oak-cut");
       await clickAction(page, "move", "forest-gate");
       await clickAction(page, "take", "hooded-lantern");
+      await clickAction(page, "move", "oak-cut");
       await clickAction(page, "move", "kennel-yard");
       await clickAction(page, "move", "lodge-kitchen");
       await clickAction(page, "move", "lodge-hall");
@@ -337,28 +322,27 @@ test(
       await clickAction(page, "move", "falconers-mews");
       await clickAction(page, "examine", "falconers-bench");
       const bench = page.locator("#log > li").last();
-      assert.match(
-        await bench.innerText(),
-        /Throw it through the kitchen hatch/u,
-      );
+      assert.match(await bench.innerText(), /hall bear quiets for meat/u);
       assert.doesNotMatch(await bench.innerText(), /Potion of Healing/u);
       await bench.getByText("Items found", { exact: true }).click();
       assert.match(await bench.innerText(), /You find the Potion of Healing/u);
       await clickAction(page, "move", "kennel-yard");
+      await clickAction(page, "move", "oak-cut");
       await clickAction(page, "move", "forest-gate");
+      await clickAction(page, "use-on", "receiving-desk");
       await page.locator("#leave-controls button").click();
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor({ state: "visible" });
       assert.ok(
         (await text(page.locator("#ending"))).includes(
-          "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nDefeated Baiting Bear: +200 XP\nOut with the horn: +3800 XP",
+          "Defeated Bramble and Kennel Mastiff: +225 XP\nDefeated Baiting Bear: +200 XP\nAn honest day's work: +3800 XP",
         ),
       );
       const record = await readAda(libraryPath);
       assert.equal(record.sheet.xp, 6500 + 225 + 200 + 3800);
       assert.deepEqual(
         record.sheet.treasure.map(({ name }) => name),
-        ["Topaz", "Verderer's Horn"],
+        ["Topaz"],
       );
     } finally {
       await browser.close();
@@ -414,6 +398,326 @@ test(
       );
       // Her level-4 Ability Score Improvement is still owed.
       assert.deepEqual(record.sheet.abilityScoreImprovements, []);
+    } finally {
+      await browser.close();
+      await server.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+);
+
+const writ = [
+  ["examine", "reeves-notice"],
+  ["take", "reeves-warrant"],
+  ["move", "oak-cut"],
+];
+const boughtLetter = [
+  ...writ,
+  ["move", "drovers-camp"],
+  ["use", "wennas-satchel", "reeves-warrant"],
+  ["take", "reeves-second-letter"],
+  ["move", "oak-cut"],
+];
+const throughHide = [
+  ["use", "wagon", "reeves-warrant"],
+  ["move", "poachers-hide"],
+  ["move", "lodge-kitchen"],
+  ["examine", "larder-hooks"],
+  ["take", "venison-haunch"],
+  ["use", "serving-hatch", "venison-haunch"],
+  ["move", "lodge-hall"],
+];
+const signed = [
+  ...boughtLetter,
+  ...throughHide,
+  ["use", "seal-board", "reeves-second-letter"],
+];
+const home = [
+  ["move", "lodge-kitchen"],
+  ["move", "poachers-hide"],
+  ["move", "oak-cut"],
+  ["move", "forest-gate"],
+];
+const death = [
+  ["move", "captains-solar"],
+  ["examine", "hesk-desk"],
+  ["examine", "captain-hesk"],
+  ["take", "hesks-key"],
+  ["move", "lodge-hall"],
+  ["use", "hesk-strongbox", "hesks-key"],
+];
+const raid = [...signed, ["move", "captains-solar"]];
+const lossSeed = firstJourney(
+  lodge,
+  {
+    ...JSON.parse(await readFile(LEVEL_FIVE, "utf8")).characters[0].sheet,
+    purse: 5000,
+  },
+  raid,
+  (s) => s.status === "defeat",
+  { browser: true },
+).seed;
+for (const [choice, title, fee, seed] of [
+  ["leave", "Unfinished business", 0, 0],
+  ["fall", "Fallen in the Thornwood", 0, lossSeed],
+  ["escort-dispatch", "The King's Witness", 50, 0],
+  ["private-offer", "The price of silence", 275, 0],
+  ["dispatch", "A dead man's justice", 50, 10],
+]) {
+  test("Thornwood: " + title, { timeout: 180000 }, async () => {
+    const folder = await mkdtemp(join(tmpdir(), "thornwood-case-"));
+    const libraryPath = join(folder, "characters.json");
+    const data = JSON.parse(await readFile(LEVEL_FIVE, "utf8"));
+    data.characters[0].sheet.purse = 5000;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed,
+      qualifies: () => true,
+    });
+    const browser = await launch();
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 900 },
+    });
+    page.setDefaultTimeout(15000);
+    const act = async ([action, target, item]) => {
+      if (action === "use") {
+        await settled(page, () =>
+          page
+            .locator(
+              `button.act[data-action="use-on"][data-target="${target}"][data-item="${item}"]`,
+            )
+            .click(),
+        );
+      } else {
+        await clickAction(page, action, target);
+        if (
+          action === "move" &&
+          target === "captains-solar" &&
+          choice !== "fall"
+        ) {
+          await fight(page);
+        }
+      }
+    };
+    try {
+      await page.goto(server.url);
+      if (choice === "private-offer") {
+        await page.locator("#open-settings").click();
+        await page.locator("#setting-itemsFound-scarce").check();
+        await page.locator("#feedback").filter({ hasText: "Saved." }).waitFor();
+        await page.goto(server.url);
+      }
+      await page
+        .locator("#characters button")
+        .filter({ hasText: "Ada" })
+        .click();
+      await startAdventure(page, lodge.id);
+      const progress = page.locator("#objectives");
+      assert.equal(await progress.innerText(), "Objectives in progress");
+      assert.doesNotMatch(
+        await page.locator("#features").innerText(),
+        /275 gp|witness|murder order/iu,
+      );
+      if (choice === "leave" || choice === "fall") {
+        if (choice === "leave") {
+          await page.locator("#leave-controls button").click();
+          await page.locator("#confirm-leave").click();
+        } else {
+          for (const step of raid) {
+            await act(step);
+          }
+          while (await page.locator("#ending").isHidden()) {
+            await fightTurn(page);
+          }
+        }
+        await page.locator("#ending").waitFor();
+        assert.ok((await text(page.locator("#ending"))).startsWith(title));
+        const saved = await readAda(libraryPath);
+        assert.equal(saved.session, undefined);
+        assert.equal(saved.sheet.purse, 5000);
+        assert.ok(!saved.sheet.finds.includes("thornwood-lodge/commission"));
+        return;
+      }
+      if (choice === "escort-dispatch") {
+        await act(["talk", "challenge-voss"]);
+        assert.match(
+          await page.locator("#log").innerText(),
+          /Show me what you have/u,
+        );
+      }
+      for (const step of signed) {
+        await act(step);
+      }
+      assert.equal(await progress.innerText(), "Objectives in progress");
+      if (choice === "escort-dispatch") {
+        await act(["examine", "hall-hearth"]);
+        await act(["take", "oath-blade"]);
+        assert.match(
+          await page.locator("#features").innerText(),
+          /Hesk refuses/u,
+        );
+        const escort = page.locator(
+          'button.act[data-action="use-on"][data-target="solar-door"]',
+        );
+        assert.equal(await escort.count(), 0);
+        await act(["use", "hall-hearth", "oath-blade"]);
+        assert.equal(await escort.count(), 0);
+        await act(["use", "pledge", "reeves-warrant"]);
+      }
+      for (const step of choice === "dispatch"
+        ? death
+        : [["use", "solar-door", "reeves-warrant"]]) {
+        await act(step);
+      }
+      await act(["take", "hunting-horn"]);
+      assert.equal(
+        await progress.innerText(),
+        "Objectives 1 of 1 (Verderer's horn)",
+      );
+      await act(["use", "cradle", "hunting-horn"]);
+      for (const step of home) {
+        await act(step);
+      }
+      await page.reload();
+      await page.locator("#adventure").waitFor({ state: "visible" });
+      await page.locator("#open-journal").click();
+      const journal = page.locator("#journal-entries");
+      assert.equal(await journal.locator(":scope > *").count(), 5);
+      assert.match(await journal.innerText(), /Voss hired Rusk/u);
+      await page.getByText("Close journal").click();
+      const features = await page.locator("#features").innerText();
+      assert.match(features, /275 gp/u);
+      assert.doesNotMatch(features, /100 gp/u);
+      assert.equal(
+        features.includes("File without a witness"),
+        choice === "dispatch",
+      );
+      await act(["use", choice, "hunting-horn"]);
+      await page.reload();
+      await page.locator("#leave-controls button").waitFor();
+      assert.equal(
+        await page.locator('button.act[data-action="use-on"]').count(),
+        0,
+      );
+      await page.locator("#leave-controls button").click();
+      await page.locator("#confirm-leave").click();
+      await page.locator("#ending").waitFor({ state: "visible" });
+      const ended = await text(page.locator("#ending"));
+      assert.ok(ended.startsWith(title + "\nVictory"), ended);
+      const { sheet: final, session } = await readAda(libraryPath);
+      assert.equal(session, undefined);
+      assert.equal(final.purse, (10 + fee) * 100);
+      assert.equal(
+        final.stowed.includes("shortsword-plus-1"),
+        choice === "escort-dispatch",
+      );
+      assert.equal(
+        final.finds.includes("thornwood-lodge/kings-hanger"),
+        choice === "escort-dispatch",
+      );
+      assert.ok(final.finds.includes("thornwood-lodge/commission"));
+      assert.ok(
+        final.xpAwards.some((id) => id.startsWith("thornwood-lodge/ending/")),
+      );
+    } finally {
+      await browser.close();
+      await server.close();
+      await rm(folder, { recursive: true, force: true });
+    }
+  });
+}
+
+const shipped = await loadBuiltInFifthAdventures();
+const shippedModule = (id) => shipped.find((adventure) => adventure.id === id);
+
+test("the shipped modules hide the caster items in the specified caches", () => {
+  const items = (id) =>
+    shippedModule(id)
+      .rooms.flatMap(({ id: roomId, items: placed }) =>
+        placed.map((item) => ({ roomId, ...item })),
+      )
+      .filter(({ kind }) => kind === "caster-item")
+      .map(({ roomId, id: itemId, casterItem, hiddenIn }) => [
+        roomId,
+        itemId,
+        casterItem,
+        hiddenIn,
+      ]);
+  assert.deepEqual(items("coldwater-weirgate"), [
+    ["pump-room", "keepers-wand", "wand-of-the-war-mage-plus-1", "dry-shelf"],
+  ]);
+  assert.deepEqual(items("thornwood-lodge"), [
+    ["keep-hall", "oilskin-pearl", "pearl-of-power", "reaver-strongbox"],
+  ]);
+});
+
+test(
+  "a Wizard finds Thornwood Lodge's Pearl of Power under the false bottom and is attuned to it",
+  { timeout: 120000 },
+  async () => {
+    const directory = await mkdtemp(join(tmpdir(), "issue-540-browser-"));
+    const libraryPath = join(directory, "characters.json");
+    const library = new FifthCharacterLibrary(libraryPath, 0);
+    const started = await library.startCreation();
+    await library.create(
+      "Vela",
+      {
+        ...WIZARD.defaults,
+        placement: defaultPlacement(started.pendingCreation.dice, WIZARD),
+      },
+      started.revision,
+      "wizard",
+    );
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      // Isolate attunement for a novice Wizard by starting at the cache after the alarm.
+      adventures: [
+        {
+          ...lodge,
+          startRoomId: "keep-hall",
+          rooms: lodge.rooms.map((r) =>
+            r.id === "keep-hall" ? { ...r, sets: "reaver-roused" } : r,
+          ),
+        },
+      ],
+      qualifies: () => true,
+    });
+    const browser = await launch();
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    page.setDefaultTimeout(5000);
+    try {
+      await page.goto(server.url);
+      await page.locator("#characters .open-character").first().click();
+      await page.locator("#sheet-name").filter({ hasText: "Vela" }).waitFor();
+      await startAdventure(page, "thornwood-lodge");
+
+      await settled(page, () =>
+        checkButton(page, "examine", "reaver-strongbox", {
+          approach: "arcana",
+        }).click(),
+      );
+      await explore(page, "take", "oilskin-pearl");
+      const carried = page.locator(
+        '#inventory li[data-id="thornwood-lodge/oilskin-pearl"]',
+      );
+      assert.equal(
+        await carried.locator("strong").innerText(),
+        "Pearl of Power",
+      );
+      assert.match(
+        await carried.locator(".carry-text").textContent(),
+        /regain one spent spell slot of 3rd level or lower.* Attuned\.$/u,
+      );
+      assert.equal(
+        await carried
+          .locator("button.act[data-action=regain-slot]")
+          .isDisabled(),
+        true,
+      );
     } finally {
       await browser.close();
       await server.close();

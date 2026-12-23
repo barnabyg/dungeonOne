@@ -8,7 +8,7 @@ modules that form a career from level 1 to level 5 (#437–#447):
 | The Bramblecote Cider House | 1      | Medium     | 17    |
 | The Abandoned Delve         | 2      | Medium     | 16    |
 | The Coldwater Weirgate      | 3–4    | Medium     | 20    |
-| The Thornwood Lodge         | 4–5    | Hard       | 15    |
+| The Thornwood Lodge         | 4–5    | Easy       | 16    |
 
 This ticket adds the handoff and its browser test and changes no code or
 content.
@@ -17,11 +17,8 @@ Since #601 (27 November 2026) the Delve tells a story, The Unrelieved Watch:
 its dead garrison is still on duty and was never paid. Scenario 2 is now its
 two story runs, the reliever (2) and the robber (2b).
 
-Since #642 (28 November 2026) the Lodge tells one too, The Witness in the
-Lodge: the Forest Reeve wants the King's Verderer's horn back from Captain
-Hesk, who saw who killed the verderer. Its ice house and owlbear are gone,
-and its objective is the horn in Hesk's strongbox. Scenario 4 now opens the
-strongbox and carries the horn out.
+The Lodge now tells [The King's Witness](thornwood-lodge.md) (#684).
+Scenario 4 follows the shortest commission story and returns the horn to Voss.
 
 ## Automated evidence
 
@@ -82,7 +79,7 @@ New-Item -ItemType Directory -Force .\.scratch\release-448\cider | Out-Null; npm
    **Ada** and save. Expect 13 HP and AC 14 with a mace.
 2. Expect four adventures, in order: the Cider House (Level 1, Medium), the
    Delve (Level 2, Medium), the Weirgate (Levels 3–4, Medium) and the Lodge
-   (Levels 4–5, Hard). **Start** the Cider House.
+   (Levels 4–5, Easy). **Start** the Cider House.
 3. **Go** Kitchen, then Press House. Nib fights; Ada wins at 13/13.
 4. **Go** Hayloft. Ada kills Snagtooth with one blow. Expect Wick's morale
    save to fail ("6 − 1 = 5 against DC 8") and "Wick throws down its arms
@@ -245,7 +242,7 @@ Ada is a level-5 Fighter (44 HP, AC 14) with a mace and Extra Attack.
 
 1. Choose Ada and **Start** _The Thornwood Lodge_.
 2. **Examine** Woodpile; **Take** the Hooded Lantern.
-3. **Go** Kennel Yard. Hesk's Hound and a Kennel Mastiff lie in wait: the
+3. **Go** The Oak Cut, then Kennel Yard. Bramble and a Kennel Mastiff lie in wait: the
    mastiff's Stealth beats Ada's passive Perception ("14 against your
    passive Perception 13") and she is surprised. When the mastiff falls,
    the hound's morale save succeeds ("18 + 1 = 19 against DC 6") and it
@@ -253,15 +250,15 @@ Ada is a level-5 Fighter (44 HP, AC 14) with a mace and Extra Attack.
    Gilt Hunting Cup, the Purse of Gold (30 gp) and the Spare Key.
 4. **Go** Lodge Kitchen. **Examine** Larder Hooks; **Take** the Haunch of
    Venison. Press **Use Haunch of Venison** on the Serving Hatch: "The bear
-   falls on it with a roar." **Take** the Cook's Purse (15 gp).
-5. **Go** Lodge Hall. No fight: the bear is eating. Press **Use Spare Key**
+   falls on it with a roar."
+5. **Go** Lodge Hall. The bear is eating. **Examine** Bear Chain and take the Cook's Purse (15 gp). Press **Use Spare Key**
    on the Captain's Strongbox; **Take** the Verderer's Horn and the
-   Captain's Gold (30 gp). **Examine** Hearth; **Take** the King's Hanger.
-   It is stowed.
-6. **Go** Lodge Kitchen, Kennel Yard, Forest Gate, then **Leave** and
-   confirm.
-7. Expect **Out with the horn**: +225 XP for the hound and mastiff, +3,800
-   for the ending; the cup and the horn kept and 75 gp. Ada has 10,525 XP.
+   Captain's Gold (30 gp). **Examine** Hearth; **Take** Harrow's Oath Blade.
+6. **Go** Lodge Kitchen, Kennel Yard, The Oak Cut, Forest Gate. Use the horn
+   on **Return the horn**, then **Leave** and confirm.
+7. Expect **An honest day's work** with 225 XP for the dogs and 3,800 XP
+   for the ending. Ada has 10,525 XP, the cup and 175 gp including her fee.
+   Neither the horn nor the oath blade enters her library.
 
 ### Owner results
 

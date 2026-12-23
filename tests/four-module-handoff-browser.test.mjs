@@ -22,8 +22,7 @@
 //   and leaves by the outfall.
 // - Scenario 4: the level-5 Fighter Ada wins the Thornwood Lodge's kennel
 //   yard and Hesk's spare key, feeds the bear through the serving hatch,
-//   opens Hesk's strongbox on the verderer's horn (#642), takes the King's
-//   Hanger from the hall without a fight and walks out with the horn.
+//   opens Hesk's strongbox and hands the horn to Voss at the Forest Gate.
 // The library file holds what each ending says.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -400,7 +399,7 @@ test(
     });
     assert.match(
       choices,
-      /^The Bramblecote Cider House\nStart\nLevel 1\nMedium\n.*\nThe Abandoned Delve\nStart\nLevel 2\nMedium\n.*\nThe Coldwater Weirgate\nStart\nLevels 3–4\nMedium\n.*\nThe Thornwood Lodge\nStart\nLevels 4–5\nHard\n/u,
+      /^The Bramblecote Cider House\nStart\nLevel 1\nMedium\n.*\nThe Abandoned Delve\nStart\nLevel 2\nMedium\n.*\nThe Coldwater Weirgate\nStart\nLevels 3–4\nMedium\n.*\nThe Thornwood Lodge\nStart\nLevels 4–5\nEasy\n/u,
     );
     // Nib, then Snagtooth and Wick.
     assert.deepEqual(ends, ["13/13", "13/13"]);
@@ -747,7 +746,7 @@ test(
 const LODGE_SEED = 0;
 
 test(
-  `four-module handoff 4: a level-5 Fighter feeds the Thornwood Lodge's bear and walks out with the verderer's horn and the King's Hanger (seed ${LODGE_SEED})`,
+  `four-module handoff 4: a level-5 Fighter feeds the Thornwood Lodge's bear and returns the horn to Voss (seed ${LODGE_SEED})`,
   { timeout: 180000 },
   async () => {
     const data = libraryAt(5);
@@ -760,6 +759,7 @@ test(
       route: [
         ["examine", "woodpile"],
         ["take", "hooded-lantern"],
+        ["move", "oak-cut"],
         ["move", "kennel-yard"],
         ["examine", "hounds-kennel"],
         ["take", "hunting-cup"],
@@ -769,16 +769,19 @@ test(
         ["examine", "larder-hooks"],
         ["take", "venison-haunch"],
         ["use", "serving-hatch", "venison-haunch"],
-        ["take", "cooks-purse"],
         ["move", "lodge-hall"],
+        ["examine", "bear-chain"],
+        ["take", "cooks-purse"],
         ["use", "hesk-strongbox", "spare-key"],
         ["take", "hunting-horn"],
         ["take", "hesk-gold"],
         ["examine", "hall-hearth"],
-        ["take", "kings-hanger"],
+        ["take", "oath-blade"],
         ["move", "lodge-kitchen"],
         ["move", "kennel-yard"],
+        ["move", "oak-cut"],
         ["move", "forest-gate"],
+        ["use", "receiving-desk", "hunting-horn"],
         ["leave", "forest-gate"],
       ],
       endingId: "out-with-the-horn",
@@ -789,31 +792,31 @@ test(
       // The beasts lie in wait (#556): Ada is surprised.
       /Kennel Mastiff's Stealth check: d20 12 \+ 2 = 14 against your passive Perception 13 \(10 \+ 0 Wisdom \+ 3 proficiency\)\. Success: you did not notice them, and you are surprised/u,
       /Kennel Mastiff is defeated\./u,
-      /Hesk's Hound checks morale as the first of its side falls: a Wisdom saving throw, 18 \+ 1 = 19 against DC 6\. Success: it stands its ground\./u,
-      /Hesk's Hound is defeated\./u,
+      /Bramble checks morale as the first of its side falls: a Wisdom saving throw, 18 \+ 1 = 19 against DC 6\. Success: it stands its ground\./u,
+      /Bramble is defeated\./u,
       /You use the Haunch of Venison on the Serving Hatch\. You heave the haunch through the hatch\. The bear falls on it with a roar\./u,
       /Lodge Hall — /u,
       /You use the Spare Key on the Captain's Strongbox\./u,
       /Verderer's Horn/u,
-      /King's Hanger and stow it\./u,
-      /Out with the horn\./u,
+      /Harrow's Oath Blade/u,
+      /An honest day's work\./u,
     ]);
-    assert.match(card, /^Out with the horn\nEscaped with loot\n/u);
+    assert.match(card, /^An honest day's work\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Hesk's Hound and Kennel Mastiff: +225 XP\nOut with the horn: +3800 XP",
+        "Defeated Bramble and Kennel Mastiff: +225 XP\nAn honest day's work: +3800 XP",
       ),
       card,
     );
     assert.equal(record.session, undefined);
     assert.deepEqual(
       [record.sheet.level, record.sheet.xp, record.sheet.purse],
-      [5, 10525, 7500],
+      [5, 10525, 17500],
     );
-    assert.deepEqual(record.sheet.stowed, ["shortsword-plus-1"]);
+    assert.deepEqual(record.sheet.stowed, []);
     assert.deepEqual(
       record.sheet.treasure.map(({ name }) => name),
-      ["Gilt Hunting Cup", "Verderer's Horn"],
+      ["Gilt Hunting Cup"],
     );
   },
 );
