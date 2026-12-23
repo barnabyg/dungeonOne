@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -33,12 +33,11 @@ test("the four floors hold increasingly valuable caches and monster encounters",
   // No loot on the Wellhead (#643): the first lies behind the spiders.
   assert.deepEqual(
     floors.map((rooms) => findableValue({ rooms })),
-    [0, 4000, 24000, 80000],
+    [0, 6000, 24000, 60000],
   );
   for (const rooms of floors) {
     assert.ok(rooms.some((room) => room.restSite));
     assert.ok(rooms.some((room) => room.exit));
-    assert.ok(rooms.every((room) => room.creatures.length === 0));
   }
   assert.deepEqual(
     floors.map((rooms) =>
@@ -58,7 +57,7 @@ test("the four floors hold increasingly valuable caches and monster encounters",
   );
 });
 
-async function expedition(t, seed) {
+async function expedition(t, seed, purse = 0) {
   const directory = await mkdtemp(join(tmpdir(), "hollow-moon-"));
   let server;
   let browser;
@@ -68,10 +67,14 @@ async function expedition(t, seed) {
     await rm(directory, { recursive: true, force: true });
   });
   const libraryPath = join(directory, "characters.json");
-  await copyFile(
-    new URL("./fixtures/libraries/level-5-ada.json", import.meta.url),
-    libraryPath,
+  const library = JSON.parse(
+    await readFile(
+      new URL("./fixtures/libraries/level-5-ada.json", import.meta.url),
+      "utf8",
+    ),
   );
+  library.characters[0].sheet.purse = purse;
+  await writeFile(libraryPath, JSON.stringify(library));
   server = await startFifthBrowserServer({
     libraryPath,
     seed,
@@ -128,7 +131,7 @@ test(
 );
 
 test(
-  "the mender reads the model, keeps the float, mends the chain and leaves for The moon at the rim (#643)",
+  "the mender reads the model, keeps the float, mends the chain and leaves for The Warning (#643)",
   { timeout: 240000 },
   async (t) => {
     const { page, act, move, leave } = await expedition(t, 24);
@@ -159,7 +162,6 @@ test(
     await act("examine", "worn-pivot");
     await move("balance-tube", "moon-cup");
     await act("examine", "stone-cup");
-    await act("take", "socket-coral");
     await move("balance-tube", "moon-dial", "chain-foot", "chain-stair");
     await act("use-on", "knocking-link");
     assert.match(
@@ -170,11 +172,11 @@ test(
     await move("chain-foot");
     assert.ok(await actionButton(page, "move", "moon-dial").isDisabled());
     await move("chain-stair", "daylight-fissure");
-    const sheet = await leave("The moon at the rim");
+    const sheet = await leave("The Warning");
     assert.equal(sheet.xp, 6500 + 700);
     assert.deepEqual(
       sheet.treasure.map(({ id }) => id),
-      [`${well}/socket-coral`],
+      [],
     );
   },
 );
@@ -235,8 +237,10 @@ for (const walk of ["gauge", "filter"]) {
       );
       await act("examine", "stone-cup");
       await act("take", "hollow-moon");
-      await act("take", "socket-coral");
-      await act("take", "socket-tourmaline");
+      assert.equal(
+        await page.locator("#objectives").innerText(),
+        "Objectives 1 of 1 (Silver moon)",
+      );
       await move("balance-tube");
       await act("examine", "sight-through-the-pivot");
       assert.match(
@@ -259,18 +263,19 @@ for (const walk of ["gauge", "filter"]) {
           "lip-stair",
           "split-basin",
           "echo-lip",
-          "well-mouth",
         );
         await act("examine", "drop-a-pebble");
         assert.match(
           await page.locator("#log li").last().innerText(),
           /moon rests in your pack/u,
         );
+        await move("well-mouth");
       } else {
         await move("moon-dial", "blind-overflow");
       }
-      const sheet = await leave("A moon in daylight");
-      const prizes = ["hollow-moon", "socket-coral", "socket-tourmaline"];
+      const sheet = await leave("A Moon in Daylight");
+      assert.equal(sheet.purse, 10000);
+      const prizes = ["hollow-moon"];
       if (walk === "filter") {
         prizes.push("silver-mesh-comb");
       }
@@ -278,6 +283,100 @@ for (const walk of ["gauge", "filter"]) {
         sheet.treasure.map(({ id }) => id).sort(),
         prizes.map((id) => `${well}/${id}`).sort(),
       );
+    },
+  );
+}
+
+for (const resolution of ["move", "land", "silence"]) {
+  test(
+    "the return stair and " +
+      resolution +
+      " settle through the browser after reload",
+    { timeout: 300000 },
+    async (t) => {
+      const { page, act, move, leave } = await expedition(
+        t,
+        24,
+        resolution === "land" ? 99999 : 104000,
+      );
+      const progress = () => page.locator("#objectives").innerText();
+      assert.match(await progress(), /in progress/iu);
+      await act("examine", "plans");
+      await act("take", "plans-roll");
+      await act("examine", "carriers");
+      await move("echo-lip", "split-basin");
+      await act("examine", "cutaway-basin");
+      await move("tilted-gauge", "lip-stair", "drip-landing");
+      await act("examine", "register");
+      await move("white-seam");
+      await act("examine", "wind-the-lure");
+      await move("silk-curtain", "chalk-shelf", "siphon-bell", "sluice-stair");
+      await act("examine", "notes");
+      await act("take", "statement");
+      await act("use-on", resolution === "silence" ? "protected" : "leniency");
+      await move("rib-bridge", "high-rib");
+      await act("examine", "charter-box");
+      await act("take", "charter");
+      await move("daylight-fissure", "chain-stair");
+      await act("examine", "spares");
+      await move("chain-foot", "stillwater-cell");
+      await act("examine", "float-cradle");
+      await act("take", "brass-pilot-float");
+      await move("chain-foot", "moon-dial");
+      await page.locator("#open-journal").click();
+      const journal = await page.locator("#journal-entries").innerText();
+      assert.match(journal, /numbered frames/u);
+      assert.match(journal, /spare|stem/u);
+      await page.getByText("Close journal").click();
+      await act("examine", "worn-pivot");
+      await move("balance-tube", "moon-cup");
+      await act("examine", "stone-cup");
+      assert.match(await progress(), /in progress/iu);
+      await move("balance-tube", "moon-dial", "chain-foot", "chain-stair");
+      await act("use-on", "knocking-link");
+      assert.equal(
+        await progress(),
+        "Objectives 1 of 1 (Flood warning restored)",
+      );
+      await move("drip-landing", "echo-lip");
+      if (resolution === "silence") {
+        await act("use-on", "silence");
+      }
+      await move("well-mouth");
+      if (resolution !== "silence") {
+        await act("use-on", "record");
+      }
+      if (resolution === "move") {
+        await act("use-on", "wagons");
+      }
+      if (resolution === "land") {
+        assert.ok(await actionButton(page, "use-on", "wagons").isDisabled());
+      }
+      await page.reload();
+      await page
+        .locator("#room-title")
+        .filter({ hasText: "Fenner Cottage" })
+        .waitFor();
+      assert.equal(
+        await progress(),
+        "Objectives 1 of 1 (Flood warning restored)",
+      );
+      assert.equal(await actionButton(page, "use-on", "record").count(), 0);
+      if (resolution !== "land") {
+        assert.equal(await actionButton(page, "use-on", "wagons").count(), 0);
+      }
+      const sheet = await leave(
+        resolution === "move"
+          ? "A Fine View of the River"
+          : resolution === "land"
+            ? "What Was Always Theirs"
+            : "The Warning",
+      );
+      assert.equal(
+        sheet.purse,
+        resolution === "move" ? 4000 : resolution === "land" ? 99999 : 124000,
+      );
+      assert.equal(sheet.xp, 7200);
     },
   );
 }

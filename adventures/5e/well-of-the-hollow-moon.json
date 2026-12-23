@@ -3,19 +3,12 @@
   "formatVersion": 52,
   "id": "well-of-the-hollow-moon",
   "title": "The Well of the Hollow Moon",
-  "objective": "A buyer in the valley pays well for the hollow silver moon at the bottom of the old well. Bring it up to daylight.",
-  "recommendedLevels": {
-    "min": 5,
-    "max": 5
-  },
+  "objective": "Aldren Harcourt offers 100 gp for his family heirloom. Take the hollow silver moon from the old well and carry it out.",
+  "recommendedLevels": { "min": 5, "max": 5 },
   "difficulty": "medium",
   "long": true,
   "regions": [
-    {
-      "id": "the-wellhead",
-      "name": "The Wellhead",
-      "backdrop": "ruin"
-    },
+    { "id": "the-wellhead", "name": "The Wellhead", "backdrop": "ruin" },
     {
       "id": "the-chalk-siphons",
       "name": "The Chalk Siphons",
@@ -38,7 +31,16 @@
     "nest-cleared",
     "moon-claimed",
     "cup-seen",
-    "gauge-mended"
+    "gauge-mended",
+    "pike-decided",
+    "leniency",
+    "accountable",
+    "protected",
+    "survey-proven",
+    "settled",
+    "bribed",
+    "filed",
+    "moved"
   ],
   "routes": [
     {
@@ -93,22 +95,180 @@
   "rooms": [
     {
       "id": "well-mouth",
-      "name": "Well Mouth",
+      "name": "Fenner Cottage",
       "at": [0, 1],
       "floor": 0,
       "region": "the-wellhead",
       "exit": true,
-      "description": "Daylight whitens the broken well curb on its hilltop. Dry steps spiral down the inside of the shaft, level with the water's black mirror.",
+      "description": "“I want the river room!” Nell calls. “You can’t eat a river,” says Toby, choosing the window over the bakery. Tom Fenner taps a numbered oak peg into their new cottage. Beyond the row of roofs, brown thaw water churns below a much higher stain on the mill. Harcourt tips his hat to the children on his way up to the well.",
       "features": [
+        {
+          "id": "frame",
+          "name": "Numbered oak frame",
+          "description": "Pegs hold the braces in place.",
+          "discovery": "A peg slides free with a tap. Every cottage down the lane bears Tom’s matching sets of numbers.",
+          "changed": [
+            {
+              "when": "moved",
+              "description": "The wagons pull up beside the trestle. Toby looks after the peg bag."
+            },
+            {
+              "when": "filed",
+              "description": "Ellyn marks out each family's uphill plot. Tom spreads his plans across a trestle."
+            },
+            {
+              "when": "gauge-mended",
+              "description": "The silver warning hangs above the well. Families carry bedding up the hill while Tom waits for news of the land."
+            }
+          ]
+        },
+        {
+          "id": "deed",
+          "name": "Fenner deed",
+          "description": "Ellyn has tucked the deed into the window frame.",
+          "discovery": "The Fenners bought meadow seven “with the upper holding attached”. Harcourt signed beneath a sketch of two linked arches."
+        },
+        {
+          "id": "carriers",
+          "name": "Carriers’ notice",
+          "description": "A chalkboard lists the timber train’s rates.",
+          "discovery": "All twenty teams are here until the flood crest. Twenty wagons at 30 gp and forty hands at 10 gp will shift the whole street in time for 1,000 gp."
+        },
+        {
+          "id": "plans",
+          "name": "Tom’s cottage plans",
+          "description": "A drawing of the roof trusses is pinned to the trestle.",
+          "discovery": "Tom used removable pegs and the same numbered frame for every cottage. His instructions cover dismantling and reassembly. A sketch shows a stack of beams in the old Timber Store."
+        },
+        {
+          "id": "record",
+          "name": "Public charge against Harcourt",
+          "description": "The public register is ready for the charter and corrected survey.",
+          "uses": [
+            {
+              "item": "charter",
+              "text": "You file the charter and corrected boundaries. The clerk seals the fraud charge against Harcourt. The families have their land, but seizure of his estate will take months. Tom needs his plans and the carriers today.",
+              "effects": [
+                { "type": "set", "flag": "filed" },
+                { "type": "set", "flag": "settled" }
+              ],
+              "offeredWhile": "gauge-mended",
+              "offeredUntil": "settled",
+              "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "wagons",
+          "name": "Relocation contract (no refund)",
+          "description": "The crews require full payment up front. There is no reimbursement.",
+          "uses": [
+            {
+              "item": "plans-roll",
+              "text": "Paid in full. Tom gives each crew a plan. As the first loaded wagon rolls uphill, Nell runs alongside it carrying her bedroom door handle.",
+              "effects": [{ "type": "set", "flag": "moved" }],
+              "coins": { "gp": 1000 },
+              "offeredWhile": "filed",
+              "offeredUntil": "moved",
+              "consumes": true
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "plans-roll",
+          "name": "Numbered house plans",
+          "description": "Tom’s assembly order for all twenty cottages.",
+          "kind": "tool",
+          "hiddenIn": "plans"
+        }
+      ],
+      "backdrop": "farmyard",
+      "creatures": [
+        {
+          "id": "fenners",
+          "name": "Tom and Ellyn Fenner",
+          "description": "Tom and Ellyn stand beside a trestle covered in chalk marks.",
+          "topics": [
+            {
+              "id": "framing",
+              "name": "the numbered joints",
+              "reply": "“All twenty cottages come apart the same way.” Tom slides a peg out of a spare joint. “I put the numbers on so nobody has to guess which end goes up.”"
+            },
+            {
+              "id": "purchase",
+              "name": "their purchase",
+              "reply": "“We spent the lot on meadow seven. Our first place with two bedrooms,” says Ellyn. “Mr Harcourt said the upper holding in the deed was just old wording.”"
+            },
+            {
+              "id": "crews",
+              "name": "the move",
+              "reply": "“We’ve got the land. Our plans will tell each crew what to lift. Will you hire the teams? The carriers take the contract here.”",
+              "offeredWhile": "filed",
+              "offeredUntil": "moved"
+            }
+          ]
+        },
+        {
+          "id": "carrier",
+          "name": "Carriers’ factor",
+          "description": "A wagon train stands ready beside the timber yard.",
+          "topics": [
+            {
+              "id": "availability",
+              "name": "the teams",
+              "reply": "“Twenty teams and forty hands can shift the street before the crest. A thousand gold hires the lot. We buy gems, artwork and ordinary gear.”",
+              "offeredUntil": "moved"
+            }
+          ],
+          "merchant": {
+            "stock": ["arrows", "shield", "shortbow"],
+            "minutes": 10
+          },
+          "presentUntil": "moon-claimed"
+        }
+      ]
+    },
+    {
+      "id": "echo-lip",
+      "name": "Well Mouth",
+      "at": [1, 1],
+      "floor": 0,
+      "region": "the-wellhead",
+      "description": "The valley lies spread below the well curb. New roofs stand beneath the flood stain on the mill. Two rails plunge into the shaft between the wardens’ old bell ropes.",
+      "features": [
+        {
+          "id": "broken-parapet",
+          "name": "Broken parapet",
+          "description": "Through the broken parapet you can see deep into the shaft.",
+          "discovery": "Two bronze rails run down the shaft from here, one on each side, like the runners of a hoist, made for a stone cradle to ride up them from far below.",
+          "changed": [
+            {
+              "when": "gauge-mended",
+              "description": "Through the gap the silver ball hangs high between the bronze rails on a taut chain."
+            },
+            {
+              "when": "moon-claimed",
+              "description": "The gap gives a clear view of an empty stone cradle."
+            }
+          ]
+        },
+        {
+          "id": "tithe-box",
+          "name": "Tithe box",
+          "description": "The oak box has a coin slot in its lid and a drawer hanging open.",
+          "discovery": "Beneath the empty drawer the bell keeper carved his orders. “When the silver moon rises over the rim, ring for flood. Clear the meadows.”"
+        },
         {
           "id": "drop-a-pebble",
           "name": "Drop a pebble",
           "description": "A thin silver moon hangs far below the rim, even at noon. Loose pebbles lie within reach.",
-          "discovery": "A falling pebble breaks the reflection of the sky into rings. Reflections ripple, but the silver moon of this well never did: it is no reflection, but a solid thing of silver.",
+          "discovery": "The reflection of the sky breaks into rings. The silver moon never ripples. It is a solid thing of silver.",
           "changed": [
             {
               "when": "gauge-mended",
-              "description": "The silver moon rides on its chain just under the curb now, ready to rise when the river does."
+              "description": "The silver moon hangs above the curb. The bell rope swings in time with the chain."
             },
             {
               "when": "moon-claimed",
@@ -132,43 +292,56 @@
           "id": "valley-below",
           "name": "Valley below",
           "description": "From the curb you can see down the hill to the river, a mill and its meadows.",
-          "discovery": "Fresh hurdles and new fence stakes mark out the meadow below the mill. A brown tide mark stains the mill wall well above them. Someone has bought land the river has drowned before."
-        }
-      ],
-      "items": []
-    },
-    {
-      "id": "echo-lip",
-      "name": "Echo Lip",
-      "at": [1, 1],
-      "floor": 0,
-      "region": "the-wellhead",
-      "description": "Wind whistles through two holes in the limestone parapet. An oak box is fixed to the wall between them.",
-      "features": [
-        {
-          "id": "broken-parapet",
-          "name": "Broken parapet",
-          "description": "Through the broken parapet you can see deep into the shaft.",
-          "discovery": "Two bronze rails run down the shaft from here, one on each side, like the runners of a hoist, made for a stone cradle to ride up them from far below.",
-          "changed": [
-            {
-              "when": "gauge-mended",
-              "description": "Through the gap the silver ball hangs high between the bronze rails on a taut chain."
-            },
-            {
-              "when": "moon-claimed",
-              "description": "The gap gives a clear view of an empty stone cradle."
-            }
-          ]
+          "discovery": "The stain runs above all twenty roofs. Meltwater froths through the mill race."
         },
         {
-          "id": "tithe-box",
-          "name": "Tithe box",
-          "description": "The oak box has a coin slot in its lid and a drawer hanging open.",
-          "discovery": "Letters burned into the lid read: FOR THE KEEPERS OF THE MOON. The drawer was swept clean long ago."
+          "id": "silence",
+          "name": "Harcourt’s 200 gp offer for silence",
+          "description": "Harcourt wants the charter. Accepting his payment on departure will cost the families their claim.",
+          "uses": [
+            {
+              "item": "charter",
+              "text": "Harcourt seals your agreement for 200 gp on departure. He keeps the charter. The families can flee, but their right to the hill goes unproved.",
+              "effects": [
+                { "type": "set", "flag": "bribed" },
+                { "type": "set", "flag": "settled" }
+              ],
+              "consumes": true,
+              "offeredWhile": "gauge-mended",
+              "offeredUntil": "settled"
+            }
+          ],
+          "changed": [
+            {
+              "when": "bribed",
+              "description": "The charter is sealed inside Harcourt’s coat."
+            }
+          ]
         }
       ],
-      "items": []
+      "items": [],
+      "creatures": [
+        {
+          "id": "harcourt",
+          "name": "Aldren Harcourt",
+          "description": "Aldren turns a silver signet on his finger.",
+          "topics": [
+            {
+              "id": "job",
+              "name": "the lost heirloom",
+              "reply": "“I want the silver in my hands. Bring it out and I’ll pay a hundred gold. My first man never returned. Hester’s been predicting a flood since I was a boy.”",
+              "offeredUntil": "gauge-mended"
+            },
+            {
+              "id": "offer",
+              "name": "the charter",
+              "reply": "“My creditors would have taken the estate. When I sell the upper plots again, I can clear every debt. Keep the charter out of that register.”",
+              "offeredWhile": "gauge-mended",
+              "offeredUntil": "settled"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "split-basin",
@@ -176,7 +349,7 @@
       "at": [2, 1],
       "floor": 0,
       "region": "the-wellhead",
-      "description": "Water drips into a waist-high model of the well, split down its centre.",
+      "description": "Water drips into a cutaway model of the well. As the water rises, a hollow silver moon floats up its chain to the rim. A little lever rests against the bell.",
       "features": [
         {
           "id": "fill-the-model-basin",
@@ -188,10 +361,7 @@
               "item": "horn-scoop",
               "text": "Water lifts the model float. A pin draws back. Beside you a full-sized slab slides aside to reveal the Lip Stair.",
               "effects": [
-                {
-                  "type": "open",
-                  "passage": "split-basin-to-lip-stair"
-                }
+                { "type": "open", "passage": "split-basin-to-lip-stair" }
               ]
             }
           ]
@@ -224,7 +394,13 @@
           "id": "turn-the-spindle",
           "name": "Turn the spindle",
           "description": "One spindle turns freely in its socket.",
-          "discovery": "Among the grey old ropes on it is a new one of bright hemp, tied off with a neat hitch. Wound in, it comes up short: cut clean, not frayed, somewhere far down the shaft."
+          "discovery": "A new rope comes up short, cut clean rather than frayed. The contractor signed out fresh hemp."
+        },
+        {
+          "id": "docket",
+          "name": "Expedition docket",
+          "description": "A dry scrap of paper is wound inside the hemp.",
+          "discovery": "Aldren Harcourt signed for a steel file and a climber. His instruction reads, “File through the chain pin and bring me the moon.”"
         }
       ],
       "items": [],
@@ -242,7 +418,7 @@
           "id": "read-the-water-marks",
           "name": "Read the water marks",
           "description": "One stripe is chalk, the other a hard crust.",
-          "discovery": "The chalk stripe marks a safe working level. Beside the crusted line a crescent is cut, and the words AT THIS MARK THE MOON RIDES TO THE RIM. The same white stripe is painted across a treadle on the floor far below."
+          "discovery": "The chalk stripe marks a safe working level. Beside the crusted line a crescent is cut, and the words AT THIS MARK THE MOON RIDES TO THE RIM. The same white stripe is painted across a treadle on the floor far below. The thaw has already reached the first red notch below the crust."
         }
       ],
       "items": []
@@ -260,17 +436,23 @@
           "name": "Empty husks",
           "description": "The translucent shells stick to your fingertips.",
           "discovery": "A single fine thread joins every husk to the stair below. Touch one and the whole line trembles away into the dark: whatever spun it feels every tug."
+        },
+        {
+          "id": "thaw-record",
+          "name": "Thaw record",
+          "description": "A line of red cuts crosses a carved calendar.",
+          "discovery": "Before the mill flooded, spring melt reached the first red notch. The river covered the meadows two days later."
         }
       ],
       "items": []
     },
     {
       "id": "drip-landing",
-      "name": "Drip Landing",
+      "name": "Warden’s Post",
       "at": [3, 1],
       "floor": -1,
       "region": "the-chalk-siphons",
-      "description": "Water gathers on a low ceiling and falls in fat drops onto grey silk. A clean strip of chalk shelf runs north, clear of every strand.",
+      "description": "Behind a shutter on a dry sill, Hester keeps the wardens’ register. “When the moon rises over the rim, clear the meadows.” The flood of the mill began at the first red notch. Today’s meltwater laps that notch. Hester says the crest is days away, with time to explore. Drops pluck grey silk below the sill, clear of the north shelf.",
       "features": [
         {
           "id": "watch-the-falling-drops",
@@ -283,9 +465,51 @@
               "description": "Drops pluck the slack strand. Nothing stirs above the curtain."
             }
           ]
+        },
+        {
+          "id": "register",
+          "name": "Wardens’ register",
+          "description": "Pairs of arches run down the margin.",
+          "discovery": "Every meadow carries an inseparable upland plot. An earlier entry records the whole lane taken apart, carried uphill and rebuilt in two days. The wardens kept the charter at Charter Ledge and the crews’ accounts in the Timber Store."
         }
       ],
-      "items": []
+      "items": [],
+      "creatures": [
+        {
+          "id": "hester",
+          "name": "Hester Rill",
+          "description": "The last warden has bread and lamp oil from the dry stair.",
+          "topics": [
+            {
+              "id": "flood",
+              "name": "the flood",
+              "reply": "“Last time the thaw reached that red notch, the moon rose to warn us. The river took the mill. There weren’t cottages there then.”"
+            },
+            {
+              "id": "file-marks",
+              "name": "her inspection",
+              "reply": "“I walked the high rib and felt the bright burrs myself. Someone filed the chain pin through. The service stairs are barred until the gauge rises.”"
+            },
+            {
+              "id": "upper",
+              "name": "the paired arches",
+              "reply": "“You can’t sell the meadow without the house plot uphill. The charter at Charter Ledge binds the two together.”"
+            },
+            {
+              "id": "old-move",
+              "name": "her childhood",
+              "reply": "“We took the whole lane apart one spring and had it standing up the hill by the crest. I carried the pegs. Lost one and spent forty years wondering whose house it was.”"
+            },
+            {
+              "id": "return",
+              "name": "the families",
+              "reply": "“The bell stair leads straight to the well. Take the original charter and the true boundaries down to the Fenners. Harcourt will be waiting above.”",
+              "offeredWhile": "gauge-mended",
+              "offeredUntil": "settled"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "silk-curtain",
@@ -319,9 +543,7 @@
           "description": "Tiny gold coins stick together in a wad of grey silk.",
           "hiddenIn": "woven-knot",
           "kind": "coin",
-          "coins": {
-            "gp": 5
-          }
+          "coins": { "gp": 5 }
         }
       ],
       "encounterId": "curtain-hunter"
@@ -362,7 +584,7 @@
           "id": "filter",
           "name": "Bronze filter",
           "description": "A red glint shines behind the loose first layer of silk. Deeper in, the threads glint in even rows.",
-          "discovery": "A banded agate drops into your palm when you tease the outer silk aside. Behind it, the teeth of a fine silver mesh comb have held the web for years."
+          "discovery": "A banded agate drops into your palm when you tease the outer silk aside. Behind it, the teeth of a fine silver mesh comb have held the web for years. A traveller’s purse hangs from its teeth."
         }
       ],
       "items": [
@@ -381,6 +603,14 @@
           "hiddenIn": "filter",
           "kind": "treasure",
           "treasure": "art-25gp"
+        },
+        {
+          "id": "filter-purse",
+          "name": "Traveller’s purse",
+          "description": "A leather purse tangled in the comb.",
+          "kind": "coin",
+          "coins": { "gp": 20 },
+          "hiddenIn": "filter"
         }
       ],
       "encounterId": "filter-hunter"
@@ -407,7 +637,14 @@
       "floor": -1,
       "region": "the-chalk-siphons",
       "description": "A dry chalk overhang juts above the stream, its bed of flakes soft underfoot. Little white shells roll towards Siphon Bell with each draw of the siphon, but the shelf stays dry: a place to rest.",
-      "features": [],
+      "features": [
+        {
+          "id": "stone",
+          "name": "Displaced boundary stone",
+          "description": "A stone wrapped in a surveyor’s sling has scraped the chalk.",
+          "discovery": "Under a fresh coat of whitewash is the double arch of holding seven. A sketch in the sling shows its empty socket at Rib Bridge."
+        }
+      ],
       "items": [],
       "restSite": true
     },
@@ -417,7 +654,7 @@
       "at": [1, 2],
       "floor": -1,
       "region": "the-chalk-siphons",
-      "description": "Air sighs through the flared mouth of a stone siphon. Dry flagstones run on towards Sluice Stair, outside the silk.",
+      "description": "Air sighs through the flared mouth of a stone siphon. Dry flagstones run on towards Survey Landing, outside the silk.",
       "features": [
         {
           "id": "flood-rings",
@@ -430,13 +667,133 @@
     },
     {
       "id": "sluice-stair",
-      "name": "Sluice Stair",
+      "name": "Survey Landing",
       "at": [0, 1],
       "floor": -1,
       "region": "the-chalk-siphons",
-      "description": "Water seeps down a smooth stair into caves that smell of wet dog. Broad pads overprint smaller ones on the damp steps.",
-      "features": [],
-      "items": []
+      "description": "A signed order is pinned above the survey bench. “File the warning chain through and bring me the moon. Aldren Harcourt.” Edwin Pike stands between a bolted screen across the webbed passage and a wolf-proof stile. His map cuts off the hillside at a line of fresh ink.",
+      "features": [
+        {
+          "id": "modern",
+          "name": "Signed survey",
+          "description": "Fresh ink covers the upper reaches of each holding.",
+          "discovery": "Edwin Pike’s new survey gives meadow seven to the Fenners but leaves all twenty uphill plots in Harcourt’s estate."
+        },
+        {
+          "id": "notes",
+          "name": "Edwin’s field book",
+          "description": "A field book lies open at a blank declaration and the outline of a marker.",
+          "discovery": "Pike crossed out the upper plots and wrote “retain for Harcourt” in his own hand. His original offsets run from the seventh socket at Rib Bridge to the standing stone at Daylight Fissure. The rubbing fits the survey at Charter Ledge.",
+          "changed": [
+            {
+              "when": "leniency",
+              "description": "Pike has signed the correction for the court."
+            },
+            {
+              "when": "protected",
+              "description": "The copied measurements bear no signature."
+            },
+            {
+              "when": "accountable",
+              "description": "Pike shuts his ink bottle. The original offsets remain legible."
+            }
+          ]
+        },
+        {
+          "id": "leniency",
+          "name": "Plea for leniency in return for testimony",
+          "description": "Recommend leniency for testimony. This declaration is final.",
+          "uses": [
+            {
+              "item": "statement",
+              "text": "Edwin signs the corrected boundaries and agrees to testify for leniency. The original charter still needs to be filed.",
+              "effects": [
+                { "type": "set", "flag": "pike-decided" },
+                { "type": "set", "flag": "leniency" },
+                { "type": "set", "flag": "survey-proven" }
+              ],
+              "consumes": true,
+              "offeredUntil": "pike-decided"
+            }
+          ]
+        },
+        {
+          "id": "accountable",
+          "name": "Report against Pike without a deal",
+          "description": "Report Pike without a deal. This declaration is final.",
+          "uses": [
+            {
+              "item": "statement",
+              "text": "You record Pike’s involvement. He refuses to help. Use the rubbing and a surviving marker to establish the line yourself.",
+              "effects": [
+                { "type": "set", "flag": "pike-decided" },
+                { "type": "set", "flag": "accountable" }
+              ],
+              "consumes": true,
+              "offeredUntil": "pike-decided"
+            }
+          ]
+        },
+        {
+          "id": "protected",
+          "name": "Promise to conceal Pike’s part",
+          "description": "Conceal Pike’s part. This declaration is final.",
+          "uses": [
+            {
+              "item": "statement",
+              "text": "You seal his name out of the case. He gives you the corrected measurements without a signature. You still need the charter.",
+              "effects": [
+                { "type": "set", "flag": "pike-decided" },
+                { "type": "set", "flag": "protected" },
+                { "type": "set", "flag": "survey-proven" }
+              ],
+              "consumes": true,
+              "offeredUntil": "pike-decided"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "statement",
+          "name": "Blank declaration",
+          "description": "Use this once to decide how to treat Pike.",
+          "kind": "tool",
+          "hiddenIn": "notes"
+        },
+        {
+          "id": "rubbing",
+          "name": "Boundary rubbing",
+          "description": "A copy of holding seven’s mark. Check a surviving reference against the original survey.",
+          "kind": "tool",
+          "hiddenIn": "notes"
+        }
+      ],
+      "creatures": [
+        {
+          "id": "edwin",
+          "name": "Edwin Pike",
+          "description": "The surveyor keeps wiping his ink-stained thumb.",
+          "topics": [
+            {
+              "id": "orders",
+              "name": "the hired man",
+              "reply": "“I heard Harcourt pay him to file the pin. I came in through the spout, drew the spider up with the spool, then unwound it behind me.”"
+            },
+            {
+              "id": "lines",
+              "name": "the new boundaries",
+              "reply": "“I shifted the line so Harcourt could sell the same land twice. The old survey survives at Charter Ledge. Take my declaration and tell me what you’ll do with my name.”",
+              "offeredUntil": "pike-decided"
+            },
+            {
+              "id": "timber",
+              "name": "the timber train",
+              "reply": "“All twenty teams are booked here through tomorrow. Enough to shift the street before the crest, if anyone could pay.”"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "rib-bridge",
@@ -445,7 +802,14 @@
       "floor": -2,
       "region": "the-ribbed-caves",
       "description": "Stone ribs fan across a gap above a rippled ford. One tread of the direct crossing shifts as spray strikes its underside, while a higher rib climbs away out of the spray.",
-      "features": [],
+      "features": [
+        {
+          "id": "socket",
+          "name": "Empty survey socket",
+          "description": "A cut square interrupts the parapet.",
+          "discovery": "The base of stone seven survives. The old sight line runs through the paired arches towards Daylight Fissure. This is a fixed point for the rubbing."
+        }
+      ],
       "items": []
     },
     {
@@ -472,7 +836,7 @@
           "id": "bedding-hollows",
           "name": "Bedding hollows",
           "description": "Three hollows dent the highest ridge of fur, well clear of the water.",
-          "discovery": "The pack beds only up here, above a crusted line on the rock. Below it the gravel is scoured bare. The wolves remember a flood that the valley has forgotten."
+          "discovery": "Fresh fur is caught on the high ledges. The pack has abandoned its lower beds to the rising water."
         }
       ],
       "items": [
@@ -498,9 +862,7 @@
           "description": "Heavy coins rubbed smooth by the ford.",
           "hiddenIn": "split-saddlebag",
           "kind": "coin",
-          "coins": {
-            "gp": 40
-          }
+          "coins": { "gp": 40 }
         }
       ],
       "avoidable": true,
@@ -508,11 +870,11 @@
     },
     {
       "id": "high-rib",
-      "name": "High Rib",
+      "name": "Charter Ledge",
       "at": [2, 0],
       "floor": -2,
       "region": "the-ribbed-caves",
-      "description": "A wrinkle in the limestone lifts the passage above the caves, and a hump of stone hides the ford from view. Tiny shells stripe the wall.",
+      "description": "A high ledge sheltered from the spray holds a bronze charter case. A survey table points along the ridge towards daylight. A draught smells of sawn oak. A double arch marks the case, just like the Fenner deed.",
       "features": [
         {
           "id": "read-the-seam",
@@ -521,27 +883,42 @@
           "discovery": "A brown high-water stain runs level along the wall, far above the ford. The river once filled these caves to here. Below the stain the deposit pinches around an old pocket in the rock.",
           "check": {
             "approaches": [
-              {
-                "skill": "nature",
-                "dc": 12
-              },
-              {
-                "skill": "survival",
-                "dc": 12
-              }
+              { "skill": "nature", "dc": 12 },
+              { "skill": "survival", "dc": 12 }
             ],
             "bands": {
               "success": {
                 "text": "A pale snail track curls around a loose stone. The pocket behind it holds a striped jasper.",
-                "effects": [
-                  {
-                    "type": "item",
-                    "item": "seam-jasper"
-                  }
-                ]
+                "effects": [{ "type": "item", "item": "seam-jasper" }]
               }
             }
           }
+        },
+        {
+          "id": "charter-box",
+          "name": "Sealed charter case",
+          "description": "Two linked arches mark the lid. The charter inside establishes who owns the hillside.",
+          "discovery": "The original valley charter makes every meadow and its upland building plot inseparable. The buyers’ index lists the Fenners under holding seven. Harcourt has no second title to sell. File this with the true survey at the Fenner cottage."
+        },
+        {
+          "id": "line",
+          "name": "Original survey table",
+          "description": "The old survey runs from the socket at Rib Bridge to the post at Daylight Fissure.",
+          "discovery": "The original distances from the seventh socket and the standing post fix every upland plot. Examine either landmark and bring Pike’s rubbing from Survey Landing to establish the line.",
+          "uses": [
+            {
+              "item": "rubbing",
+              "text": "The seventh mark aligns with the old measurements. You trace the real boundaries without relying on Pike.",
+              "effects": [{ "type": "set", "flag": "survey-proven" }],
+              "offeredUntil": "survey-proven"
+            }
+          ],
+          "changed": [
+            {
+              "when": "survey-proven",
+              "description": "The corrected boundaries locate all twenty plots. Bring the charter to the Fenners when they have warning."
+            }
+          ]
         }
       ],
       "items": [
@@ -552,6 +929,13 @@
           "hiddenIn": "read-the-seam",
           "kind": "treasure",
           "treasure": "gem-50gp"
+        },
+        {
+          "id": "charter",
+          "name": "Original charter",
+          "description": "The paired titles and buyers’ index, sealed by the wardens.",
+          "kind": "tool",
+          "hiddenIn": "charter-box"
         }
       ]
     },
@@ -563,17 +947,37 @@
       "region": "the-ribbed-caves",
       "exit": true,
       "description": "A wedge of daylight shines through roots embedded in the rock. Fine green roots sway in an uphill draught from a chimney that opens on a steep hillside, well above the floodwater.",
-      "features": [],
+      "features": [
+        {
+          "id": "post",
+          "name": "Standing boundary post",
+          "description": "A pair of arches survives on a stone above the flood stain.",
+          "discovery": "The post bears the upper half of holding seven and a measured bearing to every other plot. Pike’s rubbing will align with the original survey."
+        }
+      ],
       "items": []
     },
     {
       "id": "wind-pocket",
-      "name": "Wind Pocket",
+      "name": "Timber Store",
       "at": [2, 1],
       "floor": -2,
       "region": "the-ribbed-caves",
-      "description": "A crosswind whistles over a dry ledge high above the ford. Behind a stone lip lies a flat patch of untracked sand, room for a dry bed, and through a slit comes a hollow note each time the bridge tread drops.",
-      "features": [],
+      "description": "Wind whistles along an old timber store above the ford. A dry sleeping ledge overlooks stacks of numbered braces. Through a slit comes a hollow note each time the bridge tread drops.",
+      "features": [
+        {
+          "id": "stack",
+          "name": "Stacked frames",
+          "description": "Numbers are cut deep into the ends of the beams.",
+          "discovery": "Someone knocked out the pegs, sorted each building by number and bundled it into a single wagon load."
+        },
+        {
+          "id": "accounts",
+          "name": "Removals account",
+          "description": "A list of wagon teams is nailed above the stacks.",
+          "discovery": "The crews took down a settlement of twenty pegged cottages and raised them on the hill before the flood crested. Each house took one team and two hands."
+        }
+      ],
       "items": [],
       "restSite": true
     },
@@ -583,7 +987,7 @@
       "at": [3, 1],
       "floor": -2,
       "region": "the-ribbed-caves",
-      "description": "A long chain hangs down the shaft beside the stair, its end tapping the wall one link below a chalk stripe.",
+      "description": "Both halves of the old chain pin show bright file cuts. The last link hangs beside the chalk stripe. A brass plate marks a return stair to the warden and the village, freed when the gauge rises. A note says to check the cup below and return here with the pilot float.",
       "features": [
         {
           "id": "knocking-link",
@@ -602,15 +1006,16 @@
               "consumes": true,
               "offeredWhile": "cup-seen",
               "offeredUntil": "moon-claimed",
-              "text": "The float's stem seats in the empty link like the pin it was made to copy. The chain draws taut and hums. Far below, stone grinds on stone as the cup lifts in its cradle, and bronze bars clang down across the ways to the dial and the cup, as the wardens built them to whenever the moon rode up.",
-              "effects": [
-                {
-                  "type": "set",
-                  "flag": "gauge-mended"
-                }
-              ]
+              "text": "The chain draws taut. The moon rises past the rim and the bell sounds across the meadows. The bars close below. Go home via Warden’s Post and the bell stair to help the families, or leave the valley with the warning given.",
+              "effects": [{ "type": "set", "flag": "gauge-mended" }]
             }
           ]
+        },
+        {
+          "id": "spares",
+          "name": "Maintenance plate",
+          "description": "A brass stem is drawn beside the chain.",
+          "discovery": "“The pilot stem doubles as the chain pin. Inspect the silver float in its cup. Leave it in place, then fit the spare here at Chain Stair. Expect the lifted cradle to bar the lower workings.”"
         }
       ],
       "items": []
@@ -628,6 +1033,12 @@
           "name": "Floor gouges",
           "description": "Three hooked lines score each side of a wide trail. A white feather as wide as your palm is caught in one.",
           "discovery": "Something too broad for the side cell dragged a man this way, towards the dry arch: a boot heel has cut its own line down the middle of the trail. The feather has been crushed between beak and claw."
+        },
+        {
+          "id": "diagram",
+          "name": "Link diagram",
+          "description": "The missing pin is drawn at full size.",
+          "discovery": "The link takes a thumb-thick stem. An arrow points to the brass pilot float in Stillwater Cell."
         }
       ],
       "items": []
@@ -650,7 +1061,7 @@
           "id": "float-cradle",
           "name": "Float cradle",
           "description": "The forks are shaped to hold a hollow brass ball on a short stem.",
-          "discovery": "The float's stem fits the pilot cup at Moon Dial, and it is the thickness of a thumb, like the pin of the great chain. The striking face has been polished by years of releasing the catch."
+          "discovery": "The float's stem fits the pilot cup at Moon Dial, and it is the thickness of a thumb, like the pin of the great chain. The striking face has been polished by years of releasing the catch. Take the brass pilot float separately to carry it with you."
         }
       ],
       "items": [
@@ -704,28 +1115,23 @@
       "at": [2, 1],
       "floor": -3,
       "region": "the-drowned-orrery",
-      "description": "Water ticks around a bronze dial. Through the wide dry arch an owlbear's nest of white quills nearly blocks the way.",
+      "description": "Water ticks around a bronze dial. A warning reads, “The pilot cup traps the float forever. Its stem is the spare chain pin.” A worn pivot projects below it. Beyond the dry arch, white quills cover the bones of a man.",
       "features": [
         {
           "id": "pilot-cup",
-          "name": "Pilot cup",
-          "description": "A palm-sized cup sits beneath two water marks. Its catch points towards Balance Tube.",
-          "discovery": "The cup was made to hold a float. Set one in it and the catch releases the hatch to Balance Tube, but the catch swallows the float for good.",
+          "name": "Pilot cup (forfeits the spare)",
+          "description": "The pilot cup opens the inspection hatch, but swallows the only spare pin forever. Spending the float prevents repair.",
+          "discovery": "Under the silt a second lever connects to the same bolt. The little working model above has a pivot just like it.",
           "uses": [
             {
               "item": "brass-pilot-float",
               "consumes": true,
-              "text": "The brass float lifts in the pilot cup and the catch closes over it for good. The hatch opens onto Balance Tube and the latch falls into place.",
+              "text": "The hatch opens. The catch swallows the only spare pin forever. You can still carry out the silver moon, but the chain cannot be mended.",
               "effects": [
-                {
-                  "type": "open",
-                  "passage": "moon-dial-to-balance-tube"
-                },
-                {
-                  "type": "set",
-                  "flag": "hatch-released"
-                }
-              ]
+                { "type": "open", "passage": "moon-dial-to-balance-tube" },
+                { "type": "set", "flag": "hatch-released" }
+              ],
+              "offeredUntil": "hatch-released"
             }
           ],
           "changed": [
@@ -742,22 +1148,10 @@
           "discovery": "The two water marks cross the pivot at different angles.",
           "check": {
             "approaches": [
-              {
-                "skill": "investigation",
-                "dc": 14
-              },
-              {
-                "skill": "arcana",
-                "dc": 14
-              },
-              {
-                "skill": "perception",
-                "dc": 14
-              },
-              {
-                "skill": "survival",
-                "dc": 14
-              }
+              { "skill": "investigation", "dc": 14 },
+              { "skill": "arcana", "dc": 14 },
+              { "skill": "perception", "dc": 14 },
+              { "skill": "survival", "dc": 14 }
             ],
             "noRollWhen": {
               "type": "discovered",
@@ -768,14 +1162,8 @@
               "success": {
                 "text": "Your fingers follow the clean arc under the silt. The catch drops behind its tooth and the inspection hatch swings free.",
                 "effects": [
-                  {
-                    "type": "open",
-                    "passage": "moon-dial-to-balance-tube"
-                  },
-                  {
-                    "type": "set",
-                    "flag": "hatch-released"
-                  }
+                  { "type": "open", "passage": "moon-dial-to-balance-tube" },
+                  { "type": "set", "flag": "hatch-released" }
                 ]
               }
             }
@@ -813,19 +1201,19 @@
       "at": [1, 1],
       "floor": -3,
       "region": "the-drowned-orrery",
-      "description": "The floor gives under a mound of reeds and white feathers. Broad gouges cut into the rock around it.",
+      "description": "Through a cleft above the ravine lie the remains of a deer. A nest of reeds and white feathers covers a fallen observatory cabinet.",
       "features": [
         {
           "id": "reed-bed",
           "name": "Reed bed",
           "description": "A hard corner protrudes from under a tightly woven mat.",
-          "discovery": "Beneath the nest is a hinged chart of hammered gold. Pinholes in its leaves trace the stars."
+          "discovery": "A hinged chart of hammered gold lies under the reeds, torn from the observatory cabinet. Pinholes trace the summer stars."
         },
         {
           "id": "cracked-bones",
           "name": "Cracked bones",
           "description": "A split thighbone juts out of the reeds beside a rotted satchel.",
-          "discovery": "These are a man's bones, clipped through by a beak wider than your hand. His satchel holds a steel file, its teeth clogged with bright filings, and a note in a fine hand: \"File the pin and bring the moon up to me. It need never rise again.\" It is written on the back of a bill of sale for the meadows below the mill."
+          "discovery": "A file clogged with filings and a sliver of severed chain pin lie with the dead climber. His copy of the order reads, “File the warning chain through and bring me the moon. Aldren Harcourt.”"
         }
       ],
       "items": [
@@ -876,13 +1264,13 @@
       "at": [0, 1],
       "floor": -3,
       "region": "the-drowned-orrery",
-      "description": "Water ticks into a polished cup of black stone. A wide arch to the side smells of feathers and old blood.",
+      "description": "A bronze bearing holds the cup in its cradle. Beyond it a huge hooked beak has sheared a thighbone beside the nest arch.",
       "features": [
         {
           "id": "stone-cup",
-          "name": "Lift the float from the stone cup",
-          "description": "A thread of water turns a melon-sized silver sphere between the black stone lips.",
-          "discovery": "The sphere is hollow and light: a float, with an open shackle on its crown where a chain once joined it. The cup's lifting fork rolls back against a padded stop, and two sockets in the bed of the cradle come into view.",
+          "name": "Silver float in its cradle",
+          "description": "Lift for inspection without taking it. Taking the silver moon rules out repair.",
+          "discovery": "The hollow silver moon lifts easily in its cradle. The shackle is intact. Leave it here to reconnect the chain up at Chain Stair. Taking the moon for Harcourt prevents repair.",
           "sets": "cup-seen",
           "changed": [
             {
@@ -893,9 +1281,9 @@
         },
         {
           "id": "twin-sockets",
-          "name": "Socket plate",
+          "name": "Fixed bearing plate",
           "description": "A bronze tongue projects from under the lifting fork.",
-          "discovery": "The fork and socket plate move together, and the fork's crown is a shackle sized for the great chain: the whole cup was made to ride up the shaft. Lifting the float exposes the two jewel bearings."
+          "discovery": "The bronze bearings are riveted to the lifting fork. A chain and the missing pin once carried this cup to the rim."
         }
       ],
       "items": [
@@ -907,22 +1295,6 @@
           "kind": "treasure",
           "treasure": "art-250gp",
           "sets": "moon-claimed"
-        },
-        {
-          "id": "socket-coral",
-          "name": "Socket coral",
-          "description": "A pink coral button cut to the curve of the silver float.",
-          "hiddenIn": "stone-cup",
-          "kind": "treasure",
-          "treasure": "gem-100gp"
-        },
-        {
-          "id": "socket-tourmaline",
-          "name": "Socket tourmaline",
-          "description": "A watermelon-green tourmaline from the second bezel.",
-          "hiddenIn": "stone-cup",
-          "kind": "treasure",
-          "treasure": "gem-100gp"
         }
       ]
     }
@@ -931,7 +1303,7 @@
     {
       "id": "well-mouth-to-echo-lip",
       "between": ["well-mouth", "echo-lip"],
-      "description": "Dry steps descend inside the broken curb."
+      "description": "The path climbs from the cottage to the well."
     },
     {
       "id": "echo-lip-to-split-basin",
@@ -997,27 +1369,15 @@
         "id": "silk-treadle",
         "name": "Silk treadle",
         "description": "A loose stone lip sticks up through the silk on the causeway.",
-        "find": {
-          "dc": 11
-        },
+        "find": { "dc": 11 },
         "disarm": {
           "approaches": [
-            {
-              "ability": "dexterity",
-              "tool": "thieves-tools",
-              "dc": 11
-            },
-            {
-              "ability": "dexterity",
-              "dc": 11
-            }
+            { "ability": "dexterity", "tool": "thieves-tools", "dc": 11 },
+            { "ability": "dexterity", "dc": 11 }
           ]
         },
         "trigger": "The silk pulls tight at your ankle and tips you onto stone.",
-        "save": {
-          "ability": "dexterity",
-          "dc": 11
-        },
+        "save": { "ability": "dexterity", "dc": 11 },
         "damage": {
           "dice": 1,
           "sides": 4,
@@ -1095,27 +1455,15 @@
         "id": "hollow-tread",
         "name": "Hollow tread",
         "description": "One tread of the direct bridge rocks in its socket.",
-        "find": {
-          "dc": 13
-        },
+        "find": { "dc": 13 },
         "disarm": {
           "approaches": [
-            {
-              "ability": "dexterity",
-              "tool": "thieves-tools",
-              "dc": 13
-            },
-            {
-              "ability": "dexterity",
-              "dc": 13
-            }
+            { "ability": "dexterity", "tool": "thieves-tools", "dc": 13 },
+            { "ability": "dexterity", "dc": 13 }
           ]
         },
         "trigger": "The tread turns under your heel. You strike the stone rib below.",
-        "save": {
-          "ability": "dexterity",
-          "dc": 13
-        },
+        "save": { "ability": "dexterity", "dc": 13 },
         "damage": {
           "dice": 2,
           "sides": 6,
@@ -1170,9 +1518,7 @@
         "id": "sump-treadle",
         "name": "Sump treadle",
         "description": "A rocking slab spans the sump under the gallery.",
-        "find": {
-          "dc": 15
-        },
+        "find": { "dc": 15 },
         "disarm": {
           "approaches": [
             {
@@ -1201,10 +1547,7 @@
           ]
         },
         "trigger": "The slab pivots and drops you hard into the stone sump.",
-        "save": {
-          "ability": "dexterity",
-          "dc": 15
-        },
+        "save": { "ability": "dexterity", "dc": 15 },
         "damage": {
           "dice": 3,
           "sides": 6,
@@ -1228,7 +1571,7 @@
     {
       "id": "nest-of-white-feathers-to-moon-cup",
       "between": ["nest-of-white-feathers", "moon-cup"],
-      "description": "Crushed reeds and split bones cover the threshold of the owlbear's nest."
+      "description": "A man’s thighbone, sheared clean through, lies across the way into the owlbear’s nest."
     },
     {
       "id": "moon-dial-to-balance-tube",
@@ -1240,6 +1583,20 @@
       "id": "balance-tube-to-moon-cup",
       "between": ["balance-tube", "moon-cup"],
       "description": "A bronze sleeve runs from the pivot to a polished cup."
+    },
+    {
+      "id": "wardens-ascent",
+      "between": ["chain-stair", "drip-landing"],
+      "vertical": "stairs",
+      "openWhen": "gauge-mended",
+      "description": "The wardens’ stair between the post and chain unlocks when the moon rises."
+    },
+    {
+      "id": "bell-ascent",
+      "between": ["drip-landing", "echo-lip"],
+      "vertical": "stairs",
+      "openWhen": "gauge-mended",
+      "description": "The bell stair links the wellhead and the post. Only a rising moon lifts its latch."
     }
   ],
   "encounters": [
@@ -1247,22 +1604,12 @@
       "id": "curtain-hunter",
       "defeatEndingId": "lost-below",
       "presentUntil": "lure-wound",
-      "opponents": [
-        {
-          "id": "curtain-hunter-1",
-          "monster": "giant-spider"
-        }
-      ]
+      "opponents": [{ "id": "curtain-hunter-1", "monster": "giant-spider" }]
     },
     {
       "id": "filter-hunter",
       "defeatEndingId": "lost-below",
-      "opponents": [
-        {
-          "id": "filter-hunter-1",
-          "monster": "giant-spider"
-        }
-      ]
+      "opponents": [{ "id": "filter-hunter-1", "monster": "giant-spider" }]
     },
     {
       "id": "river-pack",
@@ -1273,16 +1620,8 @@
           "monster": "dire-wolf",
           "name": "Grey Dire Wolf"
         },
-        {
-          "id": "river-pack-2",
-          "monster": "wolf",
-          "name": "Brindle Wolf"
-        },
-        {
-          "id": "river-pack-3",
-          "monster": "wolf",
-          "name": "Lean Wolf"
-        }
+        { "id": "river-pack-2", "monster": "wolf", "name": "Brindle Wolf" },
+        { "id": "river-pack-3", "monster": "wolf", "name": "Lean Wolf" }
       ]
     },
     {
@@ -1304,24 +1643,33 @@
     {
       "id": "nest-keeper",
       "defeatEndingId": "lost-below",
-      "opponents": [
-        {
-          "id": "nest-keeper-1",
-          "monster": "owlbear"
-        }
-      ],
-      "sets": {
-        "won": "nest-cleared"
-      }
+      "opponents": [{ "id": "nest-keeper-1", "monster": "owlbear" }],
+      "sets": { "won": "nest-cleared" }
     }
   ],
   "endings": [
     {
+      "id": "river-view",
+      "kind": "victory",
+      "onEscapeWhen": "moved",
+      "title": "A Fine View of the River",
+      "text": "The river covers twenty bare foundations. Harcourt stands charged with fraud. On the hillside Ellyn opens the very same cottage door. Inside, Toby and Nell are arguing again. Tom tries to hide a smile. “They’re both river rooms now.”",
+      "xp": 700
+    },
+    {
+      "id": "rightful-land",
+      "kind": "victory",
+      "onEscapeWhen": "filed",
+      "title": "What Was Always Theirs",
+      "text": "The families escape to their own hillside. Harcourt faces prosecution. The river takes the cottages, but by autumn Tom’s hammer rings across the valley again.",
+      "xp": 700
+    },
+    {
       "id": "the-moon-at-the-rim",
       "kind": "victory",
       "onEscapeWhen": "gauge-mended",
-      "title": "The moon at the rim",
-      "text": "You climb out into daylight and look back over the curb. The silver moon hangs just below it now, on a taut chain. The next time the river climbs to the crust line, the moon will rise past the rim where the whole valley can see it, and the new meadows below the mill will have their warning, whoever owns them.",
+      "title": "The Warning",
+      "text": "The bell gives Hester time to clear the meadows. Tom saves his tools, Ellyn her sewing box. The river takes the cottages. Without a filed claim the families have nowhere to rebuild, and Harcourt avoids prosecution.",
       "xp": 700
     },
     {
@@ -1329,8 +1677,8 @@
       "kind": "victory",
       "objective": true,
       "onEscapeWhen": "moon-claimed",
-      "title": "A moon in daylight",
-      "text": "Daylight finds the silver ball dented and surprisingly light in your hands. Down in the valley the buyer waits to count out your price for it. Behind you the well holds only the sky, and when the river next climbs to the crust line, nothing will rise to tell anyone. A last drop strikes the empty cup, four floors down."
+      "title": "A Moon in Daylight",
+      "text": "Harcourt hangs the silver moon above his fireplace. By the time the river takes the first cottage you are several days away. Visitors often remark on its beauty."
     },
     {
       "id": "lesser-finds",
