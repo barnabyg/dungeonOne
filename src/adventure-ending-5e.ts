@@ -1,3 +1,4 @@
+import { LODGE, lodgeEnding } from "./thornwood-5e.js";
 import { MINT } from "./cinder-mint-5e.js";
 import { WEIR, weirEnding } from "./coldwater-5e.js";
 import type { FifthEnding } from "./adventure-5e.js";
@@ -8,6 +9,9 @@ export function endingText(
   ending: FifthEnding,
   finds: readonly string[],
 ) {
+  if (id === LODGE) {
+    return lodgeEnding(state, ending, finds);
+  }
   if (id === WEIR) {
     return weirEnding(state, ending, finds);
   }

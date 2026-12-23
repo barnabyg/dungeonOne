@@ -55,7 +55,7 @@ const RUNS = {
   "abandoned-delve": { issue: 140, seed: "13" },
   "thornwood-lodge": {
     issue: 291,
-    seed: "0",
+    seed: "1",
     character: levelFourCareerLibrary,
   },
 };

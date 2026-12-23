@@ -40,7 +40,10 @@ options say.
   its flag by a sure way, then goes to the nearest exit. A sure way is a room
   where something not yet done sets the flag for sure (as the validator counts
   it), or a use of an item on a feature that sets it. The item must lie in
-  plain sight or in a feature with no check, and the use must cost no coin.
+  plain sight or in a feature with no check, or a guaranteed reusable key
+  must reveal it there for free without a flag prerequisite. In that last
+  case the plan visits the key first, as at the Lodge where the kennel key
+  opens the Captain's Strongbox. The final use must cost no coin.
   The plan counts on such a use only while the flags it has set offer it. A
   use offered once a flag is set sends the plan first to a room that sets that
   flag for sure. Every run aims the same way, using the item once it stands

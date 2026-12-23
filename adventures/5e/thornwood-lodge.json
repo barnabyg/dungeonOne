@@ -3,9 +3,12 @@
   "formatVersion": 52,
   "id": "thornwood-lodge",
   "title": "The Thornwood Lodge",
-  "objective": "The Forest Reeve wants the King's Verderer's horn back from Captain Hesk, the deserter who murdered him, at his lodge in the Thornwood. Bring the horn out.",
-  "recommendedLevels": { "min": 4, "max": 5 },
-  "difficulty": "hard",
+  "objective": "Recover the King's Verderer's horn from Captain Hesk at the Thornwood Lodge and return it to Forest Reeve Aldren Voss.",
+  "recommendedLevels": {
+    "min": 4,
+    "max": 5
+  },
+  "difficulty": "easy",
   "long": true,
   "regions": [
     {
@@ -41,8 +44,12 @@
             "encounterId": "crag-wolf",
             "omen": "Wolves howl on the crag, nearer than before."
           },
-          { "omen": "Wind moans through the broken gatehouse." },
-          { "omen": "A sheep bell clanks far down the drove road." }
+          {
+            "omen": "Wind moans through the broken gatehouse."
+          },
+          {
+            "omen": "A sheep bell clanks far down the drove road."
+          }
         ]
       }
     }
@@ -51,8 +58,23 @@
     "bear-fed",
     "wolfstone-roused",
     "reaver-roused",
-    "hesk-closed",
-    "hesk-yields"
+    "dogs-penned",
+    "hesk-escorted",
+    "hesk-dead",
+    "sword-taken",
+    "sword-restored",
+    "walk-barred",
+    "rusk-released",
+    "wenna-safe",
+    "order-proved",
+    "trust-restored",
+    "catch-known",
+    "records-found",
+    "job-paid",
+    "silence-bought",
+    "case-filed",
+    "witness-filed",
+    "horn-held"
   ],
   "alarm": {
     "flag": "wolfstone-roused",
@@ -62,7 +84,7 @@
     {
       "id": "lodge-hall",
       "name": "Into the lodge hall",
-      "rooms": ["kennel-yard", "lodge-kitchen", "lodge-hall"]
+      "rooms": ["oak-cut", "kennel-yard", "lodge-kitchen", "lodge-hall"]
     }
   ],
   "startRoomId": "forest-gate",
@@ -70,21 +92,146 @@
     {
       "id": "forest-gate",
       "name": "Forest Gate",
-      "at": [1, 2],
-      "description": "A sagging gate in the lodge's palisade, where a charcoal-burner has made camp beside a woodpile. A notice is nailed to the gatepost. The hunt ride climbs east through the thorn towards the Wolfstone.",
+      "at": [1, 3],
+      "description": "Under the royal post shelter, Forest Reeve Aldren Voss shows you Edmund Harrow's portrait. “Thirty years we walked these woods together. Captain Hesk killed my friend and took his horn. Bring it to me for 100 gp, but please leave the silver mounting alone. It's delicate.” “Take my warrant from the desk. I'll be here until the King's rider collects the dispatches.” Brann tends a charcoal fire outside.",
       "exit": true,
       "features": [
         {
           "id": "reeves-notice",
-          "name": "Reeve's Notice",
-          "description": "A notice nailed to the gatepost under the Forest Reeve's seal.",
-          "discovery": "\"Hesk, captain of foot, deserter, wanted for the murder of the King's Verderer. The bearer of this warrant acts for the Forest Reeve.\" Folded behind the notice, for whoever the Reeve sends, is the warrant itself."
+          "name": "Reeve's Warrant",
+          "description": "Take the signed warrant from Voss before you go. His seal shows an oak with a chipped crown.",
+          "discovery": "The warrant makes you the Reeve's agent. The same seal marks his timber wagon on the way to the lodge."
         },
         {
           "id": "woodpile",
           "name": "Woodpile",
-          "description": "Split logs stacked against the palisade.",
-          "discovery": "Behind the logs are a shuttered lantern and a small oilskin pouch."
+          "description": "Brann stacks his logs against the fence.",
+          "discovery": "A shuttered lantern hangs on the back of the woodpile."
+        },
+        {
+          "id": "receiving-desk",
+          "name": "Return the horn",
+          "description": "Voss offers 100 gp on departure. Handing over the horn closes the commission for good.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "Voss wraps the horn in green baize and signs your receipt. Your business here is settled.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "job-paid"
+                }
+              ],
+              "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "private-offer",
+          "name": "Private audience",
+          "description": "Voss has set a leather purse beside Harrow's portrait.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "You give Voss the horn and your silence for 275 gp. He burns the papers as you watch. No testimony will leave under the royal seal.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "silence-bought"
+                }
+              ],
+              "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "dispatch",
+          "name": "Royal dispatch bag",
+          "description": "The King's rider takes sealed petitions directly to court, beyond the reach of local officials.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "You refuse Voss's purse and seal the accounts and his order in the King's bag. The rider takes the case without a witness.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "case-filed"
+                }
+              ],
+              "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "escort-dispatch",
+          "name": "King’s escort",
+          "description": "A saddled horse stands beside the King's rider.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "You turn down Voss's purse and lodge the horn, accounts and signed order with the rider. Hesk mounts beside him to testify.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "witness-filed"
+                }
+              ],
+              "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "seal-desk",
+          "name": "Compare seals",
+          "description": "Set a signed letter beside the warrant to compare their seals.",
+          "uses": [
+            {
+              "item": "reeves-letter",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            },
+            {
+              "item": "reeves-second-letter",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            },
+            {
+              "item": "safe-order",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            },
+            {
+              "item": "assault-order",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "order-proved",
+              "description": "The warrant authenticates the murder order. The sketch shows how to release the catch."
+            }
+          ]
         }
       ],
       "items": [
@@ -101,14 +248,6 @@
           "description": "A shuttered lantern with a wire handle.",
           "kind": "tool",
           "hiddenIn": "woodpile"
-        },
-        {
-          "id": "oilskin-pearl",
-          "name": "Pearl in an Oilskin Pouch",
-          "description": "A pearl the size of a thumbnail, cool and faintly luminous, tied up in a scrap of oilskin.",
-          "kind": "caster-item",
-          "casterItem": "pearl-of-power",
-          "hiddenIn": "woodpile"
         }
       ],
       "creatures": [
@@ -120,19 +259,17 @@
             {
               "id": "the-lodge",
               "name": "the lodge",
-              "reply": "\"Captain Hesk took the king's lodge when he quit the war. His hound runs the kennel yard, and a bear baits in the hall. Hesk feeds it from the kitchen, a haunch through the hatch, or it would have had him by now. It lets anyone by while it eats.\""
+              "reply": "“After Garrick quit the war, Edmund gave him work as gamekeeper. His hound runs the kennel yard. Hesk feeds the bear from the kitchen, a haunch through the hatch, or it would have had him by now.”"
             },
             {
               "id": "hesk",
               "name": "Hesk",
-              "reply": "\"A murderer? Hesk? He came down off the hunt ride white as milk the day the verderer died, and shut himself up in his solar. He saw who did it, is what I think. Him the Reeve wants quiet. If you want Hesk to talk to you, bring him the Reeve's word on paper. There's paper enough up at the Wolfstone, where the Reaver keeps his.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“Edmund trusted Hesk with his life. He employed him as gamekeeper when nobody else would take a deserter. They rode out together by appointment. I saw Hesk come back white as milk.”"
             },
             {
               "id": "the-hound",
               "name": "the hound",
-              "reply": "\"That hound is all Hesk has left of his company. Kill it and he never opens his door to you, not for any paper. Go round the yard if you can.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“Bramble came home from the war with Hesk. Kill that hound and you’ll need more than kind words to make the captain trust you. Look for the kennel whistle in the hide.”"
             },
             {
               "id": "the-poachers-path",
@@ -141,22 +278,128 @@
               "failure": "\"I don't know any poachers.\"",
               "check": {
                 "approaches": [
-                  { "skill": "persuasion", "dc": 14 },
-                  { "skill": "intimidation", "dc": 16 }
+                  {
+                    "skill": "persuasion",
+                    "dc": 14
+                  },
+                  {
+                    "skill": "intimidation",
+                    "dc": 16
+                  }
                 ],
                 "bands": {
                   "success": {
-                    "effects": [{ "type": "open", "passage": "gate-to-hide" }]
+                    "effects": [
+                      {
+                        "type": "open",
+                        "passage": "cut-to-hide"
+                      }
+                    ]
                   }
                 }
               }
+            },
+            {
+              "id": "night-wagons",
+              "name": "the cut timber",
+              "reply": "“I've made it to sixty by minding my own business. Mind you, armed men carting oak away at midnight make that a trial.”"
             }
           ],
-          "merchant": { "stock": ["longsword", "greatsword"], "minutes": 10 }
+          "merchant": {
+            "stock": ["longsword", "greatsword"],
+            "minutes": 10
+          }
+        },
+        {
+          "id": "aldren-voss",
+          "name": "Aldren Voss",
+          "description": "The silver-haired Forest Reeve waits for the King's post.",
+          "topics": [
+            {
+              "id": "my-friend",
+              "name": "Harrow",
+              "reply": "“He was out looking for poachers. Now the best forester in the county lies dead and a deserter keeps his horn. I have left a healing draught with the tools in the poachers’ hide for you.”"
+            },
+            {
+              "id": "challenge-voss",
+              "name": "put the accusation to Voss",
+              "reply": "“You'd take a deserter's word against a servant of the Crown? Show me what you have, then.”"
+            },
+            {
+              "id": "voss-books",
+              "name": "the hidden accounts",
+              "reply": "“A few permits that don't tally? I could explain those to an auditor. Perhaps we can settle this privately instead.”",
+              "offeredWhile": "records-found"
+            },
+            {
+              "id": "voss-order",
+              "name": "the order under his seal",
+              "reply": "“I signed many orders. You have done considerably more than I employed you to do. Have you considered what your discretion might be worth?”",
+              "offeredWhile": "order-proved"
+            }
+          ]
         }
       ],
       "region": "lodge",
       "backdrop": "forest"
+    },
+    {
+      "id": "oak-cut",
+      "name": "The Oak Cut",
+      "at": [1, 2],
+      "region": "lodge",
+      "backdrop": "forest",
+      "features": [
+        {
+          "id": "oak-stumps",
+          "name": "Fresh oak stumps",
+          "description": "Pale cuts gleam through a layer of charcoal.",
+          "discovery": "A royal protection mark survives beneath the soot on every stump. Even the Reeve needs the King's consent to fell these trees."
+        },
+        {
+          "id": "wagon",
+          "name": "Abandoned wagon",
+          "description": "Ruts lead behind the palisade. A plank bearing the royal mark fits the warrant seal.",
+          "discovery": "The false bed conceals freshly cut royal oak. There's a catch shaped like the warrant seal. The Reeve left the warrant on the desk at Forest Gate.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "The panel swings clear. Beyond it a path threads the thorn to the poachers' hide and on to the lodge kitchen.",
+              "effects": [
+                {
+                  "type": "open",
+                  "passage": "cut-to-hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kennel-call",
+          "name": "Kennel call",
+          "description": "The keeper's sign shows two short blasts to call the dogs into the pen.",
+          "uses": [
+            {
+              "item": "whistle",
+              "text": "Two notes send the dogs into the pen. You drop the latch safely behind them.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "dogs-penned"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "dogs-penned",
+              "description": "The kennel pen is latched."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "description": "Rusk's wolf-marked bolts stick deep in the outside of the palisade. Someone attacked the lodge while its occupants barred the doors against them. The keeper's sign reads, “Bramble served with me through the war. Harm him and you answer to me. Hesk.” Follow the abandoned wagon's ruts to bypass the dogs or fetch the whistle from the hide before entering the yard."
     },
     {
       "id": "poachers-hide",
@@ -168,7 +411,7 @@
           "id": "poachers-cache",
           "name": "Poachers' Cache",
           "description": "A sack hung from a branch, out of reach of foxes.",
-          "discovery": "In the sack are a stoppered vial of red liquid and a pair of iron tongs."
+          "discovery": "A brass whistle tied to the tongs reads ‘Sound twice at the Oak Cut’. Voss left a healing draught beside it."
         }
       ],
       "items": [
@@ -183,6 +426,13 @@
           "id": "trap-tongs",
           "name": "Trapper's Tongs",
           "description": "Long iron tongs for springing traps.",
+          "kind": "tool",
+          "hiddenIn": "poachers-cache"
+        },
+        {
+          "id": "whistle",
+          "name": "Kennel Whistle",
+          "description": "Two short blasts at the Oak Cut will pen the dogs.",
           "kind": "tool",
           "hiddenIn": "poachers-cache"
         }
@@ -203,7 +453,7 @@
           "id": "hounds-kennel",
           "name": "Hound's Kennel",
           "description": "The largest kennel, its straw matted flat.",
-          "discovery": "Under the straw are a gilt hunting cup, a purse of gold and an iron key on a thong."
+          "discovery": "Bramble's war collar hangs over a spare strongbox key. A gilt cup and a purse lie under the straw."
         }
       ],
       "items": [
@@ -220,7 +470,9 @@
           "name": "Purse of Gold",
           "description": "A purse of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 30 },
+          "coins": {
+            "gp": 30
+          },
           "hiddenIn": "hounds-kennel"
         },
         {
@@ -247,7 +499,28 @@
           "id": "falconers-bench",
           "name": "Falconer's Bench",
           "description": "A bench of hoods and jesses.",
-          "discovery": "Under the hoods is a note in a careful hand: \"The bear lets anyone by while it has meat. Throw it through the kitchen hatch.\" On the back, in the same hand: \"To whoever the Reeve sends. Leave my hound be, and leave the blade on my hearth, and I will talk to you through my door. H.\" Wrapped in a hawk's hood beside it is a stoppered vial of red liquid."
+          "discovery": "Harrow's invitation reads, “Garrick, come with me tomorrow to count the cut trees. You're the one man I trust.” A pencilled note below says the hall bear quiets for meat through the hatch. A healing draught is wrapped in a hawk's hood."
+        },
+        {
+          "id": "mews-latch",
+          "name": "Service latch",
+          "description": "Fit the warrant's oak seal to open the walk to the hall and the drovers' trail.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "The royal latch lifts and both paths open.",
+              "effects": [
+                {
+                  "type": "open",
+                  "passage": "hawks-stair"
+                },
+                {
+                  "type": "open",
+                  "passage": "drover-track"
+                }
+              ]
+            }
+          ]
         }
       ],
       "items": [
@@ -276,7 +549,7 @@
           "id": "larder-hooks",
           "name": "Larder Hooks",
           "description": "Iron hooks hung with game.",
-          "discovery": "A haunch of venison hangs among the hares, and a purse is tucked behind it."
+          "discovery": "A haunch hangs above the cook's message. “If they come, my savings are at the bear post.”"
         },
         {
           "id": "serving-hatch",
@@ -293,7 +566,12 @@
               "item": "venison-haunch",
               "text": "You heave the haunch through the hatch. The bear falls on it with a roar.",
               "consumes": true,
-              "effects": [{ "type": "set", "flag": "bear-fed" }]
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "bear-fed"
+                }
+              ]
             }
           ]
         }
@@ -305,14 +583,6 @@
           "description": "A heavy haunch of venison, half roasted.",
           "kind": "tool",
           "hiddenIn": "larder-hooks"
-        },
-        {
-          "id": "cooks-purse",
-          "name": "Cook's Purse",
-          "description": "A greasy purse of gold pieces.",
-          "kind": "coin",
-          "coins": { "gp": 15 },
-          "hiddenIn": "larder-hooks"
         }
       ],
       "creatures": []
@@ -321,7 +591,7 @@
       "id": "lodge-hall",
       "name": "Lodge Hall",
       "at": [1, 0],
-      "description": "A long feasting hall under a hammerbeam roof, its walls hung with antlers. A chain runs from a post to a churned-up bear pit, an iron-bound strongbox is chained to the foot of the post, and a gallery stair climbs to the door of the captain's solar.",
+      "description": "A long feasting hall under a hammerbeam roof, its walls hung with antlers. A chain runs from a post to a churned-up bear pit, an iron-bound strongbox is chained to the foot of the post, and a gallery stair climbs to the door of the captain's solar. A carved horn marks the captain's box. A scabbard and shield hang within reach of the stair above it.",
       "encounterId": "hall-bear",
       "features": [
         {
@@ -330,8 +600,14 @@
           "description": "Antlers, boar tusks and the king's old hunting shields crowd the wall.",
           "check": {
             "approaches": [
-              { "skill": "perception", "dc": 15 },
-              { "skill": "history", "dc": 13 }
+              {
+                "skill": "perception",
+                "dc": 15
+              },
+              {
+                "skill": "history",
+                "dc": 13
+              }
             ],
             "retry": {
               "after": {
@@ -359,13 +635,24 @@
               },
               "success": {
                 "text": "One shield bears no king's arms. Behind it, in a hollow in the wall, lies a jewel.",
-                "effects": [{ "type": "item", "item": "trophy-topaz" }]
+                "effects": [
+                  {
+                    "type": "item",
+                    "item": "trophy-topaz"
+                  }
+                ]
               },
               "success-by-5": {
                 "text": "One shield bears no king's arms. Behind it, in a hollow in the wall, lie a jewel and a stoppered vial.",
                 "effects": [
-                  { "type": "item", "item": "trophy-topaz" },
-                  { "type": "item", "item": "trophy-potion" }
+                  {
+                    "type": "item",
+                    "item": "trophy-topaz"
+                  },
+                  {
+                    "type": "item",
+                    "item": "trophy-potion"
+                  }
                 ]
               }
             }
@@ -374,13 +661,19 @@
         {
           "id": "bear-chain",
           "name": "Bear Chain",
-          "description": "A heavy chain from the post to the bear's collar.",
+          "description": "A chain runs from the pit to a split post. A greasy purse peeps through the split.",
           "fightAction": {
             "once": "fight",
             "check": {
               "approaches": [
-                { "skill": "athletics", "dc": 15 },
-                { "ability": "strength", "dc": 15 }
+                {
+                  "skill": "athletics",
+                  "dc": 15
+                },
+                {
+                  "ability": "strength",
+                  "dc": 15
+                }
               ]
             },
             "bands": {
@@ -390,7 +683,11 @@
               "success": {
                 "text": "You haul on the chain and the bear crashes onto its side.",
                 "effects": [
-                  { "type": "condition", "condition": "prone", "turns": 1 }
+                  {
+                    "type": "condition",
+                    "condition": "prone",
+                    "turns": 1
+                  }
                 ]
               }
             }
@@ -398,24 +695,54 @@
           "changed": [
             {
               "when": "bear-fed",
-              "description": "The chain lies slack from the post to the pit, where the bear tears at its haunch and pays you no mind."
+              "description": "The chain lies slack from the post to the pit, where the bear tears at its haunch and pays you no mind. A greasy purse peeps through the split post."
             }
-          ]
+          ],
+          "discovery": "The cook's purse is tucked into the split oak at the foot of the post."
         },
         {
           "id": "hall-hearth",
           "name": "Hearth",
-          "description": "A great hearth with a hunting sword hung above it.",
-          "discovery": "The sword is a king's hanger, its blade bright under the soot and a green ribbon knotted round its hilt in a vow knot. It is the verderer's sword, kept the way a man keeps a promise."
+          "description": "A green vow knot binds the sword to its hooks. Cutting it would insult the man who tied it.",
+          "discovery": "The sword is a king's hanger, its blade bright under the soot and a green ribbon knotted round its hilt in a vow knot. It is the verderer's sword, kept the way a man keeps a promise.",
+          "uses": [
+            {
+              "item": "oath-blade",
+              "text": "You retie the knot and replace the blade.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "sword-restored"
+                }
+              ],
+              "consumes": true
+            }
+          ],
+          "changed": [
+            {
+              "when": "sword-restored",
+              "description": "The oath blade hangs in its hooks."
+            },
+            {
+              "when": "sword-taken",
+              "description": "Empty hooks mark where the blade belongs."
+            }
+          ]
         },
         {
           "id": "hesk-strongbox",
           "name": "Captain's Strongbox",
-          "description": "An iron-bound strongbox chained to the bear post, its lock a good one.",
+          "description": "The box bears Harrow's hunting horn in relief. A tag on the lock reads ‘Spare under Bramble’s straw’.",
           "check": {
             "approaches": [
-              { "skill": "investigation", "dc": 12 },
-              { "skill": "insight", "dc": 12 }
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "insight",
+                "dc": 12
+              }
             ],
             "bands": {
               "failure": {
@@ -429,20 +756,30 @@
           "uses": [
             {
               "item": "spare-key",
-              "text": "Hesk's spare key turns the strongbox's lock, and the lid comes up on a verderer's green cloak folded round whatever Hesk keeps.",
-              "offeredUntil": "hesk-yields",
+              "text": "Hesk's spare key turns the strongbox's lock, and the lid comes up on a verderer's green cloak folded round whatever Hesk keeps. A fresh seam circles the silver collar. The keeper's cradle fits it exactly.",
               "effects": [
-                { "type": "item", "item": "hunting-horn" },
-                { "type": "item", "item": "hesk-gold" }
+                {
+                  "type": "item",
+                  "item": "hunting-horn"
+                },
+                {
+                  "type": "item",
+                  "item": "hesk-gold"
+                }
               ]
             },
             {
               "item": "hesks-key",
-              "text": "Hesk's own key turns the strongbox's lock, and the lid comes up on a verderer's green cloak folded round whatever Hesk keeps.",
-              "offeredUntil": "hesk-yields",
+              "text": "Hesk's own key turns the strongbox's lock, and the lid comes up on a verderer's green cloak folded round whatever Hesk keeps. A fresh seam circles the silver collar. The keeper's cradle fits it exactly.",
               "effects": [
-                { "type": "item", "item": "hunting-horn" },
-                { "type": "item", "item": "hesk-gold" }
+                {
+                  "type": "item",
+                  "item": "hunting-horn"
+                },
+                {
+                  "type": "item",
+                  "item": "hesk-gold"
+                }
               ]
             }
           ]
@@ -450,31 +787,253 @@
         {
           "id": "solar-door",
           "name": "Solar Door",
-          "description": "The solar's door at the head of the gallery stair, shut. Someone behind it moves about and listens.",
+          "description": "A voice behind the door warns, “Come up armed and I'll cut you down. Ask for what you want from there.”",
           "changed": [
             {
-              "when": "hesk-yields",
-              "description": "The solar's door at the head of the gallery stair stands open."
+              "when": "hesk-escorted",
+              "description": "Hesk has gone to the King's rider."
             },
             {
-              "when": "hesk-closed",
-              "description": "The solar's door at the head of the gallery stair, shut. No one will answer through it now."
+              "when": "hesk-dead",
+              "description": "The solar is silent. His desk may still speak for him."
             }
           ],
           "uses": [
             {
+              "item": "reeves-warrant",
+              "text": "Hesk reads the order. “Rusk cut Harrow down with both blades and boasted that Voss paid for it. I'll swear to that before the King.” He leaves the horn in your keeping and slips out to the rider. A fresh seam circles the silver collar. The keeper's cradle fits it exactly.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "hesk-escorted"
+                },
+                {
+                  "type": "item",
+                  "item": "hunting-horn"
+                },
+                {
+                  "type": "item",
+                  "item": "hesk-gold"
+                }
+              ]
+            }
+          ],
+          "discovery": "The voice calls down, “Looking for the horn? The box is below you in the hall. You'll need the spare key from Bramble's bedding.”"
+        },
+        {
+          "id": "seal-board",
+          "name": "Compare seals",
+          "description": "Set a signed letter beside the warrant to compare their seals.",
+          "uses": [
+            {
               "item": "reeves-letter",
-              "text": "You slide the Reeve's letter under the door. For a long while nothing happens. Then the bar scrapes back, and Captain Hesk stands in the doorway with the letter in his fist. \"His own seal,\" he says. \"I'll come. I'll tell the king what I saw.\"",
-              "consumes": true,
-              "offeredUntil": "hesk-closed",
-              "effects": [{ "type": "set", "flag": "hesk-yields" }]
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
             },
             {
               "item": "reeves-second-letter",
-              "text": "You slide the Reeve's letter under the door. For a long while nothing happens. Then the bar scrapes back, and Captain Hesk stands in the doorway with the letter in his fist. \"'Finish it,'\" he reads. \"His own seal. I'll come. I'll tell the king what I saw.\"",
-              "consumes": true,
-              "offeredUntil": "hesk-closed",
-              "effects": [{ "type": "set", "flag": "hesk-yields" }]
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            },
+            {
+              "item": "safe-order",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            },
+            {
+              "item": "assault-order",
+              "text": "The same flaw cuts both crowns. Voss's signature matches the order to pay Rusk for killing Harrow. The margin sketches the horn latch.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "order-proved"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "order-proved",
+              "description": "The warrant authenticates the murder order. The sketch shows how to release the catch."
+            }
+          ]
+        },
+        {
+          "id": "pledge",
+          "name": "Lay down authority",
+          "description": "If you have wronged Hesk, return his blade and lay down the warrant with an authenticated order to earn another hearing.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "You lay down your warrant. Hesk studies the evidence before returning it. “I'll hear you for Edmund's sake.”",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "trust-restored"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "trust-restored",
+              "description": "Hesk has accepted your pledge."
+            }
+          ]
+        },
+        {
+          "id": "service-shutter",
+          "name": "Service walk",
+          "description": "The warrant seal fits the latch onto the mews. An iron bar rests against it.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "The shutter lifts to reveal the way to the mews.",
+              "effects": [
+                {
+                  "type": "open",
+                  "passage": "hawks-stair"
+                }
+              ]
+            }
+          ],
+          "discovery": "The iron bar rests in a pair of brackets."
+        },
+        {
+          "id": "crossbar",
+          "name": "Bar the service walk",
+          "description": "Bar the walk for good against a pursuer. The kitchen remains an escape route.",
+          "uses": [
+            {
+              "item": "iron-bar",
+              "text": "The bar holds. Hesk can escape through the kitchen.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "walk-barred"
+                },
+                {
+                  "type": "close",
+                  "passage": "hawks-stair"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "walk-barred",
+              "description": "The iron bar holds the shutter closed."
+            }
+          ]
+        },
+        {
+          "id": "collar",
+          "name": "Collar catch",
+          "description": "Three pins project from a silverworker's bench. Which one turns the collar?",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 13
+              },
+              {
+                "skill": "insight",
+                "dc": 13
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "hesk-desk",
+              "name": "Harrow's sketch"
+            },
+            "bands": {
+              "failure": {
+                "text": "The pins refuse to shift. A sketch on the captain's desk or in the margin of the Reeve's correspondence would explain the trick."
+              },
+              "success": {
+                "text": "The middle pin turns the latch. Fit the horn to the cradle.",
+                "effects": [
+                  {
+                    "type": "set",
+                    "flag": "catch-known"
+                  }
+                ]
+              }
+            }
+          },
+          "changed": [
+            {
+              "when": "catch-known",
+              "description": "The middle pin releases the mounting."
+            }
+          ]
+        },
+        {
+          "id": "cradle",
+          "name": "Open the silver mounting",
+          "description": "Set a horn in the cradle once you know how to release the catch.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "The ring unscrews. Harrow's roll pairs each fraudulent royal oak permit with a payment to Aldren Voss. The silverwork is sound.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "records-found"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "records-found",
+              "description": "The accounts are safe with the horn."
+            },
+            {
+              "when": "horn-held",
+              "description": "The horn's tool marks line up with the pins."
+            }
+          ]
+        },
+        {
+          "id": "mews-terms",
+          "name": "Grant safe conduct",
+          "description": "From beyond the shutter Rusk offers his copy of the order for safe conduct. He will escape justice.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "“Voss paid me to kill Harrow. I used both scimitars, but Hesk took the horn.” Rusk slides his order under the door and slips away. Take the signed order.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "rusk-released"
+                },
+                {
+                  "type": "item",
+                  "item": "assault-order"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "rusk-released",
+              "description": "Rusk has left under safe conduct."
             }
           ]
         }
@@ -496,29 +1055,53 @@
           "hiddenIn": "trophy-wall"
         },
         {
-          "id": "kings-hanger",
-          "name": "King's Hanger",
-          "description": "A short hunting sword with a faint silver sheen.",
-          "kind": "gear",
-          "gear": "shortsword-plus-1",
+          "id": "oath-blade",
+          "name": "Harrow's Oath Blade",
+          "description": "Return the peace-bound sword to the hearth to honour Hesk's oath.",
+          "kind": "tool",
           "hiddenIn": "hall-hearth",
-          "sets": "hesk-closed"
+          "sets": "sword-taken"
         },
         {
           "id": "hunting-horn",
           "name": "Verderer's Horn",
-          "description": "An ivory hunting horn chased with gold and carved with the king's hounds, the horn of the King's Verderer.",
-          "kind": "treasure",
-          "treasure": "art-250gp",
+          "description": "A fresh seam runs under the silver mounting Voss asked you to leave alone. The cradle in the hall fits it.",
+          "kind": "tool",
           "hiddenIn": "hesk-strongbox",
-          "sets": "hesk-closed"
+          "sets": "horn-held"
         },
         {
           "id": "hesk-gold",
           "name": "Captain's Gold",
           "description": "A bag of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 30 },
+          "coins": {
+            "gp": 30
+          },
+          "hiddenIn": "hesk-strongbox"
+        },
+        {
+          "id": "cooks-purse",
+          "name": "Cook's Purse",
+          "description": "A greasy purse of gold pieces.",
+          "kind": "coin",
+          "coins": {
+            "gp": 15
+          },
+          "hiddenIn": "bear-chain"
+        },
+        {
+          "id": "iron-bar",
+          "name": "Iron Bar",
+          "description": "Drop it into the crossbar brackets to secure the escape.",
+          "kind": "tool",
+          "hiddenIn": "service-shutter"
+        },
+        {
+          "id": "assault-order",
+          "name": "Rusk's Signed Order",
+          "description": "The chipped seal covers Voss's signature. “Rusk, kill Harrow for the agreed fee. Bring me the horn intact.” A drawing marks the catch.",
+          "kind": "tool",
           "hiddenIn": "hesk-strongbox"
         }
       ],
@@ -527,38 +1110,43 @@
         {
           "id": "hesk-at-the-door",
           "name": "Captain Hesk",
-          "description": "A man's voice answers through the solar's door at the head of the gallery stair, low and hoarse, and never opens it.",
-          "presentUntil": "hesk-yields",
+          "description": "Garrick Hesk speaks through the wood, well back from the latch.",
+          "presentUntil": "hesk-escorted",
           "topics": [
+            {
+              "id": "request-horn",
+              "name": "handing over the horn",
+              "reply": "“Voss wants the horn? It's in the box. I'll open it if you can get me a hearing. Get a signed order from the drover or Rusk and compare it with Voss's warrant. Otherwise you'll have to find the spare key yourself.”"
+            },
             {
               "id": "the-verderer",
               "name": "the verderer",
-              "reply": "\"I didn't kill him. I was riding the hunt ride with him to count the deer, and the Reaver came out of the thorn with a scimitar in each hand and cut him down. I took his horn and ran. A dead verderer's horn says he was the king's man, killed on the king's business, not some poacher.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“I didn't kill Edmund. Rusk the Reaver cut him down with a scimitar in each hand. I grabbed the horn before Rusk could take it and ran.”"
             },
             {
               "id": "the-reeve",
               "name": "the Reeve",
-              "reply": "\"The Reaver laughed while he did it. 'The Reeve pays well,' he said. The verderer had been counting more than deer: the Reeve's been selling the king's timber. Now the Reeve wants the horn back and me hanged for it. And he sent you.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“Rusk laughed while he wiped his blades. I heard him say the Reeve pays well. Edmund had been counting stumps against permits, and then Voss sent you for the horn.”"
             },
             {
               "id": "proof",
               "name": "proof",
-              "reply": "\"My word against the Reeve's is a deserter's against a king's officer. Bring me the Reeve's own words on paper, under his seal, to the Reaver, and slide it under this door. Then I'll come out, and I'll go with you to the king.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“First get a letter from Wenna or Rusk at the Wolfstone. Compare its seal with Voss's warrant. Only when you've proved who sent it will I leave with you. Show me the matched papers at this door.”"
             },
             {
               "id": "my-sword",
               "name": "the sword on the hearth",
-              "reply": "\"That's the verderer's hanger. I swore on it I'd see his killer hanged. Leave it where it hangs. Take it down and we've nothing more to say.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“If you've taken Edmund's sword, put it back. Bring a sealed murder order and set down your warrant if you want to make amends.”"
             },
             {
               "id": "the-reaver",
               "name": "the Reaver",
-              "reply": "\"He holds the old keep on the Wolfstone. He keeps whatever the Reeve sends him; he's no fool. Go quiet if you go. That portcullis is the only thing that's kept him off me, and if he hears it raised, he'll know someone's coming, and ride down here to finish me first.\"",
-              "offeredUntil": "hesk-closed"
+              "reply": "“Rusk keeps every order for insurance. If you disturb the Wolfstone gate he can ride the smugglers' path before you get back. Bar the walk or settle with him.”"
+            },
+            {
+              "id": "silverwork",
+              "name": "the silverwork",
+              "reply": "“Harrow worked at the mounting with a jeweller’s screwdriver all evening. His drawing is on my desk.”"
             }
           ]
         }
@@ -580,7 +1168,7 @@
           "id": "hesk-desk",
           "name": "Writing Desk",
           "description": "A desk under the window, its papers squared and weighted with a stone.",
-          "discovery": "A sworn account in Hesk's hand, signed and dated: on the hunt ride he saw the Wolfstone Reaver kill the King's Verderer with a pair of scimitars, and heard him say the Forest Reeve had paid him for it."
+          "discovery": "A sworn account in Hesk's hand, signed and dated: on the hunt ride he saw Rusk the Wolfstone Reaver kill the King's Verderer with a pair of scimitars, and heard him say the Forest Reeve had paid him for it. Harrow's survey counts forty protected oaks cut against four permits. By a sketch of the middle release pin he wrote, “The original figures are somewhere the Reeve will have to hear them.”"
         }
       ],
       "items": [
@@ -589,7 +1177,9 @@
           "name": "Captain Hesk's Coins",
           "description": "A heavy pouch of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 8 },
+          "coins": {
+            "gp": 8
+          },
           "hiddenIn": "captain-hesk"
         },
         {
@@ -602,33 +1192,7 @@
       ],
       "region": "lodge",
       "avoidable": true,
-      "creatures": [
-        {
-          "id": "hesk-in-the-solar",
-          "name": "Captain Hesk",
-          "description": "A grey deserter captain in splint armour, his greatsword sheathed and his pack at his feet.",
-          "topics": [
-            {
-              "id": "the-murder",
-              "name": "the murder",
-              "reply": "\"Twin cuts, narrow, from a pair of scimitars swung together. I'll swear to it before the king, and to what the Reaver said while he wiped them.\"",
-              "offeredWhile": "hesk-yields"
-            },
-            {
-              "id": "the-reeves-seal",
-              "name": "the Reeve",
-              "reply": "\"His seal, his hand, to the man who killed the verderer. That letter will hang him. He'll know it, too, so we go quickly.\"",
-              "offeredWhile": "hesk-yields"
-            },
-            {
-              "id": "the-road-home",
-              "name": "the road home",
-              "reply": "\"I'll walk out with you whichever way you go. I've been a deserter long enough. Better to walk into the king's hall than be dragged.\"",
-              "offeredWhile": "hesk-yields"
-            }
-          ]
-        }
-      ]
+      "creatures": []
     },
     {
       "id": "drovers-camp",
@@ -640,8 +1204,20 @@
         {
           "id": "drovers-cart",
           "name": "Drover's Cart",
-          "description": "A two-wheeled cart loaded with sacks.",
-          "discovery": "Wedged under the sacks are a stoppered vial of red liquid and an iron crowbar."
+          "description": "Wagon tracks vanish behind the cart into the thorn towards the mews.",
+          "discovery": "A crowbar lies beneath the sacks beside a route marked with the same oak as the warrant.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "You compare the route on your warrant with the carter's marks and trace a narrow track to the mews.",
+              "effects": [
+                {
+                  "type": "open",
+                  "passage": "drover-track"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "wennas-satchel",
@@ -649,14 +1225,24 @@
           "description": "A drover's leather satchel, buckled, that Wenna keeps by her feet.",
           "changed": [
             {
+              "when": "wenna-safe",
+              "description": "Wenna's family is on the road to safety."
+            },
+            {
               "when": "reaver-roused",
               "description": "A drover's leather satchel, buckled. Since the racket at the Wolfstone's gate, Wenna keeps a hand on it and won't open it for anyone."
             }
           ],
           "check": {
             "approaches": [
-              { "skill": "insight", "dc": 12 },
-              { "skill": "investigation", "dc": 12 }
+              {
+                "skill": "insight",
+                "dc": 12
+              },
+              {
+                "skill": "investigation",
+                "dc": 12
+              }
             ],
             "bands": {
               "failure": {
@@ -665,7 +1251,10 @@
               "success": {
                 "text": "Wenna's eyes go to the keep whenever you look at the satchel.",
                 "effects": [
-                  { "type": "discovery", "feature": "wennas-satchel" }
+                  {
+                    "type": "discovery",
+                    "feature": "wennas-satchel"
+                  }
                 ]
               }
             }
@@ -674,22 +1263,26 @@
           "uses": [
             {
               "item": "reeves-warrant",
-              "text": "Wenna reads the warrant twice, takes your forty gold, and hands you a letter from the satchel. \"Lost on the road,\" she says. \"That's what I'll tell him.\"",
-              "coins": { "gp": 40 },
+              "text": "Wenna sends her family away with your fare. She returns your warrant and offers the letter. “Take it and compare his seal. Only then will Hesk risk coming out.”",
+              "coins": {
+                "gp": 40
+              },
               "offeredUntil": "reaver-roused",
-              "effects": [{ "type": "item", "item": "reeves-second-letter" }]
+              "effects": [
+                {
+                  "type": "item",
+                  "item": "reeves-second-letter"
+                },
+                {
+                  "type": "set",
+                  "flag": "wenna-safe"
+                }
+              ]
             }
           ]
         }
       ],
       "items": [
-        {
-          "id": "cart-potion",
-          "name": "Potion of Healing",
-          "description": "A stoppered vial of red liquid that glimmers when shaken.",
-          "kind": "potion-of-healing",
-          "hiddenIn": "drovers-cart"
-        },
         {
           "id": "crowbar",
           "name": "Crowbar",
@@ -700,7 +1293,7 @@
         {
           "id": "reeves-second-letter",
           "name": "Reeve's Second Letter",
-          "description": "A letter under the Forest Reeve's seal, to the Reaver: \"Hesk still holds the horn. Finish it, and the rest of your money is waiting.\"",
+          "description": "Under a chipped seal, “Rusk, I paid you to kill Harrow. Finish the witness and bring me the horn with its silver intact. Voss.” A drawing marks the catch.",
           "kind": "tool",
           "hiddenIn": "wennas-satchel"
         }
@@ -714,28 +1307,28 @@
             {
               "id": "the-hillfort",
               "name": "the hillfort",
-              "reply": "\"The Reaver took the keep when he fell out with Captain Hesk. He set a wolf to run the ditch, and he feeds his dead to the ghouls in the undercroft. Force his gate and he'll know Hesk sent someone, and ride down to the lodge to finish him.\""
+              "reply": "“Rusk put a wolf in the ditch and feeds his dead to the ghouls. The gate bell is a signal to ride down here and finish Hesk.”"
             },
             {
               "id": "the-verderers-ride",
               "name": "the verderer",
-              "reply": "\"The king's verderer came up the drove road a month back to count the deer, in his green baldric. I saw the Reaver ride down the hunt ride after him. I didn't see the verderer come back. Down to the undercroft, I'd guess, with the rest.\""
+              "reply": "“Rusk rode after Hesk and Harrow on the hunt ride. I never saw Harrow come back. He wore a green baldric.”"
             },
             {
               "id": "the-letters",
               "name": "the letters",
-              "reply": "\"The Reeve's letters to the Reaver come up the drove road in my satchel. Show me the Reeve's own warrant and forty gold for my trouble, and I'll say one was lost on the road.\"",
+              "reply": "“Let me see your warrant and pay 40 gp for my family to get away. You keep the warrant and take this letter to compare the seals. Or search Rusk's strongbox for his copy.”",
               "offeredUntil": "reaver-roused"
             },
             {
               "id": "hesk-and-the-hound",
               "name": "Hesk",
-              "reply": "\"Hesk bought wool off me every spring. He loves that hound more than he loves most men. Hurt it and he'll never trust you.\""
+              "reply": "“Hesk bought wool off me every spring. Hurt his hound and you'll need a very good reason for him to hear you out.”"
             },
             {
               "id": "the-bear",
               "name": "the lodge",
-              "reply": "\"There's a bear chained in Hesk's hall. The cook feeds it through a hatch in the kitchen, and while it eats you could walk past it with a flock of sheep.\""
+              "reply": "“The cook used to feed the bear through a hatch. Give it a haunch and you could walk past with a flock of sheep.”"
             },
             {
               "id": "the-sheep-track",
@@ -744,17 +1337,31 @@
               "failure": "\"That track's for sheep, not strangers.\"",
               "check": {
                 "approaches": [
-                  { "skill": "persuasion", "dc": 13 },
-                  { "skill": "intimidation", "dc": 15 }
+                  {
+                    "skill": "persuasion",
+                    "dc": 13
+                  },
+                  {
+                    "skill": "intimidation",
+                    "dc": 15
+                  }
                 ],
                 "bands": {
                   "success": {
                     "effects": [
-                      { "type": "open", "passage": "camp-to-watchtower" }
+                      {
+                        "type": "open",
+                        "passage": "camp-to-watchtower"
+                      }
                     ]
                   }
                 }
               }
+            },
+            {
+              "id": "merchants",
+              "name": "the timber wagons",
+              "reply": "“The oak loads went down after dark. I carried the merchants' payments back among the fleeces.”"
             }
           ],
           "merchant": {
@@ -788,7 +1395,7 @@
           "id": "lookout-niche",
           "name": "Lookout's Niche",
           "description": "A niche in the wall, out of the wind.",
-          "discovery": "A coil of knotted rope and a stoppered vial of red liquid lie in the niche."
+          "discovery": "A coil of knotted rope and a stoppered vial of red liquid lie in the niche. A signal plan marks the route to the mews when the gate rings. A diagram shows how to steady the bridge with the rope."
         }
       ],
       "items": [
@@ -815,7 +1422,7 @@
       "id": "outer-ditch",
       "name": "Outer Ditch",
       "at": [4, 2],
-      "description": "A deep ditch below the rampart, littered with gnawed bones. A rusted portcullis blocks the gate passage.",
+      "description": "A deep ditch below the rampart, littered with gnawed bones. A rusted portcullis blocks the gate passage. A cord connects the gate to a signal bell. A wolf banner shows Rusk's line of attack from here to Hesk's mews. Even a failed lift will send the signal.",
       "encounterId": "ditch-wolf",
       "features": [
         {
@@ -825,25 +1432,52 @@
           "discovery": "Among the bones lie a drover's purse and a silver sheep bell.",
           "check": {
             "approaches": [
-              { "skill": "nature", "dc": 14 },
-              { "skill": "survival", "dc": 14 }
+              {
+                "skill": "nature",
+                "dc": 14
+              },
+              {
+                "skill": "survival",
+                "dc": 14
+              }
             ],
             "bands": {
               "failure": {
                 "text": "Fur and old bones.",
                 "effects": [
-                  { "type": "discovery", "feature": "wolf-lair" },
-                  { "type": "item", "item": "drovers-purse" },
-                  { "type": "item", "item": "silver-bell" }
+                  {
+                    "type": "discovery",
+                    "feature": "wolf-lair"
+                  },
+                  {
+                    "type": "item",
+                    "item": "drovers-purse"
+                  },
+                  {
+                    "type": "item",
+                    "item": "silver-bell"
+                  }
                 ]
               },
               "success": {
                 "text": "The run goes on under the rampart, worn smooth by the wolf's belly.",
                 "effects": [
-                  { "type": "discovery", "feature": "wolf-lair" },
-                  { "type": "item", "item": "drovers-purse" },
-                  { "type": "item", "item": "silver-bell" },
-                  { "type": "open", "passage": "wolfs-run" }
+                  {
+                    "type": "discovery",
+                    "feature": "wolf-lair"
+                  },
+                  {
+                    "type": "item",
+                    "item": "drovers-purse"
+                  },
+                  {
+                    "type": "item",
+                    "item": "silver-bell"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "wolfs-run"
+                  }
                 ]
               }
             }
@@ -857,12 +1491,20 @@
             "once": "adventure",
             "check": {
               "approaches": [
-                { "skill": "athletics", "dc": 14 },
-                { "ability": "strength", "dc": 14 }
+                {
+                  "skill": "athletics",
+                  "dc": 14
+                },
+                {
+                  "ability": "strength",
+                  "dc": 14
+                }
               ]
             },
             "bands": {
-              "failure": { "text": "The stones grind but hold." },
+              "failure": {
+                "text": "The stones grind but hold."
+              },
               "success": {
                 "text": "The stones tumble down onto your foe.",
                 "effects": [
@@ -885,7 +1527,9 @@
           "name": "Drover's Purse",
           "description": "A purse of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 25 },
+          "coins": {
+            "gp": 25
+          },
           "hiddenIn": "wolf-lair"
         },
         {
@@ -924,7 +1568,11 @@
                   }
                 ]
               },
-              { "skill": "athletics", "dc": 15, "movement": "climb" }
+              {
+                "skill": "athletics",
+                "dc": 15,
+                "movement": "climb"
+              }
             ],
             "retry": {
               "cost": {
@@ -948,7 +1596,10 @@
                     "damageType": "bludgeoning",
                     "defeatEndingId": "fallen-in-the-thornwood"
                   },
-                  { "type": "close", "passage": "gatehouse-to-keep-bridge" }
+                  {
+                    "type": "close",
+                    "passage": "gatehouse-to-keep-bridge"
+                  }
                 ]
               },
               "failure": {
@@ -957,7 +1608,10 @@
               "success": {
                 "text": "You cross the bridge plank by plank to the keep's door.",
                 "effects": [
-                  { "type": "open", "passage": "gatehouse-to-keep-bridge" }
+                  {
+                    "type": "open",
+                    "passage": "gatehouse-to-keep-bridge"
+                  }
                 ]
               }
             }
@@ -967,7 +1621,34 @@
           "id": "guard-locker",
           "name": "Guard Locker",
           "description": "A dented iron locker against the wall.",
-          "discovery": "Inside is the garrison's pay roll, each man's wage marked \"from the Reeve's silver\", and at the back of the locker a red-veined bloodstone."
+          "discovery": "The garrison's pay roll, every wage marked ‘from the Reeve's silver’, lies wrapped around a bloodstone."
+        },
+        {
+          "id": "safe-conduct",
+          "name": "Grant safe conduct",
+          "description": "Rusk calls down from the keep. “Give me safe conduct under the Reeve's seal and you can have his order. I'll swear to what I did.” A bargain lets him walk free.",
+          "uses": [
+            {
+              "item": "reeves-warrant",
+              "text": "“Voss paid me to kill Harrow. I used both scimitars, but Hesk took the horn.” Rusk slides his order under the door and slips away. Take the signed order.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "rusk-released"
+                },
+                {
+                  "type": "item",
+                  "item": "safe-order"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "rusk-released",
+              "description": "Rusk has left under safe conduct."
+            }
+          ]
         }
       ],
       "items": [
@@ -978,6 +1659,13 @@
           "kind": "treasure",
           "treasure": "gem-50gp",
           "hiddenIn": "guard-locker"
+        },
+        {
+          "id": "safe-order",
+          "name": "Rusk's Signed Order",
+          "description": "The chipped seal covers Voss's signature. “Rusk, kill Harrow for the agreed fee. Bring me the horn intact.” A drawing marks the catch.",
+          "kind": "tool",
+          "hiddenIn": "rope-bridge"
         }
       ],
       "region": "wolfstone",
@@ -1005,6 +1693,12 @@
             }
           ],
           "discovery": "Among the cups are a pot of winnings and a pair of ivory dice."
+        },
+        {
+          "id": "oak-loads",
+          "name": "Shipment ledger",
+          "description": "A charcoal manifest is tucked beneath the dice.",
+          "discovery": "The merchant's tally lists protected royal oak as charcoal and records a hidden commission on every load."
         }
       ],
       "items": [
@@ -1013,7 +1707,9 @@
           "name": "Dice Winnings",
           "description": "A pot of mixed coin.",
           "kind": "coin",
-          "coins": { "gp": 20 },
+          "coins": {
+            "gp": 21
+          },
           "hiddenIn": "dice-table"
         },
         {
@@ -1029,7 +1725,9 @@
           "name": "Reaver's Gaoler's Coins",
           "description": "A small pouch of silver pieces.",
           "kind": "coin",
-          "coins": { "sp": 8 },
+          "coins": {
+            "sp": 8
+          },
           "hiddenIn": "reavers-gaoler"
         },
         {
@@ -1039,6 +1737,14 @@
           "kind": "treasure",
           "treasure": "gem-10gp",
           "hiddenIn": "reavers-gaoler"
+        },
+        {
+          "id": "garnet",
+          "name": "Merchant's Garnet",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "description": "A merchant's red stone wrapped in the false manifest.",
+          "hiddenIn": "oak-loads"
         }
       ],
       "creatures": []
@@ -1058,24 +1764,48 @@
           "discovery": "The green baldric is a verderer's, and the bones in it are fresher than the rest. Under the rags are a stoppered vial of red liquid and a milky moonstone.",
           "check": {
             "approaches": [
-              { "skill": "medicine", "dc": 13 },
-              { "skill": "religion", "dc": 13 }
+              {
+                "skill": "medicine",
+                "dc": 13
+              },
+              {
+                "skill": "religion",
+                "dc": 13
+              }
             ],
             "bands": {
               "failure": {
                 "text": "Too gnawed to read.",
                 "effects": [
-                  { "type": "discovery", "feature": "verderers-remains" },
-                  { "type": "item", "item": "undercroft-potion" },
-                  { "type": "item", "item": "moonstone" }
+                  {
+                    "type": "discovery",
+                    "feature": "verderers-remains"
+                  },
+                  {
+                    "type": "item",
+                    "item": "undercroft-potion"
+                  },
+                  {
+                    "type": "item",
+                    "item": "moonstone"
+                  }
                 ]
               },
               "success": {
                 "text": "Two narrow cuts cross the verderer's ribs side by side, too close for one blade swung twice: a pair of scimitars, swung together.",
                 "effects": [
-                  { "type": "discovery", "feature": "verderers-remains" },
-                  { "type": "item", "item": "undercroft-potion" },
-                  { "type": "item", "item": "moonstone" }
+                  {
+                    "type": "discovery",
+                    "feature": "verderers-remains"
+                  },
+                  {
+                    "type": "item",
+                    "item": "undercroft-potion"
+                  },
+                  {
+                    "type": "item",
+                    "item": "moonstone"
+                  }
                 ]
               }
             }
@@ -1108,7 +1838,7 @@
       "id": "keep-hall",
       "name": "Keep Hall",
       "at": [7, 2],
-      "description": "The hall of the old keep, hung with stolen banners. The Reaver's strongbox sits under the high table.",
+      "description": "The hall of the old keep, hung with stolen banners. The Reaver's strongbox sits under the high table. A notch in the lid bears the Reeve's chipped oak.",
       "encounterId": "keep-reaver",
       "features": [
         {
@@ -1118,8 +1848,14 @@
           "discovery": "Inside are a silver-gilt drinking horn and a bag of gold.",
           "check": {
             "approaches": [
-              { "skill": "investigation", "dc": 14 },
-              { "skill": "arcana", "dc": 14 }
+              {
+                "skill": "investigation",
+                "dc": 14
+              },
+              {
+                "skill": "arcana",
+                "dc": 14
+              }
             ],
             "noRollWhen": {
               "type": "discovered",
@@ -1128,25 +1864,65 @@
             },
             "bands": {
               "failure": {
-                "text": "Plunder, and nothing else.",
+                "text": "Only plunder. The drover carries the letters and Rusk himself keeps the key to the lining.",
                 "effects": [
-                  { "type": "discovery", "feature": "reaver-strongbox" },
-                  { "type": "item", "item": "drinking-horn" },
-                  { "type": "item", "item": "reaver-gold" }
+                  {
+                    "type": "discovery",
+                    "feature": "reaver-strongbox"
+                  },
+                  {
+                    "type": "item",
+                    "item": "drinking-horn"
+                  },
+                  {
+                    "type": "item",
+                    "item": "reaver-gold"
+                  }
                 ]
               },
               "success": {
-                "text": "The box is a hand shallower inside than out. Under its false bottom are a letter under the Forest Reeve's seal and a cloudy green jade.",
+                "text": "The box is a hand shallower inside than out. Under its false bottom are a sealed copy of the Reeve's order, a cloudy jade and an oilskin pouch containing a pearl.",
                 "effects": [
-                  { "type": "discovery", "feature": "reaver-strongbox" },
-                  { "type": "item", "item": "drinking-horn" },
-                  { "type": "item", "item": "reaver-gold" },
-                  { "type": "item", "item": "reeves-letter" },
-                  { "type": "item", "item": "keep-jade" }
+                  {
+                    "type": "discovery",
+                    "feature": "reaver-strongbox"
+                  },
+                  {
+                    "type": "item",
+                    "item": "drinking-horn"
+                  },
+                  {
+                    "type": "item",
+                    "item": "reaver-gold"
+                  },
+                  {
+                    "type": "item",
+                    "item": "reeves-letter"
+                  },
+                  {
+                    "type": "item",
+                    "item": "keep-jade"
+                  },
+                  {
+                    "type": "item",
+                    "item": "oilskin-pearl"
+                  }
                 ]
               }
             }
-          }
+          },
+          "uses": [
+            {
+              "item": "rusk-key",
+              "text": "Rusk's key releases the signed murder order hidden below the lining.",
+              "effects": [
+                {
+                  "type": "item",
+                  "item": "reeves-letter"
+                }
+              ]
+            }
+          ]
         }
       ],
       "items": [
@@ -1163,7 +1939,9 @@
           "name": "Reaver's Gold",
           "description": "A bag of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 30 },
+          "coins": {
+            "gp": 30
+          },
           "hiddenIn": "reaver-strongbox"
         },
         {
@@ -1171,7 +1949,9 @@
           "name": "Reaver's Coins",
           "description": "A heavy pouch of gold pieces.",
           "kind": "coin",
-          "coins": { "gp": 6 },
+          "coins": {
+            "gp": 6
+          },
           "hiddenIn": "wolfstone-reaver"
         },
         {
@@ -1185,9 +1965,24 @@
         {
           "id": "reeves-letter",
           "name": "Reeve's Letter",
-          "description": "A letter under the Forest Reeve's seal, to the Reaver: \"Forty crowns for the verderer, as agreed. Fetch me his horn and the rest is yours.\"",
+          "description": "The chipped seal covers Voss's signature. “Rusk, kill Harrow for the agreed fee. Bring me the horn intact.” A drawing marks the catch.",
           "kind": "tool",
           "hiddenIn": "reaver-strongbox"
+        },
+        {
+          "id": "oilskin-pearl",
+          "name": "Pearl in an Oilskin Pouch",
+          "description": "A pearl the size of a thumbnail, cool and faintly luminous, tied up in a scrap of oilskin.",
+          "kind": "caster-item",
+          "casterItem": "pearl-of-power",
+          "hiddenIn": "reaver-strongbox"
+        },
+        {
+          "id": "rusk-key",
+          "name": "Rusk's Box Key",
+          "kind": "key",
+          "description": "A sliding pin for the false bottom of Rusk's box.",
+          "hiddenIn": "wolfstone-reaver"
         }
       ],
       "region": "wolfstone",
@@ -1202,13 +1997,24 @@
   ],
   "passages": [
     {
-      "id": "gate-to-yard",
-      "between": ["forest-gate", "kennel-yard"],
+      "id": "royal-road",
+      "between": ["forest-gate", "oak-cut"],
+      "description": "The royal road winds between the gate and a clearing of fresh stumps."
+    },
+    {
+      "id": "hawks-stair",
+      "between": ["falconers-mews", "lodge-hall"],
+      "hidden": true,
+      "description": "The shuttered service walk between the hall and mews."
+    },
+    {
+      "id": "cut-to-yard",
+      "between": ["oak-cut", "kennel-yard"],
       "description": "The path round the palisade to the kennels."
     },
     {
-      "id": "gate-to-hide",
-      "between": ["forest-gate", "poachers-hide"],
+      "id": "cut-to-hide",
+      "between": ["oak-cut", "poachers-hide"],
       "description": "The poachers' path round the palisade.",
       "hidden": true
     },
@@ -1240,12 +2046,14 @@
       "id": "hall-to-solar",
       "between": ["lodge-hall", "captains-solar"],
       "vertical": "stairs",
-      "description": "The gallery stair.",
+      "description": "The gallery leads into Hesk's private quarters. Crossing his trapped threshold without his consent invites a veteran's greatsword.",
       "trap": {
         "id": "gallery-man-trap",
         "name": "Man-trap",
         "description": "Iron jaws hidden under the rushes on the gallery stair.",
-        "find": { "dc": 14 },
+        "find": {
+          "dc": 14
+        },
         "disarm": {
           "approaches": [
             {
@@ -1274,14 +2082,22 @@
           ]
         },
         "trigger": "Iron jaws slam shut on your leg.",
-        "save": { "ability": "dexterity", "dc": 13 },
-        "damage": { "dice": 2, "sides": 6, "modifier": 0, "type": "piercing" },
+        "save": {
+          "ability": "dexterity",
+          "dc": 13
+        },
+        "damage": {
+          "dice": 2,
+          "sides": 6,
+          "modifier": 0,
+          "type": "piercing"
+        },
         "defeatEndingId": "fallen-in-the-thornwood"
       }
     },
     {
       "id": "hunt-ride",
-      "between": ["forest-gate", "drovers-camp"],
+      "between": ["oak-cut", "drovers-camp"],
       "description": "The hunt ride, climbing through the thorn to the drovers' camp under the Wolfstone."
     },
     {
@@ -1332,19 +2148,34 @@
           },
           "bands": {
             "failure-by-5": {
-              "text": "The portcullis lurches up and slams back down, and the clang rolls round the ruin.",
+              "text": "The portcullis lurches up and slams back down, and the clang rolls round the ruin. The bell signals an assault on the mews.",
               "noisy": true,
-              "effects": [{ "type": "set", "flag": "reaver-roused" }]
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "reaver-roused"
+                }
+              ]
             },
             "failure": {
-              "text": "The portcullis grinds up a hand's breadth and drops with a clang.",
+              "text": "The portcullis grinds up a hand's breadth and drops with a clang. The bell signals an assault on the mews.",
               "noisy": true,
-              "effects": [{ "type": "set", "flag": "reaver-roused" }]
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "reaver-roused"
+                }
+              ]
             },
             "success": {
-              "text": "The portcullis shrieks up its rusted grooves, loud enough to wake the whole Wolfstone.",
+              "text": "The portcullis shrieks up its rusted grooves, loud enough to wake the whole Wolfstone. The bell signals an assault on the mews.",
               "noisy": true,
-              "effects": [{ "type": "set", "flag": "reaver-roused" }]
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "reaver-roused"
+                }
+              ]
             }
           }
         }
@@ -1378,6 +2209,12 @@
       "between": ["gatehouse", "keep-hall"],
       "description": "The rope bridge over the ravine.",
       "hidden": true
+    },
+    {
+      "id": "drover-track",
+      "between": ["drovers-camp", "falconers-mews"],
+      "hidden": true,
+      "description": "A smuggler trail through the thorn behind the mews."
     }
   ],
   "encounters": [
@@ -1388,7 +2225,7 @@
         {
           "id": "hesks-hound",
           "monster": "dire-wolf",
-          "name": "Hesk's Hound",
+          "name": "Bramble",
           "description": "A dire wolf the size of a pony, wearing a studded war collar."
         },
         {
@@ -1398,7 +2235,7 @@
         }
       ],
       "defeatEndingId": "fallen-in-the-thornwood",
-      "sets": { "won": "hesk-closed", "fled": "hesk-closed" }
+      "presentUntil": "dogs-penned"
     },
     {
       "id": "hall-bear",
@@ -1425,8 +2262,10 @@
         }
       ],
       "defeatEndingId": "fallen-in-the-thornwood",
-      "presentUntil": "hesk-yields",
-      "sets": { "won": "hesk-closed", "fled": "hesk-closed" }
+      "presentUntil": "hesk-escorted",
+      "sets": {
+        "won": "hesk-dead"
+      }
     },
     {
       "id": "ditch-wolf",
@@ -1481,7 +2320,10 @@
         }
       ],
       "defeatEndingId": "fallen-in-the-thornwood",
-      "movesTo": { "roomId": "falconers-mews", "when": "reaver-roused" }
+      "movesTo": {
+        "roomId": "falconers-mews",
+        "when": "reaver-roused"
+      }
     },
     {
       "id": "loose-mastiff",
@@ -1497,34 +2339,60 @@
     {
       "id": "crag-wolf",
       "opponents": [
-        { "id": "crag-wolf", "monster": "wolf", "name": "Crag Wolf" }
+        {
+          "id": "crag-wolf",
+          "monster": "wolf",
+          "name": "Crag Wolf"
+        }
       ],
       "defeatEndingId": "fallen-in-the-thornwood"
     }
   ],
   "endings": [
     {
-      "id": "the-kings-witness",
+      "id": "out-with-the-horn",
       "kind": "victory",
-      "onEscapeWhen": "hesk-yields",
-      "title": "The king's witness",
-      "text": "You come out of the Thornwood with Captain Hesk walking beside you, and in his coat the Forest Reeve's letter under the Reeve's own seal. The king will hear who paid for his verderer's death.",
+      "onEscapeWhen": "job-paid",
+      "title": "An honest day's work",
+      "text": "Voss takes delivery of the horn and thanks you for your service.",
+      "xp": 3800,
+      "objective": true
+    },
+    {
+      "id": "price-of-silence",
+      "kind": "victory",
+      "onEscapeWhen": "silence-bought",
+      "title": "The price of silence",
+      "text": "The weight of the purse is reassuring. Behind you in the Thornwood an axe begins to fall. No petition will reach the King.",
       "xp": 3800
     },
     {
-      "id": "out-with-the-horn",
-      "kind": "escape-with-loot",
-      "objective": true,
-      "needsItem": "hunting-horn",
-      "title": "Out with the horn",
-      "text": "You carry the King's Verderer's horn out of the Thornwood, for the Forest Reeve, who paid well to have it back.",
+      "id": "dead-mans-justice",
+      "kind": "victory",
+      "onEscapeWhen": "case-filed",
+      "title": "A dead man's justice",
+      "text": "The Crown removes Voss from office for selling the King's oak. Without a witness the killing remains disputed, and Hesk's name stays on the register of deserters.",
       "xp": 3800
+    },
+    {
+      "id": "the-kings-witness",
+      "kind": "victory",
+      "onEscapeWhen": "witness-filed",
+      "title": "The King's Witness",
+      "text": "Hesk flinches when the herald calls his name. Instead of a sentence he hears the King ask him to tell the truth. His evidence condemns Voss. The King clears Hesk of murder and pardons his desertion.",
+      "xp": 3800
+    },
+    {
+      "id": "left-with-finds",
+      "kind": "escape-with-loot",
+      "title": "Unfinished business",
+      "text": "You carry your finds away but leave the case unsettled."
     },
     {
       "id": "out-empty-handed",
       "kind": "escape-without-loot",
-      "title": "Out without the horn",
-      "text": "You leave the Thornwood alive. Whatever you carry, the verderer's horn is not among it."
+      "title": "Unfinished business",
+      "text": "You leave the Thornwood without settling the commission."
     },
     {
       "id": "fallen-in-the-thornwood",

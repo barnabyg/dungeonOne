@@ -62,5 +62,21 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       ]),
     };
   }
+  if (adventure.id === "thornwood-lodge") {
+    const decision = state.flags.includes("job-paid")
+      ? "Horn returned"
+      : state.flags.includes("silence-bought")
+        ? "Silence bought"
+        : state.flags.includes("case-filed")
+          ? "Case filed"
+          : state.flags.includes("witness-filed")
+            ? "Hesk will testify"
+            : undefined;
+    return {
+      status,
+      decision,
+      ...progress([["Verderer's horn", state.flags.includes("horn-held")]]),
+    };
+  }
   return { status, completed: [] };
 }

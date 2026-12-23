@@ -929,6 +929,8 @@ type DepartureUse = Readonly<{
   itemId: string;
   /** The room the item lies in, in plain sight or in an unchecked feature. */
   itemRoomId: string;
+  /** An unconditional use of this key reveals the departure item. */
+  keySource?: { id: string; room: string };
   offeredWhile?: string;
   offeredUntil?: string;
   /** Every flag the use sets. */
@@ -986,6 +988,44 @@ function findDepartureObjective(
       ),
     ),
   );
+  // A checked container can also open with a guaranteed, reusable key.
+  // Only count a local, free, unconditional reveal. Don't assume a roll succeeds.
+  const unlocked = new Map<
+    string,
+    { room: string; keySource: { id: string; room: string } }
+  >();
+  for (const room of adventure.rooms) {
+    for (const feature of room.features) {
+      for (const use of feature.uses ?? []) {
+        const source = sureItemRoom.get(use.item);
+        if (
+          !source ||
+          use.coins ||
+          use.consumes ||
+          use.offeredWhile ||
+          use.offeredUntil ||
+          !adventure.rooms
+            .find((r) => r.id === source)
+            ?.items.some((i) => i.id === use.item && i.kind === "key")
+        ) {
+          continue;
+        }
+        for (const effect of use.effects) {
+          if (
+            effect.type === "item" &&
+            room.items.some(
+              (i) => i.id === effect.item && i.hiddenIn === feature.id,
+            )
+          ) {
+            unlocked.set(effect.item, {
+              room: room.id,
+              keySource: { id: use.item, room: source },
+            });
+          }
+        }
+      }
+    }
+  }
   const uses = adventure.rooms.flatMap(({ id: roomId, features }) =>
     features.flatMap(({ id: featureId, uses: accepted }) =>
       (accepted ?? []).flatMap(
@@ -993,7 +1033,10 @@ function findDepartureObjective(
           const flags = effects.flatMap((effect) =>
             effect.type === "set" ? [effect.flag] : [],
           );
-          const itemRoomId = sureItemRoom.get(item);
+          const locked = sureItemRoom.has(item)
+            ? undefined
+            : unlocked.get(item);
+          const itemRoomId = sureItemRoom.get(item) ?? locked?.room;
           return coins !== undefined ||
             itemRoomId === undefined ||
             !flags.includes(flag)
@@ -1004,6 +1047,7 @@ function findDepartureObjective(
                   roomId,
                   itemId: item,
                   itemRoomId,
+                  ...(locked ? { keySource: locked.keySource } : {}),
                   ...(offeredWhile === undefined ? {} : { offeredWhile }),
                   ...(offeredUntil === undefined ? {} : { offeredUntil }),
                   flags,
@@ -1051,6 +1095,14 @@ function departureTargets(
       for (const roomId of flagRooms(position, use.offeredWhile)) {
         targets.add(roomId);
       }
+      continue;
+    }
+    if (
+      !carried &&
+      use.keySource &&
+      !position.inventory.includes(use.keySource.id)
+    ) {
+      targets.add(use.keySource.room);
       continue;
     }
     targets.add(carried ? use.roomId : use.itemRoomId);
@@ -1867,7 +1919,16 @@ export function requiredPath(
         inventory: [
           ...position.inventory,
           ...arrived.items.flatMap(({ id, kind }) =>
-            kind === "key" || useItems.has(id) ? [id] : [],
+            kind === "key" ||
+            (useItems.has(id) &&
+              !(departure?.uses ?? []).some(
+                (u) =>
+                  u.itemId === id &&
+                  u.keySource &&
+                  !position.inventory.includes(u.keySource.id),
+              ))
+              ? [id]
+              : [],
           ),
         ],
         clearedEncounterIds: passing.clearedEncounterIds,
