@@ -103,8 +103,8 @@ test("leaving any shipped module at its start warns of the objective's award los
     // Its objective names carrying the garrison's pay out (#607, #611):
     // paying the dead at the muster bell is found in play, never named.
     "abandoned-delve": [
-      "Objective not met: Bring up what you can of the old lord's hoard from under the ruined keep, and get out alive.",
-      "Out with the garrison's pay",
+      "Objective not met: Recover the old lord’s treasure and escape from the abandoned keep.",
+      "An Honourable Agreement",
       600,
     ],
     "bramblecote-cider-house": [
@@ -312,49 +312,38 @@ test("every shipped module declares the strictest difficulty every class passes 
  * speed-up of the gate must leave every one as it is (#410).
  */
 const QUOTED_FIGURES = {
-  // Long and level 2 (#442): Medium since Last Stand (#499). Since The
-  // Unrelieved Watch (#601) the Rogue's weakest is 93.5% overall and on
-  // each route: 95.5% with the gate's 2-point allowance, over the 88%
-  // Medium needs with its slack and under Easy's 98%. A badge from the
-  // storeroom stands the guard post's zombie aside in the runs that force
-  // its door, and the muster bell, examined, rouses the delve in every run,
-  // so Mags waits at the shaft. When every check fails the door stays shut
-  // and the cistern's black water costs 1d6 cold: the Rogue's 84.0%, a
-  // point over Medium's 85% with the allowance.
-  // Since #611 the escape with loot needs the vault's chest, so every run
-  // goes to the vault and its Castellan, and the vault is no longer
-  // avoidable (95.0% and 87.5% before).
+  // The Last Payday (#688) stays Medium. Both routes now give the weakest Rogue 92.5%.
   // The two skeletons of seven ordinary foes are over the cap. Every
   // fight's XP, the wandering zombie's included, and one ending's 600: the
   // victory and the escape with loot share it (#610).
   "abandoned-delve": {
     fighter: {
-      survival: [2, "mace", 0.985],
-      alwaysFail: [2, 0.94],
+      survival: [2, "mace", 0.975],
+      alwaysFail: [2, 0.93],
       overCap: ["skeleton-sergeant", "skeleton-guard"],
       enemyCount: 7,
       xp: 50 + 100 + 50 + 200 + 200 + 25 + 50 + 600,
       routes: [
-        ["shrine-stair", 2, "mace", 0.985],
-        ["old-well", 2, "mace", 0.985],
+        ["shrine-stair", 2, "mace", 0.975],
+        ["old-well", 2, "mace", 0.975],
       ],
       sweeps: [
-        ["cellars", 2, "two-daggers", 0.96],
-        ["crypts", 2, "mace", 0.985],
+        ["cellars", 2, "mace", 0.95],
+        ["crypts", 2, "mace", 0.975],
       ],
     },
     rogue: {
-      survival: [2, "shortsword-and-dagger", 0.935],
-      alwaysFail: [2, 0.84],
+      survival: [2, "shortsword-and-dagger", 0.925],
+      alwaysFail: [2, 0.86],
       overCap: [],
       xp: 1275,
       routes: [
-        ["shrine-stair", 2, "shortsword-and-dagger", 0.935],
-        ["old-well", 2, "shortsword-and-dagger", 0.935],
+        ["shrine-stair", 2, "shortsword-and-dagger", 0.925],
+        ["old-well", 2, "shortsword-and-dagger", 0.925],
       ],
       sweeps: [
-        ["cellars", 2, "shortsword", 0.87],
-        ["crypts", 2, "shortsword-and-dagger", 0.935],
+        ["cellars", 2, "shortsword", 0.89],
+        ["crypts", 2, "shortsword-and-dagger", 0.925],
       ],
     },
   },

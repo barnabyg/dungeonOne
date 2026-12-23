@@ -87,7 +87,12 @@ export function routeAction([type, target, approach, retry]) {
     case "pick":
     case "break":
     case "unlock":
-      return { type, doorId: target, ...(retry ? { retry: true } : {}) };
+      return {
+        type,
+        doorId: target,
+        ...(approach ? { approach } : {}),
+        ...(retry ? { retry: true } : {}),
+      };
     case "talk":
       return { type, topicId: target, approach };
     case "react":

@@ -152,7 +152,25 @@ async function play(page, route) {
       await page.locator("#confirm-leave").click();
       continue;
     }
+    if (step[1] === "door-grille" && step[0] === "use") {
+      assert.match(
+        await button(page, step).innerText(),
+        /Give Vale the key and let him leave with the payroll/u,
+      );
+    }
     await settled(page, () => button(page, step).click());
+    if (step[1] === "coin-chest" && step[0] === "take") {
+      await page.reload();
+      await page.locator("#open-journal").click();
+      const journal = await page.locator("#journal-entries").innerText();
+      assert.match(journal, /soldiers’ unpaid wages/u);
+      assert.match(journal, /two rooms/u);
+      await page.getByText("Close journal").click();
+      assert.match(
+        await text(page.locator("#objectives")),
+        /Objectives 1 of 1 \(Garrison’s pay\)/u,
+      );
+    }
     if (route[index + 1]?.[0] === "use-feature") {
       continue;
     }
@@ -462,6 +480,8 @@ test(
         ["talk", "the-garrison"],
         ["move", "gate-hall"],
         ["move", "guard-post"],
+        ["examine", "weapon-rack"],
+        ["examine", "overturned-table"],
         ["move", "dry-well"],
         ["use", "well-head", "coil-of-rope"],
         ["talk", "the-woman"],
@@ -472,8 +492,7 @@ test(
         ["move", "ossuary"],
         ["react", "attack"],
         ["move", "lords-tomb"],
-        ["examine", "sarcophagus-lid", "investigation"],
-        ["take", "death-mask"],
+        ["examine", "sarcophagus-lid"],
         ["take", "grave-coins"],
         ["move", "ossuary"],
         ["move", "shaft-bottom"],
@@ -516,46 +535,47 @@ test(
       /Zombie is defeated\./u,
       /You use the Coil of Rope on the Well Head\./u,
       /The way to the Well Bottom is open\./u,
-      /Goblin: "Mags\. I showed her the way in for a fee/u,
-      /Goblin: "The old lord's box opens if you press the carved hand on its side\./u,
+      /Goblin: “Mags hired me for two gold/u,
+      /Goblin: “I learnt the lid trick from the chap who stole the mask\./u,
       /Goblin: "The big bell in the hall is what they're waiting for\./u,
       /Mags Corrow sees you\. Reaction roll: [^\n]* = 8: uncertain\./u,
       /You attack Mags Corrow\./u,
       /Mags Corrow is defeated\./u,
       /Crowned-Skull Ward: [^\n]*wail fills your head\./u,
-      /read this at the muster bell: the watch is relieved\. Pay each man what he is owed from the vault, by the roll, and let them go\./u,
+      /Read the roll at the muster bell, pay every man his arrears from the vault and let them go\./u,
       /Voice at the Grille: "I have it by heart\./u,
       /Voice at the Grille: "The chaplain's key opens this door/u,
-      /I have turned the key on him and on the men's pay together/u,
+      /I locked him in with their unpaid wages/u,
       /You unlock the Vault Door with the Bronze Key\./u,
       /"I kept it," it says, and springs\./u,
       /You use the Iron Chest against Castellan\./u,
-      /Castellan is paralysed by Ada's Iron Chest: [^\n]* for 3 turns\./u,
+      /Religion check, at advantage \(Evidence against Vale\)/u,
       /Castellan is defeated\./u,
       /You take the Pay Roll\./u,
-      /You take the Garrison's Pay and put 45 gp in your purse\./u,
-      /You use the Pay Roll on the Muster Bell, paying 22 gp 5 sp\./u,
-      /tell them, in the old lord's name, that the watch is relieved\./u,
+      /You take the Garrison's Pay and put 80 gp in your purse\./u,
+      /You use the Pay Roll on the Muster Bell, paying 80 gp\./u,
+      /Two rooms/u,
+      /When the last name is called, forty places stand empty\./u,
       /The Pay Roll is used up\./u,
-      /The watch stands down\./u,
+      /The Last Payday\./u,
     ]);
-    assert.match(card, /^The watch stands down\nVictory\n/u);
+    assert.match(card, /^The Last Payday\nVictory\n/u);
     assert.ok(
       card.includes(
-        "Defeated Zombie: +50 XP\nDefeated Mags Corrow: +25 XP\nDefeated Castellan: +200 XP\nThe watch stands down: +600 XP",
+        "Defeated Zombie: +50 XP\nDefeated Mags Corrow: +25 XP\nDefeated Castellan: +200 XP\nThe Last Payday: +600 XP",
       ),
       card,
     );
     assert.match(card, /Level up: Ada is now level 3/u);
     assert.equal(record.session, undefined);
-    // 7 gp of grave coins and the chest's 45 gp, less the 22 gp 5 sp paid out.
+    // 7 gp of grave coins and the chest's 80 gp, less the 22 gp 5 sp paid out.
     assert.deepEqual(
       [record.sheet.level, record.sheet.xp, record.sheet.purse],
-      [3, 1175, 2950],
+      [3, 1175, 700],
     );
     assert.deepEqual(
       record.sheet.treasure.map(({ name }) => name),
-      ["Silver Death Mask", "Garnet"],
+      ["Garnet"],
     );
   },
 );
@@ -578,7 +598,7 @@ test(
       route: [
         ["move", "gate-hall"],
         ["examine", "standing-orders"],
-        ["force", "swollen-door"],
+        ["force", "swollen-door", "athletics"],
         ["move", "storeroom"],
         ["examine", "old-barrel"],
         ["take", "garrison-badge"],
@@ -624,7 +644,7 @@ test(
       // With a badge the skeletons stand aside, and their words go (#621).
       /Barracks — Rows of collapsed bunks, and a footlocker at the far end\.\n/u,
       /You take the Soldier's Silver and put 2 gp 5 sp in your purse\./u,
-      /Guard Post — [^\n]*A dead guard stands at its post/u,
+      /Guard Post — [^\n]*inner guard/u,
       /You take the Guard's Purse and put 1 gp 8 sp in your purse\./u,
       /You find a Loose Step on the way to the Shrine/u,
       /You disarm the Loose Step\./u,
@@ -638,22 +658,22 @@ test(
       /You use the Bronze Key on the Door Grille\./u,
       /Something thin in the rags of a steward's gown slips out with a roll of parchment under its arm/u,
       /You unlock the Vault Door with the Bronze Key\./u,
-      /You take the Garrison's Pay and put 45 gp in your purse\./u,
-      /Out with the garrison's pay\./u,
+      /You take the Garrison's Pay and put 80 gp in your purse\./u,
+      /An Honourable Agreement\./u,
     ]);
-    assert.match(card, /^Out with the garrison's pay\nEscaped with loot\n/u);
+    assert.match(card, /^An Honourable Agreement\nEscaped with loot\n/u);
     assert.ok(
       card.includes(
-        "Parted peacefully with Mags Corrow: +25 XP\nOut with the garrison's pay: +600 XP",
+        "Parted peacefully with Mags Corrow: +25 XP\nAn Honourable Agreement: +600 XP",
       ),
       card,
     );
     assert.match(card, /Level up: Vex is now level 3/u);
     assert.equal(record.session, undefined);
-    // 2 gp 5 sp, 1 gp 8 sp and the chest's 45 gp, less Mags's 2 gp.
+    // 2 gp 5 sp, 1 gp 8 sp and the chest's 80 gp, less Mags's 2 gp.
     assert.deepEqual(
       [record.sheet.level, record.sheet.xp, record.sheet.purse],
-      [3, 925, 4730],
+      [3, 925, 8230],
     );
     assert.deepEqual(
       record.sheet.treasure.map(({ name }) => name),

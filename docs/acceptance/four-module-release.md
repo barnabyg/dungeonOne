@@ -13,9 +13,7 @@ modules that form a career from level 1 to level 5 (#437–#447):
 This ticket adds the handoff and its browser test and changes no code or
 content.
 
-Since #601 (27 November 2026) the Delve tells a story, The Unrelieved Watch:
-its dead garrison is still on duty and was never paid. Scenario 2 is now its
-two story runs, the reliever (2) and the robber (2b).
+The Delve now tells [The Last Payday](abandoned-delve.md) (#688). The two routes below cover the relief and the bargain.
 
 The Lodge now tells [The King's Witness](thornwood-lodge.md) (#684).
 Scenario 4 follows the shortest commission story and returns the horn to Voss.
@@ -105,8 +103,7 @@ New-Item -ItemType Directory -Force .\.scratch\release-601\reliever | Out-Null; 
 Ada is a level-2 Fighter with 300 XP (20 HP, AC 14) and a mace.
 
 1. Choose Ada and **Start** _The Abandoned Delve_. Expect the objective
-   "Bring up what you can of the old lord's hoard from under the ruined
-   keep, and get out alive."
+   "Recover the old lord’s treasure and escape from the abandoned keep."
 2. **Go** Gate Hall. **Examine** Standing Orders: the watch is relieved
    "when the lord's order is read at the muster bell and each man has his
    pay in his hand". Leave the Muster Bell alone: examining it rings it.
@@ -115,47 +112,30 @@ Ada is a level-2 Fighter with 300 XP (20 HP, AC 14) and a mace.
    never relieved, never paid.
 4. **Go** Gate Hall, Guard Post. The dead guard "finds no badge there" and
    fights. Its Undead Fortitude holds it up once, then fails. Ada wins at
-   20/20.
+   20/20. Examine the Weapon Rack and Overturned Table for Tom’s letters.
 5. **Go** Dry Well. In the Well Head's row, press **Use Coil of Rope**: the
    goblin climbs out, and "The way to the Well Bottom is open."
-6. In the "Ask Goblin about" row, press **the woman**, **the tomb** and
+6. In the "Ask Pip the Goblin about" row, press **the woman**, **the tomb** and
    **the bell**. Mags cut his rope; the lord's box opens by the carved hand;
    the dead are waiting for the bell, their roll and their pay.
 7. **Go** Well Bottom, Flooded Cistern, Ossuary. Mags Corrow sees Ada:
    expect "Reaction roll: 2d6 (5 + 4) − 1 Charisma = 8: uncertain" and her
    price, two gold. Press **Attack**. Ada wins at 20/20.
 8. **Go** Lord's Tomb. The Crowned-Skull Ward wails and Ada's Wisdom save
-   fails: 3 psychic, 17/20. **Examine** Sarcophagus Lid with
-   **Investigation**: expect advantage from "The goblin's directions" and
-   "Success by 5 or more". Under the lord's hands is the order, never
-   opened: "read this at the muster bell: the watch is relieved. Pay each
-   man what he is owed from the vault, by the roll, and let them go."
-   **Take** the Silver Death Mask and the Grave Coins (7 gp).
+   fails: 3 psychic, 17/20. **Examine** Sarcophagus Lid. Pip’s directions let you read the order without a roll. Take the Grave Coins (7 gp).
 9. **Go** Ossuary, Shaft Bottom. In the "Ask Voice at the Grille about" row,
    press **the relief** and **his offer**. He holds the roll, and offers the
    chest for the chaplain's key passed through the bars.
 10. **Go** Shrine. **Examine** Altar; **Take** the Bronze Key. **Examine**
-    Offering Box: the chaplain "turned the key on him and on the men's pay
-    together".
-11. **Go** Shaft Bottom. Refuse the deal: do **not** press Use Bronze Key on
-    the Door Grille. **Unlock** the Vault Door instead, and **Go** Vault.
-12. The Castellan fights and goes first: his claw misses. On Ada's turn,
-    press the fight action that uses the **Iron Chest** with **Religion**
-    (the garrison's oath): expect "Success by 5 or more" and "Castellan is
-    paralysed … for 3 turns." Then attack as usual. Ada wins at 17/20.
+    Offering Box for the chaplain’s testimony and the final letter.
+11. **Go** Shaft Bottom. Keep the key and **Unlock** the Vault Door. Enter the Vault.
+12. Use the Iron Chest against the Castellan with Religion. The check has advantage but fails on this seed. Attack as usual.
 13. **Examine** the Castellan's body; **Take** the Pay Roll. **Examine** Iron
-    Chest; **Take** the Garrison's Pay (45 gp) and the Garnet.
+    Chest; **Take** the Garrison's Pay (80 gp) and the Garnet.
 14. **Go** Shaft Bottom, Ossuary, Flooded Cistern, Well Bottom, Dry Well,
     Guard Post, Gate Hall.
-15. In the Muster Bell's row, press **Use Pay Roll (22 gp 5 sp)**. Expect
-    "You use the Pay Roll on the Muster Bell, paying 22 gp 5 sp.", the dead
-    falling in to be paid and told "that the watch is relieved", and "The
-    Pay Roll is used up."
-16. **Go** Broken Gate, then **Leave** and confirm.
-17. Expect **The watch stands down**: +50 XP for the zombie, +25 for Mags,
-    +200 for the Castellan, +600 for the ending. Ada has 1,175 XP and is
-    level 3; her purse holds 29 gp 5 sp, and she keeps the Silver Death Mask
-    and the Garnet.
+15. **Use Pay Roll (80 gp)** at the Muster Bell. Listen for ‘Two rooms’.
+16. Leave by the Broken Gate. **The Last Payday** awards 600 XP. Ada reaches level 3 with 1,175 XP, the garnet and 7 gp.
 
 ### 2b. Level 2: the robber takes the Castellan's deal
 
@@ -169,7 +149,7 @@ dagger. No fight is fought in this run.
 1. Choose Vex and **Start** _The Abandoned Delve_.
 2. **Go** Gate Hall. **Examine** Standing Orders: "No one passes a post who
    does not wear the garrison's badge."
-3. **Force** the Swollen Door: expect "d20 17 − 1 + 2 proficiency = 18
+3. **Force** the Swollen Door with Athletics: expect "d20 17 − 1 + 2 proficiency = 18
    against DC 12. Success." and "The alarm is raised by forcing the Swollen
    Door (success)."
 4. **Go** Storeroom. **Examine** Old Barrel; **Take** the Garrison Badge.
@@ -189,16 +169,16 @@ dagger. No fight is fought in this run.
 10. **Go** Ossuary. In the "Ask Mags Corrow about" row, press **the badge**
     and **the voice**.
 11. **Go** Shaft Bottom. In the "Ask Voice at the Grille about" row, press
-    **his offer**. Then, in the Door Grille's row, press **Use Bronze Key**:
+    **his offer**. Then, at the grille choose **Give Vale the key and let him leave with the payroll**:
     "Something thin in the rags of a steward's gown slips out with a roll of
     parchment under its arm".
 12. **Unlock** the Vault Door and **Go** Vault. No fight: the vault is empty.
-    **Examine** Iron Chest; **Take** the Garrison's Pay (45 gp) and the
+    **Examine** Iron Chest; **Take** the Garrison's Pay (80 gp) and the
     Garnet. There is no Pay Roll to find.
 13. **Go** Shaft Bottom, then **Leave** and confirm.
-14. Expect **Out with the garrison's pay**: +25 XP for parting peacefully
+14. Expect **An Honourable Agreement**: +25 XP for parting peacefully
     with Mags, +600 for the ending. Vex has 925 XP and is level 3; her purse
-    holds 47 gp 3 sp, and she keeps the Garnet.
+    holds 82 gp 3 sp, and she keeps the Garnet.
 
 ### 3. Level 4: the salt pork and the ogre in the Coldwater Weirgate
 
@@ -278,11 +258,7 @@ Ada is a level-5 Fighter (44 HP, AC 14) with a mace and Extra Attack.
 - **Article slips.** Two finds read with a doubled or misplaced article:
   "You take the The King's Hanger and stow it." and "You take the Mags's
   Takings". The handoff test doesn't pin either wording.
-- **The Delve after #607–#611.** Its Leave warning names "Out with the
-  garrison's pay", never the relief; that escape needs the vault's chest, so
-  the posts' coin alone is "Out without the pay"; the grille's deal and the
-  Voice at the Grille go once the Castellan is fought, freed or dead; and the
-  relief and the escape share one 600 XP award.
+- **Delve rewards.** All four resolutions share one 600 XP award. Loose coins alone do not count.
 - **Fragile seeds.** A change to these modules' foes, the fight rules, the
   wandering tables or the dice order moves the seeds; the handoff test fails
   when it does.
