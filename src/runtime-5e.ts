@@ -1,3 +1,12 @@
+import {
+  WELL,
+  wellFee,
+  wellVisible,
+  wellUse,
+  wellFeature,
+  wellRoom,
+  wellAward,
+} from "./hollow-moon-5e.js";
 import { DELVE, delveVictory, muster, contraryEvidence } from "./delve-5e.js";
 import {
   LODGE,
@@ -6729,7 +6738,7 @@ export function createFifthRuntime(
   const objective = objectiveEnding(adventure);
   /** The id the sheet credits an ending's XP under. */
   const endingAwardId = (ending: FifthEnding) =>
-    `${adventure.id}/ending/${ending.id}`;
+    `${adventure.id}/ending/${adventure.id === WELL ? wellAward(ending.id) : ending.id}`;
   /** XP at the adventure's XP rate (#509): scaled, rounded down. */
   const scaled = (xp: number) => scaleXp(xp, settings.xpRate);
   /**
@@ -7043,6 +7052,9 @@ export function createFifthRuntime(
       change === undefined
         ? feature
         : { ...feature, description: change.description };
+    if (adventure.id === WELL) {
+      return wellFeature(state, current, sheet.finds);
+    }
     return adventure.id === LODGE ? lodgeFeature(state, current) : current;
   };
   /** What the character can examine to find things: features, then bodies. */
@@ -7051,7 +7063,9 @@ export function createFifthRuntime(
   ): readonly (Named & Readonly<{ discovery?: string; body?: true }>)[] => [
     ...room(state)
       .features.filter(
-        (f) => adventure.id !== LODGE || lodgeVisible(state, f.id),
+        (f) =>
+          (adventure.id !== WELL || wellVisible(state, f.id, sheet.finds)) &&
+          (adventure.id !== LODGE || lodgeVisible(state, f.id)),
       )
       .map((feature) => featureNow(state, feature)),
     ...bodies(state).map((body) => ({ ...body, body: true as const })),
@@ -7182,10 +7196,14 @@ export function createFifthRuntime(
       : description;
   /** A room's words now: with its encounter's presence (#621) nearby. */
   const roomWords = (state: FifthState, place: FifthRoom) =>
-    withPresence(state, place.description, place.presence, [
-      place.id,
-      ...(passagesOut.get(place.id) ?? []).map(({ to }) => to),
-    ]);
+    withPresence(
+      state,
+      adventure.id === WELL
+        ? wellRoom(state, place.id, place.description, sheet.finds)
+        : place.description,
+      place.presence,
+      [place.id, ...(passagesOut.get(place.id) ?? []).map(({ to }) => to)],
+    );
   /**
    * A passage's words, from the character's side, to room `to`: with its
    * encounter's presence (#621) while it is beyond, in room `to`.
@@ -7437,6 +7455,15 @@ export function createFifthRuntime(
         ...captives(state),
         ...(trader === undefined ? [] : [trader]),
       ]
+        // The factor buys supplies even when custom prices would let
+        // players fund the entire move by reselling the same stock.
+        .map((c) =>
+          adventure.id === WELL &&
+          c.merchant &&
+          settings.merchantBuyBack > settings.merchantPrices * 100
+            ? { ...c, merchant: { ...c.merchant, stock: [] } }
+            : c,
+        )
         // A creature with topics, none offered now, and no shop has nothing
         // to say: it is not listed (#608), unless `silent` asks for it too.
         .filter(
@@ -11151,6 +11178,7 @@ export function createFifthRuntime(
         if (
           use === undefined ||
           !offeredNow(state, use) ||
+          (adventure.id === WELL && !wellUse(state, feature.id, sheet.finds)) ||
           (adventure.id === LODGE && !lodgeUse(state, feature.id)) ||
           (adventure.id === WEIR && !canOperate(state, feature.id))
         ) {
@@ -12755,6 +12783,7 @@ export function createFifthRuntime(
         (feature.uses ?? []).flatMap(({ item, ...use }) =>
           !(adventure.id === MINT && feature.id === signature.featureId) &&
           state.inventory.includes(item) &&
+          (adventure.id !== WELL || wellUse(state, feature.id, sheet.finds)) &&
           (adventure.id !== LODGE || lodgeUse(state, feature.id)) &&
           (adventure.id !== WEIR || canOperate(state, feature.id)) &&
           offeredNow(state, use)
@@ -14774,11 +14803,13 @@ export function createFifthRuntime(
           ]),
     ];
     const fee =
-      adventure.id === WEIR
-        ? commission(ending, sheet.finds)
-        : adventure.id === LODGE
-          ? lodgePayment(ending, sheet.finds)
-          : undefined;
+      adventure.id === WELL
+        ? wellFee(state, ending, sheet.finds)
+        : adventure.id === WEIR
+          ? commission(ending, sheet.finds)
+          : adventure.id === LODGE
+            ? lodgePayment(ending, sheet.finds)
+            : undefined;
     const blade =
       adventure.id === LODGE &&
       ending?.id === "the-kings-witness" &&

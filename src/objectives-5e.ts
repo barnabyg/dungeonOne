@@ -1,3 +1,4 @@
+import { WELL } from "./hollow-moon-5e.js";
 import { objectiveEnding } from "./adventure-5e.js";
 import type { FifthSession } from "./session-5e.js";
 
@@ -13,6 +14,18 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       ? { completed, total: targets.length }
       : { completed };
   };
+  if (adventure.id === WELL) {
+    const repaired = state.flags.includes("gauge-mended");
+    return {
+      status: repaired ? "met" : status,
+      ...progress([
+        [
+          repaired ? "Flood warning restored" : "Silver moon",
+          repaired || state.flags.includes("moon-claimed"),
+        ],
+      ]),
+    };
+  }
   if (
     adventure.id === "abandoned-delve" &&
     adventure.flags?.includes("wages-taken")

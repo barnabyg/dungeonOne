@@ -250,9 +250,10 @@ explains its output and the sketch format.
   Last Shift at Cinder Mint, starts at level 5 and has 28 rooms. Its two
   narrative victories award no additional ending XP. The Well of the Hollow
   Moon is a second optional level-5 module, with 28 rooms on four floors and
-  two victories on departure: carrying its silver float out for the buyer,
-  which awards nothing more, or leaving it and mending the gauge's chain,
-  which awards 700 XP. The validator allows at
+  four victories on departure. Recovering the moon pays no ending XP.
+  Three repair outcomes share the original 700 XP credit. See
+  [The Drowned Meadows](acceptance/hollow-moon.md) for the paired holdings,
+  the carrier’s contract and blind observations. The validator allows at
   most 50 rooms, 100 passages and 30 encounters.
 - **The XP path.** The main endings' awards (escape with loot, or victory where
   the module has one), taken in level order, add up to SRD 5.2's thresholds for
