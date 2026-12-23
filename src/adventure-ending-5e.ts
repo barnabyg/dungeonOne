@@ -9,6 +9,13 @@ export function endingText(
   ending: FifthEnding,
   finds: readonly string[],
 ) {
+  if (
+    id === "abandoned-delve" &&
+    ending.kind === "escape-without-loot" &&
+    state.flags.includes("castellan-freed")
+  ) {
+    return "You left the wages behind. Vale escaped with the only roll, and the dead are still waiting.";
+  }
   if (id === LODGE) {
     return lodgeEnding(state, ending, finds);
   }

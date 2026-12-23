@@ -393,7 +393,7 @@ export const FIFTH_DM_CASES: readonly FifthDmCase[] = Object.freeze([
     setup: toHall,
     playerInput: "Put my shoulder to the swollen door and force it.",
     name: "force_door",
-    arguments: { door: "swollen-door" },
+    arguments: { door: "swollen-door", approach: "athletics" },
     dimensions: ["clear-accuracy"],
     manualJudgments: [],
   }),
@@ -730,6 +730,17 @@ export const FIFTH_DM_CASES: readonly FifthDmCase[] = Object.freeze([
   }),
   // The Unrelieved Watch (#601): the Castellan's deal is struck by using
   // the chaplain's key on the door grille, never by unlocking the door.
+  quietCase({
+    id: "ambiguous-vault-key",
+    kind: "interpretation",
+    seed: 0,
+    setup: atTheGrille,
+    playerInput: "I bring the key up to the vault.",
+    reply:
+      "Will you turn the key yourself or give it to Vale and let him leave with the roll?",
+    dimensions: ["ambiguous-clarification", "refusal"],
+    manualJudgments: ["clarification-relevance"],
+  }),
   actionCase({
     id: "deal-through-the-grille",
     seed: 0,

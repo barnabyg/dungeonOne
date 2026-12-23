@@ -1,3 +1,6 @@
+import { journalView } from "../dist/journal-5e.js";
+import { objectiveView } from "../dist/objectives-5e.js";
+import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 // #136: The Abandoned Delve, the first real 5e adventure module, expanded
 // for #442 as the owner approved it on #441: a long level-2 module of
 // sixteen rooms in two regions, the Keep Cellars and the Crypts, with the
@@ -105,12 +108,12 @@ const refused = (runtime, state, action) =>
 // weakest level-2 Rogue survived the old-well route 84.5%, under Medium's
 // 85%, so the expanded delve was declared Hard. #499: with Last Stand that
 // Rogue survives 88%, Medium's 85% with 3 points of slack, so it is Medium.
-// #601: the story's two paying endings, the victory first.
+// #601: the original paying endings, the victory first.
 test("the delve is a long level-2 Medium module of sixteen rooms in two regions, left by the gate or the shaft", () => {
   assert.equal(delve.title, "The Abandoned Delve");
   assert.equal(
     delve.objective,
-    "Bring up what you can of the old lord's hoard from under the ruined keep, and get out alive.",
+    "Recover the old lord’s treasure and escape from the abandoned keep.",
   );
   assert.deepEqual(delve.recommendedLevels, { min: 2, max: 2 });
   assert.equal(delve.difficulty, "medium");
@@ -166,16 +169,34 @@ test("the delve is a long level-2 Medium module of sixteen rooms in two regions,
       [
         "the-watch-stands-down",
         "victory",
-        "The watch stands down",
+        "The Last Payday",
         600,
         "watch-relieved",
         undefined,
         undefined,
       ],
       [
+        "new-castellan",
+        "victory",
+        "The New Castellan",
+        600,
+        "wages-taken",
+        undefined,
+        undefined,
+      ],
+      [
+        "debt-outstanding",
+        "victory",
+        "A Debt Outstanding",
+        600,
+        "castellan-silent",
+        undefined,
+        undefined,
+      ],
+      [
         "out-with-the-loot",
         "escape-with-loot",
-        "Out with the garrison's pay",
+        "An Honourable Agreement",
         600,
         undefined,
         // The objective names the escape with the vault's chest (#607,
@@ -211,6 +232,8 @@ test("the delve is a long level-2 Medium module of sixteen rooms in two regions,
     "castellan-freed",
     "castellan-silent",
     "watch-relieved",
+    "pip-paid",
+    "wages-taken",
   ]);
   assert.deepEqual(delve.wanderingEncounter, {
     encounterId: "dead-delver",
@@ -392,21 +415,20 @@ test("two ways lead down, the shrine stair past the zombie and the goblin's well
   );
 });
 
-// #601: who you take up with. The goblin talks until you come to terms
-// with Mags; Mags talks once you have, and until the goblin is freed.
-test("the goblin and Mags each tell half the story, and each falls silent once the other is helped", () => {
+test("Pip and Mags each tell their story independently", () => {
   assert.deepEqual(topicsOf("dry-well"), [
-    ["the-vault", undefined, "mags-dealt"],
-    ["the-stair", undefined, "mags-dealt"],
-    ["the-woman", "goblin-freed", "mags-dealt"],
-    ["the-tomb", "goblin-freed", "mags-dealt"],
-    ["the-bell", "goblin-freed", "mags-dealt"],
+    ["the-vault", undefined, undefined],
+    ["the-stair", undefined, undefined],
+    ["the-woman", "goblin-freed", undefined],
+    ["the-tomb", "goblin-freed", undefined],
+    ["the-bell", "goblin-freed", undefined],
+    ["inner-guard", undefined, undefined],
   ]);
   assert.deepEqual(topicsOf("ossuary"), [
-    ["the-badge", "mags-dealt", "goblin-freed"],
-    ["where-badges-are", "mags-dealt", "goblin-freed"],
-    ["the-goblin", "mags-dealt", "goblin-freed"],
-    ["the-voice", "mags-dealt", "goblin-freed"],
+    ["the-badge", "mags-dealt", undefined],
+    ["where-badges-are", "mags-dealt", undefined],
+    ["the-goblin", "mags-dealt", undefined],
+    ["the-voice", "mags-dealt", undefined],
   ]);
   // Mags reacts: every band can end in a fight, and each offers terms.
   const { reaction, sets } = fight("ossuary-rival");
@@ -454,7 +476,7 @@ test("the sarcophagus opens three ways, the goblin's directions help, and failin
     ]),
     [
       ["athletics", 14, undefined],
-      ["investigation", 13, ["goblin-freed"]],
+      ["investigation", 13, undefined],
       // Religion since #557: the old rite of the carved hand.
       ["religion", 13, undefined],
     ],
@@ -466,14 +488,14 @@ test("the sarcophagus opens three ways, the goblin's directions help, and failin
       check.bands[band].effects
         .filter(({ type }) => type === "item")
         .map(({ item }) => item),
-      ["death-mask", "grave-coins"],
+      ["grave-coins"],
       band,
     );
   }
   // The relief order is words, read once the lid is off (#601).
   assert.match(
     feature("lords-tomb", "sarcophagus-lid").discovery,
-    /read this at the muster bell: the watch is relieved\. Pay each man/u,
+    /Read the roll at the muster bell, pay every man/u,
   );
   const { fightAction } = feature("vault", "coffer-stack");
   assert.equal(fightAction.once, "adventure");
@@ -519,7 +541,7 @@ test("the sarcophagus opens three ways, the goblin's directions help, and failin
   }
 });
 
-test("its treasure is 81% of the long level-2 budget, with two potions and a scroll, and nothing to carry out lies unfought without a badge", () => {
+test("its treasure is 78.65% of the long level-2 budget, with two potions and a scroll, and nothing to carry out lies unfought without a badge", () => {
   const items = delve.rooms.flatMap(({ items: placed }) => placed);
   assert.deepEqual(
     items
@@ -538,12 +560,12 @@ test("its treasure is 81% of the long level-2 budget, with two potions and a scr
       .filter(({ kind }) => kind === "treasure")
       .map(({ id, treasure }) => [id, treasure]),
     [
-      ["vault-garnet", "gem-50gp"],
       ["death-mask", "art-25gp"],
+      ["vault-garnet", "gem-10gp"],
     ],
   );
   assert.ok(items.every(({ hiddenIn }) => hiddenIn !== undefined));
-  assert.equal(findableValue(delve), 16230);
+  assert.equal(findableValue(delve), 15730);
   assert.equal(treasureBudget(2, true), 20000);
   // The rooms reachable from the gate without entering a fight or forcing
   // a door hold no treasure or coin, so a cautious run can't take loot and
@@ -680,7 +702,7 @@ test("down the old well with the porter's rope: the goblin goes free and talks, 
   ]);
 });
 
-test("with the goblin's directions, the sarcophagus gives up the death mask and the grave coins", () => {
+test("with the goblin's directions, the sarcophagus gives up the grave coins without a check", () => {
   const { state } = firstJourney(
     delve,
     level2,
@@ -690,14 +712,18 @@ test("with the goblin's directions, the sarcophagus gives up the death mask and 
       ["move", "ossuary"],
       ["react", "attack"],
       ["move", "lords-tomb"],
-      ["examine", "sarcophagus-lid", "investigation"],
-      ["take", "death-mask"],
+      ["examine", "sarcophagus-lid"],
+
       ["take", "grave-coins"],
     ],
     ({ status, possessions }) =>
       status === "playing" && possessions.purse === 700,
   );
-  assert.ok(state.inventory.includes("death-mask"));
+  assert.ok(!state.inventory.includes("death-mask"));
+  assert.equal(
+    room("web-crypt").items.find((i) => i.id === "death-mask").hiddenIn,
+    "cocoon",
+  );
 });
 
 // #601: the posts.
@@ -717,7 +743,7 @@ test("a garrison badge stands the posts aside: the Guard Post and the Barracks a
     level2,
     [
       ["move", "gate-hall"],
-      ["force", "swollen-door"],
+      ["force", "swollen-door", "athletics"],
       ["move", "storeroom"],
       ["examine", "old-barrel"],
       ["take", "garrison-badge"],
@@ -783,7 +809,7 @@ test("the second badge lies under the cistern's black water: a dive or a sharp e
 });
 
 // #601: who you take up with.
-test("coming to terms with Mags opens her mouth and shuts the goblin's", () => {
+test("coming to terms with Mags leaves Pip willing to speak", () => {
   const { state, runtime } = firstJourney(
     delve,
     level2,
@@ -808,14 +834,17 @@ test("coming to terms with Mags opens her mouth and shuts the goblin's", () => {
   assert.ok(state.flags.includes("mags-dealt"));
   assert.deepEqual(state.peacefulEncounterIds, ["ossuary-rival"]);
   assert.ok(state.talkedTopicIds.includes("where-badges-are"));
-  // The goblin tells her new partner nothing, even what he would have
-  // told anyone before.
-  for (const topicId of ["the-vault", "the-stair"]) {
-    assert.ok(refused(runtime, state, { type: "talk", topicId }), topicId);
+  for (const topicId of ["inner-guard", "the-stair"]) {
+    assert.ok(
+      runtime
+        .projectActions(state)
+        .some((v) => v.action === "talk" && v.target?.id === topicId),
+      topicId,
+    );
   }
 });
 
-test("fetching the goblin up shuts Mags's mouth, even on terms", () => {
+test("fetching the goblin up still lets Mags give her account", () => {
   const { state, runtime } = firstJourney(
     delve,
     level2,
@@ -831,7 +860,12 @@ test("fetching the goblin up shuts Mags's mouth, even on terms", () => {
   assert.ok(state.flags.includes("goblin-freed"));
   assert.ok(state.flags.includes("mags-dealt"));
   for (const [topicId] of topicsOf("ossuary")) {
-    assert.ok(refused(runtime, state, { type: "talk", topicId }), topicId);
+    assert.ok(
+      runtime
+        .projectActions(state)
+        .some((v) => v.action === "talk" && v.target?.id === topicId),
+      topicId,
+    );
   }
 });
 
@@ -910,7 +944,10 @@ test("the Castellan's deal: the chaplain's key through the grille lets him out w
       ],
     ],
   );
-  assert.equal(grille.changed[0].when, "castellan-silent");
+  assert.deepEqual(
+    grille.changed.map((change) => change.when),
+    ["castellan-freed", "castellan-silent"],
+  );
   // The gate and Hedda show that something walked out.
   assert.equal(
     feature("broken-gate", "chalk-marks").changed[0].when,
@@ -935,7 +972,7 @@ test("the Castellan's deal: the chaplain's key through the grille lets him out w
   assert.ok(state.inventory.includes("bronze-key"));
   assert.equal(state.encounter, undefined);
   assert.ok(!state.clearedEncounterIds.includes("vault-ghoul"));
-  assert.equal(state.possessions.purse, 4500);
+  assert.equal(state.possessions.purse, 8000);
   // He took the roll with him: relief is closed.
   assert.ok(refused(runtime, state, { type: "take", itemId: "pay-roll" }));
   assert.ok(refused(runtime, state, { type: "examine", targetId: "ghoul" }));
@@ -1064,6 +1101,7 @@ test("a Castellan fought and fled bargains no more: the grille offers no deal (#
     }
   }
   assert.ok(fled, "no seed below 200 flees the vault fight");
+  assert.equal(runtime.projectObjective(fled), "pending");
   assert.ok(fled.flags.includes("castellan-silent"));
   assert.ok(!fled.flags.includes("castellan-freed"));
   assert.ok(fled.inventory.includes("bronze-key"));
@@ -1101,15 +1139,14 @@ test("a character credited the relief is paid nothing more for carrying the ches
   assert.deepEqual(xpOf(runtime, state), [["Defeated Zombie", 50]]);
 });
 
-// #601: the muster. The owner's price (#601): half the vault's coin, so
-// the vault alone pays it at every Treasure found setting.
+// #688: The cost scales with the chest.
 const TO_THE_BELL = [
   ...TO_THE_WELL,
   ["move", "flooded-cistern"],
   ["move", "ossuary"],
   ["react", "attack"],
   ["move", "lords-tomb"],
-  ["examine", "sarcophagus-lid", "investigation"],
+  ["examine", "sarcophagus-lid"],
   ["move", "ossuary"],
   ["move", "shaft-bottom"],
   ["talk", "the-relief"],
@@ -1134,7 +1171,7 @@ const BACK_TO_THE_BELL = [
   ["move", "gate-hall"],
 ];
 
-test("the muster bell rings at a look and rouses the delve; with the Pay Roll and half the vault's coin it stands the watch down", () => {
+test("the muster bell rings at a look and rouses the delve; with the Pay Roll and all the wages it stands the watch down", () => {
   const bell = feature("gate-hall", "muster-bell");
   assert.deepEqual(noisyBands(bell.check), [
     ["failure", true],
@@ -1151,7 +1188,7 @@ test("the muster bell rings at a look and rouses the delve; with the Pay Roll an
       [
         "pay-roll",
         true,
-        { gp: 15, sp: 75 },
+        { gp: 60, sp: 200 },
         [
           { type: "set", flag: "watch-relieved" },
           { type: "set", flag: "posts-stand-aside" },
@@ -1159,9 +1196,9 @@ test("the muster bell rings at a look and rouses the delve; with the Pay Roll an
       ],
     ],
   );
-  // 15 gp and 75 sp are 2,250 cp: half of the chest's 30 gp and 150 sp.
+  // The entire wage packet is due at muster.
   const chest = room("vault").items.find(({ id }) => id === "coin-chest");
-  assert.deepEqual(chest.coins, { gp: 30, sp: 150 });
+  assert.deepEqual(chest.coins, { gp: 60, sp: 200 });
   // The Castellan carries the roll.
   assert.deepEqual(
     room("vault")
@@ -1208,18 +1245,18 @@ test("the reliever: the goblin, the lord's order, the oath and the fight, then t
     state.fightActions.map(({ featureId }) => featureId),
     ["iron-chest"],
   );
-  // The roll is used up, and half the chest went to the dead.
+  // The roll is used up, and all the wages went to the dead.
   assert.ok(!state.inventory.includes("pay-roll"));
-  assert.equal(state.possessions.purse, 4500 - 2250);
+  assert.equal(state.possessions.purse, 0);
   assert.deepEqual(xpOf(runtime, state), [
     ["Defeated Zombie", 50],
     ["Defeated Mags Corrow", 25],
     ["Defeated Castellan", 200],
-    ["The watch stands down", 600],
+    ["The Last Payday", 600],
   ]);
 });
 
-test("the muster is refused with too little coin, and the Pay Roll is kept", () => {
+test("the muster is unavailable without the wages, and the Pay Roll is kept", () => {
   const { state, runtime } = firstJourney(
     delve,
     level2,
@@ -1234,10 +1271,7 @@ test("the muster is refused with too little coin, and the Pay Roll is kept", () 
     featureId: "muster-bell",
     itemId: "pay-roll",
   });
-  assert.match(
-    result.rejection.reason,
-    /^Using the Pay Roll on the Muster Bell costs 22 gp 5 sp, /u,
-  );
+  assert.match(result.rejection.reason, /no use/u);
   assert.ok(result.state.inventory.includes("pay-roll"));
   assert.ok(!result.state.flags.includes("watch-relieved"));
 });
@@ -1247,7 +1281,7 @@ test("the muster is refused with too little coin, and the Pay Roll is kept", () 
 // can afford (src/balance-5e.ts), so the gate already is a player who
 // clicks every button. The best ending must need a choice it never makes:
 // refusing the Castellan's deal.
-test("the clicker never relieves the watch: a gate run that takes the Castellan's deal never ends in The watch stands down", () => {
+test("the clicker never relieves the watch: a gate run that takes the Castellan's deal never ends in The Last Payday", () => {
   const SEEDS = 50;
   const DEAL = "door-grille:bronze-key";
   const VICTORY = "the-watch-stands-down";
@@ -1430,11 +1464,11 @@ test("scripted DM: pushing on to the vault and climbing the shaft escapes with a
   const seed = await seedFor(
     STRONG,
     PUSH_DEEPER,
-    "out-with-the-loot",
+    "new-castellan",
     ({ flags }) => !flags.includes("delve-roused"),
   );
   const { state, runtime } = await journey(STRONG, seed, PUSH_DEEPER);
-  assert.equal(state.status, "escaped");
+  assert.equal(state.status, "victory");
   assert.deepEqual(
     state.inventory.filter(
       (id) =>
@@ -1444,7 +1478,7 @@ test("scripted DM: pushing on to the vault and climbing the shaft escapes with a
     ["vault-garnet"],
   );
   // The guard's purse and the chest's coin went into the purse.
-  assert.equal(state.possessions.purse, 180 + 4500);
+  assert.equal(state.possessions.purse, 180 + 8000);
   assert.deepEqual(state.clearedEncounterIds, ["guard-zombie", "vault-ghoul"]);
   // The fights' XP and the ending's.
   assert.equal(
@@ -1462,7 +1496,7 @@ test("scripted DM: a long fight in the vault rouses the crypts, and Mags waits a
     ["react", { option: "attack" }],
     PUSH_DEEPER.at(-1),
   ];
-  const seed = await seedFor(STRONG, steps, "out-with-the-loot", ({ flags }) =>
+  const seed = await seedFor(STRONG, steps, "new-castellan", ({ flags }) =>
     flags.includes("delve-roused"),
   );
   const { state, runtime } = await journey(STRONG, seed, steps);
@@ -1667,7 +1701,7 @@ test("forcing the swollen storeroom door open rouses the crypts", () => {
     testFighterAt(2),
     [
       ["move", "gate-hall"],
-      ["force", "swollen-door"],
+      ["force", "swollen-door", "athletics"],
     ],
     forcedOpen("swollen-door"),
   );
@@ -1765,5 +1799,245 @@ test("a garrison badge's words say carrying it is enough (#622)", () => {
       /Carrying it marks you as one of the garrison\.$/u,
     );
     assert.doesNotMatch(description, /pinned|wearer/iu);
+  }
+});
+
+// #688: run both exits from the same state so a different route cannot mask an ending bug.
+const conclusions = (state) =>
+  Object.fromEntries(
+    journalView({ adventure: delve, state }).map((e) => [e.id, e.conclusion]),
+  );
+
+test("Last Payday: public evidence, missed witnesses and the timing of Tom’s identity", () => {
+  const { runtime, state } = firstJourney(
+    delve,
+    level2,
+    TO_THE_GRILLE.slice(0, -1),
+    (s) => s.roomId === "shaft-bottom" && s.status === "playing",
+  );
+  assert.match(runtime.projectRoom(state).description, /Passing him the key/u);
+  assert.deepEqual(state.talkedTopicIds, []);
+  const before = conclusions(state);
+  assert.match(before.desertion, /falsely/u);
+  assert.match(before.ownership, /garnet/u);
+  assert.match(before.relief, /Gate Hall/u);
+  assert.equal(before.tom, undefined);
+  const start = runtime.createSession();
+  assert.deepEqual(conclusions(start), {});
+  assert.deepEqual(
+    conclusions({ ...start, visitedRoomIds: ["gate-hall"] }),
+    {},
+  );
+  assert.equal(
+    conclusions({ ...start, visitedRoomIds: ["guard-post"] }).desertion,
+    undefined,
+  );
+  assert.equal(
+    conclusions({
+      ...start,
+      examinedFeatureIds: ["sarcophagus-lid"],
+      checks: [{ id: "examine:sarcophagus-lid", band: "failure" }],
+    }).desertion,
+    undefined,
+  );
+  for (const letters of [
+    ["weapon-rack", "overturned-table"],
+    ["overturned-table", "weapon-rack"],
+  ]) {
+    const seen = { ...state, examinedFeatureIds: letters };
+    assert.match(conclusions(seen).tom, /destroyed.*Tom.*two rooms/u);
+    assert.deepEqual(
+      conclusions(JSON.parse(JSON.stringify(seen))),
+      conclusions(seen),
+    );
+  }
+  const released = runtime.handleAction(state, {
+    type: "use-on",
+    featureId: "door-grille",
+    itemId: "bronze-key",
+  }).state;
+  assert.doesNotMatch(
+    runtime.projectRoom(released).description,
+    /Passing him/u,
+  );
+  assert.match(conclusions(released).relief, /impossible/u);
+  assert.equal(runtime.projectObjective(released), "pending");
+  assert.equal(
+    runtime.handleAction(released, { type: "leave", roomId: "shaft-bottom" })
+      .state.endingId,
+    "out-empty-handed",
+  );
+});
+
+test("Last Payday: Pip accepts the stolen pouch or compensation once, with no need to kill Mags", () => {
+  const { runtime, state } = firstJourney(
+    delve,
+    level2,
+    [
+      ...TO_THE_WELL,
+      ["examine", "silted-floor"],
+      ["take", "wishing-coins"],
+      ["move", "flooded-cistern"],
+      ["move", "ossuary"],
+      ["react", "let-pass"],
+      ["examine", "mags-satchel"],
+      ["take", "pips-pouch"],
+      ["move", "flooded-cistern"],
+      ["move", "well-bottom"],
+      ["move", "dry-well"],
+      ["examine", "well-head"],
+      ["take", "pips-receipt"],
+    ],
+    (s) => s.roomId === "dry-well" && s.inventory.includes("pips-receipt"),
+  );
+  const fee = (itemId) => ({ type: "use-on", featureId: "well-head", itemId });
+  for (const id of ["pips-pouch", "pips-receipt"]) {
+    const paid = runtime.handleAction(state, fee(id)).state;
+    assert.ok(paid.flags.includes("pip-paid"));
+    assert.equal(paid.possessions.purse, id === "pips-pouch" ? 210 : 10);
+    assert.ok(refused(runtime, paid, fee("pips-pouch")));
+    assert.ok(refused(runtime, paid, fee("pips-receipt")));
+    assert.deepEqual(hereNames(runtime, paid), []);
+    assert.equal(conclusions(paid).relief, conclusions(state).relief);
+  }
+});
+
+test("Last Payday: the actual chest funds exactly one muster at every treasure rate, preserving unrelated savings", () => {
+  const { state: atBell } = firstJourney(
+    delve,
+    level2,
+    [
+      ...TO_THE_BELL,
+      ["examine", "iron-chest"],
+      ["take", "coin-chest"],
+      ...BACK_TO_THE_BELL,
+    ],
+    (s) => s.roomId === "gate-hall" && s.flags.includes("wages-taken"),
+  );
+  const { state: vault } = firstJourney(
+    delve,
+    level2,
+    [...TO_THE_BELL, ["examine", "iron-chest"]],
+    (s) => s.roomId === "vault" && s.inventory.includes("pay-roll"),
+  );
+  const use = { type: "use-on", featureId: "muster-bell", itemId: "pay-roll" };
+  for (const rate of [50, 75, 100, 150]) {
+    const runtime = createFifthRuntime(
+      delve,
+      level2,
+      {},
+      { ...DEFAULT_SETTINGS, treasureFound: rate, itemsFound: "scarce" },
+      0,
+    );
+    const value = runtime.handleAction(vault, {
+      type: "take",
+      itemId: "coin-chest",
+    }).state.possessions.purse;
+    assert.equal(value, 80 * rate);
+    const balance = (purse) => ({
+      ...atBell,
+      possessions: { ...atBell.possessions, purse },
+    });
+    const short = runtime.handleAction(balance(value - 1), use);
+    assert.equal(short.rejection.code, "too-little-coin");
+    assert.equal(
+      runtime.handleAction(balance(value), use).state.possessions.purse,
+      0,
+    );
+    assert.ok(short.state.inventory.includes("pay-roll"));
+    assert.equal(short.state.possessions.purse, value - 1);
+    assert.ok(
+      runtime
+        .projectActions(balance(value))
+        .some((v) => v.item?.name === "Pay Roll (" + value / 100 + " gp)"),
+    );
+    for (const identity of [false, true]) {
+      for (const cottage of [false, true]) {
+        const s = balance(value + 321);
+        if (cottage) {
+          s.flags = [...s.flags, "pip-paid"];
+        }
+        s.examinedFeatureIds = [
+          ...s.examinedFeatureIds,
+          ...(identity ? ["weapon-rack"] : []),
+          ...(cottage ? ["overturned-table"] : []),
+        ];
+        const result = runtime.handleAction(s, use);
+        const words = renderFifthResult(result);
+        assert.equal(words.includes("It’s Tom"), identity);
+        assert.equal(words.includes("Two rooms"), cottage);
+        assert.equal(words.includes("A deal’s a deal"), cottage);
+        assert.equal(result.state.possessions.purse, 321);
+        assert.doesNotMatch(
+          JSON.stringify(conclusions(result.state)),
+          /still hold their posts|To relieve the watch/u,
+        );
+        assert.ok(refused(runtime, result.state, use));
+        assert.deepEqual(
+          objectiveView({ adventure: delve, runtime, state: result.state })
+            .completed,
+          ["Garrison’s pay"],
+        );
+      }
+    }
+  }
+});
+
+test("Last Payday: Vale’s death alone, theft, bargain and relief stay distinct at both exits", () => {
+  const variants = [
+    [TO_THE_BELL, "debt-outstanding"],
+    [
+      [...TO_THE_BELL, ["examine", "iron-chest"], ["take", "coin-chest"]],
+      "new-castellan",
+    ],
+    [
+      [
+        ...TO_THE_GRILLE,
+        ["use", "door-grille", "bronze-key"],
+        ["unlock", "vault-door"],
+        ["move", "vault"],
+        ["examine", "iron-chest"],
+        ["take", "coin-chest"],
+      ],
+      "out-with-the-loot",
+    ],
+    [
+      [
+        ...TO_THE_BELL,
+        ["examine", "iron-chest"],
+        ["take", "coin-chest"],
+        ...BACK_TO_THE_BELL,
+        ["use", "muster-bell", "pay-roll"],
+      ],
+      "the-watch-stands-down",
+    ],
+  ];
+  for (const [route, id] of variants) {
+    const { runtime, state } = firstJourney(
+      delve,
+      level2,
+      route,
+      (s) =>
+        s.status === "playing" &&
+        s.roomId === (id === "the-watch-stands-down" ? "gate-hall" : "vault"),
+    );
+    for (const roomId of ["shaft-bottom", "broken-gate"]) {
+      const atExit = { ...state, roomId };
+      const left = runtime.handleAction(atExit, {
+        type: "leave",
+        roomId,
+      }).state;
+      assert.equal(left.endingId, id);
+      assert.equal(
+        xpOf(runtime, left).filter(([, xp]) => xp === 600).length,
+        1,
+      );
+      assert.equal(
+        objectiveView({ adventure: delve, runtime, state: atExit }).completed
+          .length,
+        id === "debt-outstanding" ? 0 : 1,
+      );
+      assert.notEqual(runtime.projectObjective(atExit), "pending");
+    }
   }
 });

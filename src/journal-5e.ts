@@ -1,3 +1,4 @@
+import { knowsTom } from "./delve-5e.js";
 import type { FifthState } from "./runtime-5e.js";
 import type { FifthSession } from "./session-5e.js";
 
@@ -351,10 +352,183 @@ export function lodgeJournal(state: FifthState) {
   }));
 }
 
+function delveJournal(state: FifthState) {
+  const { entries, infer, visited, heard, examined, flag } =
+    observations(state);
+  const orders =
+    visited("gate-hall") &&
+    "The standing orders require the watch to hold until the roll is called and the wages paid.";
+  const ledger =
+    visited("guard-post") &&
+    "At first frost the inner guard was still asking for oil for his door.";
+  const pip =
+    heard("inner-guard") &&
+    "Pip identified Tom and explained the badge inspection.";
+  const note =
+    examined("drowned-delver") &&
+    "A delver walked past the watch carrying a tower badge.";
+  const passed =
+    flag("posts-stand-aside") &&
+    !state.metEncounters?.some((m) => m.encounterId === "guard-zombie") &&
+    visited("guard-post") &&
+    !state.clearedEncounterIds.includes("guard-zombie") &&
+    "You passed the inner door unchallenged.";
+  infer(
+    "watch",
+    flag("watch-relieved")
+      ? "The watch has stood down. The sentries have left their posts."
+      : "The dead still hold their posts. A tower badge lets you pass an undisturbed guard.",
+    [
+      examined("chalk-marks") && "Fleeing hunters saw the sentries stay put.",
+      pip,
+      note,
+      passed,
+      state.metEncounters?.some((m) => m.encounterId === "guard-zombie") ===
+        true && "The sentry held the inner door.",
+    ],
+    [
+      pip,
+      note,
+      passed,
+      examined("standing-orders") &&
+        "The orders admit bearers of the garrison badge.",
+      heard("the-badge") && "Mags saw a badge work.",
+    ],
+  );
+  const tally =
+    examined("footlocker") && "The stick records forty-one months owed.";
+  const cottage =
+    examined("overturned-table") &&
+    "Tom joked that his arrears would buy a cottage with two rooms for Nell.";
+  const board =
+    examined("key-board") &&
+    "The garrison roster assigns the treasury to the castellan. All forty payment columns are blank.";
+  const priest =
+    examined("offering-box") &&
+    "The chaplain saw the men serving after Vale called them deserters for requesting their pay.";
+  const inventory =
+    visited("shaft-bottom") &&
+    "The vault inventory lists forty undelivered wage packets, the only payroll and a separate garnet.";
+  const chest =
+    examined("iron-chest") &&
+    "The packets bear the soldiers’ names, including Alden’s.";
+  const wages =
+    heard("the-voice") && "Mags read the inventory and identified the wages.";
+  const pay = board || priest || inventory || chest || wages || tally;
+  infer(
+    "arrears",
+    (tally
+      ? "The soldiers went unpaid for forty-one months."
+      : "The garrison served without receiving its pay.") +
+      (examined("hearth") ? " They were boiling leather for food." : ""),
+    [pay, cottage, examined("hearth") && "Boot leather lay beside the pot."],
+    [pay, cottage && "The soldiers played on credit until payday."],
+  );
+  infer(
+    "ownership",
+    "The treasure is the soldiers’ unpaid wages." +
+      (state.inventory.includes("vault-garnet")
+        ? " You carry the lord’s garnet."
+        : inventory || chest
+          ? " The lord’s garnet is separate."
+          : ""),
+    [
+      inventory,
+      chest,
+      wages,
+      board,
+      priest,
+      examined("altar") && "The key is tagged for garrison wages.",
+    ],
+    [inventory, chest, wages, board, priest, tally, cottage],
+  );
+  const order =
+    state.checks.some(
+      (c) => c.id === "examine:sarcophagus-lid" && c.band.startsWith("success"),
+    ) && "The lord ordered Vale to strike the accusation and pay his men.";
+  infer(
+    "desertion",
+    "Vale falsely accused the watch of desertion." +
+      (priest ? " He did it when the soldiers asked for their pay." : ""),
+    [
+      order,
+      priest,
+      examined("standing-orders") &&
+        "Vale struck off all forty men at midsummer.",
+      heard("the-dead") && "Vale called the men deserters.",
+      inventory && "Vale struck off all forty men at midsummer.",
+    ],
+    [order, priest, ledger],
+  );
+  const reply =
+    heard("the-relief") &&
+    "Vale recited the relief order and admitted holding the roll.";
+  const whereabouts = flag("watch-relieved")
+    ? "The watch has been paid and dismissed."
+    : flag("castellan-freed")
+      ? "Vale escaped with the only roll. The muster is now impossible."
+      : state.inventory.includes("pay-roll")
+        ? "You recovered the roll."
+        : state.clearedEncounterIds.includes("vault-ghoul")
+          ? "The written roll is still with Vale’s body in the vault."
+          : "Vale was entrusted with the only roll.";
+  infer(
+    "relief",
+    flag("watch-relieved")
+      ? whereabouts
+      : "To relieve the watch, read the written roll at the Gate Hall bell and pay the men. " +
+          whereabouts,
+    [
+      orders,
+      priest,
+      order,
+      reply,
+      heard("the-bell") && "Pip described payday at the bell.",
+    ],
+    [
+      inventory,
+      board,
+      reply,
+      heard("his-offer") && "Vale asked to keep the roll.",
+      (state.inventory.includes("pay-roll") || flag("watch-relieved")) &&
+        "You took the roll from Vale.",
+    ],
+  );
+  const tom = knowsTom(state);
+  const letter =
+    examined("weapon-rack") &&
+    "Alden’s nameplate hangs beside his letter about the door nobody opened.";
+  const last =
+    examined("offering-box") &&
+    "In his last letter Tom asked Nell to tell people he stayed.";
+  infer(
+    "tom",
+    [
+      tom ? "Private Thomas Alden guarded the inner door." : "",
+      tom && state.clearedEncounterIds.includes("guard-zombie")
+        ? "The soldier I destroyed at the inner door was Tom."
+        : "",
+      letter || cottage ? "Tom was saving for a cottage with Nell." : "",
+      cottage ? "He hoped they could afford two rooms." : "",
+      last ? "He wanted Nell to know he stayed." : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    [letter, cottage, last, pip, tom && chest],
+  );
+  return entries.map((e) => ({ ...e, evidence: [...new Set(e.evidence)] }));
+}
+
 export function journalView({
   adventure,
   state,
 }: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  if (
+    adventure.id === "abandoned-delve" &&
+    adventure.flags?.includes("wages-taken")
+  ) {
+    return delveJournal(state);
+  }
   if (adventure.id === "thornwood-lodge") {
     return lodgeJournal(state);
   }
