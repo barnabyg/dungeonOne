@@ -1,3 +1,4 @@
+import { DELVE, delveVictory, muster, contraryEvidence } from "./delve-5e.js";
 import {
   LODGE,
   lodgePayment,
@@ -6531,6 +6532,9 @@ export function createFifthRuntime(
         ? only.encounterId
         : encounterInRoom(here, roomId, state.flags, state.metEncounters);
     return encounterId === undefined ||
+      (adventure.id === DELVE &&
+        state.flags.includes("watch-relieved") &&
+        ["guard-zombie", "barracks-skeletons"].includes(encounterId)) ||
       (adventure.id === LODGE && stoodDown(state, encounterId))
       ? undefined
       : encounterById.get(encounterId);
@@ -6621,6 +6625,12 @@ export function createFifthRuntime(
   /** The use of item `itemId` on feature `featureId` (#400), if authored. */
   const useOf = (featureId: string, itemId: string): FeatureUse | undefined =>
     featureById.get(featureId)?.uses?.find(({ item }) => item === itemId);
+  const usePrice = (featureId: string, use: FeatureUse) => {
+    const amount = use.coins === undefined ? 0 : coinsInCopper(use.coins);
+    return adventure.id === DELVE && featureId === "muster-bell"
+      ? asFound(amount)
+      : amount;
+  };
   /** Each authored check, by the id its outcome is remembered under (#281). */
   const siteChecks = new Map(
     authoredChecks(adventure).map((site) => [checkSiteId(site), site.check]),
@@ -6694,7 +6704,8 @@ export function createFifthRuntime(
     const victory = adventure.endings.find(
       (ending) =>
         ending.onEscapeWhen !== undefined &&
-        state.flags.includes(ending.onEscapeWhen),
+        state.flags.includes(ending.onEscapeWhen) &&
+        (adventure.id !== DELVE || delveVictory(state, ending.id)),
     );
     if (victory !== undefined) {
       return victory;
@@ -11048,7 +11059,12 @@ export function createFifthRuntime(
         const spec = choice.spec!;
         const roll = policyRoll(
           abilityCheck(sheetOf(state), spec, dice, {
-            advantage: [],
+            advantage:
+              adventure.id === DELVE &&
+              action.featureId === "iron-chest" &&
+              contraryEvidence(state)
+                ? ["Evidence against Vale"]
+                : [],
             disadvantage: checkDisadvantages(state.encounter!, PLAYER_ID),
           }),
           spec,
@@ -11157,7 +11173,7 @@ export function createFifthRuntime(
         }
         // A use's price (#600) comes from the purse, as a toll does, and
         // normally rolls back. A signed contribution also commits to the library.
-        const price = use.coins === undefined ? 0 : coinsInCopper(use.coins);
+        const price = usePrice(feature.id, use);
         const held = state.possessions.purse;
         if (
           adventure.id === MINT &&
@@ -11217,7 +11233,10 @@ export function createFifthRuntime(
               feature: feature.name,
               itemId: item.id,
               item: item.name,
-              text: use.text,
+              text:
+                adventure.id === DELVE && feature.id === "muster-bell"
+                  ? muster(state, use.text)
+                  : use.text,
               ...(price === 0 ? {} : { cost: { price, purse } }),
             },
             ...(use.consumes === true
@@ -12007,14 +12026,12 @@ export function createFifthRuntime(
       // The item an item's use names (#400), with the use's price (#600)
       // after its name, as a toll's is after its option's.
       if (action.type === "use-on") {
-        const cost = useOf(action.featureId, action.itemId)?.coins;
+        const use = useOf(action.featureId, action.itemId)!;
+        const cost = usePrice(action.featureId, use);
         const { name } = items.get(action.itemId)!;
         entry.item = {
           id: action.itemId,
-          name:
-            cost === undefined
-              ? name
-              : `${name} (${formatCoins(coinsInCopper(cost))})`,
+          name: cost === 0 ? name : `${name} (${formatCoins(cost)})`,
         };
       }
       if (approach !== undefined) {

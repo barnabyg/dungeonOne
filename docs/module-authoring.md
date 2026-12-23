@@ -259,8 +259,7 @@ explains its output and the sketch format.
   levels 2 to 5 (`LEVEL_XP`), so each award carries the whole step to the next
   module's level on its own, and fight XP is slack. A module may have several mutually
   exclusive resolutions worth the same full step. They share a single
-  career award across visits. The Delve pays 600 XP for paying the dead or
-  escaping with the garrison's pay. Bramblecote pays 300 XP for any one of
+  career award across visits. The Delve shares 600 XP across four outcomes. The bargain needs the wages, while defeating Vale also permits leaving them untouched. See [The Last Payday](acceptance/abandoned-delve.md). Bramblecote pays 300 XP for any one of
   four victories on departure. Its loose-coin escape pays no ending XP.
   Mark only the stated job as the objective and test the Leave preview for
   each outcome. Keep the original award ID when reworking a module. A career plays a module

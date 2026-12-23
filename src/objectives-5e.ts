@@ -14,6 +14,16 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       : { completed };
   };
   if (
+    adventure.id === "abandoned-delve" &&
+    adventure.flags?.includes("wages-taken")
+  ) {
+    const recovered = state.flags.includes("wages-taken");
+    return {
+      status: recovered ? "met" : status,
+      ...progress([["Garrison’s pay", recovered]]),
+    };
+  }
+  if (
     adventure.id === "coldwater-weirgate" &&
     adventure.flags?.includes("third-drive")
   ) {

@@ -3,7 +3,7 @@
   "formatVersion": 52,
   "id": "abandoned-delve",
   "title": "The Abandoned Delve",
-  "objective": "Bring up what you can of the old lord's hoard from under the ruined keep, and get out alive.",
+  "objective": "Recover the old lord’s treasure and escape from the abandoned keep.",
   "recommendedLevels": { "min": 2, "max": 2 },
   "difficulty": "medium",
   "long": true,
@@ -18,7 +18,9 @@
     "mags-dealt",
     "castellan-freed",
     "castellan-silent",
-    "watch-relieved"
+    "watch-relieved",
+    "pip-paid",
+    "wages-taken"
   ],
   "alarm": {
     "flag": "delve-roused",
@@ -75,10 +77,10 @@
       "id": "gate-hall",
       "name": "Gate Hall",
       "at": [2, 1],
-      "description": "A long hall of fallen banners. A bronze muster bell hangs from a beam at its middle, and a board of orders is nailed up beside the barracks arch. A swollen door stands shut in one wall, and a passage leads to the guard post. A porter's door stands at the near end, and daylight falls through a rubble-strewn arch at the far end.",
+      "description": "A long hall of fallen banners. A bronze muster bell hangs from a beam at its middle, and a board of orders is nailed up beside the barracks arch. A swollen door stands shut in one wall, and a passage leads to the guard post. A porter's door stands at the near end, and daylight falls through a rubble-strewn arch at the far end. A fraying strap threatens to slip at a touch. Above the bell the order is cut deep into oak. “Hold your post until the roll is called here and your wages paid.” A notice across it reads “All forty men struck off for desertion, midsummer. Pay forfeit. Castellan Edric Vale.”",
       "presence": {
         "encounter": "barracks-skeletons",
-        "text": "Bones clatter beyond the barracks arch."
+        "text": "Bones clatter beyond the barracks arch. Two armed skeletons stand ready inside."
       },
       "region": "cellars",
       "backdrop": "hall",
@@ -113,13 +115,14 @@
           "uses": [
             {
               "item": "pay-roll",
-              "text": "You ring the muster and read the roll aloud, name by name. The dead come to the bell from every dark corner of the keep, more of them than you ever saw at their posts, and fall in by ranks. You count each man's pay into his hand and tell them, in the old lord's name, that the watch is relieved. One by one they salute the bell, lie down along the wall, and are still.",
+              "text": "You sound the muster. The watch assembles in ranks, some in rusted mail, others no more than outlines in the dust. You call the names from the roll and count out the wages.",
               "consumes": true,
-              "coins": { "gp": 15, "sp": 75 },
+              "coins": { "gp": 60, "sp": 200 },
               "effects": [
                 { "type": "set", "flag": "watch-relieved" },
                 { "type": "set", "flag": "posts-stand-aside" }
-              ]
+              ],
+              "offeredWhile": "wages-taken"
             }
           ]
         },
@@ -127,7 +130,7 @@
           "id": "standing-orders",
           "name": "Standing Orders",
           "description": "A board of orders nailed up beside the barracks arch, the ink gone brown.",
-          "discovery": "\"Standing orders of the garrison. The watch holds its posts until relieved. No man leaves his post. No one passes a post who does not wear the garrison's badge. The watch is relieved when the lord's order is read at the muster bell and each man has his pay in his hand.\" Nothing has been added below it."
+          "discovery": "\"Standing orders of the garrison. The watch holds its posts until relieved. No man leaves his post. No one passes a post who does not wear the garrison's badge. The watch is relieved when the lord's order is read at the muster bell and each man has his pay in his hand.\" Vale’s notice bears a later date."
         }
       ],
       "items": []
@@ -136,21 +139,21 @@
       "id": "guard-post",
       "name": "Guard Post",
       "at": [3, 2],
-      "description": "A cramped guard room with a weapon rack and an overturned table. A dead guard stands at its post beside the inner way, facing the hall. A narrow way leads on to an old well.",
+      "description": "A line worn into the floor runs from the weapon rack to the inner door and back. Beside an overturned dice table, a duty ledger hangs open at the first frost, long after midsummer. “The inner guard reports nothing to declare. Requests oil for the hinge again. Denied.” A narrow way leads to the well.",
       "region": "cellars",
       "encounterId": "guard-zombie",
       "features": [
         {
           "id": "weapon-rack",
           "name": "Weapon Rack",
-          "description": "A rack of rusted spears.",
-          "discovery": "Tucked behind the spears is a stoppered vial of red liquid."
+          "description": "A tin nameplate hangs from the rack by a thread of blue wool. A folded letter is tucked behind it.",
+          "discovery": "Tucked behind the spears is a stoppered vial of red liquid. The plate reads “Private Thomas Alden, inner door.” His letter begins, “Dear Nell, the food is dreadful, the sergeant snores, and I have been promoted to guarding a door that nobody has opened in twelve years. Tell your father I’ve started saving for our cottage. Your Tom.”"
         },
         {
           "id": "overturned-table",
           "name": "Overturned Table",
-          "description": "A heavy table knocked onto its side, dice scattered beneath it.",
-          "discovery": "Among the scattered dice lies a leather purse, and under it a sheaf of markers in three hands, each promising to settle \"on pay day\". None is crossed off."
+          "description": "Dice lie beside the corner of a letter poking out from under the table.",
+          "discovery": "Among the scattered dice lies a leather purse, and under it a sheaf of markers in three hands, each promising to settle \"on pay day\". None is crossed off. “Dear Nell, another month’s pay owing. The sergeant says it’s as safe as if it were in my pocket, although I notice he will no longer lend me anything. I’ve done the arithmetic. When they finally pay us we can afford a cottage with TWO rooms. One can be entirely yours, provided I am permitted to visit occasionally. Your Tom.”"
         }
       ],
       "items": [
@@ -169,7 +172,11 @@
           "coins": { "sp": 18 },
           "hiddenIn": "overturned-table"
         }
-      ]
+      ],
+      "presence": {
+        "encounter": "guard-zombie",
+        "text": "A dead guard stands at his post by the inner door, looking for a badge."
+      }
     },
     {
       "id": "barracks",
@@ -254,7 +261,7 @@
       "id": "dry-well",
       "name": "Dry Well",
       "at": [3, 3],
-      "description": "A round chamber around a dry well under an oak windlass, where a scrawny goblin chatters at anyone who comes near. A stair leads down to a shrine, and a webbed passage to a crypt.",
+      "description": "A dry well under an oak windlass carries a whisper clear as a shout. A stair leads down to a shrine. A warning on the webbed passage shows a spider bigger than a man and a silver mask.",
       "region": "cellars",
       "features": [
         {
@@ -263,6 +270,10 @@
           "description": "A ring of worn stone over the dry shaft. Far below, a goblin squints up at you, and a low arch opens off the bottom.",
           "changed": [
             {
+              "when": "pip-paid",
+              "description": "The rope hangs fast. Pip has set off to wait for you at the muster bell."
+            },
+            {
               "when": "goblin-freed",
               "description": "Your rope hangs from the windlass down into the well, knotted fast. It would take your weight to the bottom."
             }
@@ -270,14 +281,32 @@
           "uses": [
             {
               "item": "coil-of-rope",
-              "text": "You knot the rope to the windlass and pay it down. The goblin swarms up it before you've finished, and sits panting on the rim, grinning at you.",
+              "text": "You knot the rope to the windlass and pay it down. The goblin swarms up it before you've finished, and sits panting on the rim, grinning at you. “Pip, professional guide. Press the carved hand on the lord’s coffin to open it. That one’s free. Mags cut my rope and took back my two gold. She keeps my knotted purse in her satchel by the skulls. I’ll wait here.”",
               "consumes": true,
               "effects": [
                 { "type": "open", "passage": "well-rope" },
                 { "type": "set", "flag": "goblin-freed" }
               ]
+            },
+            {
+              "item": "pips-receipt",
+              "offeredWhile": "goblin-freed",
+              "offeredUntil": "pip-paid",
+              "consumes": true,
+              "coins": { "gp": 2 },
+              "text": "You make good the stolen fee. He counts twice. “If the steward gives you trouble, read him the oath on the chest. Include his name.” He takes the passage back to the hall to wait by the bell.",
+              "effects": [{ "type": "set", "flag": "pip-paid" }]
+            },
+            {
+              "item": "pips-pouch",
+              "offeredWhile": "goblin-freed",
+              "offeredUntil": "pip-paid",
+              "consumes": true,
+              "text": "You give Pip his pouch back. He counts twice. “If the steward gives you trouble, read him the oath on the chest. Include his name.” He takes the passage back to the hall to wait by the bell.",
+              "effects": [{ "type": "set", "flag": "pip-paid" }]
             }
-          ]
+          ],
+          "discovery": "A signed receipt lies under the windlass. “Guide through the old well, two gold paid in advance. Pip, by his mark.” A second hand has added, “Mags took it back, pouch and all. She still owes me.”"
         },
         {
           "id": "windlass",
@@ -286,49 +315,58 @@
           "discovery": "A hand's length of rope is still knotted to the axle. Its end is clean and pale: cut with a blade, and not a week ago."
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "pips-receipt",
+          "name": "Pip’s Receipt",
+          "kind": "key",
+          "description": "A signed receipt. Use it at the well after rescue to compensate Pip from your purse.",
+          "hiddenIn": "well-head"
+        }
+      ],
       "creatures": [
         {
           "id": "goblin",
-          "name": "Goblin",
-          "description": "A scrawny goblin, grey with well silt, who is too frightened of the dead to go anywhere alone.",
+          "name": "Pip the Goblin",
+          "description": "Pip, a goblin guide grey with well silt, keeps a wary ear out for the dead.",
           "topics": [
             {
               "id": "the-vault",
               "name": "the vault",
-              "reply": "\"The dead never left; they stand where they were put, one in the guard post and the bones in the barracks, and they don't chase. There's a big spider in the crypt, and past the shaft there's a thing in the vault that talks through the door. The vault key is on the altar in the shrine, where the dead can't go.\"",
-              "offeredUntil": "mags-dealt"
+              "reply": "\"The dead keep their posts in the guard room and barracks. They don’t chase. There's a big spider in the crypt, and past the shaft there's a thing in the vault that talks through the door. The vault key is on the altar in the shrine, where the watch cannot go.\""
             },
             {
               "id": "the-stair",
               "name": "the stair",
               "check": { "skill": "persuasion", "dc": 12 },
               "reply": "\"Fine, fine. There's a loose step on the shrine stair. Step on it and the stair drops you. Look before you walk.\"",
-              "failure": "\"Get me out first, then I'll tell you things.\" The goblin sulks.",
-              "offeredUntil": "mags-dealt"
+              "failure": "\"Get me out first, then I'll tell you things.\" The goblin sulks."
             },
             {
               "id": "the-woman",
               "name": "the woman",
               "offeredWhile": "goblin-freed",
-              "reply": "\"Mags. I showed her the way in for a fee, same as I showed the last one. She said she'd follow me down the well. I was halfway down when she cut the rope, and she had my fee back out of my pouch before she did it. She went round by the shaft. She's in the bone room now with a hammer, taking teeth.\"",
-              "offeredUntil": "mags-dealt"
+              "reply": "“Mags hired me for two gold. She took my pouch back before she cut the rope. Being dropped down a well is an occupational hazard. Not getting paid is quite another matter.”"
             },
             {
               "id": "the-tomb",
               "name": "the tomb",
               "offeredWhile": "goblin-freed",
-              "reply": "\"The old lord's box opens if you press the carved hand on its side. Don't tell the dead I said.\"",
-              "offeredUntil": "mags-dealt"
+              "reply": "“I learnt the lid trick from the chap who stole the mask. Last I saw of him he was heading into the webs.”"
             },
             {
               "id": "the-bell",
               "name": "the bell",
               "offeredWhile": "goblin-freed",
-              "reply": "\"The big bell in the hall is what they're waiting for. Ring it with nothing in your hand and all you do is wake everybody up. Ring it with their roll to read and their pay to count out, and they line up like it's pay day. Then they lie down. I've heard them practise it, nights, with nobody to call the names.\"",
-              "offeredUntil": "mags-dealt"
+              "reply": "\"The big bell in the hall is what they're waiting for. Ring it with nothing in your hand and all you do is wake everybody up. Ring it with their roll to read and their pay to count out, and they line up like it's pay day. Then they lie down. I've heard them practise it, nights, with nobody to call the names.\""
+            },
+            {
+              "id": "inner-guard",
+              "name": "the inner guard",
+              "reply": "“Private Thomas Alden, Tom on all his letters. Guarded that inner door for years. The dead still follow their orders. They check for the tower on your badge and stay at their posts.”"
             }
-          ]
+          ],
+          "presentUntil": "pip-paid"
         }
       ]
     },
@@ -350,7 +388,7 @@
           "id": "key-board",
           "name": "Key Board",
           "description": "A board of iron hooks, each with a painted label. Every one is empty.",
-          "discovery": "The largest hook is labelled \"Vault: held by the castellan\". Pinned under the board is the garrison's roster: forty names, with a column headed \"Paid\" and another headed \"Relieved\". Both are blank from top to bottom. A line at the foot reads: \"Pay to be issued from the vault by the castellan at the relief.\""
+          "discovery": "The largest hook is labelled \"Vault: held by the castellan\". Pinned under the board is the garrison's roster: forty names, with a column headed \"Paid\" and another headed \"Relieved\". Both are blank from top to bottom. A line at the foot reads: \"Pay to be issued from the vault by the castellan at the relief.\" “Sole pay roll entrusted to Castellan Vale.”"
         }
       ],
       "items": [
@@ -445,7 +483,7 @@
       "name": "Shrine",
       "at": [4, 4],
       "floor": -1,
-      "description": "A small, quiet shrine at the foot of the stair. Iron candlesticks stand on a stone altar beside an offering box, and a lamp still hangs over them. A passage runs on to a shaft of daylight.",
+      "description": "A small, quiet shrine at the foot of the stair. Iron candlesticks stand on a stone altar beside an offering box, and a lamp still hangs over them. A passage runs on to a shaft of daylight. Muddy tracks suggest that even here a wandering delver could interrupt your rest. The chaplain has scratched a warning beside the altar. “Vale eats human flesh. Never give him the key.”",
       "region": "crypts",
       "restSite": true,
       "features": [
@@ -453,19 +491,19 @@
           "id": "altar",
           "name": "Altar",
           "description": "A stone altar with two rusted iron candlesticks.",
-          "discovery": "Behind the candlesticks lies a heavy bronze key, set square on a folded cloth as if left to be found. The dust around it shows no mark but your own."
+          "discovery": "Behind the candlesticks lies a heavy bronze key, set square on a folded cloth as if left to be found. The dust around it shows no mark but your own. Its tag reads “Garrison wages, vault key”."
         },
         {
           "id": "offering-box",
           "name": "Offering Box",
-          "description": "A small oak box at the altar's foot, its lid carved with an open hand.",
-          "discovery": "Inside lies a roll of parchment, sealed with the shrine's open hand, and under it a note in a priest's small script: \"The castellan will not read the order, nor open the chest. He has begun to eat the dead. I have turned the key on him and on the men's pay together, and laid it on the altar, where he cannot come. Let whoever takes it up finish what I could not.\""
+          "description": "The lid traps a letter addressed to Nell beneath the chaplain’s seal.",
+          "discovery": "The chaplain wrapped a scroll around his account. “When they petitioned for their arrears, Vale listed all forty as deserters. I saw them on duty myself that winter. I locked him in with their unpaid wages when he began eating the dead. Read the roll at the bell and pay them to end their watch.” Inside is an undelivered letter dated first frost. “Dear Nell, the castellan has written things about us which are not true. If anyone comes asking, tell them I stayed. Whatever they say about us, I stayed. Your Tom.”"
         },
         {
           "id": "shrine-lamp",
           "name": "Shrine Lamp",
           "description": "A bronze lamp on a chain, still burning low.",
-          "discovery": "Scuffs of bare bone cross the passage outside and stop a pace short of the doorway, again and again. The dead have never come in here, and the air is calm."
+          "discovery": "Scuffs of bare bone cross the passage outside and stop a pace short of the doorway, again and again. The lamp keeps the sworn garrison out. Fresh footprints from a dead treasure hunter cross the threshold."
         }
       ],
       "items": [
@@ -491,7 +529,7 @@
       "name": "Web Crypt",
       "at": [2, 4],
       "floor": -1,
-      "description": "Thick webs fill a low crypt. A cocooned body hangs in the middle, and something large shifts in the dark above it.",
+      "description": "Webs fill the crypt. A cocoon hangs over the remains of several armed explorers.",
       "region": "crypts",
       "avoidable": true,
       "encounterId": "crypt-spider",
@@ -500,7 +538,7 @@
           "id": "cocoon",
           "name": "Cocoon",
           "description": "A body wrapped in web, hanging from the ceiling.",
-          "discovery": "On the dead treasure-hunter's belt are a purse of coin and a notebook. Its last page reads: \"Crew: the goblin, who knows the well and the cistern, for a tenth. The Corrow woman, a strong arm, for a quarter. She asks too often what we need the goblin for, once we are in.\""
+          "discovery": "A silver death mask and a purse hang from the hunter’s belt. His notebook reads, “Lifted the mask off the old lord. Witnessed Mags paying Pip two gold for the well route. She asks too often what we need him for once we’re in.”"
         }
       ],
       "items": [
@@ -511,15 +549,27 @@
           "kind": "coin",
           "coins": { "gp": 3, "sp": 20 },
           "hiddenIn": "cocoon"
+        },
+        {
+          "id": "death-mask",
+          "name": "Silver Death Mask",
+          "description": "A thin silver mask of the old lord's face, tarnished black.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "cocoon"
         }
-      ]
+      ],
+      "presence": {
+        "encounter": "crypt-spider",
+        "text": "A spider the size of a pony stirs above the cocoon."
+      }
     },
     {
       "id": "shaft-bottom",
       "name": "Shaft Bottom",
       "at": [3, 5],
       "floor": -1,
-      "description": "The bottom of a collapsed shaft, lit by daylight far above. A knotted rope hangs down: you could climb out with what you carry. Beside it stands the bronze door of the vault, a barred grille set in it at head height, and a passage lined with bones leads away into the dark.",
+      "description": "The bottom of a collapsed shaft, lit by daylight far above. A knotted rope hangs down: you could climb out with what you carry. Beside it stands the bronze door of the vault, a barred grille set in it at head height, and a passage lined with bones leads away into the dark. A warning marks the web tunnel where the mask thief fell to a giant spider. The inventory beside the grille lists forty sealed packets of unpaid garrison wages and one garnet belonging to the lord. Vale’s signed notice declares all forty deserters. A human jaw with fresh tooth marks lies inside. The inventory lists one pay roll, a written record of what each man is owed.",
       "region": "crypts",
       "exit": true,
       "features": [
@@ -532,9 +582,13 @@
         {
           "id": "door-grille",
           "name": "Door Grille",
-          "description": "A barred grille in the vault door, no wider than a hand. The dark behind it smells of old meat, and something on the far side is listening.",
+          "description": "Vale offers the chest for his freedom. Giving him the key costs the only roll. Without it the soldiers can never be relieved.",
           "discovery": "Scratched into the bronze under the bars, small and neat, over and over: \"I kept it. I kept it. I kept it.\"",
           "changed": [
+            {
+              "when": "castellan-freed",
+              "description": "Vale is gone. He kept his word and took the only roll with him."
+            },
             {
               "when": "castellan-silent",
               "description": "A barred grille in the vault door, no wider than a hand. No voice comes through it now."
@@ -563,7 +617,7 @@
             {
               "id": "who-he-is",
               "name": "who he is",
-              "reply": "\"I am the castellan of this keep. My lord gave the treasury into my hands, and I have kept it, every coin, through more years than you have lived. A priest locked this door on me for my trouble. You may call that gratitude.\"",
+              "reply": "\"I am Edric Vale, the castellan of this keep. My lord gave the treasury into my hands, and I have kept it, every coin, through more years than you have lived. A priest locked this door on me for my trouble. You may call that gratitude.\"",
               "offeredUntil": "castellan-silent"
             },
             {
@@ -581,12 +635,16 @@
             {
               "id": "his-offer",
               "name": "his offer",
-              "reply": "\"The chaplain's key opens this door, and nothing else will open it for me. He left it on his altar, where no dead thing can go to fetch it. He told me so through these bars. Bring it here, pass it through and stand away from the door. I will go up into the air with my roll and trouble no one, and the chest is yours, all of it, with no fight to win. Open the door yourself instead, and you will have to take it from me.\"",
+              "reply": "\"The chaplain's key opens this door, and nothing else will open it for me. He left it on his altar, where I cannot go to fetch it. He told me so through these bars. Bring it here, pass it through and stand away from the door. I will go up into the air with my roll and trouble no one, and the chest is yours, all of it, with no fight to win. Open the door yourself instead, and you will have to take it from me.\" “Without my roll there can be no muster. Surely you have better uses for the money.”",
               "offeredUntil": "castellan-silent"
             }
           ]
         }
-      ]
+      ],
+      "presence": {
+        "encounter": "vault-ghoul",
+        "text": "Vale guards the roll. Passing him the key would let him escape with it forever. Enter the vault yourself and he’ll fight."
+      }
     },
     {
       "id": "vault",
@@ -601,7 +659,7 @@
           "id": "iron-chest",
           "name": "Iron Chest",
           "description": "A great iron chest. Lines of small script are engraved across its lid: the garrison's oath.",
-          "discovery": "The chest is full of small leather packets, each tied with a tag bearing a soldier's name and a sum. Not one has been opened. A dark red stone has rolled into one corner.",
+          "discovery": "The chest is full of small leather packets, each tied with a tag bearing a soldier's name and a sum. Not one has been opened. A dark red stone has rolled into one corner. One tag reads “Private Thomas Alden”. The garnet is listed separately as the lord’s property.",
           "fightAction": {
             "once": "fight",
             "check": {
@@ -679,15 +737,16 @@
           "name": "Garrison's Pay",
           "description": "Old gold and silver in leather pay packets, each tagged with a soldier's name.",
           "kind": "coin",
-          "coins": { "gp": 30, "sp": 150 },
-          "hiddenIn": "iron-chest"
+          "coins": { "gp": 60, "sp": 200 },
+          "hiddenIn": "iron-chest",
+          "sets": "wages-taken"
         },
         {
           "id": "vault-garnet",
           "name": "Garnet",
           "description": "A dark red garnet the size of a thumbnail.",
           "kind": "treasure",
-          "treasure": "gem-50gp",
+          "treasure": "gem-10gp",
           "hiddenIn": "iron-chest"
         },
         {
@@ -716,7 +775,7 @@
         {
           "id": "goblins-nest",
           "name": "Goblin's Nest",
-          "description": "A heap of rags and rat bones where the goblin slept. It smells as bad as it looks.",
+          "description": "A bed of rags and rat bones lies beside a length of cut rope.",
           "discovery": "The nest is a day old, no more: one gnawed rat and a single scrape in the silt. Under the rags lies a heap of old rope, one end cut clean. It came down with him."
         }
       ],
@@ -775,6 +834,11 @@
                   { "type": "item", "item": "drowned-badge" }
                 ]
               }
+            },
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "drowned-delver",
+              "name": "the delver’s sketch"
             }
           }
         },
@@ -782,7 +846,7 @@
           "id": "drowned-delver",
           "name": "Drowned Delver",
           "description": "A body in a delver's coat lies face down on the walkway, a pack still on its back.",
-          "discovery": "In the pack, wrapped in a wet stocking, is a little hoard of silver, and a page of notes gone soft with damp: \"Bought a tin badge off the pedlar. Kept it in my pocket and walked through the guard post, and the dead man looked straight through me. Dropped the cursed thing in the cistern. Going in after it.\""
+          "discovery": "In the pack, wrapped in a wet stocking, is a little hoard of silver, and a page of notes gone soft with damp: \"Bought a tin badge off the pedlar. Kept it in my pocket and walked through the guard post, and the dead man looked straight through me. Dropped the cursed thing in the cistern. Going in after it.\" A sketch marks the badge directly under the third step."
         }
       ],
       "items": [
@@ -823,7 +887,7 @@
           "id": "mags-satchel",
           "name": "Mags's Satchel",
           "description": "A battered leather satchel, heavy and rattling.",
-          "discovery": "Inside are a handful of gold teeth and coins, and a small rag purse with a goblin's toothmarks in its knot: somebody's fee, taken back."
+          "discovery": "Among gold teeth and coins, a knotted pouch bears Pip’s tooth marks and the words ‘guide’s fee’."
         }
       ],
       "items": [
@@ -842,6 +906,13 @@
           "kind": "coin",
           "coins": { "sp": 9 },
           "hiddenIn": "mags-corrow"
+        },
+        {
+          "id": "pips-pouch",
+          "name": "Pip’s Knotted Pouch",
+          "kind": "key",
+          "description": "Two gold sealed in a guide’s purse. Return it to Pip at the well.",
+          "hiddenIn": "mags-satchel"
         }
       ],
       "creatures": [
@@ -854,29 +925,25 @@
               "id": "the-badge",
               "name": "the badge",
               "reply": "\"The dead look for one thing: a tin badge with a tower on it, the garrison's. I watched a man walk through the guard post with one in his pocket, and the dead thing there never turned its head. Carry a badge and every post in this keep stands aside for you.\"",
-              "offeredWhile": "mags-dealt",
-              "offeredUntil": "goblin-freed"
+              "offeredWhile": "mags-dealt"
             },
             {
               "id": "where-badges-are",
               "name": "where badges are",
               "reply": "\"Two that I know of. One went into the stores with the spare kit: a sealed barrel in the storeroom off the gate hall, behind a door that's swollen shut. The other's on the bottom of the cistern, where the fool who wore it dropped it. He went in after it. He's still there.\"",
-              "offeredWhile": "mags-dealt",
-              "offeredUntil": "goblin-freed"
+              "offeredWhile": "mags-dealt"
             },
             {
               "id": "the-goblin",
               "name": "the goblin",
-              "reply": "\"He'll tell you I cut his rope, because he wanted half just for showing me a hole in the ground. Ropes are old down here, and they part.\" She does not look at her satchel.",
-              "offeredWhile": "mags-dealt",
-              "offeredUntil": "goblin-freed"
+              "reply": "“I paid him to get me in. Here I am. What was I paying him for after that?” She glances at the knot on her satchel.",
+              "offeredWhile": "mags-dealt"
             },
             {
               "id": "the-voice",
               "name": "the voice",
-              "reply": "\"There's something behind the bronze door that talks. Very polite. It wants the key from the shrine, and it'll promise you the chest for it. I didn't fetch it the key. I don't open doors for things that ask that nicely.\"",
-              "offeredWhile": "mags-dealt",
-              "offeredUntil": "goblin-freed"
+              "reply": "\"There's something behind the bronze door that talks. Very polite. It wants the key from the shrine, and it'll promise you the chest for it. I didn't fetch it the key. I don't open doors for things that ask that nicely.\" “I read the inventory. The treasure is their unpaid wages. Dead men have considerably fewer expenses than we do.”",
+              "offeredWhile": "mags-dealt"
             }
           ]
         }
@@ -894,21 +961,11 @@
           "id": "sarcophagus-lid",
           "name": "Sarcophagus Lid",
           "description": "A heavy stone lid, carved with the old lord's arms. A carved hand on its side is worn smooth.",
-          "discovery": "Inside, the old lord's bones wear a silver death mask, and a handful of old coins rests on his breastbone. Under his folded hands lies a sealed order, never opened. It falls to dust as you lift it, but not before you have read it: \"To my castellan. When I am laid here, read this at the muster bell: the watch is relieved. Pay each man what he is owed from the vault, by the roll, and let them go.\"",
+          "discovery": "A pale oval shows where a mask once covered the old lord’s face. Under the grave coins his order survives. “My men never deserted. Strike out Vale’s accusation. Read the roll at the muster bell, pay every man his arrears from the vault and let them go.”",
           "check": {
             "approaches": [
               { "skill": "athletics", "dc": 14 },
-              {
-                "skill": "investigation",
-                "dc": 13,
-                "advantage": [
-                  {
-                    "type": "flag",
-                    "flag": "goblin-freed",
-                    "name": "The goblin's directions"
-                  }
-                ]
-              },
+              { "skill": "investigation", "dc": 13 },
               { "skill": "religion", "dc": 13 }
             ],
             "bands": {
@@ -921,7 +978,6 @@
                 "text": "The lid grinds aside.",
                 "effects": [
                   { "type": "discovery", "feature": "sarcophagus-lid" },
-                  { "type": "item", "item": "death-mask" },
                   { "type": "item", "item": "grave-coins" }
                 ]
               },
@@ -929,10 +985,14 @@
                 "text": "The lid grinds aside, and with it out of the way you can read the inscription cut under the effigy's feet, where only the dead would see it: \"I kept the keep. Let it keep me.\"",
                 "effects": [
                   { "type": "discovery", "feature": "sarcophagus-lid" },
-                  { "type": "item", "item": "death-mask" },
                   { "type": "item", "item": "grave-coins" }
                 ]
               }
+            },
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "goblin-freed",
+              "name": "Pip’s directions"
             }
           }
         },
@@ -944,14 +1004,6 @@
         }
       ],
       "items": [
-        {
-          "id": "death-mask",
-          "name": "Silver Death Mask",
-          "description": "A thin silver mask of the old lord's face, tarnished black.",
-          "kind": "treasure",
-          "treasure": "art-25gp",
-          "hiddenIn": "sarcophagus-lid"
-        },
         {
           "id": "grave-coins",
           "name": "Grave Coins",
@@ -993,8 +1045,6 @@
         "description": "The damp wood has swollen tight in its frame.",
         "state": "stuck",
         "force": {
-          "skill": "athletics",
-          "dc": 12,
           "bands": {
             "failure-by-5": {
               "text": "You slam into the door, and it shudders without giving. The thud booms down the stair.",
@@ -1008,7 +1058,12 @@
               "text": "The door bursts open with a crack that echoes through the cellars.",
               "noisy": true
             }
-          }
+          },
+          "approaches": [
+            { "skill": "athletics", "dc": 12 },
+            { "skill": "investigation", "dc": 12 },
+            { "skill": "perception", "dc": 13 }
+          ]
         }
       }
     },
@@ -1079,7 +1134,7 @@
     {
       "id": "crypt-to-shaft",
       "between": ["web-crypt", "shaft-bottom"],
-      "description": "A gap torn through the webs."
+      "description": "A web-choked gap. Scratched on the stone is a warning about the giant spider and a drawing of the stolen silver mask."
     },
     {
       "id": "shaft-to-vault",
@@ -1314,8 +1369,24 @@
       "id": "the-watch-stands-down",
       "kind": "victory",
       "onEscapeWhen": "watch-relieved",
-      "title": "The watch stands down",
-      "text": "You climb back into the daylight lighter than you might have been. Behind you the muster bell hangs still. Forty men have had their pay and their relief, and nothing under the keep will rise again.",
+      "title": "The Last Payday",
+      "text": "Behind you, the ruined keep stands empty of sentries. You came looking for a fortune. Forty men went home.",
+      "xp": 600
+    },
+    {
+      "id": "new-castellan",
+      "kind": "victory",
+      "onEscapeWhen": "wages-taken",
+      "title": "The New Castellan",
+      "text": "You count the packets again. Every penny is accounted for. Behind you the soldiers still stand their watch. Somewhere along the way, you’ve become rather good at looking after other people’s money.",
+      "xp": 600
+    },
+    {
+      "id": "debt-outstanding",
+      "kind": "victory",
+      "onEscapeWhen": "castellan-silent",
+      "title": "A Debt Outstanding",
+      "text": "Vale is dead and the wages remain untouched. At the sound of your footsteps a rusted helmet turns. The watch is still waiting.",
       "xp": 600
     },
     {
@@ -1323,8 +1394,8 @@
       "kind": "escape-with-loot",
       "objective": true,
       "needsItem": "coin-chest",
-      "title": "Out with the garrison's pay",
-      "text": "You climb back into the daylight with what you took from under the keep on your back. Below you, the watch still stands.",
+      "title": "An Honourable Agreement",
+      "text": "Vale kept his word. You carry the garrison’s wages into the daylight. On the road a driverless cart leans against a milestone. There is blood on the seat. Someone has scratched “Every penny accounted for” into the stone.",
       "xp": 600
     },
     {

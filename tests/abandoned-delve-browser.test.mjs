@@ -13,6 +13,7 @@ import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
 import {
+  act,
   assertNoSideScroll,
   assertTogether,
   explore as exploreOnly,
@@ -36,7 +37,15 @@ const nextFrame = (page) =>
 
 /** Runs one action bar action with the #154 check, then the scroll check. */
 const explore = async (page, action, target) => {
-  await exploreOnly(page, action, target);
+  if (action === "force") {
+    await act(page, "force with Athletics", () =>
+      page
+        .locator('button[data-action="force"][data-approach="athletics"]')
+        .click(),
+    );
+  } else {
+    await exploreOnly(page, action, target);
+  }
   await assertNoSideScroll(page, `${action} ${target}: no horizontal scroll`);
 };
 
@@ -69,7 +78,7 @@ const AFTER_THE_FIGHT = [
 const ENGINE = {
   examine: (id) => ({ type: "examine", targetId: id }),
   move: (id) => ({ type: "move", destinationId: id }),
-  force: (id) => ({ type: "force", doorId: id }),
+  force: (id) => ({ type: "force", doorId: id, approach: "athletics" }),
   take: (id) => ({ type: "take", itemId: id }),
   talk: (id) => ({ type: "talk", topicId: id }),
 };
