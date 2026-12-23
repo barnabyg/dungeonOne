@@ -122,8 +122,8 @@ test("leaving any shipped module at its start warns of the objective's award los
     // Its objective names bringing the verderer's horn out (#642): Hesk
     // walking out as the king's witness is found in play, never named.
     "thornwood-lodge": [
-      "Objective not met: The Forest Reeve wants the King's Verderer's horn back from Captain Hesk, the deserter who murdered him, at his lodge in the Thornwood. Bring the horn out.",
-      "Out with the horn",
+      "Objective not met: Recover the King's Verderer's horn from Captain Hesk at the Thornwood Lodge and return it to Forest Reeve Aldren Voss.",
+      "An honest day's work",
       3800,
     ],
   };
@@ -465,61 +465,51 @@ const QUOTED_FIGURES = {
       ],
     },
   },
-  // Long and levels 4–5 since its expansion (#445); reworked story first
-  // in #642 (the witness in the lodge, #633). Hard, as the Rogue's 85.5%,
-  // 87.5% with the gate's 2-point allowance (#556), is 12.5 points over
-  // Hard's 75% and under the 88% Medium needs with its slack. Every route
-  // and sweep is the objective's path, Forest Gate, Kennel Yard, Kitchen
-  // and Hall, its one fight the kennel yard (the bear is fed): the fort is
-  // avoidable since #642, and the wolfstone-gate route is gone. At level 5
-  // the two mastiffs and the crag wolf of nine ordinary foes are over the
-  // cap (the mastiffs alone for the Cleric), no more than half. Every
-  // fight's XP, the wandering ones' included, and the horn's 3,800: the
-  // owlbear's 700 went with the ice house.
+  // The safe route pens the hounds and feeds the bear (#684).
   "thornwood-lodge": {
     fighter: {
-      survival: [4, "mace", 0.94],
-      alwaysFail: [4, 0.94],
+      survival: [4, "mace", 1],
+      alwaysFail: [4, 1],
       overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
       enemyCount: 9,
       xp: 200 + 25 + 200 + 700 + 200 + 200 + 400 + 450 + 25 + 50 + 3800,
-      routes: [["lodge-hall", 4, "mace", 0.94]],
+      routes: [["lodge-hall", 4, "mace", 1]],
       sweeps: [
-        ["lodge", 4, "mace", 0.94],
-        ["wolfstone", 4, "mace", 0.94],
+        ["lodge", 4, "mace", 1],
+        ["wolfstone", 4, "mace", 1],
       ],
     },
     rogue: {
-      survival: [4, "shortsword", 0.855],
-      alwaysFail: [4, 0.855],
-      overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
+      survival: [4, "shortsword-and-dagger", 1],
+      alwaysFail: [4, 1],
+      overCap: ["kennel-mastiff", "loose-mastiff"],
       xp: 6250,
-      routes: [["lodge-hall", 4, "shortsword", 0.855]],
+      routes: [["lodge-hall", 4, "shortsword-and-dagger", 1]],
       sweeps: [
-        ["lodge", 4, "shortsword", 0.855],
-        ["wolfstone", 4, "shortsword", 0.855],
+        ["lodge", 4, "shortsword-and-dagger", 1],
+        ["wolfstone", 4, "shortsword-and-dagger", 1],
       ],
     },
     cleric: {
-      survival: [4, "mace-and-shield", 0.865],
-      alwaysFail: [4, 0.865],
+      survival: [4, "mace-and-shield", 1],
+      alwaysFail: [4, 1],
       overCap: ["kennel-mastiff", "loose-mastiff"],
       xp: 6250,
-      routes: [["lodge-hall", 4, "mace-and-shield", 0.865]],
+      routes: [["lodge-hall", 4, "mace-and-shield", 1]],
       sweeps: [
-        ["lodge", 4, "mace-and-shield", 0.865],
-        ["wolfstone", 4, "mace-and-shield", 0.865],
+        ["lodge", 4, "mace-and-shield", 1],
+        ["wolfstone", 4, "mace-and-shield", 1],
       ],
     },
     wizard: {
-      survival: [4, "quarterstaff-and-dagger", 0.94],
-      alwaysFail: [4, 0.94],
+      survival: [4, "quarterstaff-and-dagger", 1],
+      alwaysFail: [4, 1],
       overCap: ["kennel-mastiff", "loose-mastiff", "crag-wolf"],
       xp: 6250,
-      routes: [["lodge-hall", 4, "quarterstaff-and-dagger", 0.94]],
+      routes: [["lodge-hall", 4, "quarterstaff-and-dagger", 1]],
       sweeps: [
-        ["lodge", 4, "quarterstaff-and-dagger", 0.94],
-        ["wolfstone", 4, "quarterstaff-and-dagger", 0.94],
+        ["lodge", 4, "quarterstaff-and-dagger", 1],
+        ["wolfstone", 4, "quarterstaff-and-dagger", 1],
       ],
     },
   },
@@ -622,9 +612,9 @@ const TURN_UNDEAD_FIGURES = {
       ["wandering-guildsman", 34.3],
     ],
   },
-  // The undercroft's ghouls since #557, at level 5: Hard's cap.
+  // The quiet commission meets the Easy threshold. The ghouls are optional.
   "thornwood-lodge": {
-    cap: 0.3,
+    cap: 0.5,
     enemies: [
       ["barrow-ghoul-1", 42.2],
       ["barrow-ghoul-2", 42.2],
@@ -723,15 +713,6 @@ const CONTROL_OVER_CAP = {
     ["kobold-3", "sleep"],
     ["old-sullage", "sleep"],
   ],
-  // Since #445, Sleep takes the Reaver's Gaoler out 31.6% of the time: one
-  // of nine foes since the owlbear went (#642).
-  "thornwood-lodge wizard": [["reavers-gaoler", "sleep"]],
-  // Since #557, Turn Undead takes the undercroft's ghouls out 42.2% of the
-  // time at level 5: two of nine foes.
-  "thornwood-lodge cleric": [
-    ["barrow-ghoul-1", "turn-undead"],
-    ["barrow-ghoul-2", "turn-undead"],
-  ],
 };
 
 test("in every shipped module the gate judges the casters' Sleep and Hold Person, and only the pinned ordinary foes are over the cap (#369, #412, #442, #443, #445)", () => {
@@ -749,12 +730,7 @@ test("in every shipped module the gate judges the casters' Sleep and Hold Person
         continue;
       }
       assert.equal(control.ok, true, label);
-      // Hold Person's saves each turn keep the one module's bandits under
-      // the cap. The foes over it are pinned: Sleep at level 4 in the
-      // Weirgate (#443), Sleep on the Lodge's Gaoler (#445), and Turn Undead
-      // on the Lodge's ghouls (#557). Turn Undead
-      // on the Delve's skeletons, 34.3%, was over Hard's cap (#442) and is
-      // under Medium's since #499.
+      // The Lodge's optional gaoler and ghouls now fall below Easy's cap.
       assert.deepEqual(
         control.overCap.map(({ opponentId, control: used }) => [
           opponentId,
@@ -918,6 +894,7 @@ test("only bestiary monsters with a treasure type carry loot in the shipped modu
     "thornwood-lodge/hesks-key@captain-hesk",
     "thornwood-lodge/reavers-gaoler-coins@reavers-gaoler",
     "thornwood-lodge/reavers-gaoler-trinket@reavers-gaoler",
+    "thornwood-lodge/rusk-key@wolfstone-reaver",
     "thornwood-lodge/wolfstone-reaver-coins@wolfstone-reaver",
   ]);
 });
@@ -939,7 +916,7 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
       ["abandoned-delve", "2–2", "medium"],
       // Levels 3–4 since #443 (level 3 before).
       ["coldwater-weirgate", "3–4", "medium"],
-      ["thornwood-lodge", "4–5", "hard"],
+      ["thornwood-lodge", "4–5", "easy"],
       ["last-shift-at-cinder-mint", "5–5", "medium"],
       ["well-of-the-hollow-moon", "5–5", "medium"],
     ],

@@ -86,7 +86,7 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 | The Bramblecote Cider House | `adventures/5e/bramblecote-cider-house.json`   | 1      | Medium     |
 | The Abandoned Delve         | `adventures/5e/abandoned-delve.json`           | 2      | Medium     |
 | The Coldwater Weirgate      | `adventures/5e/coldwater-weirgate.json`        | 3–4    | Medium     |
-| The Thornwood Lodge         | `adventures/5e/thornwood-lodge.json`           | 4–5    | Hard       |
+| The Thornwood Lodge         | `adventures/5e/thornwood-lodge.json`           | 4–5    | Easy       |
 | Last Shift at Cinder Mint   | `adventures/5e/last-shift-at-cinder-mint.json` | 5      | Medium     |
 | The Well of the Hollow Moon | `adventures/5e/well-of-the-hollow-moon.json`   | 5      | Medium     |
 

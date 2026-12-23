@@ -253,10 +253,111 @@ export function coldwaterJournal(state: FifthState) {
   return entries;
 }
 
+export function lodgeJournal(state: FifthState) {
+  const { entries, infer, visited, examined, flag, heard } =
+    observations(state);
+  const desk = examined("hesk-desk");
+  const escaped = flag("hesk-escorted");
+  const confessed = flag("rusk-released");
+  const accounts = flag("records-found");
+  const following =
+    heard("the-verderers-ride") &&
+    "Wenna saw Rusk follow Hesk and Harrow on the hunt ride.";
+  const blows =
+    state.checks.some(
+      (c) =>
+        c.id === "examine:verderers-remains" && c.band.startsWith("success"),
+    ) && "Two blade cuts side by side mark Harrow's ribs.";
+  const witness = [
+    heard("the-verderer") && "Hesk described the two scimitars Rusk used.",
+    desk && "Hesk's signed account names Rusk and his paired blades.",
+    escaped && "Hesk agreed to swear that Rusk struck both blows.",
+  ];
+  const confession =
+    confessed &&
+    "Rusk admitted cutting Harrow down in exchange for safe conduct.";
+  const order =
+    flag("order-proved") &&
+    "The order to pay Rusk for Harrow's death matches Voss's warrant in both signature and damaged seal.";
+  const evidence = confession
+    ? [confession]
+    : witness.some(Boolean) && (following || blows || order)
+      ? [...witness, following, blows, order]
+      : [];
+  infer(
+    "hesk-doubt",
+    "The case against Hesk looks doubtful. Someone else was hunting Harrow.",
+    [
+      ...evidence,
+      heard("hesk") && "Brann said Harrow trusted Hesk with his life.",
+      examined("falconers-bench") &&
+        "Harrow invited Hesk to inspect the cut trees.",
+    ],
+    [
+      ...evidence,
+      visited("oak-cut") && "Rusk's bolts struck the outside of the lodge.",
+      following,
+    ],
+  );
+  const books =
+    accounts &&
+    "Harrow's accounts pair the false permits with payments to Voss.";
+  const survey =
+    desk && "Harrow counted forty protected oaks felled under four permits.";
+  infer(
+    "stolen-oak",
+    "Someone is selling the King's protected oak under false cover.",
+    [
+      books,
+      survey,
+      examined("oak-stumps") &&
+        "Charcoal hides the Crown's marks on the stumps.",
+    ],
+    [
+      books,
+      survey,
+      heard("night-wagons") &&
+        "Brann saw armed escorts carting oak at midnight.",
+      examined("oak-loads") &&
+        "The shipment ledger calls protected timber charcoal.",
+      heard("merchants") && "Wenna carried payments for the night loads.",
+    ],
+  );
+  infer(
+    "paired-blades",
+    "Rusk killed Harrow. Hesk was the witness Voss called a murderer.",
+    [...evidence],
+  );
+  infer(
+    "reeve-commission",
+    "Voss hired Rusk to murder Harrow. He sent you to recover what Rusk left behind.",
+    [order, confession],
+    [
+      order,
+      heard("the-reeve") && "Hesk heard Rusk boast that the Reeve paid him.",
+      desk && "Hesk recorded the killer's boast.",
+      escaped && "Hesk will testify about the payment.",
+    ],
+    [order, examined("guard-locker") && "Voss paid the Wolfstone garrison."],
+  );
+  infer(
+    "hollow-horn",
+    "The horn concealed Harrow's evidence. Voss asked you to leave the silverwork alone because the records implicate him.",
+    [books],
+  );
+  return entries.map((entry) => ({
+    ...entry,
+    evidence: [...new Set(entry.evidence)],
+  }));
+}
+
 export function journalView({
   adventure,
   state,
 }: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  if (adventure.id === "thornwood-lodge") {
+    return lodgeJournal(state);
+  }
   if (
     adventure.id === "coldwater-weirgate" &&
     adventure.flags?.includes("third-drive")
