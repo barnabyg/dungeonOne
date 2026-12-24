@@ -302,7 +302,7 @@ import {
   itemWeight,
   loadWeight,
   merchantPrice,
-  salePrice,
+  resalePrice,
   sellItem,
   swapWeapon,
   tooHeavyReason,
@@ -6437,8 +6437,8 @@ const BUY_BACK_WORDS: Readonly<
 > = {
   25: "a quarter of the price",
   50: "half price",
-  75: "three quarters of the price",
-  100: "full price",
+  75: "half price (resale limit)",
+  100: "half price (resale limit)",
 };
 
 /**
@@ -6470,7 +6470,7 @@ export function createFifthRuntime(
   const askingPrice = (id: CatalogueId) =>
     merchantPrice(id, settings.merchantPrices);
   const offeredPrice = (id: CatalogueId) =>
-    salePrice(id, settings.merchantBuyBack);
+    resalePrice(id, settings.merchantBuyBack);
   const baseMaxHp = characterProfile(sheet).maxHp;
   /** The character's maximum hit points now: Aid raises them (#341). */
   const maxHpOf = (state: FifthState) =>

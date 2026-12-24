@@ -1436,6 +1436,11 @@ export function salePrice(id: CatalogueId, percent = 50): number {
   return Math.floor((itemPrice(id) * percent) / 100);
 }
 
+/** A later settings change must never make reselling stock profitable. */
+export function resalePrice(id: CatalogueId, percent: number): number {
+  return Math.min(salePrice(id, percent), merchantPrice(id, 0.5));
+}
+
 /** `ammunition` with `change` more of `id`. */
 function addAmmunition(
   ammunition: Ammunition | undefined,

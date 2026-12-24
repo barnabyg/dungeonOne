@@ -109,7 +109,10 @@ A creature in a module that sells gear at catalogue prices and buys gear at half
 _Avoid_: Shop, Market, Vendor
 
 **Trade**:
-Buying from or selling to a merchant, outside a fight in its room. Trades are part of the adventure: settling keeps them, and a defeat or abandonment undoes them.
+Buying or selling. A trade in a merchant's room happens outside a fight and settles with the adventure. Defeat or abandonment undoes it. A trade at the town market settles immediately.
+
+**Town market**:
+An optional shop on a living character's sheet between adventures. Orders change only that character's possessions.
 _Avoid_: Purchase (for selling too), Haggle
 
 **Ledger**:

@@ -3,7 +3,7 @@
 // Fighter created in the page starts with 25 gp. On Scarce items found,
 // treasure 150%, merchant prices × 2 and full buy-back, the adventure's
 // potion in plain sight is missing (and still missing after a reload), the
-// pedlar asks double and pays full price, and a found gem is worth half again.
+// pedlar asks double and pays the capped half price, and a found gem is worth half again.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -123,11 +123,11 @@ test(
         await page.locator('#inventory li[data-id="cart-gem"]').innerText(),
         /15 gp/,
       );
-      // In the shop (#515) the pedlar asks double and pays full price.
+      // In the shop (#515) the pedlar asks double and pays the capped half price.
       await openShop(page);
       assert.match(
         await page.locator("#shop-terms").textContent(),
-        /Pedlar pays full price for gear/,
+        /Pedlar pays half price \(resale limit\) for gear/,
       );
       assert.equal(
         await shopItem(page, "buy", "dagger").textContent(),
@@ -135,7 +135,7 @@ test(
       );
       assert.equal(
         await shopItem(page, "sell-equipped", "leather").textContent(),
-        "Leather armour Worn, 10 gp",
+        "Leather armour Worn, 5 gp",
       );
       await trade(page, "buy", "dagger");
       assert.equal(

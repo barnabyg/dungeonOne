@@ -366,7 +366,7 @@ const MAX_EARNED = 1000;
 /** The most one treasure may be worth, in copper: 100,000 gp. */
 const MAX_TREASURE_VALUE = 10_000_000;
 /** The most arrows or bolts of one kind a sheet may hold. */
-const MAX_AMMUNITION = 10_000;
+export const MAX_AMMUNITION = 10_000;
 
 export type CharacterSheet = Readonly<{
   id: string;
