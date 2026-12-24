@@ -43,6 +43,32 @@ Choose **Ada** and **The Well of the Hollow Moon**. For a first play, stop readi
 
 All repair outcomes share one 700 XP award. The first departure with the moon removes that find on later visits. The carrier cannot buy the quest moon. When custom buy-back rates exceed asking prices the factor buys goods only, preventing a resale loop. At default settings even all compatible caches together provide at most 650 gp. A no-combat player need not collect any of them. The exact affordability across player careers remains unknown.
 
+## Does taking the moon last? (INF-001/H1)
+
+Use the launch block above and follow steps 1–3. At Moon Cup, read the
+cradle before and after examining it. Inspection alone keeps repair open
+if you saved the spare. Try either branch with a fresh library.
+
+- Leave the moon in place, fit the spare at Chain Stair and leave at
+  Daylight Fissure. Expect **The Warning** and 700 XP.
+- Take the moon and leave via Balance Tube, Moon Dial and Blind Overflow.
+  Expect **A Moon in Daylight** and 100 gp once. Choose the same character
+  again. Check the adventure card and opening for the earlier removal.
+  The tracker should no longer promise an achievable objective. Revisit
+  the cup with the spare. Expect an empty cup, no second moon, no repair
+  at the link and no second commission on departure. Other finds remain
+  available.
+
+Four independent blind agents saw seed 24 browser text before and after
+inspection, with the spare retained. Each pair had one reader predict
+the effects of inspection, pickup and return, and one pursue both the
+fee and eventual repair. Both original readers understood the immediate
+cost but could only guess whether a later expedition reset it. Both
+fresh readers correctly predicted that leaving with the moon permanently
+blocks repair for that character. The reverse order was not tested.
+These were checkpoint readings. The browser regression separately plays
+the sale and return using the saved character. Human reactions are unknown.
+
 ## Blind observations
 
 Three independent agents used the action-only player adapter with seed 24, no answer key, no source access and no live narrator. Each reported its understanding before the ending. These are agent observations, not human play data.

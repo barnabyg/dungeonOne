@@ -1,5 +1,6 @@
 import {
   WELL,
+  wellReturn,
   wellFee,
   wellVisible,
   wellUse,
@@ -6454,6 +6455,8 @@ export function createFifthRuntime(
   settings: GameSettings = DEFAULT_SETTINGS,
   sessionSeed?: number,
 ): FifthRuntime {
+  const returnNotice =
+    adventure.id === WELL ? wellReturn(sheet.finds) : undefined;
   const checkPolicy = probe.checks ?? "seeded";
   if (settings.itemsFound === "scarce" && sessionSeed === undefined) {
     throw new Error("Scarce items found needs the session's seed.");
@@ -6776,6 +6779,7 @@ export function createFifthRuntime(
     };
     // Once its award is credited, the objective has nothing left to give up.
     if (
+      returnNotice !== undefined ||
       objective === undefined ||
       objective === ending ||
       ending.kind === "victory" ||
@@ -13007,7 +13011,7 @@ export function createFifthRuntime(
       encounter === undefined ? undefined : currentCombatant(encounter);
     return {
       title: adventure.title,
-      objective: adventure.objective,
+      objective: returnNotice ?? adventure.objective,
       outcome: state.status,
       // Once raised, the alarm stays raised (#401).
       ...(alarmOf(state).alarm === undefined
@@ -14948,6 +14952,7 @@ export function createFifthRuntime(
     projectObjective(state) {
       // Fight-only adventures need no escape endings. Never predict a fight.
       if (
+        returnNotice !== undefined ||
         objective === undefined ||
         !adventure.endings.some((e) => e.kind === "escape-without-loot")
       ) {

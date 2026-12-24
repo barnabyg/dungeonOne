@@ -1,4 +1,5 @@
 import { endingText } from "./adventure-ending-5e.js";
+import { WELL, wellReturn } from "./hollow-moon-5e.js";
 import { signature, reliefOffer, MINT, RELIEF_COST } from "./cinder-mint-5e.js";
 /**
  * The browser server: 5e is the browser's only mode (#137).
@@ -214,11 +215,15 @@ function playerMessage(error: unknown, fallback: string): string {
     : fallback;
 }
 
-function adventureView(adventure: FifthAdventure) {
+function adventureView(
+  adventure: FifthAdventure,
+  finds: readonly string[] = [],
+) {
+  const notice = adventure.id === WELL ? wellReturn(finds) : undefined;
   return {
     id: adventure.id,
     title: adventure.title,
-    objective: adventure.objective,
+    objective: notice ?? adventure.objective,
     difficulty: adventure.difficulty,
     recommendedLevels: adventure.recommendedLevels,
   };
@@ -270,7 +275,7 @@ function sessionView(session: FifthSession) {
     id: session.id,
     characterId: session.character.id,
     sequence: session.transitions.length,
-    adventure: adventureView(adventure),
+    adventure: adventureView(adventure, session.character.finds),
     room: runtime.projectRoom(state),
     journal: journalView(session),
     relief: reliefOffer(session),
@@ -320,7 +325,7 @@ function libraryView(
   const pending = data.pendingCreation;
   return {
     revision: data.revision,
-    adventures: adventures.map(adventureView),
+    adventures: adventures.map((adventure) => adventureView(adventure)),
     ...(adventures.some((a) => a.id === BELL_TWICE) && {
       ferry: { island: BELL_TWICE, price: CHARTER_PRICE, level: CHARTER_LEVEL },
     }),
@@ -399,6 +404,7 @@ function libraryView(
         }),
     characters: data.characters.map((record) => {
       const { sheet, session, defeated, ferryCharter } = record;
+      const returnNotice = wellReturn(sheet.finds);
       const visited = new Set(visits.get(sheet.id));
       if (session) {
         visited.add(session.adventureId);
@@ -409,6 +415,7 @@ function libraryView(
       const attuned = attunement(sheet);
       return {
         sheet,
+        ...(returnNotice && { adventureNotes: { [WELL]: returnNotice } }),
         ...(ferryCharter && { ferryCharter }),
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))

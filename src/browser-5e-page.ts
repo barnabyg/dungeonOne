@@ -1771,7 +1771,7 @@ function renderAdventureChoices(entry) {
     // The button heads the card, so every Start stays in view as the list grows (#165).
     const head = make("div", undefined, "choice-head");
     head.append(make("strong", adventure.title), button);
-    box.append(head, tags, make("p", adventure.objective, "hint"));
+    box.append(head, tags, make("p", entry.adventureNotes?.[adventure.id] ?? adventure.objective, "hint"));
     return box;
   }));
 }

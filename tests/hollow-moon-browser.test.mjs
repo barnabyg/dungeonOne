@@ -121,7 +121,7 @@ test(
     await act("take", "banded-agate");
     await act("take", "silver-mesh-comb");
     await move("blind-spout");
-    const sheet = await leave("The well keeps its moon");
+    const sheet = await leave("Other treasures");
     assert.equal(sheet.purse, 0);
     assert.deepEqual(sheet.treasure.map(({ id }) => id).sort(), [
       `${well}/banded-agate`,
@@ -130,37 +130,39 @@ test(
   },
 );
 
+async function approachCup({ page, act, move }) {
+  await move("echo-lip", "split-basin");
+  await act("examine", "cutaway-basin");
+  await move("tilted-gauge", "lip-stair", "drip-landing", "white-seam");
+  await act("examine", "wind-the-lure");
+  await move(
+    "silk-curtain",
+    "chalk-shelf",
+    "siphon-bell",
+    "sluice-stair",
+    "rib-bridge",
+    "high-rib",
+    "daylight-fissure",
+    "chain-stair",
+  );
+  // Not offered before the cup is seen.
+  assert.equal(await actionButton(page, "use-on", "knocking-link").count(), 0);
+  await move("chain-foot", "stillwater-cell");
+  await act("examine", "float-cradle");
+  await act("take", "brass-pilot-float");
+  await move("chain-foot", "moon-dial");
+  // Read the model upstairs: the pivot gives way with no roll.
+  await act("examine", "worn-pivot");
+  await move("balance-tube", "moon-cup");
+}
+
 test(
   "the mender reads the model, keeps the float, mends the chain and leaves for The Warning (#643)",
   { timeout: 240000 },
   async (t) => {
-    const { page, act, move, leave } = await expedition(t, 24);
-    await move("echo-lip", "split-basin");
-    await act("examine", "cutaway-basin");
-    await move("tilted-gauge", "lip-stair", "drip-landing", "white-seam");
-    await act("examine", "wind-the-lure");
-    await move(
-      "silk-curtain",
-      "chalk-shelf",
-      "siphon-bell",
-      "sluice-stair",
-      "rib-bridge",
-      "high-rib",
-      "daylight-fissure",
-      "chain-stair",
-    );
-    // Not offered before the cup is seen.
-    assert.equal(
-      await actionButton(page, "use-on", "knocking-link").count(),
-      0,
-    );
-    await move("chain-foot", "stillwater-cell");
-    await act("examine", "float-cradle");
-    await act("take", "brass-pilot-float");
-    await move("chain-foot", "moon-dial");
-    // Read the model upstairs: the pivot gives way with no roll.
-    await act("examine", "worn-pivot");
-    await move("balance-tube", "moon-cup");
+    const trip = await expedition(t, 24);
+    const { page, act, move, leave } = trip;
+    await approachCup(trip);
     await act("examine", "stone-cup");
     await move("balance-tube", "moon-dial", "chain-foot", "chain-stair");
     await act("use-on", "knocking-link");
@@ -380,3 +382,57 @@ for (const resolution of ["move", "land", "silence"]) {
     },
   );
 }
+
+test(
+  "the cup warns before pickup and the same character returns to an empty well without a second fee",
+  { timeout: 300000 },
+  async (t) => {
+    const trip = await expedition(t, 24);
+    const { page, act, move, leave } = trip;
+    const cup = page.locator('#room-things [data-id="stone-cup"]');
+    const warning =
+      /examine the moon safely.*this character can never repair.*later expedition/u;
+    await approachCup(trip);
+    assert.match(await cup.innerText(), warning);
+    await act("examine", "stone-cup");
+    assert.match(await cup.innerText(), warning);
+    assert.match(await page.locator("#objectives").innerText(), /in progress/u);
+    await act("take", "hollow-moon");
+    assert.match(await cup.innerText(), /Empty stone cup/u);
+    await move("balance-tube", "moon-dial", "blind-overflow");
+    const paid = await leave("A Moon in Daylight");
+    assert.equal(paid.purse, 10000);
+    await page.locator("#ending-next").click();
+    const choice = page.locator(".adventure-choice").filter({
+      has: page.locator(`[data-adventure="${well}"]`),
+    });
+    assert.match(await choice.innerText(), /will not pay again/u);
+    await startAdventure(page, well);
+    assert.ok(await page.locator("#objectives").isHidden());
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /will not pay again/u,
+    );
+    await approachCup(trip);
+    assert.match(await cup.innerText(), /Empty stone cup.*earlier expedition/u);
+    await act("examine", "stone-cup");
+    assert.equal(await actionButton(page, "take", "hollow-moon").count(), 0);
+    await move("balance-tube", "moon-dial", "chain-foot", "chain-stair");
+    assert.match(
+      await page.locator("#room-things").innerText(),
+      /new pin alone/u,
+    );
+    assert.equal(
+      await actionButton(page, "use-on", "knocking-link").count(),
+      0,
+    );
+    await move("daylight-fissure");
+    const back = await leave("Back at the rim");
+    assert.equal(back.purse, paid.purse);
+    assert.deepEqual(back.treasure, paid.treasure);
+    assert.match(
+      await page.locator("#ending").innerText(),
+      /Harcourt’s fireplace/u,
+    );
+  },
+);
