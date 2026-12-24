@@ -1,5 +1,6 @@
 // Standalone experiment for #694. No library writes or gate verdicts.
 import {
+  inDefaultCareer,
   loadBuiltInFifthAdventures,
   orderFifthAdventures,
 } from "../dist/adventure-5e.js";
@@ -30,7 +31,7 @@ import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
 
 const modules = orderFifthAdventures(
   await loadBuiltInFifthAdventures(),
-  () => true,
+  inDefaultCareer,
 );
 const sum = (items, value) =>
   items.reduce((total, item) => total + value(item), 0);

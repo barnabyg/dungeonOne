@@ -1,5 +1,5 @@
 import { WELL } from "./hollow-moon-5e.js";
-import { objectiveEnding } from "./adventure-5e.js";
+import { BELL_TWICE, objectiveEnding } from "./adventure-5e.js";
 import type { FifthSession } from "./session-5e.js";
 
 // Only completed objectives cross the browser boundary. Counting recovered
@@ -14,6 +14,13 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       ? { completed, total: targets.length }
       : { completed };
   };
+  if (adventure.id === BELL_TWICE) {
+    const done = state.flags.includes("done");
+    return {
+      status: done ? "met" : status,
+      ...progress([["False signal stopped", done]]),
+    };
+  }
   if (adventure.id === WELL) {
     const repaired = state.flags.includes("gauge-mended");
     return {

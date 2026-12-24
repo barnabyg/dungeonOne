@@ -5136,12 +5136,18 @@ export function orderFifthAdventures<
 
 export const BELL_TWICE = "bell-twice";
 
+/** Automatic careers never assume a visit to town or a ferry charter. */
+export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
+  return id !== BELL_TWICE;
+}
+
 /**
  * The built-in 5e modules, by id. The browser offers those that qualify, in
  * `orderFifthAdventures` order.
  */
 export const FIFTH_ADVENTURE_FILES = {
   "abandoned-delve": "abandoned-delve.json",
+  [BELL_TWICE]: "bell-twice.json",
   "bramblecote-cider-house": "bramblecote-cider-house.json",
   "coldwater-weirgate": "coldwater-weirgate.json",
   "last-shift-at-cinder-mint": "last-shift-at-cinder-mint.json",

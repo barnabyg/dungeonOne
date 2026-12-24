@@ -18,12 +18,14 @@ import {
   DIFFICULTIES,
   FIFTH_ADVENTURE_FILES,
   findableValue,
+  inDefaultCareer,
   loadBuiltInFifthAdventures,
   orderFifthAdventures,
   validateFifthAdventure,
 } from "../dist/adventure-5e.js";
 import {
   clearsSurvival,
+  earlierModules,
   DIFFICULTY_THRESHOLDS,
   GATE_CLASSES,
   gateModule,
@@ -84,11 +86,12 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("the built-in modules include the four career adventures and both level-5 expeditions", () => {
+test("the built-in modules include the four career adventures, the island and both level-5 expeditions", () => {
   assert.deepEqual(
     shipped.map(({ id }) => id),
     [
       "abandoned-delve",
+      "bell-twice",
       "bramblecote-cider-house",
       "coldwater-weirgate",
       "last-shift-at-cinder-mint",
@@ -136,6 +139,7 @@ test("leaving any shipped module at its start warns of the objective's award los
       .projectActions(begun)
       .find(({ action }) => action === "leave");
     const emptyEnding = {
+      "bell-twice": "out-of-fog",
       "last-shift-at-cinder-mint": "left-the-six",
       "well-of-the-hollow-moon": "dry-hands",
     }[module.id];
@@ -251,10 +255,21 @@ test("the recorded gate verdicts the browser offers modules by are the gate's (#
 });
 
 test("a new character's career through the shipped modules reaches the required level in every class (#290, #310, #348, #404, #412)", () => {
-  // The Coldwater Weirgate, a long module, takes its place in the order like
-  // any other (#404).
+  // A career can reach level 5 without a charter. No later gate can
+  // assume that the character collected anything from the island.
+  const career = shipped.filter(inDefaultCareer);
+  assert.deepEqual(
+    shipped.filter((module) => !career.includes(module)).map(({ id }) => id),
+    ["bell-twice"],
+  );
+  for (const module of shipped) {
+    assert.ok(
+      earlierModules(module, shipped).every(inDefaultCareer),
+      module.id,
+    );
+  }
   for (const classId of GATE_CLASSES) {
-    const report = simulateCareer(shipped, { classId });
+    const report = simulateCareer(career, { classId });
     assert.equal(report.classId, classId);
     assert.equal(report.requiredLevel, CAREER_REQUIRED_LEVEL);
     assert.equal(report.ok, true, renderCareerResult(report));
@@ -345,6 +360,16 @@ const QUOTED_FIGURES = {
         ["cellars", 2, "shortsword", 0.89],
         ["crypts", 2, "shortsword-and-dagger", 0.925],
       ],
+    },
+  },
+  // The island's short job is safe. Its only XP comes from the optional wreck (#701).
+  "bell-twice": {
+    fighter: {
+      survival: [2, "mace", 1],
+      alwaysFail: [2, 1],
+      overCap: [],
+      enemies: [["scavenger", 0]],
+      xp: 200,
     },
   },
   // Long and level 1 (#440): Medium, as the Rogue's 94.5% is 6.5 points
@@ -591,6 +616,7 @@ const TURN_UNDEAD_FIGURES = {
       ["dead-delver", 27.5],
     ],
   },
+  "bell-twice": { cap: 0.5, enemies: [["scavenger", 27.5]] },
   // At level 4 since #443 (27.5% each at level 3).
   "coldwater-weirgate": {
     cap: 0.4,
@@ -901,6 +927,7 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     ]),
     [
       ["bramblecote-cider-house", "1–1", "medium"],
+      ["bell-twice", "2–2", "easy"],
       // Medium since #499's Last Stand; Hard from #442 (its expansion).
       ["abandoned-delve", "2–2", "medium"],
       // Levels 3–4 since #443 (level 3 before).

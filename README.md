@@ -84,6 +84,7 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 | Module                      | File                                           | Levels | Difficulty |
 | --------------------------- | ---------------------------------------------- | ------ | ---------- |
 | The Bramblecote Cider House | `adventures/5e/bramblecote-cider-house.json`   | 1      | Medium     |
+| The Bell That Rang Twice    | `adventures/5e/bell-twice.json`                | 2      | Easy       |
 | The Abandoned Delve         | `adventures/5e/abandoned-delve.json`           | 2      | Medium     |
 | The Coldwater Weirgate      | `adventures/5e/coldwater-weirgate.json`        | 3–4    | Medium     |
 | The Thornwood Lodge         | `adventures/5e/thornwood-lodge.json`           | 4–5    | Easy       |
@@ -91,6 +92,8 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 | The Well of the Hollow Moon | `adventures/5e/well-of-the-hollow-moon.json`   | 5      | Medium     |
 
 A sheet offers only the modules that pass the balance gate.
+
+**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md). Library and exported character files now use format 30. Keep older files separate.
 
 In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. Some choices require a separate confirmation in the browser. Signed payments remain spent even on defeat or abandonment. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
 
@@ -119,8 +122,7 @@ These are for development, not play. Run each with `--help` for its options.
   (see [balance](docs/rules/balance-gate.md)).
 - `npm.cmd run gate:verdicts` (no options) records the gate's verdicts in
   `adventures/5e/gate-verdicts.json`; run it after changing a shipped module.
-- `npm.cmd run career` plays a new level-1 character through every module in
-  order.
+- `npm.cmd run career` plays a new level-1 character through the six adventures available without a charter.
 - `npm.cmd run estimate` estimates a fight from bestiary ids before you write
   it.
 - `npm.cmd run loot` rolls monster loot into a module file (see

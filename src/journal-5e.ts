@@ -1,3 +1,4 @@
+import { BELL_TWICE } from "./adventure-5e.js";
 import { WELL } from "./hollow-moon-5e.js";
 import { knowsTom } from "./delve-5e.js";
 import type { FifthState } from "./runtime-5e.js";
@@ -668,10 +669,55 @@ function wellJournal(state: FifthState) {
   );
   return entries;
 }
+function bellJournal(state: FifthState) {
+  const { entries, infer, visited, heard, examined } = observations(state);
+  const winch = visited("bell-winch");
+  infer(
+    "drift",
+    "The storm dragged the bell buoy off station. Its toll led boats onto the shoals.",
+    [
+      heard("bearing") && "Bram saw the buoy out of line after the gale.",
+      heard("station") && "Nell saw the gale pull the buoy off the ring.",
+      examined("tide-marks") &&
+        "Nell’s bearings put the bell over the shoal after the storm.",
+      examined("sight-line") &&
+        "Fresh scrapes lead away from the ring towards the shoal.",
+      winch &&
+        "The displaced buoy and torn mooring were outside the white posts.",
+    ],
+  );
+  infer(
+    "warning",
+    "Kit’s handbell was a warning to keep clear. The two sounds came from different places.",
+    [
+      heard("warning") && "Nell explained Kit’s reply.",
+      winch && "At the winch a higher note answered each toll.",
+      visited("signal-pier") &&
+        !state.flags.includes("cut") &&
+        "Kit rang from the boat and waved approaching traffic off.",
+      visited("keepers-lookout") &&
+        !state.flags.includes("done") &&
+        "Nell recognised her son’s handbell answering the buoy.",
+    ],
+    [
+      heard("warning") && "A single answer warns other boats off.",
+      examined("signal-board") && "The board explains the warning code.",
+      winch && "The plate says an answering bell means keep clear.",
+      visited("signal-pier") &&
+        !state.flags.includes("cut") &&
+        "The pilot waved boats away from the shoal.",
+    ],
+  );
+  return entries;
+}
+
 export function journalView({
   adventure,
   state,
 }: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  if (adventure.id === BELL_TWICE) {
+    return bellJournal(state);
+  }
   if (adventure.id === WELL) {
     return wellJournal(state);
   }
