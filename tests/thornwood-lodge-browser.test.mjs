@@ -549,6 +549,8 @@ for (const [choice, title, fee, seed] of [
       for (const step of signed) {
         await act(step);
       }
+      const solar = page.locator('#room-things [data-id="captains-solar"]');
+      assert.match(await solar.innerText(), /greatsword.*from the hall/u);
       assert.equal(await progress.innerText(), "Objectives in progress");
       if (choice === "escort-dispatch") {
         await act(["examine", "hall-hearth"]);
@@ -570,6 +572,7 @@ for (const [choice, title, fee, seed] of [
         : [["use", "solar-door", "reeves-warrant"]]) {
         await act(step);
       }
+      assert.doesNotMatch(await solar.innerText(), /greatsword/u);
       await act(["take", "hunting-horn"]);
       assert.equal(
         await progress.innerText(),
@@ -593,6 +596,9 @@ for (const [choice, title, fee, seed] of [
         features.includes("File without a witness"),
         choice === "dispatch",
       );
+      if (choice === "dispatch") {
+        assert.match(features, /timber fraud.*murder will remain disputed/u);
+      }
       await act(["use", choice, "hunting-horn"]);
       await page.reload();
       await page.locator("#leave-controls button").waitFor();

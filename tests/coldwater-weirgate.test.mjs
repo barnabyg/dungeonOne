@@ -1694,6 +1694,41 @@ test("the warning in either control room is public, the deeper story needs evide
   );
 });
 
+test("the yard tracks Hobb without losing the keeper's route or the sluice clue", () => {
+  const alarmed = firstJourney(
+    weirgate,
+    level3,
+    [
+      ["move", "toll-hall"],
+      ["react", "attack"],
+      ["move", "barge-yard"],
+    ],
+    (s) => s.roomId === "barge-yard" && s.flags.includes("bell-rung"),
+  );
+  assert.match(
+    alarmed.runtime
+      .projectRoom(alarmed.state)
+      .features.find((f) => f.id === "lock-gates").description,
+    /Bunk Room.*through the Kennel Larder/u,
+  );
+  const { state, runtime } = firstWalk(level3, [["move", "barge-yard"]]);
+  for (const [flags, expected] of [
+    [[], /enquire at the Kennel Larder/u],
+    [["hobb-free"], /safe with the bargemen/u],
+    [["bell-rung", "hobb-free"], /safe with the bargemen/u],
+  ]) {
+    const yard = runtime.projectRoom({
+      ...state,
+      flags,
+      examinedFeatureIds: ["lock-gates"],
+    });
+    assert.match(yard.description, /chart cupboard.*crank/u);
+    const board = yard.features.find((f) => f.id === "lock-gates");
+    assert.match(board.description, expected);
+    assert.match(board.discovery, /culverts/u);
+  }
+});
+
 test("the alarm transfers a captive only once and cannot undo a rescue", () => {
   const { state, runtime } = firstWalk(level3, []);
   for (const bell of [true, false]) {

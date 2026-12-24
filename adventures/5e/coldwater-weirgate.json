@@ -292,13 +292,23 @@
       "id": "barge-yard",
       "name": "Barge Yard",
       "at": [2, 1],
-      "description": "Gulls cry over a cobbled yard open to the sky, slick with river spray. A stone slipway green with weed runs down into the water beside the lock gates. Rime whitens the mooring lines. A keeper’s sign points to the chart cupboard for the crank. A ransom notice shows a boy beside a wolf: “Hobb the bargeboy. Enquire at the kennel.”",
+      "description": "Gulls cry over a cobbled yard slick with river spray. A keeper’s sign points to the chart cupboard for the crank. Beside the icy mooring lines, a ransom notice on the lock gates shows Hobb the bargeboy beside a wolf.",
       "region": "keep",
       "features": [
         {
           "id": "lock-gates",
           "name": "Lock Gates",
-          "description": "Massive oak gates hold back the upper river. Below them, a chalked board by the gates is headed \"Sluices\".",
+          "description": "Beside the sluice board the ransom notice reads, “For Hobb, enquire at the Kennel Larder.”",
+          "changed": [
+            {
+              "when": "hobb-free",
+              "description": "The boy on the ransom notice is safe with the bargemen. The keeper’s sluice board hangs beside it."
+            },
+            {
+              "when": "bell-rung",
+              "description": "Someone has chalked fresh instructions across the ransom notice beside the sluice board. “Hobb moved to the Bunk Room. Enter through the Kennel Larder.”"
+            }
+          ],
           "discovery": "The keeper's chalk: \"Open one at a time, and the backwater runs out to the river. Opened all at once, it goes down the culverts, not the river.\""
         }
       ],
