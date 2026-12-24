@@ -834,6 +834,27 @@ test("a previous settlement exhausts the cashbox and the shared career award acr
   assert.deepEqual(xpOf(again.runtime, again.state), []);
 });
 
+test("the ladder shows the prize and the pegs warn what climbing costs before any examination", () => {
+  const scene = ({ runtime, state }) => runtime.projectRoom(state);
+  const ladder = (room) =>
+    room.exits.find((exit) => exit.id === "hayloft").description;
+  const pegs = (room) =>
+    room.features.find((entry) => entry.id === "loading-pegs").description;
+  for (const route of [toPress, [...gallery, ...up]]) {
+    const room = scene(play(route));
+    assert.match(ladder(room), /Two blades.*strongroom key.*Wick/u);
+    assert.match(
+      pegs(room),
+      /receipt from the vaults.*I keep the key.*talking’s over/u,
+    );
+    assert.doesNotMatch(pegs(room), /testify/u);
+  }
+  const allied = scene(play(backed));
+  assert.doesNotMatch(ladder(allied), /Two blades/u);
+  assert.match(pegs(allied), /agreed to testify/u);
+  assert.doesNotMatch(pegs(allied), /send up/u);
+});
+
 test("the tally and receipt avert the loft fight and leave both filings open until the first is lodged", () => {
   refused(play([...gallery, ...up]), post);
   const home = [

@@ -464,8 +464,8 @@
         {
           "id": "loading-pegs",
           "name": "Loading Pegs",
-          "description": "Wick's twelve Red Apple pegs. A clip on a cord takes paperwork up to the loft before you climb.",
-          "discovery": "Wick's tally. Twelve red apples, each with a barrel number. The clip runs on a cord to the loft.",
+          "description": "A clip hangs from the loft beside twelve Red Apple pegs. Wick has scrawled, ‘Count these and send up the buyer’s receipt from the vaults. We’ll talk silver, but I keep the key. Set foot in the loft and the talking’s over.’",
+          "discovery": "You count twelve barrels on Wick’s pegs. The clip is just the right size for a receipt.",
           "sets": "counted",
           "changed": [
             {
@@ -1232,7 +1232,7 @@
       "description": "A ladder between press and loft.",
       "presence": {
         "encounter": "hayloft-fight",
-        "text": "Two blades wait in the loft. ‘My first commercial venture!’ boasts a voice, and another answers, ‘Chief, I counted twelve, and the money's short.’"
+        "text": "Two blades glint above the ladder. ‘My first commercial venture! Mind that strongroom key, Wick.’ A key rattles. ‘I’ve got it, Chief. But I counted twelve and the money’s short.’"
       }
     },
     {
