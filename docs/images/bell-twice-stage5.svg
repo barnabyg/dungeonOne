@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 922 648" width="922" height="648" font-family="system-ui, 'Segoe UI', sans-serif">
+<title>The Bell That Rang Twice (bell-twice)</title>
+<rect width="922" height="648" fill="#ffffff"/>
+<text x="48" y="28" font-size="20" font-weight="700">The Bell That Rang Twice</text>
+<text x="48" y="46" font-size="12" fill="#666666">bell-twice · sketch · 8 rooms, 8 passages</text>
+<g class="floor" data-floor="0">
+<text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
+<text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
+<rect class="cell" x="48" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="303" y="104" font-size="10" fill="#999999" text-anchor="middle">1</text>
+<rect class="cell" x="218" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="473" y="104" font-size="10" fill="#999999" text-anchor="middle">2</text>
+<rect class="cell" x="388" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="643" y="104" font-size="10" fill="#999999" text-anchor="middle">3</text>
+<rect class="cell" x="558" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="813" y="104" font-size="10" fill="#999999" text-anchor="middle">4</text>
+<rect class="cell" x="728" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="40" y="174" font-size="10" fill="#999999" text-anchor="end">0</text>
+<text x="40" y="294" font-size="10" fill="#999999" text-anchor="end">1</text>
+<line class="passage" data-passage="ferry-landing-to-keepers-lookout" x1="133" y1="290" x2="133" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="ferry-landing-to-tide-steps" x1="133" y1="290" x2="303" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="keepers-lookout-to-bell-winch" x1="133" y1="170" x2="303" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="tide-steps-to-bell-winch" x1="303" y1="290" x2="303" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="bell-winch-to-signal-pier" x1="303" y1="170" x2="473" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="signal-pier-to-broken-causeway" x1="473" y1="170" x2="643" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage hidden" data-passage="broken-causeway-to-old-anchorage" x1="643" y1="170" x2="813" y2="170" stroke="#8e6fbf" stroke-dasharray="7 6" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="signal-pier-to-wreck-hold" x1="473" y1="170" x2="473" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<g class="room start exit" data-room="ferry-landing"><rect x="65" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#2e7d32" stroke-width="3"/><text x="71" y="262" font-size="9" font-weight="700" fill="#2e7d32">START · EXIT</text><text x="133" y="288" font-size="13" font-weight="600" text-anchor="middle">Ferry Landing</text><text x="133" y="304" font-size="10" fill="#666666" text-anchor="middle">ferry-landing</text></g>
+<g class="room" data-room="keepers-lookout"><rect x="65" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="133" y="168" font-size="13" font-weight="600" text-anchor="middle">Keeper’s Lookout</text><text x="133" y="184" font-size="10" fill="#666666" text-anchor="middle">keepers-lookout</text></g>
+<g class="room" data-room="tide-steps"><rect x="235" y="250" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="288" font-size="13" font-weight="600" text-anchor="middle">Tide Steps</text><text x="303" y="304" font-size="10" fill="#666666" text-anchor="middle">tide-steps</text></g>
+<g class="room" data-room="bell-winch"><rect x="235" y="130" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="168" font-size="13" font-weight="600" text-anchor="middle">Bell Winch</text><text x="303" y="184" font-size="10" fill="#666666" text-anchor="middle">bell-winch</text></g>
+<g class="room" data-room="signal-pier"><rect x="405" y="130" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="168" font-size="13" font-weight="600" text-anchor="middle">Signal Pier</text><text x="473" y="184" font-size="10" fill="#666666" text-anchor="middle">signal-pier</text></g>
+<g class="room" data-room="broken-causeway"><rect x="575" y="130" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="168" font-size="13" font-weight="600" text-anchor="middle">Broken Causeway</text><text x="643" y="184" font-size="10" fill="#666666" text-anchor="middle">broken-causeway</text></g>
+<g class="room" data-room="old-anchorage"><rect x="745" y="130" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="168" font-size="13" font-weight="600" text-anchor="middle">Old Anchorage</text><text x="813" y="184" font-size="10" fill="#666666" text-anchor="middle">old-anchorage</text></g>
+<g class="room" data-room="wreck-hold"><rect x="405" y="250" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="288" font-size="13" font-weight="600" text-anchor="middle">Wreck Hold</text><text x="473" y="304" font-size="10" fill="#666666" text-anchor="middle">wreck-hold</text></g>
+</g>
+<g class="legend">
+<text x="48" y="380" font-size="13" font-weight="700">Regions</text>
+<rect class="swatch" x="48" y="392" width="22" height="14" fill="#dce9f9" stroke="#4a4a4a"/>
+<text x="80" y="404" font-size="12">The Landing</text>
+<rect class="swatch" x="48" y="412" width="22" height="14" fill="#fbeccb" stroke="#4a4a4a"/>
+<text x="80" y="424" font-size="12">The Reef</text>
+<text x="48" y="448" font-size="13" font-weight="700">Key</text>
+<rect x="48" y="460" width="22" height="14" rx="3" fill="#ffffff" stroke="#2e7d32" stroke-width="3"/>
+<text x="80" y="472" font-size="12">start room (START); exit room (EXIT)</text>
+<line x1="48" y1="488" x2="70" y2="488" stroke="#777777" stroke-width="4"/>
+<text x="80" y="492" font-size="12">passage</text>
+<line x1="48" y1="508" x2="70" y2="508" stroke="#8e6fbf" stroke-dasharray="7 6" stroke-width="4"/>
+<text x="80" y="512" font-size="12">hidden passage</text>
+<line x1="48" y1="528" x2="70" y2="528" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4"/>
+<text x="80" y="532" font-size="12">passage a flag opens or closes</text>
+<rect x="52" y="541" width="14" height="14" fill="#ffffff" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="552" font-size="12">stuck door</text>
+<rect x="52" y="561" width="14" height="14" fill="#6d4c41" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="572" font-size="12">locked door</text>
+<path d="M 59 581 L 66 594 L 52 594 Z" fill="#d32f2f"/>
+<text x="80" y="592" font-size="12">trap</text>
+<text x="48" y="612" font-size="12" font-weight="600" fill="#1d4f91">▲▼</text>
+<text x="80" y="612" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
+</g>
+</svg>
