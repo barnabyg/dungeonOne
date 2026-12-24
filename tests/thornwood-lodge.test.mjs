@@ -1425,3 +1425,24 @@ test("a sketch or matched order resolves the collar before or after failure, wit
     }
   }
 });
+
+test("a returning character sees that neither handover pays a second commission", () => {
+  const returning = createFifthRuntime(lodge, {
+    ...rich,
+    finds: [...rich.finds, "thornwood-lodge/commission"],
+  });
+  for (const [id, flags] of [
+    ["receiving-desk", []],
+    ["receiving-desk", ["records-found"]],
+    ["private-offer", ["voss-admitted", "records-found"]],
+  ]) {
+    const desk = returning
+      .projectRoom({
+        ...holding(begun, "hunting-horn"),
+        flags: ["horn-held", ...flags],
+      })
+      .features.find((f) => f.id === id);
+    assert.match(desk.description, /already been paid/u);
+    assert.doesNotMatch(desk.name + " " + desk.description, /100 gp|275 gp/u);
+  }
+});

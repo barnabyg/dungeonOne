@@ -16,6 +16,7 @@ import {
   stoodDown,
   lodgeFeature,
   lodgeUse,
+  lodgeUseText,
   lodgeVisible,
   lodgeSettled,
 } from "./thornwood-5e.js";
@@ -7059,7 +7060,9 @@ export function createFifthRuntime(
     if (adventure.id === WELL) {
       return wellFeature(state, current, sheet.finds);
     }
-    return adventure.id === LODGE ? lodgeFeature(state, current) : current;
+    return adventure.id === LODGE
+      ? lodgeFeature(state, current, sheet.finds)
+      : current;
   };
   /** What the character can examine to find things: features, then bodies. */
   const searchable = (
@@ -11268,7 +11271,9 @@ export function createFifthRuntime(
               text:
                 adventure.id === DELVE && feature.id === "muster-bell"
                   ? muster(state, use.text)
-                  : use.text,
+                  : adventure.id === LODGE
+                    ? lodgeUseText(feature.id, use.text, sheet.finds)
+                    : use.text,
               ...(price === 0 ? {} : { cost: { price, purse } }),
             },
             ...(use.consumes === true

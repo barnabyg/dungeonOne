@@ -210,12 +210,43 @@ export function lodgeVisible(s: FifthState, id: string) {
       return true;
   }
 }
-export function lodgeFeature(s: FifthState, f: FifthFeature): FifthFeature {
+export function lodgeUseText(
+  id: string,
+  text: string,
+  finds: readonly string[],
+) {
+  return id === "private-offer" && finds.includes(paid)
+    ? "You give Voss the horn. He burns the papers. You have already been paid for this commission."
+    : text;
+}
+
+export function lodgeFeature(
+  s: FifthState,
+  f: FifthFeature,
+  finds: readonly string[],
+): FifthFeature {
   const update = (name: string, description: string) => ({
     ...f,
     name,
     description,
   });
+  if (finds.includes(paid)) {
+    if (f.id === "private-offer") {
+      return update(
+        "Give Voss the evidence",
+        "You have already been paid for this commission. Surrendering the horn and papers leaves the witnesses exposed and ends the case.",
+      );
+    }
+    if (f.id === "receiving-desk") {
+      return update(
+        f.name,
+        "You have already been paid for this commission. Returning the horn closes the case." +
+          (s.flags.includes("horn-held") && !s.flags.includes("records-found")
+            ? " The cradle in Lodge Hall fits the silver collar."
+            : ""),
+      );
+    }
+  }
   if (f.id === "receiving-desk" && s.inventory.includes("hunting-horn")) {
     return update(
       f.name,
