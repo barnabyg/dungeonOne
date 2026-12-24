@@ -1954,8 +1954,8 @@ test("Last Payday: finding the pouch after compensating Pip does not reopen paym
   );
 });
 
-test("Last Payday: the actual chest funds exactly one muster at every treasure rate, preserving unrelated savings", () => {
-  const { state: atBell } = firstJourney(
+function musterJourney() {
+  return firstJourney(
     delve,
     level2,
     [
@@ -1966,6 +1966,10 @@ test("Last Payday: the actual chest funds exactly one muster at every treasure r
     ],
     (s) => s.roomId === "gate-hall" && s.flags.includes("wages-taken"),
   );
+}
+
+test("Last Payday: the actual chest funds exactly one muster at every treasure rate, preserving unrelated savings", () => {
+  const { state: atBell } = musterJourney();
   const { state: vault } = firstJourney(
     delve,
     level2,
@@ -2004,38 +2008,46 @@ test("Last Payday: the actual chest funds exactly one muster at every treasure r
           .projectActions(balance(value))
           .some((v) => v.item?.name === "Pay Roll (" + value / 100 + " gp)"),
       );
-      for (const identity of [false, true]) {
-        for (const cottage of [false, true]) {
-          const s = balance(value + 321);
-          if (cottage) {
-            s.flags = [...s.flags, "pip-paid"];
-          }
-          s.examinedFeatureIds = [
-            ...s.examinedFeatureIds,
-            ...(identity ? ["weapon-rack"] : []),
-            ...(cottage ? ["overturned-table"] : []),
-          ];
-          const result = runtime.handleAction(s, use);
-          const words = renderFifthResult(result);
-          assert.equal(words.includes("It’s Tom"), identity);
-          assert.equal(words.includes("Two rooms"), cottage);
-          assert.equal(
-            words.includes("the boy who wrote to Nell"),
-            identity && cottage,
-          );
-          assert.equal(words.includes("A deal’s a deal"), cottage);
-          assert.equal(result.state.possessions.purse, 321);
-          assert.doesNotMatch(
-            JSON.stringify(conclusions(result.state)),
-            /still hold their posts|To relieve the watch/u,
-          );
-          assert.ok(refused(runtime, result.state, use));
-          assert.deepEqual(
-            objectiveView({ adventure: delve, runtime, state: result.state })
-              .completed,
-            ["Garrison’s pay"],
-          );
+      const result = runtime.handleAction(balance(value + 321), use);
+      assert.equal(result.state.possessions.purse, 321);
+      assert.doesNotMatch(
+        JSON.stringify(conclusions(result.state)),
+        /still hold their posts|To relieve the watch/u,
+      );
+      assert.ok(refused(runtime, result.state, use));
+      assert.deepEqual(
+        objectiveView({ adventure: delve, runtime, state: result.state })
+          .completed,
+        ["Garrison’s pay"],
+      );
+    }
+  }
+});
+
+test("Last Payday: Tom’s identity, his letter and Pip’s fee independently shape the muster", () => {
+  const { runtime, state: atBell } = musterJourney();
+  const use = { type: "use-on", featureId: "muster-bell", itemId: "pay-roll" };
+  for (const identity of [false, true]) {
+    for (const cottage of [false, true]) {
+      for (const paid of [false, true]) {
+        const s = { ...atBell };
+        if (paid) {
+          s.flags = [...s.flags, "pip-paid"];
         }
+        s.examinedFeatureIds = [
+          ...s.examinedFeatureIds,
+          ...(identity ? ["weapon-rack"] : []),
+          ...(cottage ? ["overturned-table"] : []),
+        ];
+        const result = runtime.handleAction(s, use);
+        const words = renderFifthResult(result);
+        assert.equal(words.includes("It’s Tom"), identity);
+        assert.equal(words.includes("Two rooms"), cottage);
+        assert.equal(
+          words.includes("the boy who wrote to Nell"),
+          identity && cottage,
+        );
+        assert.equal(words.includes("A deal’s a deal"), paid);
       }
     }
   }
