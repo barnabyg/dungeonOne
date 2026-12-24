@@ -1840,17 +1840,35 @@ test("Last Payday: public evidence, missed witnesses and the timing of Tom’s i
     }).desertion,
     undefined,
   );
-  for (const letters of [
-    ["weapon-rack", "overturned-table"],
-    ["overturned-table", "weapon-rack"],
-  ]) {
-    const seen = { ...state, examinedFeatureIds: letters };
-    assert.match(conclusions(seen).tom, /destroyed.*Tom.*two rooms/u);
-    assert.deepEqual(
-      conclusions(JSON.parse(JSON.stringify(seen))),
-      conclusions(seen),
-    );
+  const letters = ["weapon-rack", "overturned-table", "offering-box"];
+  function read(seen, remaining) {
+    for (const letter of remaining) {
+      const examinedFeatureIds = [...seen, letter];
+      const current = { ...state, examinedFeatureIds };
+      const { tom } = conclusions(current);
+      assert.equal(
+        tom.includes("destroyed"),
+        examinedFeatureIds.includes("weapon-rack"),
+      );
+      assert.equal(
+        tom.includes("two rooms"),
+        examinedFeatureIds.includes("overturned-table"),
+      );
+      assert.equal(
+        tom.includes("he stayed"),
+        examinedFeatureIds.includes("offering-box"),
+      );
+      assert.deepEqual(
+        conclusions(JSON.parse(JSON.stringify(current))),
+        conclusions(current),
+      );
+      read(
+        examinedFeatureIds,
+        remaining.filter((id) => id !== letter),
+      );
+    }
   }
+  read([], letters);
   const released = runtime.handleAction(state, {
     type: "use-on",
     featureId: "door-grille",
@@ -1862,12 +1880,26 @@ test("Last Payday: public evidence, missed witnesses and the timing of Tom’s i
   );
   assert.match(conclusions(released).relief, /impossible/u);
   assert.equal(runtime.projectObjective(released), "pending");
-  assert.equal(
-    runtime.handleAction(released, { type: "leave", roomId: "shaft-bottom" })
-      .state.endingId,
-    "out-empty-handed",
-  );
+  for (const roomId of ["shaft-bottom", "broken-gate"]) {
+    const left = runtime.handleAction(
+      { ...released, roomId },
+      { type: "leave", roomId },
+    ).state;
+    assert.equal(left.endingId, "out-empty-handed");
+    assert.ok(!xpOf(runtime, left).some(([, xp]) => xp === 600));
+  }
 });
+
+const FETCH_POUCH = [
+  ["move", "flooded-cistern"],
+  ["move", "ossuary"],
+  ["react", "let-pass"],
+  ["examine", "mags-satchel"],
+  ["take", "pips-pouch"],
+  ["move", "flooded-cistern"],
+  ["move", "well-bottom"],
+  ["move", "dry-well"],
+];
 
 test("Last Payday: Pip accepts the stolen pouch or compensation once, with no need to kill Mags", () => {
   const { runtime, state } = firstJourney(
@@ -1877,14 +1909,7 @@ test("Last Payday: Pip accepts the stolen pouch or compensation once, with no ne
       ...TO_THE_WELL,
       ["examine", "silted-floor"],
       ["take", "wishing-coins"],
-      ["move", "flooded-cistern"],
-      ["move", "ossuary"],
-      ["react", "let-pass"],
-      ["examine", "mags-satchel"],
-      ["take", "pips-pouch"],
-      ["move", "flooded-cistern"],
-      ["move", "well-bottom"],
-      ["move", "dry-well"],
+      ...FETCH_POUCH,
       ["examine", "well-head"],
       ["take", "pips-receipt"],
     ],
@@ -1902,8 +1927,35 @@ test("Last Payday: Pip accepts the stolen pouch or compensation once, with no ne
   }
 });
 
-test("Last Payday: the actual chest funds exactly one muster at every treasure rate, preserving unrelated savings", () => {
-  const { state: atBell } = firstJourney(
+test("Last Payday: finding the pouch after compensating Pip does not reopen payment", () => {
+  const { runtime, state } = firstJourney(
+    delve,
+    level2,
+    [
+      ...TO_THE_WELL,
+      ["examine", "silted-floor"],
+      ["take", "wishing-coins"],
+      ["move", "dry-well"],
+      ["examine", "well-head"],
+      ["take", "pips-receipt"],
+      ["use", "well-head", "pips-receipt"],
+      ["move", "well-bottom"],
+      ...FETCH_POUCH,
+    ],
+    (s) => s.roomId === "dry-well" && s.inventory.includes("pips-pouch"),
+  );
+  assert.equal(state.possessions.purse, 10);
+  assert.ok(
+    refused(runtime, state, {
+      type: "use-on",
+      featureId: "well-head",
+      itemId: "pips-pouch",
+    }),
+  );
+});
+
+function musterJourney() {
+  return firstJourney(
     delve,
     level2,
     [
@@ -1914,6 +1966,10 @@ test("Last Payday: the actual chest funds exactly one muster at every treasure r
     ],
     (s) => s.roomId === "gate-hall" && s.flags.includes("wages-taken"),
   );
+}
+
+test("Last Payday: the actual chest funds exactly one muster at every treasure rate, preserving unrelated savings", () => {
+  const { state: atBell } = musterJourney();
   const { state: vault } = firstJourney(
     delve,
     level2,
@@ -1921,40 +1977,61 @@ test("Last Payday: the actual chest funds exactly one muster at every treasure r
     (s) => s.roomId === "vault" && s.inventory.includes("pay-roll"),
   );
   const use = { type: "use-on", featureId: "muster-bell", itemId: "pay-roll" };
-  for (const rate of [50, 75, 100, 150]) {
-    const runtime = createFifthRuntime(
-      delve,
-      level2,
-      {},
-      { ...DEFAULT_SETTINGS, treasureFound: rate, itemsFound: "scarce" },
-      0,
-    );
-    const value = runtime.handleAction(vault, {
-      type: "take",
-      itemId: "coin-chest",
-    }).state.possessions.purse;
-    assert.equal(value, 80 * rate);
-    const balance = (purse) => ({
-      ...atBell,
-      possessions: { ...atBell.possessions, purse },
-    });
-    const short = runtime.handleAction(balance(value - 1), use);
-    assert.equal(short.rejection.code, "too-little-coin");
-    assert.equal(
-      runtime.handleAction(balance(value), use).state.possessions.purse,
-      0,
-    );
-    assert.ok(short.state.inventory.includes("pay-roll"));
-    assert.equal(short.state.possessions.purse, value - 1);
-    assert.ok(
-      runtime
-        .projectActions(balance(value))
-        .some((v) => v.item?.name === "Pay Roll (" + value / 100 + " gp)"),
-    );
-    for (const identity of [false, true]) {
-      for (const cottage of [false, true]) {
-        const s = balance(value + 321);
-        if (cottage) {
+  for (const itemsFound of ["normal", "scarce"]) {
+    for (const rate of [50, 75, 100, 150]) {
+      const runtime = createFifthRuntime(
+        delve,
+        level2,
+        {},
+        { ...DEFAULT_SETTINGS, treasureFound: rate, itemsFound },
+        0,
+      );
+      const value = runtime.handleAction(vault, {
+        type: "take",
+        itemId: "coin-chest",
+      }).state.possessions.purse;
+      assert.equal(value, 80 * rate);
+      const balance = (purse) => ({
+        ...atBell,
+        possessions: { ...atBell.possessions, purse },
+      });
+      const short = runtime.handleAction(balance(value - 1), use);
+      assert.equal(short.rejection.code, "too-little-coin");
+      assert.equal(
+        runtime.handleAction(balance(value), use).state.possessions.purse,
+        0,
+      );
+      assert.ok(short.state.inventory.includes("pay-roll"));
+      assert.equal(short.state.possessions.purse, value - 1);
+      assert.ok(
+        runtime
+          .projectActions(balance(value))
+          .some((v) => v.item?.name === "Pay Roll (" + value / 100 + " gp)"),
+      );
+      const result = runtime.handleAction(balance(value + 321), use);
+      assert.equal(result.state.possessions.purse, 321);
+      assert.doesNotMatch(
+        JSON.stringify(conclusions(result.state)),
+        /still hold their posts|To relieve the watch/u,
+      );
+      assert.ok(refused(runtime, result.state, use));
+      assert.deepEqual(
+        objectiveView({ adventure: delve, runtime, state: result.state })
+          .completed,
+        ["Garrison’s pay"],
+      );
+    }
+  }
+});
+
+test("Last Payday: Tom’s identity, his letter and Pip’s fee independently shape the muster", () => {
+  const { runtime, state: atBell } = musterJourney();
+  const use = { type: "use-on", featureId: "muster-bell", itemId: "pay-roll" };
+  for (const identity of [false, true]) {
+    for (const cottage of [false, true]) {
+      for (const paid of [false, true]) {
+        const s = { ...atBell };
+        if (paid) {
           s.flags = [...s.flags, "pip-paid"];
         }
         s.examinedFeatureIds = [
@@ -1966,18 +2043,11 @@ test("Last Payday: the actual chest funds exactly one muster at every treasure r
         const words = renderFifthResult(result);
         assert.equal(words.includes("It’s Tom"), identity);
         assert.equal(words.includes("Two rooms"), cottage);
-        assert.equal(words.includes("A deal’s a deal"), cottage);
-        assert.equal(result.state.possessions.purse, 321);
-        assert.doesNotMatch(
-          JSON.stringify(conclusions(result.state)),
-          /still hold their posts|To relieve the watch/u,
+        assert.equal(
+          words.includes("the boy who wrote to Nell"),
+          identity && cottage,
         );
-        assert.ok(refused(runtime, result.state, use));
-        assert.deepEqual(
-          objectiveView({ adventure: delve, runtime, state: result.state })
-            .completed,
-          ["Garrison’s pay"],
-        );
+        assert.equal(words.includes("A deal’s a deal"), paid);
       }
     }
   }
@@ -2038,6 +2108,21 @@ test("Last Payday: Vale’s death alone, theft, bargain and relief stay distinct
         id === "debt-outstanding" ? 0 : 1,
       );
       assert.notEqual(runtime.projectObjective(atExit), "pending");
+      for (const [, prior] of variants) {
+        const replay = createFifthRuntime(delve, {
+          ...level2,
+          xpAwards: [...level2.xpAwards, "abandoned-delve/ending/" + prior],
+        });
+        const again = replay.handleAction(atExit, {
+          type: "leave",
+          roomId,
+        }).state;
+        assert.equal(again.endingId, id);
+        assert.ok(
+          !xpOf(replay, again).some(([, xp]) => xp === 600),
+          prior + " then " + id,
+        );
+      }
     }
   }
 });
