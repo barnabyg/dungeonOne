@@ -1890,6 +1890,17 @@ test("Last Payday: public evidence, missed witnesses and the timing of Tom’s i
   }
 });
 
+const FETCH_POUCH = [
+  ["move", "flooded-cistern"],
+  ["move", "ossuary"],
+  ["react", "let-pass"],
+  ["examine", "mags-satchel"],
+  ["take", "pips-pouch"],
+  ["move", "flooded-cistern"],
+  ["move", "well-bottom"],
+  ["move", "dry-well"],
+];
+
 test("Last Payday: Pip accepts the stolen pouch or compensation once, with no need to kill Mags", () => {
   const { runtime, state } = firstJourney(
     delve,
@@ -1898,14 +1909,7 @@ test("Last Payday: Pip accepts the stolen pouch or compensation once, with no ne
       ...TO_THE_WELL,
       ["examine", "silted-floor"],
       ["take", "wishing-coins"],
-      ["move", "flooded-cistern"],
-      ["move", "ossuary"],
-      ["react", "let-pass"],
-      ["examine", "mags-satchel"],
-      ["take", "pips-pouch"],
-      ["move", "flooded-cistern"],
-      ["move", "well-bottom"],
-      ["move", "dry-well"],
+      ...FETCH_POUCH,
       ["examine", "well-head"],
       ["take", "pips-receipt"],
     ],
@@ -1936,14 +1940,7 @@ test("Last Payday: finding the pouch after compensating Pip does not reopen paym
       ["take", "pips-receipt"],
       ["use", "well-head", "pips-receipt"],
       ["move", "well-bottom"],
-      ["move", "flooded-cistern"],
-      ["move", "ossuary"],
-      ["react", "let-pass"],
-      ["examine", "mags-satchel"],
-      ["take", "pips-pouch"],
-      ["move", "flooded-cistern"],
-      ["move", "well-bottom"],
-      ["move", "dry-well"],
+      ...FETCH_POUCH,
     ],
     (s) => s.roomId === "dry-well" && s.inventory.includes("pips-pouch"),
   );
