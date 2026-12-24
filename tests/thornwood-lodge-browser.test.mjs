@@ -154,6 +154,7 @@ test(
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor({ state: "visible" });
       const ending = await text(page.locator("#ending"));
+      assert.match(ending, /slips a knife/u);
       assert.match(ending, /^An honest day's work\nVictory\n/u);
       assert.ok(
         ending.includes(
@@ -476,6 +477,7 @@ const lossSeed = firstJourney(
 for (const [choice, title, fee, seed] of [
   ["leave", "Unfinished business", 0, 0],
   ["press-voss", "Accounts without an order", 275, 2],
+  ["receiving-desk", "An honest day's work", 100, 2],
   ["fall", "Fallen in the Thornwood", 0, lossSeed],
   ["escort-dispatch", "The King's Witness", 50, 0],
   ["private-offer", "The price of silence", 275, 0],
@@ -556,7 +558,37 @@ for (const [choice, title, fee, seed] of [
         assert.ok(!saved.sheet.finds.includes("thornwood-lodge/commission"));
         return;
       }
-      if (choice === "press-voss") {
+      const finish = async (target, endingTitle, balance) => {
+        await act(["use", target, "hunting-horn"]);
+        await page.reload();
+        await page.locator("#leave-controls button").waitFor();
+        assert.equal(
+          await page.locator('button.act[data-action="use-on"]').count(),
+          0,
+        );
+        await page.locator("#leave-controls button").click();
+        await page.locator("#confirm-leave").click();
+        await page.locator("#ending").waitFor({ state: "visible" });
+        const ended = await text(page.locator("#ending"));
+        assert.ok(ended.startsWith(endingTitle + "\nVictory"), ended);
+        assert.doesNotMatch(ended, /slips a knife/u);
+        const { sheet: final, session } = await readAda(libraryPath);
+        assert.equal(session, undefined);
+        assert.equal(final.purse, (balance + fee) * 100);
+        assert.equal(
+          final.stowed.includes("shortsword-plus-1"),
+          choice === "escort-dispatch",
+        );
+        assert.equal(
+          final.finds.includes("thornwood-lodge/kings-hanger"),
+          choice === "escort-dispatch",
+        );
+        assert.ok(final.finds.includes("thornwood-lodge/commission"));
+        assert.ok(
+          final.xpAwards.some((id) => id.startsWith("thornwood-lodge/ending/")),
+        );
+      };
+      if (choice === "press-voss" || choice === "receiving-desk") {
         for (const step of booksOnly) {
           await act(step);
         }
@@ -572,6 +604,11 @@ for (const [choice, title, fee, seed] of [
         const desk = page.locator("#features");
         assert.match(await desk.innerText(), /Press Voss/u);
         assert.doesNotMatch(await desk.innerText(), /275 gp/u);
+        assert.match(await desk.innerText(), /100 gp/u);
+        if (choice === "receiving-desk") {
+          await finish(choice, title, 50);
+          return;
+        }
         await act(["use", "press-voss", "hunting-horn"]);
         assert.match(await lastEntry(page), /I signed the false permits/u);
         await page.reload();
@@ -581,18 +618,7 @@ for (const [choice, title, fee, seed] of [
           await desk.innerText(),
           /100 gp|File without|Send Hesk/u,
         );
-        await act(["use", "private-offer", "hunting-horn"]);
-        await page.locator("#leave-controls button").click();
-        await page.locator("#confirm-leave").click();
-        await page.locator("#ending").waitFor({ state: "visible" });
-        assert.match(
-          await text(page.locator("#ending")),
-          /^The price of silence/u,
-        );
-        assert.equal(
-          (await readAda(libraryPath)).sheet.purse,
-          (50 + fee) * 100,
-        );
+        await finish("private-offer", "The price of silence", 50);
         return;
       }
       if (choice === "escort-dispatch") {
@@ -655,33 +681,7 @@ for (const [choice, title, fee, seed] of [
       if (choice === "dispatch") {
         assert.match(features, /timber fraud.*murder will remain disputed/u);
       }
-      await act(["use", choice, "hunting-horn"]);
-      await page.reload();
-      await page.locator("#leave-controls button").waitFor();
-      assert.equal(
-        await page.locator('button.act[data-action="use-on"]').count(),
-        0,
-      );
-      await page.locator("#leave-controls button").click();
-      await page.locator("#confirm-leave").click();
-      await page.locator("#ending").waitFor({ state: "visible" });
-      const ended = await text(page.locator("#ending"));
-      assert.ok(ended.startsWith(title + "\nVictory"), ended);
-      const { sheet: final, session } = await readAda(libraryPath);
-      assert.equal(session, undefined);
-      assert.equal(final.purse, (10 + fee) * 100);
-      assert.equal(
-        final.stowed.includes("shortsword-plus-1"),
-        choice === "escort-dispatch",
-      );
-      assert.equal(
-        final.finds.includes("thornwood-lodge/kings-hanger"),
-        choice === "escort-dispatch",
-      );
-      assert.ok(final.finds.includes("thornwood-lodge/commission"));
-      assert.ok(
-        final.xpAwards.some((id) => id.startsWith("thornwood-lodge/ending/")),
-      );
+      await finish(choice, title, 10);
     } finally {
       await browser.close();
       await server.close();
