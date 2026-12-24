@@ -26,6 +26,8 @@ import {
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 
+import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
+
 const modules = orderFifthAdventures(
   await loadBuiltInFifthAdventures(),
   () => true,
@@ -42,7 +44,40 @@ const cases = {
   high: { merchantBuyBack: 100 },
 };
 
+// #695 comparison. Leave the original paper economy available for #694.
+const townSaver = process.argv.includes("--town-saver");
+const questItems = new Set(
+  modules.flatMap((a) =>
+    a.rooms.flatMap((room) =>
+      room.items
+        .filter((item) => item.kind === "treasure" && item.sets)
+        .map((item) => a.id + "/" + item.id),
+    ),
+  ),
+);
+function visitTown(sheet, settings) {
+  const rules = { settings, questItems };
+  const held = new Set(sheet.equipment);
+  const ids = sheet.treasure.map((t) => "trade:" + t.id);
+  for (const id of sheet.stowed) {
+    if (held.has(id)) {
+      ids.push("sell:" + id);
+    }
+    held.add(id);
+  }
+  for (const id of ids) {
+    const offer = marketOffers(sheet, rules).find((o) => o.id === id);
+    if (offer && !offer.reason) {
+      sheet = makeMarketTrade(sheet, rules, id, offer.price);
+    }
+  }
+  return { sheet, spent: 0 };
+}
+
 function market(sheet, policy, settings) {
+  if (townSaver) {
+    return visitTown(sheet, settings);
+  }
   sheet = {
     ...sheet,
     purse: sheet.purse + sum(sheet.treasure, (t) => t.value),
@@ -125,7 +160,11 @@ function career(start, seed, policy, settings) {
       spent: visit.spent,
       heldValue,
       resale:
-        entry + visit.spent - before - (policy === "baseline" ? 0 : heldValue),
+        entry +
+        visit.spent -
+        before -
+        heldValue +
+        sum(sheet.treasure, (t) => t.value),
       outcome: run.outcome,
       ending: run.endingId,
     };
@@ -154,7 +193,10 @@ for (const classId of ["fighter", "rogue", "cleric", "wizard"]) {
       scenario === "default"
         ? ["baseline", "saver", "explorer", "buyer", "upgrader"]
         : ["upgrader"];
-    for (const policy of policies) {
+    if (townSaver && scenario !== "default") {
+      continue;
+    }
+    for (const policy of townSaver ? ["town-saver"] : policies) {
       const runs = Array.from({ length: 20 }, (_, seed) =>
         career(start, seed, policy, { ...DEFAULT_SETTINGS, ...changes }),
       );
