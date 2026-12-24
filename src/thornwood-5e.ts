@@ -220,8 +220,8 @@ export function lodgeFeature(s: FifthState, f: FifthFeature): FifthFeature {
     const consequence = witness
       ? "Hesk waits with the King's rider."
       : s.flags.includes("hesk-dead")
-        ? "Hesk is dead. His papers can still expose the timber fraud."
-        : "Hesk has not joined the rider. Filing now leaves him behind.";
+        ? "Hesk is dead. His papers can prove the timber fraud, but without his testimony the murder will remain disputed."
+        : "Hesk has not joined the rider. Filing now leaves him behind. The papers can prove the timber fraud, but the murder will remain disputed.";
     return update(
       witness ? "Send Hesk to testify" : "File without a witness",
       consequence +

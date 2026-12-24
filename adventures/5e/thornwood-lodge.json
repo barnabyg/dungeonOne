@@ -795,7 +795,7 @@
             },
             {
               "when": "hesk-dead",
-              "description": "The solar is silent. His desk may still speak for him."
+              "description": "Hesk is dead. His desk may still speak for him, but the King has lost his witness to the killing."
             }
           ],
           "uses": [
@@ -2046,7 +2046,11 @@
       "id": "hall-to-solar",
       "between": ["lodge-hall", "captains-solar"],
       "vertical": "stairs",
-      "description": "The gallery leads into Hesk's private quarters. Crossing his trapped threshold without his consent invites a veteran's greatsword.",
+      "description": "The gallery leads to the trapped threshold of Hesk's private quarters.",
+      "presence": {
+        "encounter": "solar-captain",
+        "text": "Climbing without Hesk's consent means facing his greatsword. You can speak to him from the hall."
+      },
       "trap": {
         "id": "gallery-man-trap",
         "name": "Man-trap",

@@ -109,6 +109,64 @@ Mend and leave at the fissure for evacuation alone. Or return with Pike's testim
 
 The penniless agent hoped raising the moon counted as delivery, missed the title and predicted lost homes in 57 actions. Two funded agents relocated, one at full health and one at 39/44 HP. Both matched readers recognised the hatch cost. Only the journal reader explained sabotage, rights and urgency at the dial. Neither knew whether leaving closed hiring. The contract now tells them to hire before leaving.
 
+## Follow-up · Which leads survived the journey?
+
+Seven independent blind agents read short extracts from the engine's
+player view. They saw the job, room, features, exits, inventory and
+selected actions. They predicted a route before seeing the next
+checkpoint. These readings test interpretation when the text is in
+front of the player. They cannot establish what people remember or enjoy.
+
+### Coldwater · EXP-001/W2
+
+The original reader kept following the kennel notice after hearing
+that an alarm had sounded. The extract omitted the momentary order to
+move prisoners and the standing alarm banner. It tests returning to
+the yard after missing the order. A fresh reader saw the revised board
+and alarm banner, followed Hobb through the kennel to the Bunk Room
+and stopped searching after rescue. Both readers kept the office as
+their first lead for the crank.
+
+We varied the bell and rescue flags at the same seed 40 yard visit.
+The regression also reaches the yard after a real Toll Hall alarm.
+The rescue takes priority if the bell rings later. The sluice clue
+and the short route through the office remain available.
+
+Use the [Coldwater launch command](acceptance/coldwater-weirgate.md)
+with seed 392. Attack in the Toll Hall and keep fighting until the bell
+rings. Go to Barge Yard. Check the Lock Gates for the new destination.
+On the seed 2 rescue route, return to the yard after freeing Hobb and
+check that the notice confirms he is safe.
+
+### Cinder Mint · PAC-001/M1
+
+Keep the existing wording. The reader took the brass copy immediately
+and identified the return to Coal Scales when shown Ash Lock without it.
+The second view described a missed check in the prompt. The engine test
+separately fails Investigation on seed 4 with the level 5 test Fighter.
+Taking the copy immediately took 30 actions through departure. Missing
+it took 54, including peaceful passage in Watch Mess, the check and 22
+extra moves. Both runs used the crank, set the selector, brought Penn’s
+docket to the cell pin and signalled the crew under alarm. Both rescued
+all six without combat. Lowering the gangway alone still leaves them
+locked in. See the [barge route](acceptance/cinder-mint.md).
+
+### Thornwood · INF-001/T1
+
+Two readers separately approached without letters on seed 0. Both
+planned to speak through the door and look under Bramble’s straw if
+necessary. Neither assumed the warrant would suffice. Keep that choice.
+After the seed 10 fight the original reader noticed the dead captain
+still threatened the stair. The revised reader understood the witness
+was lost and looked for the papers. The threat now follows the encounter.
+
+Two other readers saw the seed 10 filing choice with authenticated
+papers and the opened horn. The original reader was unsure whether
+filing would prove murder. The revised reader predicted a timber fraud
+case with the killing still disputed. The [Lodge walkthrough](acceptance/thornwood-lodge.md)
+covers both the escort and the seed 10 fight. Check the stair after
+either outcome, then read the filing consequence before committing.
+
 ## ECO-001 · What the money buys in town
 
 [Earlier prototype](town-economy.md) · [Reproduction script](../scripts/town-study.mjs). The original saver converted all held valuables. The live market excludes flag-setting property. Reproduce from the repository root with dependencies installed, Node 24 and PowerShell 7.

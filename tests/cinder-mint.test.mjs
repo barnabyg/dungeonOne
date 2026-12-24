@@ -369,6 +369,63 @@ test("Repeat visits cannot reuse a receipt or steal a previously collected wand"
     "left-the-six",
   );
 });
+test("a missed selector check points back to the brass copy and the crew signal still works under alarm", () => {
+  const path = [
+    "cart-shed",
+    "watch-mess",
+    "chain-walk",
+    "winding-house",
+    "bullion-lift",
+    "lift-foot",
+    "stokers-refuge",
+    "furnace-walk",
+    "casting-pit",
+    "cooling-beds",
+    "ash-lock",
+  ];
+  const missed = [
+    ...moves("delivery-yard", "coal-scales"),
+    ["examine", "shift-diagram"],
+    ...moves(...path.slice(0, 2)),
+    ["react", "let-pass"],
+    ...moves(...path.slice(2, 4)),
+    ["take", "winding-crank"],
+    ["examine", "brake-pawl"],
+    ["use", "crank-socket", "winding-crank"],
+    ...moves(...path.slice(4)),
+    ["examine", "return-selector", "investigation"],
+  ];
+  const { runtime, state } = journey(mint, level5, 4, missed);
+  assert.equal(state.checks.at(-1).band, "failure");
+  assert.ok(!state.flags.includes("barge-ready"));
+  assert.match(
+    runtime.projectRoom(state).features.find((f) => f.id === "return-selector")
+      .description,
+    /take the brass shift diagram from the Coal Scales/u,
+  );
+  const recovered = journey(mint, level5, 4, [
+    ...missed,
+    ...moves(...path.slice(0, -1).reverse(), "coal-scales"),
+    ["take", "shift-card"],
+    ...moves(...path),
+    ["use", "return-selector", "shift-card"],
+    ["examine", "service-hooks"],
+    ["take", "service-key"],
+    ["move", "assay-chamber"],
+    ["talk", "transfer-six"],
+    ["take", "transfer-docket"],
+    ...vault,
+    ["use", "wharf-release", "transfer-docket"],
+    ["use", "wharf-release", "shift-card"],
+    ...moves("ash-wharf"),
+    ["leave", "ash-wharf"],
+  ]).state;
+  assert.equal(recovered.endingId, "empty-return");
+  assert.ok(recovered.flags.includes("alarm-raised"));
+  assert.ok(recovered.flags.includes("crew-escorted"));
+  assert.deepEqual(recovered.clearedEncounterIds, []);
+});
+
 test("A transfer alone cannot rescue the prisoners. Sailing retires the docket and the voices", () => {
   const prep = [
     ...moves("delivery-yard", "coal-scales"),
