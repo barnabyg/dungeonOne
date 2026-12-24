@@ -329,7 +329,7 @@
             {
               "id": "job",
               "name": "the lost heirloom",
-              "reply": "“I want the silver in my hands. Bring it out and I’ll pay a hundred gold. My first man never returned. Hester’s been predicting a flood since I was a boy.”",
+              "reply": "“A hundred gold for the silver, paid once on delivery. That’s the bargain. My first man never returned. Hester’s been predicting a flood since I was a boy.”",
               "offeredUntil": "gauge-mended"
             },
             {
@@ -1126,7 +1126,7 @@
             {
               "item": "brass-pilot-float",
               "consumes": true,
-              "text": "The hatch opens. The catch swallows the only spare pin forever. You can still carry out the silver moon, but the chain cannot be mended.",
+              "text": "The hatch opens. The catch swallows the only spare pin, so the chain cannot be mended on this expedition.",
               "effects": [
                 { "type": "open", "passage": "moon-dial-to-balance-tube" },
                 { "type": "set", "flag": "hatch-released" }
@@ -1269,8 +1269,8 @@
         {
           "id": "stone-cup",
           "name": "Silver float in its cradle",
-          "description": "Lift for inspection without taking it. Taking the silver moon rules out repair.",
-          "discovery": "The hollow silver moon lifts easily in its cradle. The shackle is intact. Leave it here to reconnect the chain up at Chain Stair. Taking the moon for Harcourt prevents repair.",
+          "description": "You can examine the moon safely. Taking it blocks repair. If you leave the adventure with it, this character can never repair the flood warning on a later expedition.",
+          "discovery": "The hollow silver moon lifts easily in its cradle. The shackle is intact. To mend the chain at Chain Stair you need both the moon in place and the spare pin.",
           "sets": "cup-seen",
           "changed": [
             {
@@ -1683,7 +1683,7 @@
     {
       "id": "lesser-finds",
       "kind": "escape-with-loot",
-      "title": "The well keeps its moon",
+      "title": "Other treasures",
       "text": "You reach daylight with your finds. Looking over the well curb, you can still pick out that thin silver crescent."
     },
     {

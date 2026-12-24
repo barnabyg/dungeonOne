@@ -4,6 +4,12 @@ import { formatCoins } from "./equipment-5e.js";
 
 export const WELL = "well-of-the-hollow-moon";
 const feeId = WELL + "/harcourt";
+const moonId = WELL + "/hollow-moon";
+export function wellReturn(finds: readonly string[]) {
+  return finds.includes(moonId)
+    ? "You left with the moon on an earlier expedition. Harcourt will not pay again, and the warning can no longer be restored. You can still explore the well."
+    : undefined;
+}
 const awards = ["river-view", "rightful-land", "the-moon-at-the-rim"];
 export function wellAward(id: string) {
   return awards.includes(id) ? "the-moon-at-the-rim" : id;
@@ -31,6 +37,14 @@ export function wellEnding(
   ending: FifthEnding,
   finds: readonly string[],
 ) {
+  if (finds.includes(moonId)) {
+    if (ending.kind === "escape-with-loot") {
+      return "You reach daylight with your finds. The cup below is still empty.";
+    }
+    if (ending.kind === "escape-without-loot") {
+      return "You emerge with empty hands. The moon still hangs above Harcourt’s fireplace.";
+    }
+  }
   if (ending.kind !== "victory") {
     return ending.text;
   }
@@ -100,7 +114,7 @@ export function wellUse(s: FifthState, id: string, finds: readonly string[]) {
     );
   }
   if (id === "knocking-link") {
-    return !finds.includes(WELL + "/hollow-moon");
+    return !finds.includes(moonId);
   }
 
   return true;
@@ -110,11 +124,30 @@ export function wellFeature(
   f: FifthFeature,
   finds: readonly string[],
 ) {
-  const describe = (text: string) => ({
+  const describe = (text: string, name = f.name) => ({
     id: f.id,
-    name: f.name,
+    name,
     description: text,
   });
+  if (finds.includes(moonId)) {
+    switch (f.id) {
+      case "drop-a-pebble":
+        return describe(
+          "Ripples cross the water. You took the moon on an earlier expedition.",
+        );
+      case "sight-through-the-pivot":
+        return describe("The bore points straight at the empty stone cup.");
+      case "knocking-link":
+        return describe(
+          "You took the moon on an earlier expedition. A new pin alone cannot restore the warning.",
+        );
+      case "stone-cup":
+        return describe(
+          "You took the moon on an earlier expedition. The empty cup cannot lift a warning.",
+          "Empty stone cup",
+        );
+    }
+  }
   if (
     f.id === "drop-a-pebble" &&
     (s.flags.includes("moon-claimed") || s.flags.includes("gauge-mended"))
@@ -125,7 +158,7 @@ export function wellFeature(
     return describe(f.description);
   }
   if (f.id === "stone-cup" && s.flags.includes("moon-claimed")) {
-    return describe(f.description);
+    return describe(f.description, "Empty stone cup");
   }
   if (f.id === "wagons") {
     const held = s.possessions.purse;
@@ -151,11 +184,6 @@ export function wellFeature(
   ) {
     return describe(
       "The hatch swallowed the only spare. You cannot mend the link.",
-    );
-  }
-  if (f.id === "stone-cup" && finds.includes(WELL + "/hollow-moon")) {
-    return describe(
-      "You took the moon on an earlier expedition. The empty cup cannot lift a warning.",
     );
   }
   if (f.id === "line" && s.flags.includes("survey-proven")) {
@@ -216,10 +244,7 @@ export function wellRoom(
       return "Daylight shines through the fissure. Leaving now ends your visit. Return via Chain Stair and Warden’s Post to see the families.";
     }
   }
-  if (
-    id === "moon-cup" &&
-    (has("moon-claimed") || finds.includes(WELL + "/hollow-moon"))
-  ) {
+  if (id === "moon-cup" && (has("moon-claimed") || finds.includes(moonId))) {
     return "Water drips into the empty cup. A shattered thighbone marks the arch towards the nest.";
   }
   return original;
