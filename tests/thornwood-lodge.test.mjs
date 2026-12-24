@@ -1120,6 +1120,7 @@ const pay = [
   ...warrant,
   cut,
   ["move", "drovers-camp"],
+  ["talk", "the-verderers-ride"],
   ["use", "wennas-satchel", "reeves-warrant"],
   ["take", "reeves-second-letter"],
   cut,
@@ -1168,6 +1169,10 @@ test("The King's Witness: a signed order, witness and opened horn compete with t
     .projectActions(state)
     .filter((a) => a.action === "use-on" && a.available)
     .map((a) => a.target.id);
+  assert.ok(
+    played.handleAction(state, USE("seal-desk", "reeves-second-letter"))
+      .rejection,
+  );
   assert.deepEqual(ways, ["private-offer", "escort-dispatch"]);
   assert.equal(
     objectiveView({ adventure: lodge, state, runtime: played }).total,
@@ -1315,9 +1320,7 @@ test("journal evidence survives reordering, with no self-corroboration or free o
     "stolen-oak",
     "hollow-horn",
   ]);
-  assert.deepEqual(entries({ ...begun, flags: ["order-proved"] }), [
-    "reeve-commission",
-  ]);
+  assert.deepEqual(entries({ ...begun, flags: ["order-proved"] }), []);
   assert.deepEqual(entries({ ...begun, flags: ["rusk-released"] }), [
     "hesk-doubt",
     "paired-blades",
@@ -1331,4 +1334,115 @@ test("journal evidence survives reordering, with no self-corroboration or free o
     ["hesk-doubt", "stolen-oak", "paired-blades", "reeve-commission"],
   );
   assert.deepEqual(entries(begun), []);
+});
+
+test("the attack raises doubt before the yard, but orders cannot corroborate the blows", () => {
+  const cutState = { ...begun, visitedRoomIds: ["forest-gate", "oak-cut"] };
+  assert.deepEqual(entries(cutState), ["hesk-doubt"]);
+  const paidOrder = {
+    ...cutState,
+    flags: ["order-proved", "hesk-escorted"],
+    featureUses: [{ featureId: "seal-board", itemId: "reeves-second-letter" }],
+  };
+  assert.deepEqual(entries(paidOrder), ["hesk-doubt"]);
+  const pursued = { ...paidOrder, talkedTopicIds: ["the-verderers-ride"] };
+  assert.deepEqual(entries(pursued), [
+    "hesk-doubt",
+    "paired-blades",
+    "reeve-commission",
+  ]);
+  const original = {
+    ...paidOrder,
+    featureUses: [{ featureId: "seal-desk", itemId: "reeves-letter" }],
+  };
+  assert.deepEqual(entries(original), ["hesk-doubt", "reeve-commission"]);
+});
+
+test("the books alone let you press Voss, withdraw or sell silence without proving murder", () => {
+  const books = {
+    ...holding(begun, "hunting-horn"),
+    flags: ["records-found", "horn-held"],
+  };
+  const sell = USE("private-offer", "hunting-horn");
+  assert.ok(runtime.handleAction(books, sell).rejection);
+  const challenged = accepted(books, USE("press-voss", "hunting-horn"), dice());
+  assert.ok(challenged.inventory.includes("hunting-horn"));
+  assert.ok(
+    runtime.handleAction(challenged, USE("receiving-desk", "hunting-horn"))
+      .rejection,
+  );
+  assert.ok(
+    runtime.handleAction(challenged, USE("dispatch", "hunting-horn")).rejection,
+  );
+  assert.ok(
+    accepted(challenged, sell, dice()).flags.includes("silence-bought"),
+  );
+  assert.ok(!entries(challenged).includes("reeve-commission"));
+});
+
+test("both letters can be authenticated in either order without making the follow-up a witness", () => {
+  for (const pair of [
+    ["reeves-second-letter", "reeves-letter"],
+    ["reeves-letter", "reeves-second-letter"],
+  ]) {
+    let state = holding(quiet, "reeves-warrant", ...pair);
+    for (const letter of pair) {
+      state = accepted(state, USE("seal-board", letter), dice());
+    }
+    assert.ok(entries(state).includes("reeve-commission"));
+    assert.ok(!entries(state).includes("paired-blades"));
+  }
+});
+
+test("a sketch or matched order resolves the collar before or after failure, without extracting the roll", () => {
+  const read = { type: "examine", targetId: "collar" };
+  const carried = holding(
+    quiet,
+    "hunting-horn",
+    "reeves-warrant",
+    "reeves-letter",
+  );
+  const failed = accepted(
+    carried,
+    { ...read, approach: "insight" },
+    dice([20, 1]),
+  );
+  const open = USE("cradle", "hunting-horn");
+  for (const start of [carried, failed]) {
+    assert.ok(runtime.handleAction(start, open).rejection);
+    const sketched = accepted(
+      {
+        ...start,
+        examinedFeatureIds: [...start.examinedFeatureIds, "hesk-desk"],
+      },
+      read,
+      dice(),
+    );
+    const matched = accepted(start, USE("seal-board", "reeves-letter"), dice());
+    for (const ready of [sketched, matched]) {
+      assert.ok(!entries(ready).includes("hollow-horn"));
+      assert.ok(entries(accepted(ready, open, dice())).includes("hollow-horn"));
+    }
+  }
+});
+
+test("a returning character sees that neither handover pays a second commission", () => {
+  const returning = createFifthRuntime(lodge, {
+    ...rich,
+    finds: [...rich.finds, "thornwood-lodge/commission"],
+  });
+  for (const [id, flags] of [
+    ["receiving-desk", []],
+    ["receiving-desk", ["records-found"]],
+    ["private-offer", ["voss-admitted", "records-found"]],
+  ]) {
+    const desk = returning
+      .projectRoom({
+        ...holding(begun, "hunting-horn"),
+        flags: ["horn-held", ...flags],
+      })
+      .features.find((f) => f.id === id);
+    assert.match(desk.description, /already been paid/u);
+    assert.doesNotMatch(desk.name + " " + desk.description, /100 gp|275 gp/u);
+  }
 });

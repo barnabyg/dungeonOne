@@ -40,6 +40,9 @@ export function lodgeEnding(
     ending.id === "out-with-the-horn" && !state.flags.includes("records-found")
       ? "As you turn to leave, Voss slips a knife under the delicate silver mounting and twists it open with practised ease."
       : "",
+    ending.id === "dead-mans-justice" && !state.flags.includes("hesk-dead")
+      ? "Hesk lives, but the rider left without him."
+      : "",
     fee
       ? `You receive ${fee.copper / 100} gp.`
       : "The commission has already been paid.",
@@ -93,7 +96,17 @@ function threatened(s: FifthState) {
   return siege(s) && ruskAlive(s) && !s.flags.includes("walk-barred");
 }
 
-export function lodgeUse(s: FifthState, id: string) {
+export function matchedLetters(s: FifthState) {
+  return (
+    s.featureUses
+      ?.filter(
+        (u) => u.featureId === "seal-board" || u.featureId === "seal-desk",
+      )
+      .map((u) => u.itemId) ?? []
+  );
+}
+
+export function lodgeUse(s: FifthState, id: string, item?: string) {
   if (lodgeSettled(s)) {
     return false;
   }
@@ -101,8 +114,10 @@ export function lodgeUse(s: FifthState, id: string) {
   const sworn = flag("order-proved");
   const witness = flag("hesk-escorted");
   const live = !flag("hesk-dead") && !witness;
-  const bought = sworn || flag("records-found") || flag("rusk-released");
+  const bought = sworn || flag("voss-admitted") || flag("rusk-released");
   switch (id) {
+    case "press-voss":
+      return flag("records-found") && !bought;
     case "receiving-desk":
       return !bought;
     case "private-offer":
@@ -114,7 +129,11 @@ export function lodgeUse(s: FifthState, id: string) {
       );
     case "seal-board":
     case "seal-desk":
-      return !sworn && s.inventory.includes("reeves-warrant");
+      return (
+        s.inventory.includes("reeves-warrant") &&
+        item !== undefined &&
+        !matchedLetters(s).includes(item)
+      );
     case "cradle":
       return sworn || flag("catch-known");
     case "pledge":
@@ -163,6 +182,7 @@ export function lodgeVisible(s: FifthState, id: string) {
   switch (id) {
     case "receiving-desk":
       return lodgeUse(s, id);
+    case "press-voss":
     case "escort-dispatch":
     case "dispatch":
     case "private-offer":
@@ -190,16 +210,49 @@ export function lodgeVisible(s: FifthState, id: string) {
       return true;
   }
 }
-export function lodgeFeature(s: FifthState, f: FifthFeature): FifthFeature {
+export function lodgeUseText(
+  id: string,
+  text: string,
+  finds: readonly string[],
+) {
+  return id === "private-offer" && finds.includes(paid)
+    ? "You give Voss the horn. He burns the papers. You have already been paid for this commission."
+    : text;
+}
+
+export function lodgeFeature(
+  s: FifthState,
+  f: FifthFeature,
+  finds: readonly string[],
+): FifthFeature {
   const update = (name: string, description: string) => ({
     ...f,
     name,
     description,
   });
+  if (finds.includes(paid)) {
+    if (f.id === "private-offer") {
+      return update(
+        "Give Voss the evidence",
+        "You have already been paid for this commission. Surrendering the horn and papers leaves the witnesses exposed and ends the case.",
+      );
+    }
+    if (f.id === "receiving-desk") {
+      return update(
+        f.name,
+        "You have already been paid for this commission. Returning the horn closes the case." +
+          (s.flags.includes("horn-held") && !s.flags.includes("records-found")
+            ? " The cradle in Lodge Hall fits the silver collar."
+            : ""),
+      );
+    }
+  }
   if (f.id === "receiving-desk" && s.inventory.includes("hunting-horn")) {
     return update(
       f.name,
-      "Voss holds out his hand. “My friend's horn, just as I asked. May I?” A new seam catches the light. Handing it over settles the job for 100 gp.",
+      s.flags.includes("records-found")
+        ? "Voss holds out his hand. Returning the opened horn for 100 gp closes the commission and gives him the accounts."
+        : "Voss holds out his hand. “My friend's horn, just as I asked. May I?” The seam catches the light. The cradle in Lodge Hall fits that collar. Handing it over settles the job for 100 gp.",
     );
   }
   if (

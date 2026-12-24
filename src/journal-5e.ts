@@ -1,3 +1,4 @@
+import { matchedLetters } from "./thornwood-5e.js";
 import { BELL_TWICE } from "./adventure-5e.js";
 import { WELL } from "./hollow-moon-5e.js";
 import { knowsTom } from "./delve-5e.js";
@@ -279,19 +280,18 @@ export function lodgeJournal(state: FifthState) {
   const confession =
     confessed &&
     "Rusk admitted cutting Harrow down in exchange for safe conduct.";
-  const order =
-    flag("order-proved") &&
-    "The order to pay Rusk for Harrow's death matches Voss's warrant in both signature and damaged seal.";
+
   const evidence = confession
     ? [confession]
-    : witness.some(Boolean) && (following || blows || order)
-      ? [...witness, following, blows, order]
+    : witness.some(Boolean) && (following || blows)
+      ? [...witness, following, blows]
       : [];
   infer(
     "hesk-doubt",
-    "The case against Hesk looks doubtful. Someone else was hunting Harrow.",
+    "The case against Hesk looks doubtful.",
     [
       ...evidence,
+      visited("oak-cut") && "The defenders barred the doors from within.",
       heard("hesk") && "Brann said Harrow trusted Hesk with his life.",
       examined("falconers-bench") &&
         "Harrow invited Hesk to inspect the cut trees.",
@@ -326,26 +326,38 @@ export function lodgeJournal(state: FifthState) {
       heard("merchants") && "Wenna carried payments for the night loads.",
     ],
   );
-  infer(
-    "paired-blades",
-    "Rusk killed Harrow. Hesk was the witness Voss called a murderer.",
-    [...evidence],
-  );
+  infer("paired-blades", "Rusk killed Harrow with two blades.", [...evidence]);
+  // The follow-up confirms payment. Unlike the original instruction it
+  // depends on identifying the killer independently.
+  const seals = matchedLetters(state);
+  const order =
+    flag("order-proved") &&
+    seals.some((id) => id !== "reeves-second-letter") &&
+    "The signed order to kill Harrow matches the damaged seal on Voss’s warrant.";
+  const payment =
+    flag("order-proved") &&
+    seals.includes("reeves-second-letter") &&
+    evidence.length > 0 &&
+    "Voss’s sealed follow-up confirms payment to Rusk for Harrow’s death.";
+  const documents = payment ? [order, payment, ...evidence] : [order];
   infer(
     "reeve-commission",
     "Voss hired Rusk to murder Harrow. He sent you to recover what Rusk left behind.",
-    [order, confession],
+    [...documents, confession],
     [
-      order,
+      ...documents,
       heard("the-reeve") && "Hesk heard Rusk boast that the Reeve paid him.",
       desk && "Hesk recorded the killer's boast.",
       escaped && "Hesk will testify about the payment.",
     ],
-    [order, examined("guard-locker") && "Voss paid the Wolfstone garrison."],
+    [
+      ...documents,
+      examined("guard-locker") && "Voss paid the Wolfstone garrison.",
+    ],
   );
   infer(
     "hollow-horn",
-    "The horn concealed Harrow's evidence. Voss asked you to leave the silverwork alone because the records implicate him.",
+    "The horn concealed Harrow's evidence. Voss asked you to leave the silver mounting alone because the records implicate him.",
     [books],
   );
   return entries.map((entry) => ({
