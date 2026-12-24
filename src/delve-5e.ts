@@ -38,18 +38,23 @@ export function contraryEvidence(state: FifthState) {
 // Resolve the scene at the bell. Later reading a letter cannot rewrite the event.
 export function muster(state: FifthState, opening: string) {
   const fallen = state.clearedEncounterIds.includes("guard-zombie");
+  const identified = knowsTom(state);
+  const cottage = state.examinedFeatureIds.includes("overturned-table");
   return [
     "You steady the frayed strap with one hand and pull the clapper with the other.",
     opening,
     "“Alden, Thomas. Private.”",
-    knowsTom(state)
+    identified
       ? fallen
         ? "The spirit of the guard you destroyed at the inner door steps forward. It’s Tom."
         : "You recognise Tom, the guard from the inner door."
       : "A young soldier steps forward.",
     "You place his wages in his hand. “Your watch is relieved, Private Alden.”",
-    state.examinedFeatureIds.includes("overturned-table")
-      ? "For a moment you see the boy who wrote to Nell. He looks down at the money. “Two rooms,” he says, almost to himself."
+    identified && cottage
+      ? "For a moment you see the boy who wrote to Nell."
+      : "",
+    cottage
+      ? "He looks down at the money. “Two rooms,” he says, almost to himself."
       : "",
     "He salutes and is gone. When the last name is called, forty places stand empty.",
     state.flags.includes("pip-paid")
