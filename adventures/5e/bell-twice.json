@@ -1,0 +1,609 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 52,
+  "id": "bell-twice",
+  "title": "The Bell That Rang Twice",
+  "startRoomId": "ferry-landing",
+  "regions": [
+    {
+      "id": "landing",
+      "name": "The Landing",
+      "backdrop": "weir"
+    },
+    {
+      "id": "reef",
+      "name": "The Reef",
+      "backdrop": "ruin"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "ferry-landing",
+      "name": "Ferry Landing",
+      "at": [0, 1],
+      "region": "landing",
+      "exit": true,
+      "description": "The guild ferry rests against a fender of plaited rope. A taut cable runs back to the mainland inside the breakwater. Beyond it two white posts stand out against the fog.",
+      "features": [
+        {
+          "id": "sight-line",
+          "name": "White posts",
+          "description": "Bram points out the shoals. “Stop that bell before the next boat follows it onto the rocks.” Stand on the painted footprints to line up the posts.",
+          "discovery": "The posts frame a blue iron ring on the reef. Fresh scrape marks from the gale lead away from it towards the shoal.",
+          "changed": [
+            {
+              "when": "cut",
+              "description": "Bram hoists the red closure flag. The private cable ferry is ready to leave."
+            },
+            {
+              "when": "towed",
+              "description": "Wet passengers crowd the sheltered landing. Bram closes the public channel and readies the cable ferry."
+            },
+            {
+              "when": "restored",
+              "description": "Between the white posts the buoy rides on station again. Kit counts his passengers safely ashore."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "creatures": [
+        {
+          "id": "bram",
+          "name": "Bram the ferryman",
+          "description": "Bram has a hand on the ferry brake. “Whatever happens out there, I can get you home on the cable. Just choose Leave when you’re ready.”",
+          "topics": [
+            {
+              "id": "bearing",
+              "name": "The white posts",
+              "reply": "“Line those posts up and the bell should hang between them. Since last night’s gale it’s been ringing a good boat’s length to the left.”",
+              "offeredUntil": "done"
+            },
+            {
+              "id": "pilot",
+              "name": "The missing pilot",
+              "reply": "“Kit took six passengers out before the fog came down. His mother keeps the lookout. She’ll have my hide if I take anyone else out there.”",
+              "offeredUntil": "done"
+            },
+            {
+              "id": "report-cut",
+              "name": "Report the cut",
+              "offeredWhile": "cut",
+              "reply": "“That’s the last boat I’ll send out in this fog. Nell’s keeping watch for Kit. I’ll take you back by cable.”"
+            },
+            {
+              "id": "report-towed",
+              "name": "Report the tow",
+              "offeredWhile": "towed",
+              "reply": "“Seven safe, thanks to you. I’ll keep the red flag up till we have another line. Ready to go home?”"
+            },
+            {
+              "id": "report-restored",
+              "name": "Report the restored channel",
+              "offeredWhile": "restored",
+              "reply": "“There’s a sound I thought I’d never hear again. That’s Kit bringing them in. We can leave whenever you like.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keepers-lookout",
+      "name": "Keeper’s Lookout",
+      "at": [0, 0],
+      "region": "landing",
+      "description": "A kettle steams on a little stove among tins of ship’s biscuit. Two bells are painted over the window, a great brass one and a little silver one.",
+      "features": [
+        {
+          "id": "signal-board",
+          "name": "Signal board",
+          "description": "One stroke from the buoy and one from a handbell. Underneath, a boat turning hard away from rocks.",
+          "discovery": "The keeper’s code reads, “An answering stroke means keep clear. To tell the pilot to hold, strike the pier plate three times.”",
+          "changed": [
+            {
+              "when": "done",
+              "description": "The log lies open. Nell has gone to count the heads on the water."
+            }
+          ]
+        },
+        {
+          "id": "lookout-echo",
+          "name": "Two notes",
+          "description": "A low toll rolls over the water. A high clear note answers it, always one beat behind.",
+          "changed": [
+            {
+              "when": "done",
+              "description": "The answering strokes have stopped."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "creatures": [
+        {
+          "id": "nell",
+          "name": "Keeper Nell",
+          "description": "Nell bars the door to the bell tender’s skiff with her arm. “You can use the shore winch, but listen before you take a knife to anything. That little bell belongs to my boy.”",
+          "presentUntil": "done",
+          "topics": [
+            {
+              "id": "warning",
+              "name": "The smaller bell",
+              "reply": "“Kit strikes once after every deep stroke to warn the next boat away. He’s aground with six aboard. Answer him from the pier and he’ll hold fast.”"
+            },
+            {
+              "id": "station",
+              "name": "The old station",
+              "reply": "“The gale pulled the buoy off its blue ring. It’s still caught by the winch rope. If you haul it back to the ring, Kit can find deep water by ear.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tide-steps",
+      "name": "Tide Steps",
+      "at": [1, 1],
+      "region": "reef",
+      "description": "White water rushes across the lowest steps. The upper flight runs behind a stone parapet to the winch.",
+      "features": [
+        {
+          "id": "tide-marks",
+          "name": "Nell’s tide marks",
+          "description": "Two sets of chalk bearings, dated before and after the gale.",
+          "discovery": "Yesterday’s chalk bell sits between the white posts. This morning’s is over the shoal, well outside the channel."
+        },
+        {
+          "id": "steps-echo",
+          "name": "Two notes",
+          "description": "A low toll rolls over the water. A high clear note answers it, always one beat behind.",
+          "changed": [
+            {
+              "when": "done",
+              "description": "The answering strokes have stopped."
+            }
+          ]
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bell-winch",
+      "name": "Bell Winch",
+      "at": [1, 0],
+      "region": "reef",
+      "description": "Two white posts frame the deep channel. A thick rope drum stands behind the sea wall. A narrow pier leads out beside it.",
+      "features": [
+        {
+          "id": "torn-mooring",
+          "name": "Torn mooring",
+          "description": "The gale has torn the buoy loose. It rings well outside the posts. Kit answers every stroke with his handbell. The plate reads “An answering stroke warns other boats to keep clear.”",
+          "discovery": "Storm-torn fibres cling to a blue shackle. Kit’s passenger manifest lists six names and a destination just across the channel.",
+          "changed": [
+            {
+              "when": "cut",
+              "description": "A severed rope trails over the wall. Neither bell sounds."
+            },
+            {
+              "when": "towed",
+              "description": "The buoy lies hauled up against the pier with its tongue lashed still."
+            },
+            {
+              "when": "restored",
+              "description": "The bell swings between the posts, ringing clear and alone."
+            }
+          ]
+        },
+        {
+          "id": "cleat",
+          "name": "Release cleat",
+          "description": "Cutting drops the clapper and silences the buoy for good. Kit and his passengers will be stranded, even if you’ve answered. To signal him, take the locker mallet to Signal Pier.",
+          "uses": [
+            {
+              "item": "knife",
+              "text": "The knife bites through. The clapper plummets and the buoy washes free. Kit cuts his boat loose from the wreckage, still hard aground. His last stroke hangs in the fog.",
+              "offeredUntil": "done",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "cut"
+                },
+                {
+                  "type": "set",
+                  "flag": "done"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "done",
+              "description": "The winch ratchet has locked. The decision stands."
+            }
+          ]
+        },
+        {
+          "id": "locker",
+          "name": "Winch locker",
+          "description": "The lid bears the outlines of a knife and a wooden mallet.",
+          "discovery": "The knife fits the release cleat. A brass tag on the mallet reads “Signal Pier — three strokes to hold.”"
+        }
+      ],
+      "items": [
+        {
+          "id": "knife",
+          "name": "Rigging knife",
+          "description": "A short blade shaped to fit the release cleat.",
+          "kind": "tool",
+          "hiddenIn": "locker"
+        },
+        {
+          "id": "mallet",
+          "name": "Signal mallet",
+          "description": "For answering the pilot at Signal Pier.",
+          "kind": "tool",
+          "hiddenIn": "locker"
+        }
+      ]
+    },
+    {
+      "id": "signal-pier",
+      "name": "Signal Pier",
+      "at": [2, 0],
+      "region": "reef",
+      "description": "A short pier juts out beside a broken causeway. The blue stripe on its rail runs all the way to an iron ring offshore. Below the pier a wreck’s hatch bears a skull and the words “Salvage pay below. Ghoul trapped inside.”",
+      "features": [
+        {
+          "id": "reply",
+          "name": "Signal plate",
+          "description": "Kit rings his handbell after each toll, waving boats away from the shoal. Six people shelter under his oilskins. Strike three times with the winch mallet to tell him to hold.",
+          "uses": [
+            {
+              "item": "mallet",
+              "text": "Three knocks. Kit raises an oar and waits. He shouts, “I can pole us off if I can hear where the deep water is!”",
+              "offeredUntil": "done",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "answered"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "done",
+              "description": "Nobody answers the plate now."
+            },
+            {
+              "when": "answered",
+              "description": "Kit holds up an oar. “Put that bell back in deep water and I can steer us all home by ear!”"
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "name": "Striped reel",
+          "description": "One cable is wound round the pier winch. Its handle is striped blue like the anchorage ring.",
+          "discovery": "The removable handle fits both winches. Each draws on the same cable, with enough length for only one job.",
+          "changed": [
+            {
+              "when": "towed",
+              "description": "The cable runs down to the rescued boat."
+            },
+            {
+              "when": "restored",
+              "description": "The line runs taut to the original mooring."
+            },
+            {
+              "when": "cut",
+              "description": "The buoy has gone and Kit’s boat is out of reach."
+            }
+          ]
+        },
+        {
+          "id": "tow",
+          "name": "Towing post",
+          "description": "Use the reel handle here to tow everyone safely in and silence the bell. This spends the only cable and closes the public channel. The broken causeway leads to the buoy’s original anchorage.",
+          "uses": [
+            {
+              "item": "cable",
+              "text": "Kit catches the cable. You wind six wet passengers and one exhausted pilot to safety. Nell lashes the bell silent. Without a line to reset the buoy, the public channel must close.",
+              "offeredUntil": "done",
+              "offeredWhile": "answered",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "towed"
+                },
+                {
+                  "type": "set",
+                  "flag": "done"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "done",
+              "description": "The post is locked off for the tide."
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "cable",
+          "name": "Cable winch handle",
+          "description": "A removable crank for drawing in the rescue cable at either end.",
+          "kind": "tool",
+          "hiddenIn": "line"
+        }
+      ]
+    },
+    {
+      "id": "broken-causeway",
+      "name": "Broken Causeway",
+      "at": [3, 0],
+      "region": "reef",
+      "description": "The sea has punched a gap in the causeway. A hinged gangway is bolted to the far lip.",
+      "features": [
+        {
+          "id": "crossing",
+          "name": "Exposed crossing",
+          "description": "A brass plate reads, “First crossing only — climb to the release. A bad slip could cost 1–4 HP. Once lowered, the gangway is safe both ways.”",
+          "check": {
+            "approaches": [
+              {
+                "skill": "athletics",
+                "dc": 12,
+                "movement": "climb"
+              },
+              {
+                "skill": "acrobatics",
+                "dc": 13
+              }
+            ],
+            "bands": {
+              "failure-by-5": {
+                "text": "A wave slams you against the stones. You catch the release as you fall and the gangway drops across the gap.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 4,
+                    "modifier": 0,
+                    "damageType": "bludgeoning",
+                    "defeatEndingId": "drowned"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "broken-causeway-to-old-anchorage"
+                  }
+                ]
+              },
+              "failure": {
+                "text": "Your boots slip but your weight pulls the gangway down into place.",
+                "effects": [
+                  {
+                    "type": "open",
+                    "passage": "broken-causeway-to-old-anchorage"
+                  }
+                ]
+              },
+              "success": {
+                "text": "You brace yourself against a buttress and free the gangway. It spans the gap.",
+                "effects": [
+                  {
+                    "type": "open",
+                    "passage": "broken-causeway-to-old-anchorage"
+                  }
+                ]
+              },
+              "success-by-5": {
+                "text": "Between waves you swing across and release the gangway with a tap of your heel.",
+                "effects": [
+                  {
+                    "type": "open",
+                    "passage": "broken-causeway-to-old-anchorage"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "old-anchorage",
+      "name": "Old Anchorage",
+      "at": [4, 0],
+      "region": "reef",
+      "description": "At the end of the causeway the two white posts line up perfectly. A hauling drum faces the deep water.",
+      "features": [
+        {
+          "id": "socket",
+          "name": "Blue anchor ring",
+          "description": "Answer Kit at Signal Pier first. Use the striped handle here to reset the buoy. Its true signal will guide Kit home and reopen the channel.",
+          "uses": [
+            {
+              "item": "cable",
+              "text": "You wind the buoy back between the posts and belay the blue cable. At the first true toll the boat noses clear of the shoal. Six hands wave above the gunwale. The seventh is busy with an oar.",
+              "offeredUntil": "done",
+              "offeredWhile": "answered",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "restored"
+                },
+                {
+                  "type": "set",
+                  "flag": "done"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "restored",
+              "description": "The cable holds the buoy in deep water."
+            },
+            {
+              "when": "done",
+              "description": "The ring stands empty. The public channel is closed."
+            }
+          ]
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wreck-hold",
+      "name": "Wreck Hold",
+      "at": [2, 1],
+      "region": "reef",
+      "description": "A ladder drops into the belly of an older wreck. Bones lie picked clean under a split hatch too high to climb without hands.",
+      "features": [
+        {
+          "id": "salvage",
+          "name": "Salvage chest",
+          "description": "A brass tally names a wrecking crew lost here last winter.",
+          "discovery": "A waxed pay packet and the skipper’s silver gull lie inside."
+        }
+      ],
+      "items": [
+        {
+          "id": "wreck-pay",
+          "name": "Wreckers’ pay",
+          "description": "Gold and silver from last winter’s salvage.",
+          "kind": "coin",
+          "hiddenIn": "salvage",
+          "coins": {
+            "gp": 40,
+            "sp": 150
+          }
+        },
+        {
+          "id": "brooch",
+          "name": "Silver gull",
+          "description": "A brooch with outspread wings.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "salvage"
+        }
+      ],
+      "encounterId": "wreck"
+    }
+  ],
+  "passages": [
+    {
+      "id": "ferry-landing-to-keepers-lookout",
+      "between": ["ferry-landing", "keepers-lookout"],
+      "description": "A sheltered path climbs past the lookout window."
+    },
+    {
+      "id": "ferry-landing-to-tide-steps",
+      "between": ["ferry-landing", "tide-steps"],
+      "description": "A flight of wet steps skirts the sea wall."
+    },
+    {
+      "id": "keepers-lookout-to-bell-winch",
+      "between": ["keepers-lookout", "bell-winch"],
+      "description": "A plank walk links lookout and winch."
+    },
+    {
+      "id": "tide-steps-to-bell-winch",
+      "between": ["tide-steps", "bell-winch"],
+      "description": "Salt-stained steps lead past the winch."
+    },
+    {
+      "id": "bell-winch-to-signal-pier",
+      "between": ["bell-winch", "signal-pier"],
+      "description": "The pier runs alongside the winch rope."
+    },
+    {
+      "id": "signal-pier-to-broken-causeway",
+      "between": ["signal-pier", "broken-causeway"],
+      "description": "Waves break over the exposed crossing. A fall could injure you."
+    },
+    {
+      "id": "broken-causeway-to-old-anchorage",
+      "between": ["broken-causeway", "old-anchorage"],
+      "hidden": true,
+      "description": "The lowered gangway spans the gap."
+    },
+    {
+      "id": "signal-pier-to-wreck-hold",
+      "between": ["signal-pier", "wreck-hold"],
+      "description": "A ladder leads down into a separate wreck, away from the rescue.",
+      "presence": {
+        "encounter": "wreck",
+        "text": "A ghoul gnaws a bone below. It cannot climb the ladder."
+      }
+    }
+  ],
+  "objective": "Silence the bell that’s leading boats onto the shoals and return to Bram.",
+  "difficulty": "easy",
+  "recommendedLevels": {
+    "min": 2,
+    "max": 2
+  },
+  "flags": ["answered", "cut", "towed", "restored", "done"],
+  "encounters": [
+    {
+      "id": "wreck",
+      "opponents": [
+        {
+          "id": "scavenger",
+          "monster": "ghoul",
+          "name": "Bilge ghoul",
+          "description": "A grey thing with a sailor’s boot between its teeth scuttles out of the bilge."
+        }
+      ],
+      "defeatEndingId": "drowned"
+    }
+  ],
+  "endings": [
+    {
+      "id": "restored-end",
+      "kind": "victory",
+      "title": "The Bell That Rang Twice",
+      "text": "Bram lowers the red flag. The first public boat follows the deep bell safely in. A high note answers it at your elbow. Kit grins. “That one meant thank you.”",
+      "onEscapeWhen": "restored"
+    },
+    {
+      "id": "towed-end",
+      "kind": "victory",
+      "title": "All hands home",
+      "text": "Nell counts six passengers, then counts Kit twice. “Once for me,” she says, “and once for your father.” Bram closes the public route until a new cable arrives. The sheltered ferry still runs.",
+      "onEscapeWhen": "towed"
+    },
+    {
+      "id": "cut-end",
+      "kind": "victory",
+      "title": "A quiet crossing",
+      "text": "Bram hangs the red flag over the public jetty. No more boats will run onto the shoal today. Nell is still out on the steps, listening for her son.",
+      "onEscapeWhen": "cut",
+      "objective": true
+    },
+    {
+      "id": "other-loot",
+      "kind": "escape-with-loot",
+      "title": "Salvage only",
+      "text": "Bram hauls you back with the salvage. Beyond the wall a boat turns towards the wrong bell."
+    },
+    {
+      "id": "out-of-fog",
+      "kind": "escape-without-loot",
+      "title": "Back in the fog",
+      "text": "The cable carries you home. Another boat sounds its whistle out in the fog."
+    },
+    {
+      "id": "drowned",
+      "kind": "defeat",
+      "title": "Lost on the reef",
+      "text": "Bram waits at the landing until the tide covers the last step. You do not return."
+    }
+  ]
+}

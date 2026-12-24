@@ -141,9 +141,14 @@ options say.
 ## Career simulation
 
 `npm.cmd run career` (`src/career-5e.ts`) asks whether a new character can reach
-level 5 by playing the shipped modules. It plays one career per seed: the gate's
-weakest character of a class, with the class's default choices and kit (and the
-_conserve_ policy for a caster), from level 1 and 0 XP. It plays the modules in
+level 5 by playing the shipped modules. By default it skips The Bell That Rang
+Twice, so no career depends on obtaining a ferry charter. The town study uses
+the same six adventures. The island still gets its own balance gate. To simulate
+a custom itinerary including the island, pass module file paths to the career
+command. The simulation assumes access to those modules.
+
+Each seed starts the gate's weakest character of a class at level 1 with 0 XP,
+the class's default choices and kit, and the _conserve_ policy for a caster. It plays the modules in
 the browser's order, each once, as soon as its level reaches the module's
 minimum, in the _cautious_ style on seeded checks; a module no career reaches is
 reported as not played. Between modules a surviving character settles as the

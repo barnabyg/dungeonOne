@@ -112,8 +112,9 @@ line.
 
 **Sure-held items** (#539, D5). A caster item counts for a class at a level when
 it lies in a room on the required path of a module played earlier (ahead in the
-browser's order, `earlierModules`) whose lowest recommended level is that level
-or less, hidden in a feature with no check (a failed check may leave it hidden,
+browser's order, excluding charter trips, `earlierModules`) whose lowest
+recommended level is that level or less, hidden in a feature with no check
+(a failed check may leave it hidden,
 and an opponent may flee or surrender with what it carries), is never missing on
 Scarce (no caster item is), and the class may attune it; at most 3
 (`sureHeldItems`). The too-easy checks and the parity line play with them, and

@@ -8,6 +8,14 @@
  */
 export const CONTENT_TESTS = new Map([
   [
+    "tests/bell-twice.test.mjs",
+    "plays both island approaches, three outcomes and the clicker policy",
+  ],
+  [
+    "tests/bell-twice-browser.test.mjs",
+    "checks the island expedition through the browser and saved library",
+  ],
+  [
     "tests/journal-browser.test.mjs",
     "Bramblecote revelations, progress and reload",
   ],

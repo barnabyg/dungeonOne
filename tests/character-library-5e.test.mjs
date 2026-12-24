@@ -7,6 +7,7 @@ import {
   FIFTH_LIBRARY_FORMAT,
   FifthCharacterLibrary,
 } from "../dist/character-library-5e.js";
+import { BELL_TWICE } from "../dist/adventure-5e.js";
 import { buildCharacter, keptTotal } from "../dist/character-5e.js";
 import { PRE_5E_LIBRARY } from "./fixtures/pre-5e-library.mjs";
 
@@ -409,5 +410,74 @@ test("a file that is not a current character file loads nothing", async () => {
       /stale/,
     );
     assert.equal(await readFile(path, "utf8"), before);
+  });
+});
+
+test("a charter does not bypass levels or defeat and travels with a saved character", async () => {
+  await withDirectory(async (directory) => {
+    const path = join(directory, "characters.json");
+    const library = new FifthCharacterLibrary(path, 7);
+    const data = await library.create(
+      "Ada",
+      CHOICES,
+      (await library.startCreation()).revision,
+    );
+    const characterId = data.characters[0].sheet.id;
+    await assert.rejects(
+      library.charterFerry(characterId, data.revision, "pay"),
+      /Not enough/,
+    );
+    assert.deepEqual(await library.read(), data);
+    const granted = await library.charterFerry(
+      characterId,
+      data.revision,
+      "two-bands",
+    );
+    const file = await library.exportCharacter(characterId);
+    assert.equal(file.ferryCharter, "repaired");
+    await assert.rejects(
+      library.importCharacter(
+        JSON.stringify({ ...file, ferryCharter: "forged" }),
+        "file.json",
+        granted.revision,
+      ),
+      /not a Dungeon One/,
+    );
+    const session = { adventureId: BELL_TWICE, id: "c".repeat(32) };
+    await assert.rejects(
+      library.attachSession(characterId, session, 1, granted.revision),
+      /requires level 2/,
+    );
+    const playing = await library.attachSession(
+      characterId,
+      { ...session, adventureId: "tunnels" },
+      1,
+      granted.revision,
+    );
+    await assert.rejects(
+      library.charterFerry(characterId, playing.revision, "two-bands"),
+      /between adventures/,
+    );
+    const fallen = await library.settleSession(
+      characterId,
+      session.id,
+      "defeat",
+    );
+    assert.equal(fallen.characters[0].ferryCharter, "repaired");
+    await assert.rejects(
+      library.attachSession(characterId, session, 2, fallen.revision),
+      /defeated/,
+    );
+    await assert.rejects(
+      library.charterFerry(characterId, fallen.revision, "pay"),
+      /living/,
+    );
+    const restored = await library.importCharacter(
+      JSON.stringify(file),
+      "file.json",
+      fallen.revision,
+    );
+    assert.equal(restored.characters[1].ferryCharter, "repaired");
+    assert.deepEqual(await library.read(), restored);
   });
 });

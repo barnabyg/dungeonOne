@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 import {
+  inDefaultCareer,
   loadBuiltInFifthAdventures,
   loadFifthAdventure,
 } from "../dist/adventure-5e.js";
@@ -25,7 +26,7 @@ function count(text, min, max) {
   return value;
 }
 
-/** Reads the command line: options, then module files (all built-in ones by default). */
+/** Reads the command line: options, then module files (the default career if omitted). */
 export function parseArguments(args) {
   const parsed = {
     seeds: DEFAULT_SEED_COUNT,
@@ -72,7 +73,7 @@ export async function main(args, output = process.stdout) {
   const options = parseArguments(args);
   const adventures =
     options.paths.length === 0
-      ? await loadBuiltInFifthAdventures()
+      ? (await loadBuiltInFifthAdventures()).filter(inDefaultCareer)
       : await Promise.all(
           options.paths.map((path) => loadFifthAdventure(path)),
         );

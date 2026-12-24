@@ -160,6 +160,24 @@ with each discarded die struck through.
   Carrying coin found in the adventure out counts as escaping with loot, even
   once it is spent. Coin buys gear at merchants inside adventures and at the
   [town market](gear.md#town-market) between them.
+- **Guild ferry.** For The Bell That Rang Twice a living character between
+  adventures may buy a permanent charter for 75 gp at the guild ferry or
+  repair the cable for free. Both routes are available from town and the
+  expedition card. Match the winch markings using the landing diagram.
+  A mismatch costs nothing and may be retried without limit. Repair needs
+  no equipment, finds or rolls and gives no XP or coin. A character may earn
+  the charter before level 2, but boarding requires level 2. Other adventures
+  stay free. See the [seeded playthrough](../acceptance/ferry-charter.md).
+- **Charter settlement.** The library checks the chosen splice or the purse,
+  character and revision under its write lock. It saves a single permanent
+  `ferryCharter` on the character record (`paid` or `repaired`) alongside
+  any payment. Cancel before confirming to keep the money. Returns and
+  further crossings are free regardless of the public channel's condition.
+  Abandonment and defeat never refund a share. Defeat still bars departure.
+  The charter stays with its character, including in a saved copy, and cannot
+  be sold or given to another character. The ledger still controls repeat
+  rewards. Library and exported character format **30** refuse earlier
+  versions unchanged under [ADR 0005](../adr/0005-start-afresh-on-5e-and-suspend-compatibility.md).
 - **Settling.** An adventure starts holding the character's possessions: its
   equipment, the treasure it holds and its purse. Settling a victory or an
   escape replaces the sheet's possessions with what the character holds at the

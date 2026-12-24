@@ -822,7 +822,8 @@ export async function startFifthAdventure(
       "Character library request is stale; refresh before retrying.",
     );
   }
-  const record = data.characters[library.startable(data, characterId)]!;
+  const record =
+    data.characters[library.startable(data, characterId, adventure.id)]!;
   const number = data.sessionsStarted + 1;
   const id = randomBytes(16).toString("hex");
   const session = await FifthSession.create(

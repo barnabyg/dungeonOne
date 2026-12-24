@@ -19,6 +19,7 @@ import {
   isConditional,
   placementsByRoom,
   LOOT_KINDS,
+  inDefaultCareer,
   orderFifthAdventures,
   statBlockDefenses,
   statBlockSaves,
@@ -4516,14 +4517,19 @@ export type SureHeldItem = Readonly<{
 
 /**
  * The modules of `all` a career plays before `adventure` (#539): those
- * ahead of it in the browser's order (`orderFifthAdventures`).
+ * ahead of it in the browser's order, excluding optional charter trips.
  */
 export function earlierModules(
   adventure: FifthAdventure,
   all: readonly FifthAdventure[],
 ): readonly FifthAdventure[] {
   const ordered = orderFifthAdventures(
-    [...all.filter(({ id }) => id !== adventure.id), adventure],
+    [
+      ...all.filter(
+        (other) => other.id !== adventure.id && inDefaultCareer(other),
+      ),
+      adventure,
+    ],
     () => true,
   );
   return ordered.slice(0, ordered.indexOf(adventure));
