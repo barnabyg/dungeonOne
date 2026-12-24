@@ -100,25 +100,50 @@ is equipped.
 - **Keeping it.** A victory or an escape keeps exactly what the character holds
   at the end; a defeat or abandonment leaves it as it started.
 
+## Town market
+
+From the character library, open a living character with no adventure in
+progress and choose **Visit town**. Starting an adventure directly is always
+free. Choose an offer to see the price, purse and load after trading. Review
+training and equipment comparisons before buying. Cancel or press Escape to
+leave without trading.
+
+- Buy shortbows, arrows or bolts in bundles of 20, shields, chain shirts,
+  leather armour or thieves' tools. The shortbow with 20 arrows costs 26 gp
+  at default prices. Both must fit and be affordable together. Equipment goes
+  into the pack. Wield or equip it on the adventure.
+- Sell a gem or art object for its recorded value, one stowed ordinary item
+  or a complete ammunition bundle. Town excludes treasure whose pickup sets a
+  story flag, equipped gear, potions, scrolls and magic items. Selling a find
+  never removes its entry from the ledger.
+- Confirm once to save immediately and return to the updated character sheet.
+  Trading uses the same prices and weight rules as the shops below. Changes
+  to the library or market terms invalidate the quote. A later abandonment
+  leaves the town trade intact.
+
+[Browser walkthrough](../acceptance/town-market.md)
+
 ## Trading with merchants
 
 A module may make a creature a **merchant**, with catalogue stock and the
 minutes (1–60) each trade takes; a reaction may make its opponents one (see
-[Parley, tolls and trade](talk-and-stealth.md#parley-tolls-and-trade)). Trading
-happens only inside adventures, outside a fight, in the merchant's room.
+[Parley, tolls and trade](talk-and-stealth.md#parley-tolls-and-trade)). During an
+adventure, trade outside a fight in the merchant's room.
 
 - **Prices.** A merchant sells its stock without limit at catalogue price times
   the merchant prices [setting](settings.md): × 0.5, × 0.75, × 1 (the default),
   × 1.5 or × 2, rounded to the nearest copper and at least 1 cp. It buys carried
   catalogue gear at the merchant buy-back setting's 25%, 50% (the default), 75%
-  or 100% of catalogue price, **rounded down to the copper**, and gems and art
-  objects at their full held value. It buys no potions and no magic items. The
+  or 100% of catalogue price, **rounded down to the copper** and capped at
+  the lowest possible asking price (× 0.5, rounded as for buying). The same cap
+  applies to ammunition, including after changing settings. Gems and art
+  objects sell at their full held value. It buys no potions and no magic items. The
   AI DM can name only offers the engine lists, never a price.
 - **Ammunition** trades by the 20, at the same settings: 1 gp to buy and 5 sp to
   sell at the defaults; fewer than 20 can't be sold.
 - **Stock.** Common gear always; uncommon only when the module's lowest
   recommended level is 3 or more; never rare or magic. The validator enforces
-  this. No starting kit has a bow, so bows come only from merchants and finds:
+  this. No starting kit has a bow, so bows come from town, merchants and finds:
   the Abandoned Delve's pedlar, the first merchant a career is sure to meet,
   sells a shortbow and arrows, and the Coldwater Weirgate's toll-hall bandits
   trade a dagger, a shortbow and arrows.

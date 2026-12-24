@@ -387,6 +387,7 @@ ${SETTINGS_SOUND(sound)}
 <fieldset id="new-mastery" aria-describedby="new-mastery-error"><legend>Fourth weapon mastery</legend><p class="hint">A mastery works only while you wield that weapon.</p><div id="new-mastery-fields" class="checks"></div><p id="new-mastery-error" class="error" role="alert"></p></fieldset>
 <h4 id="level-choice-changes-title">What these choices change</h4><p id="level-choice-status" class="hint"></p><ul id="level-choice-changes" aria-labelledby="level-choice-changes-title"></ul>
 <p id="level-choice-error" class="error" role="alert"></p><div class="controls"><button id="confirm-level-choice" type="button" class="primary">Confirm level choices</button></div></section>
+<button type="button" class="secondary" id="visit-town" hidden>Visit town</button>
 <section id="sheet-adventures" aria-labelledby="sheet-adventures-title"><h3 id="sheet-adventures-title">Adventures</h3><div id="adventure-choices"></div><div id="abandon-confirm" class="confirm" hidden><p id="abandon-question"></p><div class="controls"><button id="confirm-abandon" type="button" class="primary danger">Abandon adventure</button><button id="cancel-abandon" type="button" class="secondary">Keep going</button></div></div><p id="start-error" class="error" role="alert"></p></section>
 <div id="visited-adventures"></div>
 <div id="sheet-body"></div>
@@ -447,6 +448,7 @@ ${SETTINGS_SOUND(sound)}
 </section>
 </section>
 </main>
+<dialog id="town-market" aria-label="Town market"></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
 <form id="delete-form" novalidate>
 <h2 id="delete-title">Delete <span id="delete-name"></span>?</h2>
@@ -523,6 +525,7 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .masthead #open-settings{order:2;display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}#open-settings svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.masthead #open-settings:hover{background:var(--color-night-light)}.masthead:not(:has(#sound-controls)) #open-settings{margin-left:auto}#settings-list{display:grid;gap:var(--space-3);margin-bottom:var(--space-3)}.setting{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-2) var(--space-3);margin:0}.setting legend{font:600 var(--text-md) var(--font-sans);padding:0 var(--space-1)}.setting .hint{margin:0 0 var(--space-2)}.setting-choices{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font:var(--text-sm) var(--font-sans)}.setting-choices label{display:flex;align-items:center;gap:6px}.setting-choices input{width:auto;margin:0;accent-color:var(--color-ink)}.setting-choices .tag{color:var(--color-text-muted)}.setting-choices select{width:auto;min-width:14rem}#settings-sound-volume{width:10rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-ink);vertical-align:middle}#settings-sound-volume-value{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}#settings-in-progress{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-sm) var(--font-sans)}
 .masthead #open-map{margin-left:var(--space-2);padding:2px 14px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #open-map:hover{background:var(--color-night-light)}
 #sound-controls{order:1;display:flex;align-items:center;gap:var(--space-2);margin-left:auto}.masthead:has(#adventure-meta:not([hidden])) #sound-controls{margin-left:0}.masthead #sound-mute{display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #sound-mute:hover{background:var(--color-night-light)}#sound-mute svg{width:20px;height:20px;fill:currentColor}#sound-mute :is(.waves,.cross){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound-mute .cross,#sound-mute[aria-pressed=true] .waves{display:none}#sound-mute[aria-pressed=true] .cross{display:inline}#sound-volume{width:4rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-gold)}
+#visit-town{margin:0 0 var(--space-3)}#town-market{overflow-wrap:anywhere}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market h2{margin-top:0}
 #map-dialog{width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-height:none;padding:var(--space-4)}#map-dialog[open]{display:flex;flex-direction:column}
 #inline-map{flex:1;min-height:0;padding-top:var(--space-2)}
 #map-panel{height:100%;min-height:0;display:flex;flex-direction:column}
@@ -920,6 +923,7 @@ function go(hash, replace, state = null) {
 /** Shows the view the URL names; one that no longer exists falls back to the library. */
 function route(focus) {
   const ticket = ++routeTicket;
+  if (marketDialog.open) marketDialog.close();
   feedback("");
   if (element("delete-dialog").open) {
     restoreFocusOnClose = false;
@@ -1388,11 +1392,96 @@ function styleUseNode(use) {
 
 const findEntry = (id) => library.characters.find(({ sheet }) => sheet.id === id);
 
+const marketDialog = element("town-market");
+const visitTown = element("visit-town");
+const marketPath = "/api/5e/characters/market";
+
+visitTown.addEventListener("click", async () => {
+  const characterId = shownSheetId;
+  const ticket = routeTicket;
+  const entry = findEntry(characterId);
+  const requestKey = { characterId, revision: library.revision };
+  setBusy(visitTown, "Opening…");
+  try {
+    const { terms, offers, carrying } = await request(marketPath, requestKey);
+    if (ticket !== routeTicket) return;
+    const chooser = make("select");
+    chooser.id = "market-offers";
+    for (const [action, label] of [["buy", "Buy"], ["trade", "Sell valuables"], ["sell", "Sell carried gear"]]) {
+      const group = make("optgroup");
+      group.label = label;
+      for (const offer of offers.filter(item => item.id.startsWith(action + ":"))) {
+        const option = make("option", label.split(" ")[0] + " · " + offer.name + " · " + offer.price);
+        option.value = offer.id;
+        group.append(option);
+      }
+      if (group.childElementCount) chooser.append(group);
+    }
+    const preview = make("div");
+    preview.id = "market-preview";
+    preview.setAttribute("aria-live", "polite");
+    const confirm = make("button", undefined, "primary");
+    confirm.id = "market-confirm";
+    const cancel = make("button", "Cancel", "secondary");
+    cancel.addEventListener("click", () => marketDialog.close());
+    const controls = make("div", undefined, "controls");
+    controls.append(confirm, cancel);
+    const label = make("label", "Market offers");
+    label.htmlFor = chooser.id;
+    const kit = entry.profile.equipment.map(item => item.name).concat(entry.stowed, entry.ammunition);
+    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · " + entry.purse),
+      make("p", carryingText(carrying) + " Kit: " + kit.join(", "), "hint"), label, chooser, preview, controls,
+      make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
+    const selected = () => offers.find(item => item.id === chooser.value);
+    function showOffer() {
+      const offer = selected();
+      const buying = offer.id.startsWith("buy:");
+      confirm.textContent = (buying ? "Buy for " : "Sell for ") + offer.price;
+      confirm.disabled = Boolean(offer.reason);
+      preview.replaceChildren(
+        ...(offer.stats ? statsNodes(offer.stats) : []),
+        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + (offer.stats ? "Gear is stowed until equipped." : "Ammunition goes into your pack.") : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
+        offer.reason ? make("p", offer.reason, "error") : make("p", "After trade: " + offer.purse + " · " + carryingText(offer.carrying))
+      );
+    }
+    chooser.addEventListener("change", showOffer);
+    showOffer();
+    confirm.addEventListener("click", async () => {
+      const offer = selected();
+      setBusy(confirm, "Trading…");
+      chooser.disabled = cancel.disabled = true;
+      try {
+        library = await request(marketPath, { ...requestKey, terms, offer: offer.id, price: offer.price });
+        if (ticket !== routeTicket) return;
+        marketDialog.close();
+        openSheet(characterId);
+        feedback((offer.id.startsWith("buy:") ? "Bought " : "Sold ") + offer.name + " for " + offer.price + ". Purse: " + offer.purse + ".");
+        visitTown.focus();
+      } catch (error) {
+        if (ticket !== routeTicket) return;
+        clearBusy(confirm);
+        cancel.disabled = false;
+        preview.replaceChildren(make("p", error.message, "error"));
+      }
+    });
+    marketDialog.showModal();
+  } catch (error) {
+    if (ticket === routeTicket) feedback(error.message);
+  } finally {
+    clearBusy(visitTown);
+    visitTown.disabled = false;
+  }
+});
+marketDialog.addEventListener("cancel", event => {
+  if (isBusy(element("market-confirm"))) event.preventDefault();
+});
+
 function openSheet(id) {
   const entry = findEntry(id);
   if (!entry) return;
   const { sheet, profile, purse, stowed, ammunition, carrying, treasure, magicItems, gear } = entry;
   shownSheetId = sheet.id;
+  visitTown.hidden = Boolean(entry.session || entry.defeated);
   element("sheet-name").textContent = sheet.name;
   element("sheet-crest").replaceChildren(icon(CLASS_ICONS[sheet.class]));
   const summary = make("p", "Level " + sheet.level + " " + entry.className + " · " + sheet.xp + " XP" + (profile.nextLevelXp === undefined ? "" : " (level " + (sheet.level + 1) + " at " + profile.nextLevelXp + ")") + " · " + profile.equipment.map(({ name }) => name).join(", ") + (stowed.length ? " · Carried: " + stowed.join(", ") : "") + (ammunition.length ? " · Ammunition: " + ammunition.join(", ") : ""), "hint");

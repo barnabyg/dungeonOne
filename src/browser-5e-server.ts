@@ -118,6 +118,7 @@ import {
 } from "./character-5e.js";
 import { heldItemName, heldItemText } from "./magic-items-5e.js";
 import { catalogueIcon } from "./icons-5e.js";
+import { marketOffers } from "./town-market-5e.js";
 import { itemStats } from "./item-stats-5e.js";
 import type { ClassId } from "./class-5e.js";
 import {
@@ -787,6 +788,16 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   let settings = await settingsStore.read();
   const readSettings = async () => (settings = await settingsStore.read());
   const adventures = options.adventures ?? (await loadBuiltInFifthAdventures());
+  // A treasure that sets a story flag when taken is quest property.
+  const questItems = new Set(
+    adventures.flatMap((a) =>
+      a.rooms.flatMap((room) =>
+        room.items
+          .filter((item) => item.kind === "treasure" && item.sets)
+          .map((item) => a.id + "/" + item.id),
+      ),
+    ),
+  );
   const apiKey = options.apiKey?.trim() ?? "";
   // The AI DM for each model a session's settings name (#510), opened when
   // a message first needs it and kept for the next; none without a key.
@@ -1614,6 +1625,73 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             ),
           ),
         );
+      case "/api/5e/characters/market": {
+        const { characterId, revision, offer, price, terms } = body;
+        const preview = hasExactKeys(body, ["characterId", "revision"]);
+        if (
+          typeof characterId !== "string" ||
+          typeof revision !== "string" ||
+          (!preview &&
+            !hasExactKeys(body, [
+              "characterId",
+              "revision",
+              "offer",
+              "price",
+              "terms",
+            ]))
+        ) {
+          throw new Error("Invalid market request.");
+        }
+        return serialized(async () => {
+          const current = await readSettings();
+          const market = { settings: current, questItems };
+          const quote = JSON.stringify([
+            current.carryingCapacity,
+            current.merchantPrices,
+            current.merchantBuyBack,
+          ]);
+          if (preview) {
+            const data = await library.read();
+            const record = data.characters.find(
+              (c) => c.sheet.id === characterId,
+            );
+            if (
+              data.revision !== revision ||
+              !record ||
+              record.session ||
+              record.defeated
+            ) {
+              throw new Error(
+                "Town unavailable. Refresh the character library.",
+              );
+            }
+            return {
+              terms: quote,
+              offers: marketOffers(record.sheet, market),
+              carrying: characterCarrying(
+                record.sheet,
+                current.carryingCapacity,
+              ),
+            };
+          }
+          if (
+            terms !== quote ||
+            typeof offer !== "string" ||
+            typeof price !== "string"
+          ) {
+            throw new Error("Market terms changed. Reopen the market.");
+          }
+          return view(
+            await library.tradeInTown(
+              characterId,
+              revision,
+              market,
+              offer,
+              price,
+            ),
+          );
+        });
+      }
       case "/api/5e/characters/copy-scroll":
         // A spell scroll copied into a Wizard's spellbook (#346), between
         // adventures.

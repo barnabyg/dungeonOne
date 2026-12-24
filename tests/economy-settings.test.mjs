@@ -472,11 +472,11 @@ test("the engine lists the merchant's offers at the settings' prices; the AI DM 
     pedlar.wares.map(({ id, price }) => [id, price]),
     [["dagger", "3 gp"]],
   );
-  assert.equal(pedlar.buyBack, "three quarters of the price");
-  // Each piece of gear carried, at three quarters of its catalogue price.
+  assert.equal(pedlar.buyBack, "half price (resale limit)");
+  // Each piece of gear carried, capped at the lowest possible asking price.
   assert.ok(pedlar.salePrices.length > 0);
   for (const { id, price } of pedlar.salePrices) {
-    assert.equal(price, formatCoins(Math.floor((itemPrice(id) * 3) / 4)));
+    assert.equal(price, formatCoins(Math.floor(itemPrice(id) / 2)));
   }
   const offers = tradeOffers(runtime, state);
   assert.match(offers, /buy:dagger \(buy the dagger for 3 gp\)/);
@@ -490,16 +490,16 @@ test("the engine lists the merchant's offers at the settings' prices; the AI DM 
     .projectRoom(result.state)
     .creatures.find(({ id }) => id === "pedlar")
     .salePrices.find(({ id }) => id === "dagger");
-  assert.equal(daggerSale.price, "1 gp 5 sp");
+  assert.equal(daggerSale.price, "1 gp");
   assert.match(
     tradeOffers(runtime, result.state),
-    /sell:dagger \(sell the dagger for 1 gp 5 sp\)/,
+    /sell:dagger \(sell the dagger for 1 gp\)/,
   );
   const resold = runtime.dispatchGameTool(result.state, {
     name: "trade",
     argumentsJson: JSON.stringify({ offer: "sell:dagger" }),
   });
-  assert.equal(resold.state.possessions.purse, 850);
+  assert.equal(resold.state.possessions.purse, 800);
 
   // At the defaults, half price.
   const plain = createFifthRuntime(findsYard, sheet);

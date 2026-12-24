@@ -91,12 +91,12 @@ export const SETTINGS = {
   },
   merchantBuyBack: {
     name: "Merchant buy-back",
-    text: "What merchants pay for gear and ammunition, as a share of the catalogue price. Gems and art objects always sell for their full value.",
+    text: "What merchants pay for gear and ammunition, as a share of the catalogue price. Resale is capped at the lowest shop price (50%) even after changing settings. Gems and art objects always sell for their full value.",
     choices: [
       { value: 25, label: "25%" },
       { value: 50, label: "50%" },
-      { value: 75, label: "75%" },
-      { value: 100, label: "100%" },
+      { value: 75, label: "75% (limited to 50%)" },
+      { value: 100, label: "100% (limited to 50%)" },
     ],
     default: 50,
   },

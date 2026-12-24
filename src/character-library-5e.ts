@@ -32,6 +32,7 @@
  * A character between adventures can be saved to a character file and loaded
  * back as a copy; the file carries the library's format version.
  */
+import { makeMarketTrade, type Market } from "./town-market-5e.js";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
@@ -694,6 +695,21 @@ export class FifthCharacterLibrary {
       revision,
       "Expertise is chosen only between adventures",
       (sheet) => chooseExpertise(sheet, chosen),
+    );
+  }
+
+  async tradeInTown(
+    characterId: string,
+    revision: string,
+    market: Market,
+    offer: string,
+    price: string,
+  ): Promise<FifthLibraryData> {
+    return this.changeBetweenAdventures(
+      characterId,
+      revision,
+      "town trading is only available between adventures",
+      (sheet) => makeMarketTrade(sheet, market, offer, price),
     );
   }
 

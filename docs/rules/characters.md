@@ -158,8 +158,8 @@ with each discarded die struck through.
   default or 150%), rounded down to the copper and at least 1 cp. Taking it
   empties it into the purse at once, and the ledger records it as a find.
   Carrying coin found in the adventure out counts as escaping with loot, even
-  once it is spent. Coin buys gear only from merchants inside adventures; there
-  is no market between adventures.
+  once it is spent. Coin buys gear at merchants inside adventures and at the
+  [town market](gear.md#town-market) between them.
 - **Settling.** An adventure starts holding the character's possessions: its
   equipment, the treasure it holds and its purse. Settling a victory or an
   escape replaces the sheet's possessions with what the character holds at the
