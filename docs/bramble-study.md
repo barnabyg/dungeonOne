@@ -104,7 +104,7 @@ key, tools at Dexterity 13 or a noisy Athletics 14 break. See the
 [module tests](../tests/bramblecote-cider-house.test.mjs) and
 [town comparison](town-economy.md).
 
-**Decision for the owner.** Preserve the profitable shortcut and the
+**Decision.** Preserve the profitable shortcut and the
 dangerous optional fight. For a player pursuing quiet access and witnesses
 with the spare already held, raiding is dominated. For someone seeking XP
 or missing the spare, there is a trade. Ressa warns about two blades,
@@ -115,3 +115,55 @@ and enjoyment. Retest Fighter seeds 0 (Wick yields), 1 (duplicate key
 risk) and 13 (Snagtooth escapes) after any change. Compare projected
 actions before climbing, alarm text, filing options and settlement against
 the same seeds with the receipt posted first. Then repeat the full sample.
+
+## Loft revision · INF-001/B1 and REW-004/B2
+
+Wick now rattles the strongroom key within earshot of the ladder.
+His note on the loading pegs names the buyer's receipt, says he keeps
+the key and warns that entering ends negotiations. The player still
+has to compare the count with the receipt. The offer of testimony
+remains a surprise.
+
+Eight independent blind agents each chose twice. First they saw the
+Press House after Nib. They committed to a plan before seeing the return
+with the receipt and the option to use it. These were fixed checkpoints,
+so a return does not show that anyone found the receipt unaided.
+
+Use the journey fixture with the level 1 test Fighter, engine seed 1.
+Visit Kitchen and Parlour, investigate the clock, take the spare and
+return via Kitchen. For the second view examine the pegs, descend to
+Cask Gallery, examine the rack, take the receipt and retrace. Show the
+job, room, exits, features, inventory, health and options including
+available use-on actions. Ask for a next move, expected trade-offs and
+uncertainty. One reader in each revised round saw the same views with
+the spare and its examine action omitted to isolate its value.
+
+| Wording | First visit | Return |
+| --- | --- | --- |
+| Original, two readers | Both considered sending the press docket. Neither identified the key upstairs or the loss of negotiations. | Both chose the receipt. |
+| Receipt and warning, three readers | Both spare holders recognised the duplicate. The third hoped to trade for the key. | All chose the receipt. Two considered getting the key in exchange. |
+| Added “I keep the key”, three fresh readers | Both spare holders planned to bypass the fight. The third weighed risking a fight for the key against bargaining for silver. | All chose the receipt and expected Wick to keep the key. Two explicitly identified the loss of talks on climbing across the two views. |
+
+The final 400 pairs reproduce the original 82 deaths among 174 spare
+holders and 1,002 cp advantage across the 92 survivors. Fighter 0 got
+the key on surrender, 1 died raiding and 13 saw Snagtooth flee and the
+alarm rise. All three could file with witnesses after cooperation.
+The change improves the information available before risking a fight.
+Whether people notice it in the browser or enjoy the trade remains open.
+
+### Browser check
+
+From the repository root in PowerShell 7 with Node 24. Buttons work
+offline. Set `OPENAI_API_KEY` for typed play and narration.
+
+```powershell
+npm.cmd ci && npm.cmd run build && npm.cmd run browser -- --seed 138 --characters ./.scratch/bramble-loft-705/characters.json
+```
+
+Create a default Fighter and start Bramblecote. Go through Kitchen to
+Press House and defeat Nib. Read Hayloft and Loading Pegs before climbing.
+Look for two blades, the key and the cost of climbing. Examine the pegs,
+descend the Cellar Stair to Cask Gallery, examine Spigot Rack and take
+the receipt. Return to the press and send it up on the pegs. The pair
+offer testimony and silver, keep the key and let you climb safely.
+Alternatively, enter the loft first. Even fleeing closes the deal.
