@@ -29,7 +29,7 @@ Use fresh Ada for each branch. Follow the buttons, using normal weapon attacks
 in fights. The opening status should read **Objectives in progress**.
 
 1. Examine the Reeve's Warrant at the Forest Gate and take it. At the Oak Cut
-   turn towards Drovers' Camp. Use the warrant on the Drover's Satchel, pay
+   turn towards Drovers' Camp. Ask Wenna about the verderer. Use the warrant on the Drover's Satchel, pay
    40 gp to get Wenna's family out and take the Reeve's Second Letter.
 2. Back at the Oak Cut use the warrant on the wagon. Go through Poachers'
    Hide to the kitchen. Examine Larder Hooks, take the venison and use it on
@@ -82,6 +82,27 @@ of agent behaviour, with no claim about human recall or enjoyment.
   without dialogue or journal recognised the fraud and both final offers.
   A reader of the penniless seed 2 safe-conduct route identified Rusk's
   confession and the cost of letting him go.
+
+- **Oak Cut follow-up, matched before the yard (#684).** Two independent
+  readers saw Voss’s commission and the Oak Cut warning. One also saw the
+  journal’s doubt and the two observations behind it. Both spontaneously
+  questioned the accusation, chose the wagon and wanted to hear Hesk and
+  inspect the mounting. Asked afterwards, both identified the employer
+  and suspect, left the victim’s work, killer, paymaster and contents
+  unknown, and recalled both ways around the dogs. This comparison showed
+  no difference in their decisions.
+
+### Accounts without a letter
+
+With seed 2, take the warrant and follow the wagon to the hide. Fetch the
+whistle, pen the dogs back at the Cut and take the spare key from the kennel.
+Feed the bear, unlock the box and take the horn. Examine the collar with
+Insight and open the mounting. Return to Voss. Showing him the accounts
+elicits a confession about the timber and leaves you free to investigate.
+After a reload his offer of 275 gp replaces the 100 gp job. The rider still
+needs authenticated papers. The follow-up letter supports filing but the
+journal needs independent evidence of the killer before attributing the
+commission from that letter alone.
 
 The main remaining risk is whether a hurried player notices enough to question
 the job before climbing the stairs. The short commission deliberately allows

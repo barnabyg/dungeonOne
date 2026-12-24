@@ -74,7 +74,8 @@
     "silence-bought",
     "case-filed",
     "witness-filed",
-    "horn-held"
+    "horn-held",
+    "voss-admitted"
   ],
   "alarm": {
     "flag": "wolfstone-roused",
@@ -123,6 +124,23 @@
                 }
               ],
               "consumes": true
+            }
+          ]
+        },
+        {
+          "id": "press-voss",
+          "name": "Press Voss about the accounts",
+          "description": "Show Voss the roll from the horn. You keep it and can still walk away.",
+          "uses": [
+            {
+              "item": "hunting-horn",
+              "text": "Voss traces a column of figures. “I signed the false permits. The timber merchants paid me well enough to pay you too. What price for your silence?” He slides the accounts back.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "voss-admitted"
+                }
+              ]
             }
           ]
         },
@@ -327,6 +345,7 @@
             },
             {
               "id": "voss-books",
+              "offeredUntil": "voss-admitted",
               "name": "the hidden accounts",
               "reply": "“A few permits that don't tally? I could explain those to an auditor. Perhaps we can settle this privately instead.”",
               "offeredWhile": "records-found"
@@ -1380,7 +1399,7 @@
       "region": "wolfstone",
       "backdrop": "farmyard",
       "restSite": true,
-      "description": "A drystone fold where the drovers pen their sheep at night, its gap closed with woven hurdles.",
+      "description": "A drystone fold where the drovers pen their sheep at night, its gap closed with woven hurdles. A shepherd stands watch behind the barred hurdles.",
       "features": [],
       "items": [],
       "creatures": []
@@ -1754,7 +1773,7 @@
       "name": "Undercroft",
       "at": [6, 2],
       "floor": -1,
-      "description": "A collapsed undercroft that stinks of the grave. A stair at the far end climbs towards the keep.",
+      "description": "A collapsed undercroft that stinks of the grave. A stair at the far end climbs towards the keep. Iron grilles separate the feeding pits from the garrison stairs.",
       "encounterId": "undercroft-ghouls",
       "features": [
         {
@@ -2367,7 +2386,7 @@
       "kind": "victory",
       "onEscapeWhen": "silence-bought",
       "title": "The price of silence",
-      "text": "The weight of the purse is reassuring. Behind you in the Thornwood an axe begins to fall. No petition will reach the King.",
+      "text": "The weight of the purse is reassuring. Behind you in the Thornwood an axe begins to fall. No petition will reach the King. Anyone who saw the killing is still in danger.",
       "xp": 3800
     },
     {

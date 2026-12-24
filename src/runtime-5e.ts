@@ -11183,7 +11183,7 @@ export function createFifthRuntime(
           use === undefined ||
           !offeredNow(state, use) ||
           (adventure.id === WELL && !wellUse(state, feature.id, sheet.finds)) ||
-          (adventure.id === LODGE && !lodgeUse(state, feature.id)) ||
+          (adventure.id === LODGE && !lodgeUse(state, feature.id, item.id)) ||
           (adventure.id === WEIR && !canOperate(state, feature.id))
         ) {
           return reject(
@@ -12788,7 +12788,7 @@ export function createFifthRuntime(
           !(adventure.id === MINT && feature.id === signature.featureId) &&
           state.inventory.includes(item) &&
           (adventure.id !== WELL || wellUse(state, feature.id, sheet.finds)) &&
-          (adventure.id !== LODGE || lodgeUse(state, feature.id)) &&
+          (adventure.id !== LODGE || lodgeUse(state, feature.id, item)) &&
           (adventure.id !== WEIR || canOperate(state, feature.id)) &&
           offeredNow(state, use)
             ? [

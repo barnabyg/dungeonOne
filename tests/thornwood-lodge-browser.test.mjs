@@ -414,13 +414,12 @@ const writ = [
 const boughtLetter = [
   ...writ,
   ["move", "drovers-camp"],
+  ["talk", "the-verderers-ride"],
   ["use", "wennas-satchel", "reeves-warrant"],
   ["take", "reeves-second-letter"],
   ["move", "oak-cut"],
 ];
-const throughHide = [
-  ["use", "wagon", "reeves-warrant"],
-  ["move", "poachers-hide"],
+const kitchenToHall = [
   ["move", "lodge-kitchen"],
   ["examine", "larder-hooks"],
   ["take", "venison-haunch"],
@@ -429,7 +428,9 @@ const throughHide = [
 ];
 const signed = [
   ...boughtLetter,
-  ...throughHide,
+  ["use", "wagon", "reeves-warrant"],
+  ["move", "poachers-hide"],
+  ...kitchenToHall,
   ["use", "seal-board", "reeves-second-letter"],
 ];
 const home = [
@@ -437,6 +438,21 @@ const home = [
   ["move", "poachers-hide"],
   ["move", "oak-cut"],
   ["move", "forest-gate"],
+];
+const booksOnly = [
+  ...writ,
+  ["use", "wagon", "reeves-warrant"],
+  ["move", "poachers-hide"],
+  ["examine", "poachers-cache"],
+  ["take", "whistle"],
+  ["move", "oak-cut"],
+  ["use", "kennel-call", "whistle"],
+  ["move", "kennel-yard"],
+  ["examine", "hounds-kennel"],
+  ["take", "spare-key"],
+  ...kitchenToHall,
+  ["use", "hesk-strongbox", "spare-key"],
+  ["take", "hunting-horn"],
 ];
 const death = [
   ["move", "captains-solar"],
@@ -459,6 +475,7 @@ const lossSeed = firstJourney(
 ).seed;
 for (const [choice, title, fee, seed] of [
   ["leave", "Unfinished business", 0, 0],
+  ["press-voss", "Accounts without an order", 275, 2],
   ["fall", "Fallen in the Thornwood", 0, lossSeed],
   ["escort-dispatch", "The King's Witness", 50, 0],
   ["private-offer", "The price of silence", 275, 0],
@@ -537,6 +554,45 @@ for (const [choice, title, fee, seed] of [
         assert.equal(saved.session, undefined);
         assert.equal(saved.sheet.purse, 5000);
         assert.ok(!saved.sheet.finds.includes("thornwood-lodge/commission"));
+        return;
+      }
+      if (choice === "press-voss") {
+        for (const step of booksOnly) {
+          await act(step);
+        }
+        await settled(page, () =>
+          checkButton(page, "examine", "collar", {
+            approach: "insight",
+          }).click(),
+        );
+        await act(["use", "cradle", "hunting-horn"]);
+        for (const step of home) {
+          await act(step);
+        }
+        const desk = page.locator("#features");
+        assert.match(await desk.innerText(), /Press Voss/u);
+        assert.doesNotMatch(await desk.innerText(), /275 gp/u);
+        await act(["use", "press-voss", "hunting-horn"]);
+        assert.match(await lastEntry(page), /I signed the false permits/u);
+        await page.reload();
+        await page.locator("#adventure").waitFor({ state: "visible" });
+        assert.match(await desk.innerText(), /275 gp/u);
+        assert.doesNotMatch(
+          await desk.innerText(),
+          /100 gp|File without|Send Hesk/u,
+        );
+        await act(["use", "private-offer", "hunting-horn"]);
+        await page.locator("#leave-controls button").click();
+        await page.locator("#confirm-leave").click();
+        await page.locator("#ending").waitFor({ state: "visible" });
+        assert.match(
+          await text(page.locator("#ending")),
+          /^The price of silence/u,
+        );
+        assert.equal(
+          (await readAda(libraryPath)).sheet.purse,
+          (50 + fee) * 100,
+        );
         return;
       }
       if (choice === "escort-dispatch") {
