@@ -11,14 +11,16 @@ import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import {
   clickAction,
-  createAndStart,
+  createFighter,
+  startAdventure,
   settled,
 } from "./fixtures/browser-journey.mjs";
+import { navigate } from "./fixtures/initial-navigation.mjs";
 import { ratTunnels, statueCellar } from "./fixtures/modules.mjs";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 
-test("Ada topples the statue onto a rat, and it stays spent after a reload", async () => {
+test("Ada topples the statue onto a rat, and it stays spent after a reload", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "issue-402-browser-"));
   const server = await startFifthBrowserServer({
     adventures: [statueCellar, ratTunnels],
@@ -37,7 +39,11 @@ test("Ada topples the statue onto a rat, and it stays spent after a reload", asy
     'button.act[data-action="use-feature"][data-feature="leaning-statue"][data-target="scarred-rat"][data-approach="athletics"]',
   );
   try {
-    await createAndStart(page, server.url, "statue-cellar");
+    await navigate(page, server.url, {
+      report: (path) => t.diagnostic(`Initial navigation evidence: ${path}`),
+    });
+    await createFighter(page);
+    await startAdventure(page, "statue-cellar");
     // Out of a fight, the statue offers nothing to use.
     assert.equal(await row.count(), 0);
 
