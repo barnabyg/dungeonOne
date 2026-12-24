@@ -1,6 +1,5 @@
 /**
- * The 5e character library (format version 27: a pending creation records how
- * its ability scores are made, #509).
+ * The 5e character library (format version 30: guild ferry charters, #698).
  *
  * It holds saved 5e characters and at most one pending creation: the
  * ability-score method of a character being created, as the settings had it
@@ -32,6 +31,7 @@
  * A character between adventures can be saved to a character file and loaded
  * back as a copy; the file carries the library's format version.
  */
+import { BELL_TWICE } from "./adventure-5e.js";
 import { makeMarketTrade, type Market } from "./town-market-5e.js";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
@@ -74,7 +74,18 @@ import {
   type GameSettings,
 } from "./settings-5e.js";
 
-export const FIFTH_LIBRARY_FORMAT = 29;
+export const FIFTH_LIBRARY_FORMAT = 30;
+export const CHARTER_PRICE = 75 * COIN_VALUES.gp;
+export const CHARTER_LEVEL = 2;
+type Charter = { ferryCharter?: "paid" | "repaired" };
+
+function validCharter(value: object): boolean {
+  return (
+    !("ferryCharter" in value) ||
+    value.ferryCharter === "paid" ||
+    value.ferryCharter === "repaired"
+  );
+}
 const MAX_LIBRARY_BYTES = 16 * 1024 * 1024;
 const MAX_CHARACTERS = 1000;
 
@@ -109,14 +120,16 @@ export function pendingBase(pending: PendingCreation): CreationBase {
 
 export type ActiveSession = Readonly<{ id: string; adventureId: string }>;
 
-export type FifthCharacterRecord = Readonly<{
-  sheet: CharacterSheet;
-  revision: number;
-  /** The adventure session in progress, if any. */
-  session?: ActiveSession;
-  /** Set when a session ends in defeat (0 HP is instant defeat). */
-  defeated?: true;
-}>;
+export type FifthCharacterRecord = Readonly<
+  Charter & {
+    sheet: CharacterSheet;
+    revision: number;
+    /** The adventure session in progress, if any. */
+    session?: ActiveSession;
+    /** Set when a session ends in defeat (0 HP is instant defeat). */
+    defeated?: true;
+  }
+>;
 
 export type FifthLibraryData = {
   kind: "dungeon-one-characters";
@@ -138,17 +151,23 @@ const SESSION_ID = /^[a-f0-9]{32}$/;
 export const CHARACTER_FILE_KIND = "dungeon-one-character";
 export const MAX_CHARACTER_FILE_BYTES = 256 * 1024;
 
-export type CharacterFile = Readonly<{
-  kind: typeof CHARACTER_FILE_KIND;
-  formatVersion: typeof FIFTH_LIBRARY_FORMAT;
-  sheet: CharacterSheet;
-}>;
+export type CharacterFile = Readonly<
+  Charter & {
+    kind: typeof CHARACTER_FILE_KIND;
+    formatVersion: typeof FIFTH_LIBRARY_FORMAT;
+    sheet: CharacterSheet;
+  }
+>;
 
 /** The sheet in character file `text`; refusals name `fileName`. */
 export function readCharacterFile(
   text: string,
   fileName: string,
 ): CharacterSheet {
+  return parseCharacterFile(text, fileName).sheet;
+}
+
+function parseCharacterFile(text: string, fileName: string): CharacterFile {
   const notOne = new Error(
     `${fileName} is not a Dungeon One character file; nothing was loaded.`,
   );
@@ -170,10 +189,16 @@ export function readCharacterFile(
   const version = (file as Record<string, unknown>).formatVersion;
   if (version !== FIFTH_LIBRARY_FORMAT) {
     throw new Error(
-      `${fileName} is a character file in format version ${String(version)}, not ${FIFTH_LIBRARY_FORMAT}. This build cannot load it; nothing was loaded and the file has not been changed.`,
+      `${fileName} is a character file in format version ${String(version)}, not ${FIFTH_LIBRARY_FORMAT}. Move it aside. This build cannot load it; nothing was loaded and the file has not been changed.`,
     );
   }
-  if (Object.keys(file).sort().join(",") !== "formatVersion,kind,sheet") {
+  if (
+    !validCharter(file) ||
+    Object.keys(file).sort().join(",") !==
+      ("ferryCharter" in file
+        ? "ferryCharter,formatVersion,kind,sheet"
+        : "formatVersion,kind,sheet")
+  ) {
     throw notOne;
   }
   let sheet: CharacterSheet;
@@ -189,7 +214,7 @@ export function readCharacterFile(
       `${fileName} holds a character at 0 HP; nothing was loaded.`,
     );
   }
-  return sheet;
+  return { ...(file as CharacterFile), sheet };
 }
 
 function missing(error: unknown): boolean {
@@ -328,8 +353,11 @@ export class FifthCharacterLibrary {
         record === null ||
         typeof record !== "object" ||
         !Object.keys(record).every((key) =>
-          ["revision", "sheet", "session", "defeated"].includes(key),
+          ["revision", "sheet", "session", "defeated", "ferryCharter"].includes(
+            key,
+          ),
         ) ||
+        !validCharter(record) ||
         !Number.isSafeInteger(record.revision) ||
         record.revision < 1 ||
         ("defeated" in record && record.defeated !== true) ||
@@ -355,6 +383,7 @@ export class FifthCharacterLibrary {
       return {
         sheet,
         revision: record.revision,
+        ...(record.ferryCharter && { ferryCharter: record.ferryCharter }),
         ...(record.session === undefined
           ? {}
           : {
@@ -532,7 +561,11 @@ export class FifthCharacterLibrary {
    * The index of the character record that may start an adventure. Throws
    * the player-facing reason when it cannot.
    */
-  startable(data: FifthLibraryData, characterId: string): number {
+  startable(
+    data: FifthLibraryData,
+    characterId: string,
+    adventureId: string,
+  ): number {
     const index = data.characters.findIndex(
       ({ sheet }) => sheet.id === characterId,
     );
@@ -547,6 +580,18 @@ export class FifthCharacterLibrary {
     }
     if (record.session !== undefined) {
       throw new Error(`${record.sheet.name} is already on an adventure.`);
+    }
+    if (adventureId === BELL_TWICE) {
+      if (!record.ferryCharter) {
+        throw new Error(
+          "Visit town for a guild ferry charter before crossing.",
+        );
+      }
+      if (record.sheet.level < CHARTER_LEVEL) {
+        throw new Error(
+          "The guild ferry requires level " + CHARTER_LEVEL + ".",
+        );
+      }
     }
     const level = pendingLevelChoice(record.sheet);
     if (level !== undefined) {
@@ -596,6 +641,7 @@ export class FifthCharacterLibrary {
         throw new Error(`${record.sheet.name} is on an adventure.`);
       }
       data.characters[index] = {
+        ...record,
         sheet: applyLevelChoice(record.sheet, choice),
         revision: record.revision + 1,
       };
@@ -698,6 +744,43 @@ export class FifthCharacterLibrary {
     );
   }
 
+  /** Check the payment or splice and grant the crossing in one locked write. */
+  async charterFerry(
+    characterId: string,
+    revision: string,
+    choice: string,
+  ): Promise<FifthLibraryData> {
+    return this.update(revision, (data) => {
+      const index = data.characters.findIndex(
+        (c) => c.sheet.id === characterId,
+      );
+      const record = data.characters[index];
+      if (!record || record.session || record.defeated) {
+        throw new Error(
+          "Only a living character between adventures can visit the ferry.",
+        );
+      }
+      if (record.ferryCharter) {
+        throw new Error("This character already has a ferry charter.");
+      }
+      if (choice !== "pay" && choice !== "two-bands") {
+        throw new Error(
+          "The bands do not line up. Try another end or return to town.",
+        );
+      }
+      const purse = record.sheet.purse - (choice === "pay" ? CHARTER_PRICE : 0);
+      if (purse < 0) {
+        throw new Error("Not enough coin. Repair the cable for free.");
+      }
+      data.characters[index] = {
+        ...record,
+        sheet: { ...record.sheet, purse },
+        revision: record.revision + 1,
+        ferryCharter: choice === "pay" ? "paid" : "repaired",
+      };
+    });
+  }
+
   async tradeInTown(
     characterId: string,
     revision: string,
@@ -740,6 +823,7 @@ export class FifthCharacterLibrary {
         );
       }
       data.characters[index] = {
+        ...record,
         sheet: change(record.sheet),
         revision: record.revision + 1,
       };
@@ -758,7 +842,7 @@ export class FifthCharacterLibrary {
     revision: string,
   ): Promise<FifthLibraryData> {
     return this.update(revision, (data) => {
-      const index = this.startable(data, characterId);
+      const index = this.startable(data, characterId, session.adventureId);
       if (number !== data.sessionsStarted + 1 || !SESSION_ID.test(session.id)) {
         throw new Error("Invalid adventure session.");
       }
@@ -830,6 +914,7 @@ export class FifthCharacterLibrary {
         return false;
       }
       data.characters[index] = {
+        ...(record.ferryCharter && { ferryCharter: record.ferryCharter }),
         sheet:
           outcome === "defeat"
             ? { ...record.sheet, hp: 0 }
@@ -865,6 +950,7 @@ export class FifthCharacterLibrary {
       }
       // Also recover a saved payment when abandoning directly after a crash.
       data.characters[index] = {
+        ...(record.ferryCharter && { ferryCharter: record.ferryCharter }),
         sheet:
           committedPurse === undefined
             ? record.sheet
@@ -931,6 +1017,7 @@ export class FifthCharacterLibrary {
       kind: CHARACTER_FILE_KIND,
       formatVersion: FIFTH_LIBRARY_FORMAT,
       sheet: record.sheet,
+      ...(record.ferryCharter && { ferryCharter: record.ferryCharter }),
     };
   }
 
@@ -946,7 +1033,7 @@ export class FifthCharacterLibrary {
     fileName: string,
     revision: string,
   ): Promise<FifthLibraryData> {
-    const sheet = readCharacterFile(text, fileName);
+    const { sheet, ferryCharter } = parseCharacterFile(text, fileName);
     return this.update(revision, (data) => {
       if (data.characters.length >= MAX_CHARACTERS) {
         throw new Error("Character library is full.");
@@ -955,6 +1042,7 @@ export class FifthCharacterLibrary {
         (record) => record.sheet.id === sheet.id,
       );
       data.characters.push({
+        ...(ferryCharter && { ferryCharter }),
         sheet: taken
           ? { ...sheet, id: randomBytes(16).toString("hex") }
           : sheet,

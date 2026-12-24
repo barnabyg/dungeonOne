@@ -448,6 +448,7 @@ ${SETTINGS_SOUND(sound)}
 </section>
 </section>
 </main>
+<dialog id="guild-ferry" aria-label="Guild ferry"></dialog>
 <dialog id="town-market" aria-label="Town market"></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
 <form id="delete-form" novalidate>
@@ -525,7 +526,7 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .masthead #open-settings{order:2;display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}#open-settings svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.masthead #open-settings:hover{background:var(--color-night-light)}.masthead:not(:has(#sound-controls)) #open-settings{margin-left:auto}#settings-list{display:grid;gap:var(--space-3);margin-bottom:var(--space-3)}.setting{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-2) var(--space-3);margin:0}.setting legend{font:600 var(--text-md) var(--font-sans);padding:0 var(--space-1)}.setting .hint{margin:0 0 var(--space-2)}.setting-choices{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font:var(--text-sm) var(--font-sans)}.setting-choices label{display:flex;align-items:center;gap:6px}.setting-choices input{width:auto;margin:0;accent-color:var(--color-ink)}.setting-choices .tag{color:var(--color-text-muted)}.setting-choices select{width:auto;min-width:14rem}#settings-sound-volume{width:10rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-ink);vertical-align:middle}#settings-sound-volume-value{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}#settings-in-progress{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-sm) var(--font-sans)}
 .masthead #open-map{margin-left:var(--space-2);padding:2px 14px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #open-map:hover{background:var(--color-night-light)}
 #sound-controls{order:1;display:flex;align-items:center;gap:var(--space-2);margin-left:auto}.masthead:has(#adventure-meta:not([hidden])) #sound-controls{margin-left:0}.masthead #sound-mute{display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #sound-mute:hover{background:var(--color-night-light)}#sound-mute svg{width:20px;height:20px;fill:currentColor}#sound-mute :is(.waves,.cross){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound-mute .cross,#sound-mute[aria-pressed=true] .waves{display:none}#sound-mute[aria-pressed=true] .cross{display:inline}#sound-volume{width:4rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-gold)}
-#visit-town{margin:0 0 var(--space-3)}#town-market{overflow-wrap:anywhere}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market h2{margin-top:0}
+#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market h2{margin-top:0}
 #map-dialog{width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-height:none;padding:var(--space-4)}#map-dialog[open]{display:flex;flex-direction:column}
 #inline-map{flex:1;min-height:0;padding-top:var(--space-2)}
 #map-panel{height:100%;min-height:0;display:flex;flex-direction:column}
@@ -924,6 +925,7 @@ function go(hash, replace, state = null) {
 function route(focus) {
   const ticket = ++routeTicket;
   if (marketDialog.open) marketDialog.close();
+  if (ferryDialog.open) ferryDialog.close();
   feedback("");
   if (element("delete-dialog").open) {
     restoreFocusOnClose = false;
@@ -1396,6 +1398,91 @@ const marketDialog = element("town-market");
 const visitTown = element("visit-town");
 const marketPath = "/api/5e/characters/market";
 
+const ferryDialog = element("guild-ferry");
+ferryDialog.addEventListener("cancel", event => {
+  if (isBusy(ferryDialog)) event.preventDefault();
+});
+
+function openFerry(entry) {
+  const ticket = routeTicket;
+  const key = { characterId: entry.sheet.id, revision: library.revision };
+  const { price, level } = library.ferry;
+  const cost = formatCoins(price);
+  const island = library.adventures.find(a => a.id === library.ferry.island);
+  const status = make("p");
+  status.setAttribute("role", "status");
+  const cancel = make("button", "Return to sheet", "secondary");
+  cancel.addEventListener("click", () => ferryDialog.close());
+  const back = make("button", "Back to ferry", "secondary");
+  back.addEventListener("click", showChoices);
+  const detail = make("div");
+  const buttons = make("div", undefined, "controls");
+  const notice = make("p", "Both routes give " + entry.sheet.name + " the same permanent charter for " + island.title + ". Cross from level " + level + ". Return and repeat crossings are free, even after abandonment.");
+  ferryDialog.replaceChildren(make("h2", "Guild ferry"), make("strong", entry.sheet.name + " · " + entry.purse), notice, detail, buttons, status);
+
+  function showChoices() {
+    const buy = make("button", "Buy a share · " + cost);
+    buy.id = "ferry-buy";
+    buy.disabled = entry.sheet.purse < price;
+    buy.addEventListener("click", () => {
+      const confirm = make("button", "Pay " + cost, "primary");
+      confirm.id = "ferry-confirm";
+      confirm.addEventListener("click", () => submit("pay"));
+      detail.replaceChildren(make("p", "Your share funds a new cable. Purse after payment: " + formatCoins(entry.sheet.purse - price) + ". No refunds."));
+      buttons.replaceChildren(confirm, back, cancel);
+      status.textContent = "";
+      back.focus();
+    });
+    const repair = make("button", "Help splice the cable · free");
+    repair.id = "ferry-repair";
+    repair.addEventListener("click", () => {
+      const diagram = make("p", "Landing diagram: one band joins one band on the handrail. Two bands join two bands on the towline. A bare end belongs to the mooring rope.");
+      const ends = make("select");
+      ends.id = "ferry-match";
+      const label = make("label", "The winch end has two bands. Which loose end fits?");
+      label.htmlFor = ends.id;
+      for (const [value, text] of [["one-band", "One band"], ["bare", "Bare rope"], ["two-bands", "Two bands"]]) {
+        const option = make("option", text);
+        option.value = value;
+        ends.append(option);
+      }
+      const splice = make("button", "Splice for free", "primary");
+      splice.addEventListener("click", () => submit(ends.value));
+      detail.replaceChildren(diagram, label, ends);
+      buttons.replaceChildren(splice, back, cancel);
+      status.textContent = "";
+      ends.focus();
+    });
+    detail.replaceChildren(make("p", "The ferryman needs a new cable. Buy a share or follow the towpath and help at the winch. No tools required."));
+    buttons.replaceChildren(buy, repair, cancel);
+    status.textContent = buy.disabled ? "Short by " + formatCoins(price - entry.sheet.purse) + ". You can still repair the cable." : "";
+    if (ferryDialog.open) (buy.disabled ? repair : buy).focus();
+  }
+
+  async function submit(choice) {
+    const controls = ferryDialog.querySelectorAll("button, select");
+    controls.forEach(control => { control.disabled = true; });
+    ferryDialog.setAttribute("aria-busy", "true");
+    try {
+      const data = await request("/api/5e/characters/ferry", { ...key, choice });
+      if (ticket !== routeTicket) return;
+      library = data;
+      ferryDialog.close();
+      openSheet(key.characterId);
+      feedback("Permanent ferry charter granted. " + (choice === "pay" ? "Paid " + cost + "." : "Cable repaired for free.") + " Purse: " + findEntry(key.characterId).purse + ".");
+      visitTown.focus();
+    } catch (error) {
+      status.textContent = error.message;
+      controls.forEach(control => { control.disabled = false; });
+      detail.querySelector("select")?.focus();
+    } finally {
+      clearBusy(ferryDialog);
+    }
+  }
+  showChoices();
+  ferryDialog.showModal();
+}
+
 visitTown.addEventListener("click", async () => {
   const characterId = shownSheetId;
   const ticket = routeTicket;
@@ -1432,6 +1519,19 @@ visitTown.addEventListener("click", async () => {
     marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · " + entry.purse),
       make("p", carryingText(carrying) + " Kit: " + kit.join(", "), "hint"), label, chooser, preview, controls,
       make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
+    if (library.ferry) {
+      if (entry.ferryCharter) {
+        marketDialog.append(make("p", "Guild ferry · Permanent charter held. Cross free from level " + library.ferry.level + "."));
+      } else {
+        const ferry = make("button", "Guild ferry", "secondary");
+        ferry.addEventListener("click", () => {
+          marketDialog.close();
+          openFerry(entry);
+        });
+        marketDialog.append(ferry);
+        confirm.addEventListener("click", () => { ferry.disabled = true; });
+      }
+    }
     const selected = () => offers.find(item => item.id === chooser.value);
     function showOffer() {
       const offer = selected();
@@ -1653,7 +1753,21 @@ function renderAdventureChoices(entry) {
     button.className = "start-adventure secondary";
     button.setAttribute("aria-label", "Start " + adventure.title);
     button.dataset.adventure = adventure.id;
-    button.addEventListener("click", () => startAdventure(entry.sheet.id, adventure.id, button));
+    if (adventure.id === library.ferry?.island && !entry.ferryCharter) {
+      button.id = "ferry-charter";
+      button.className = "secondary";
+      button.textContent = "Guild ferry";
+      button.removeAttribute("aria-label");
+      button.addEventListener("click", () => openFerry(entry));
+    } else {
+      if (adventure.id === library.ferry?.island) {
+        button.disabled = entry.sheet.level < library.ferry.level;
+        button.textContent = button.disabled ? "Level " + library.ferry.level + " needed" : "Cross free";
+        button.setAttribute("aria-label", button.textContent + " · " + adventure.title);
+        tags.append(make("span", "Charter held", "tag"));
+      }
+      button.addEventListener("click", () => startAdventure(entry.sheet.id, adventure.id, button));
+    }
     // The button heads the card, so every Start stays in view as the list grows (#165).
     const head = make("div", undefined, "choice-head");
     head.append(make("strong", adventure.title), button);

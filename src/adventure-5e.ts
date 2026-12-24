@@ -5134,6 +5134,8 @@ export function orderFifthAdventures<
     );
 }
 
+export const BELL_TWICE = "bell-twice";
+
 /**
  * The built-in 5e modules, by id. The browser offers those that qualify, in
  * `orderFifthAdventures` order.

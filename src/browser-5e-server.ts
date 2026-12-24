@@ -29,12 +29,15 @@ import { journalView } from "./journal-5e.js";
 import { objectiveView } from "./objectives-5e.js";
 import { createServer } from "node:http";
 import {
+  BELL_TWICE,
   loadBuiltInFifthAdventures,
   objectiveEnding,
   orderFifthAdventures,
   type FifthAdventure,
 } from "./adventure-5e.js";
 import {
+  CHARTER_LEVEL,
+  CHARTER_PRICE,
   FifthCharacterLibrary,
   MAX_CHARACTER_FILE_BYTES,
   pendingBase,
@@ -318,6 +321,9 @@ function libraryView(
   return {
     revision: data.revision,
     adventures: adventures.map(adventureView),
+    ...(adventures.some((a) => a.id === BELL_TWICE) && {
+      ferry: { island: BELL_TWICE, price: CHARTER_PRICE, level: CHARTER_LEVEL },
+    }),
     abilities: ABILITIES,
     // Each class creation offers (#306), the default first, with what its
     // creation chooses from and starts with.
@@ -391,7 +397,8 @@ function libraryView(
             rules: { scoreCap: ABILITY_SCORE_CAP },
           },
         }),
-    characters: data.characters.map(({ sheet, session, defeated }) => {
+    characters: data.characters.map((record) => {
+      const { sheet, session, defeated, ferryCharter } = record;
       const visited = new Set(visits.get(sheet.id));
       if (session) {
         visited.add(session.adventureId);
@@ -402,6 +409,7 @@ function libraryView(
       const attuned = attunement(sheet);
       return {
         sheet,
+        ...(ferryCharter && { ferryCharter }),
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))
           .sort((a, b) => a.title.localeCompare(b.title)),
@@ -1625,6 +1633,21 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             ),
           ),
         );
+      case "/api/5e/characters/ferry": {
+        const { characterId, revision, choice } = body;
+        if (
+          !hasExactKeys(body, ["characterId", "revision", "choice"]) ||
+          typeof characterId !== "string" ||
+          typeof revision !== "string" ||
+          typeof choice !== "string" ||
+          !offered.some((a) => a.id === BELL_TWICE)
+        ) {
+          throw new Error("Invalid ferry request.");
+        }
+        return serialized(async () =>
+          view(await library.charterFerry(characterId, revision, choice)),
+        );
+      }
       case "/api/5e/characters/market": {
         const { characterId, revision, offer, price, terms } = body;
         const preview = hasExactKeys(body, ["characterId", "revision"]);
