@@ -34,7 +34,7 @@ const RETIRED = {
 const NAMES = Object.entries(RETIRED).map(([id, title]) => ({
   id,
   pattern: new RegExp(
-    `(?<![\\w-])${id}(?![\\w-])|${title.replace(/'/gu, "['’]")}`,
+    `(?<![\\w-])${id}(?![\\w-])|${title.replace(/'/gu, "['’]")}\\b`,
     "u",
   ),
 }));
@@ -82,7 +82,9 @@ test("the check finds a module's id or title, not a lone title word or a longer 
   assert.deepEqual(named("on to the Counting-House"), [
     "mallow-counting-house",
   ]);
+  assert.deepEqual(named("The Goblin Warren."), ["goblin-warren"]);
   for (const unrelated of [
+    "Goblin Warrens",
     "a Smugglers' Den room",
     "the Wolfstone Reaver",
     "the warden's key",
