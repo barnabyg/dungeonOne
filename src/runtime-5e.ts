@@ -3341,7 +3341,11 @@ export function renderFifthEvent(
         dodged === undefined
           ? ""
           : `, halved to ${event.damage + (event.rider?.damage ?? 0)} by Uncanny Dodge`;
-      const damage = `Damage ${damageDice(event)} ${signed(event.damageModifier)}${sneakAttackDice(event)} = ${dealt}${adjusted}${rider}${resisted}${halved}; ${target.name} has ${event.hpAfter}/${target.maxHp} HP.${left}`;
+      const rolledDice =
+        event.damageRolls.length === 0
+          ? ""
+          : `${damageDice(event)} ${signed(event.damageModifier)}${sneakAttackDice(event)} = `;
+      const damage = `Damage ${rolledDice}${dealt}${adjusted}${rider}${resisted}${halved}; ${target.name} has ${event.hpAfter}/${target.maxHp} HP.${left}`;
       // A hit offered for Uncanny Dodge first (#308) said its roll then.
       if (event.resumed === true) {
         return `${dodged === undefined ? `${target.name} takes the hit` : `${target.name} uses Uncanny Dodge`} from ${name(event.actorId)}'s ${event.weapon}.${imageRoll} ${damage}`;

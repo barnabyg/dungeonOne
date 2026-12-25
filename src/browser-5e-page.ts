@@ -2351,10 +2351,10 @@ const diceChips = (group, separator, sides = true) =>
  */
 const hpChange = (group, label) => [
   make("strong", group.total),
-  label + " (",
+  label + (group.dice.length ? " (" : ""),
   ...diceChips(group, " + "),
   // A hit's weapon damage before a rider's extra damage (#232) leaves the HP to the rider's.
-  (group.modifier === 0 ? "" : withSign(group.modifier)) + (group.halved ? ", halved" : "") + (group.adjustment ? ", " + ADJUSTMENTS[group.adjustment] : "") + ")" + (group.hpAfter === undefined ? "" : " → " + group.hpAfter + "/" + group.maxHp + " HP"),
+  (group.dice.length && group.modifier !== 0 ? withSign(group.modifier) : "") + (group.halved ? ", halved" : "") + (group.adjustment ? ", " + ADJUSTMENTS[group.adjustment] : "") + (group.dice.length ? ")" : "") + (group.hpAfter === undefined ? "" : " → " + group.hpAfter + "/" + group.maxHp + " HP"),
 ];
 
 /** One compact roll, such as "d20 12 + 5 = 17 vs AC 15" or "7 slashing (d6 4 + 3) → 0/7 HP". */

@@ -93,9 +93,9 @@ and leave its passage open both ways. No control works in a fight.
 and a scimitar scraping stone before the pillars. Start with a Goblin Minion
 at each of the first two watches and a Goblin Warrior at the last. Inspect
 the shortcuts above, sneak, or fight. The cuts work even after a failed
-search or flight. The nest needs a low-threat SRD Spider pending bestiary
-support. Warn with trembling webs, a guard between the bunks, the shrine
-watch above its offerings, and a Skeleton stirring beyond the crypt. Goblins
+search or flight. The nest holds a lone SRD Spider. Warn with trembling
+webs, a guard between the bunks, the shrine watch above its offerings, and
+a Skeleton stirring beyond the crypt. Goblins
 guard the barracks and shrine. A bell response adds footsteps on the rope
 bridge. Each optional fight can be declined before entry. Sneaking lets
 the player observe or pass. Securing guarded prizes requires clearing the
@@ -307,7 +307,7 @@ before entry and retain stage 3 flight behaviour.
 | Room | Opponent and XP | Warning and route back after flight |
 | --- | --- | --- |
 | C | `goblin-minion`, 25 | Dagger on rail. Back to B. |
-| G | `spider`, 10 provisional | Moving strands. Back to F. |
+| G | `spider`, 10 | Moving strands. Back to F. |
 | I | `goblin-minion`, 25 | Voices at the post. Back to H. |
 | M | `goblin-warrior`, 50 | Boots among the bunks. Back to I. |
 | P | `goblin-warrior`, 50 only if called | Footfalls on the planks. Back to K. |
@@ -333,6 +333,7 @@ cautious Fighter. Credit adds the gate's two points. One hit is the
 
 | Candidate | Survival | Credited | One hit |
 | --- | ---: | ---: | ---: |
+| `spider` | 100% | 102% | 75% |
 | `goblin-minion` | 96% | 98% | 51.5% |
 | `goblin-warrior` | 76% | 78% | 12.8% |
 | `skeleton` | 69.5% | 71.5% | 44.9% |
@@ -340,14 +341,15 @@ cautious Fighter. Credit adds the gate's two points. One hit is the
 | `giant-spider` | 3% | 5% | 0% |
 
 Use the [SRD 5.2 Spider](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf#page=357)
-as the 10 XP candidate. The estimator rejects `spider` as unknown until
-[#718](https://github.com/barnabyg/dungeonOne/issues/718) adds support.
-Remeasure it there. Do not substitute the Giant Spider.
+for 10 XP. The [isolated trials](acceptance/level-one-trials.md) support
+the Spider and the named Warrior. They compare both kings with and
+without the rug for every class. The credited 102% includes the gate's
+two-point allowance. Do not substitute the Giant Spider.
 
 **Approved change from stage 3.** A Minion at P could put five of eight
 ordinary foes over Medium's 40% one-hit cap. Make that response a Warrior.
-Even counting the Spider over the cap, the two Minions, Skeleton and Spider
-then account for four of eight in the isolated Fighter figures. The
+The two Minions, Skeleton and Spider account for four of eight in the
+isolated Fighter figures. The
 [gate](rules/balance-gate.md) allows exactly half. It counts conditional
 and avoidable opponents and excludes Grubnak. Recheck placed gear, cantrips
 and control for every class. If two consecutive Warriors make the shrine
