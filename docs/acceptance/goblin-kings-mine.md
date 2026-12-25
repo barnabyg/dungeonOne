@@ -1,9 +1,10 @@
 # The Goblin King's Gold — Abandoned Mine walkthrough
 
-This development fixture reaches the Lift Landing and stays off normal
-character sheets. The fixture's temporary job is to bring back silver.
-Either exit lets you retreat without it. Until the treasury is built,
-neither exit pays victory XP.
+This development fixture continues through the
+[Goblin Warrens](goblin-kings-warrens.md) to the Dwarven Gate and stays
+off normal character sheets. The temporary job is to bring back silver.
+Until the treasury is built you can retreat at the entrance, landing or
+Prison Pens. None of these exits pays victory XP.
 
 Use PowerShell 7 in the repository root with Node 24 and the dependencies
 installed. No AI key is needed. Start with a fresh path for each run.
@@ -71,5 +72,5 @@ of that budget. The entrance and landing hold no loot.
 npm.cmd run map -- tests/fixtures/goblin-kings-gold.json
 ```
 
-The tool validates the module and its budget. The eight rooms A–H and
-eight passages match the first part of the approved sketch.
+The tool validates the module and its budget. The mine and landing
+match rooms A–H and the first eight passages of the approved sketch.

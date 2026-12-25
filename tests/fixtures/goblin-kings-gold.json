@@ -23,12 +23,28 @@
       "backdrop": "cellar"
     }
   ],
-  "flags": ["lift-ready"],
+  "flags": [
+    "lift-ready",
+    "bridge-down",
+    "watch-called",
+    "borin-free",
+    "borin-gone",
+    "seam-known"
+  ],
   "routes": [
     {
       "id": "watched-road",
       "name": "Past the watch",
-      "rooms": ["sorting-shed", "cart-tracks", "loading-bay", "landing"]
+      "rooms": [
+        "sorting-shed",
+        "cart-tracks",
+        "loading-bay",
+        "landing",
+        "guard-post",
+        "warrens-crossing",
+        "chasm",
+        "gate"
+      ]
     }
   ],
   "rooms": [
@@ -324,8 +340,461 @@
       "exit": true,
       "description": "Goblin fires burn far below the lift landing. Smoke curls through the iron mesh of the cage, but the air is clear in a shelter cut into the rock. A ladder climbs a separate escape shaft to daylight.",
       "restSite": true,
+      "features": [
+        {
+          "id": "draught-cloth",
+          "name": "Smoky draught cloth",
+          "description": "A greasy cloth billows against a grille. Smoke smells of onions and dripping fat.",
+          "discovery": "A loop sewn into the bottom hem fits over the brass catch behind the cloth. A little diagram of the flue shows it leading past the guard post into the Warrens."
+        },
+        {
+          "id": "flue-catch",
+          "name": "Flue catch",
+          "description": "A row of brass hooks runs along the foot of the grille.",
+          "discovery": "A twist of the catch releases the grille. There is room to crawl along the flue beneath the guard post.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "draught-cloth",
+              "name": "the loop in the draught cloth"
+            },
+            "bands": {
+              "failure": {
+                "text": "The little hooks turn in their sockets without releasing the grille."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "flue-catch"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "flue"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "guard-post",
+      "name": "Guard Post",
+      "at": [3, 1],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Smoke pools against the ceiling above an upturned barrel. A crown painted in yellow fat drips down the south wall.",
+      "encounterId": "post-watch",
       "features": [],
       "items": []
+    },
+    {
+      "id": "warrens-crossing",
+      "name": "Warrens",
+      "at": [3, 2],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Fires in old ore tubs heat a row of cooking pots. Smoke streams east past a painted crown.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "chasm",
+      "name": "Great Chasm",
+      "at": [4, 2],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Wind pulls the smoke into a deep rift. A painted crown points across the gap to a pair of bronze doors.",
+      "features": [
+        {
+          "id": "winch",
+          "name": "Drawbridge winch",
+          "description": "A sentry has scratched, “A loose clapper on the turning drum calls the footbridge watch.”",
+          "discovery": "A carving shows two level leaves and a bound bell.",
+          "changed": [
+            {
+              "when": "watch-called",
+              "description": "Fresh boot marks lead to the rope bridge. The footbridge watch has answered the drum."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "left",
+                "positions": [
+                  "Left lever up. A taut rope holds the left leaf high.",
+                  "Left lever down. The rope slackens and the left leaf dips."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower left lever",
+                "backward": "Raise left lever"
+              },
+              {
+                "id": "middle",
+                "positions": [
+                  "Middle lever up. The rope binds the clapper.",
+                  "Middle lever down. The clapper hangs loose."
+                ],
+                "initial": 0,
+                "solution": 0,
+                "forward": "Lower middle lever",
+                "backward": "Raise middle lever"
+              },
+              {
+                "id": "right",
+                "positions": [
+                  "Right lever up. A taut rope holds the right leaf high.",
+                  "Right lever down. The rope slackens and the right leaf dips."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower right lever",
+                "backward": "Raise right lever"
+              }
+            ],
+            "attempt": "Try the winch",
+            "failure": "A raised leaf strains against its line.",
+            "success": "Both leaves seat. The drawbridge locks level.",
+            "sets": "bridge-down",
+            "disturbance": {
+              "control": "middle",
+              "position": 1,
+              "sets": "watch-called",
+              "failure": "The clapper strikes the drum and trips the catch.",
+              "text": "Footsteps answer on the rope bridge."
+            }
+          }
+        },
+        {
+          "id": "bridge-tin",
+          "name": "First-aid tin",
+          "description": "A tin stamped with a healer's mark is bolted to the winch frame.",
+          "discovery": "An oilcloth lining keeps the vial holder dry even in the spray from below."
+        }
+      ],
+      "items": [
+        {
+          "id": "bridge-potion",
+          "name": "Potion of Healing",
+          "description": "A rosy liquid sparkles inside the corked vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "bridge-tin"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "name": "Dwarven Gate",
+      "at": [5, 2],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Someone has defaced the royal seals on the bronze doors with a crude goblin grin. A cool draught slips between the doors from the stone halls below.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "barracks",
+      "name": "Barracks",
+      "at": [3, 0],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Hammocks sag between tiers of bunks. A line of brass studs leads from the weapons rack to a strongbox under the paymaster's pillow.",
+      "avoidable": true,
+      "encounterId": "barracks-watch",
+      "features": [
+        {
+          "id": "rack",
+          "name": "Weapons rack",
+          "description": "The rack has deep slots lined with oily wool.",
+          "discovery": "You pull aside the wool to reach the back row of the rack."
+        },
+        {
+          "id": "strongbox",
+          "name": "Strongbox",
+          "description": "The paymaster has tied a string of little bells around the handle.",
+          "discovery": "You lift the lid by its rim, leaving the bells still. Each compartment has a name scratched in the wood."
+        }
+      ],
+      "items": [
+        {
+          "id": "barracks-mace",
+          "name": "Barracks mace",
+          "kind": "gear",
+          "gear": "mace",
+          "hiddenIn": "rack",
+          "description": "A stout ash haft supports a flanged iron head."
+        },
+        {
+          "id": "barracks-dagger",
+          "name": "Barracks dagger",
+          "kind": "gear",
+          "gear": "dagger",
+          "hiddenIn": "rack",
+          "description": "A strip of green leather binds the dagger's grip."
+        },
+        {
+          "id": "barracks-pay",
+          "name": "Garrison pay",
+          "kind": "coin",
+          "coins": {
+            "sp": 50
+          },
+          "hiddenIn": "strongbox",
+          "description": "Each stack of silver is bound with a twist of wire."
+        }
+      ]
+    },
+    {
+      "id": "pens",
+      "name": "Prison Pens",
+      "at": [2, 3],
+      "floor": -1,
+      "region": "warrens",
+      "exit": true,
+      "description": "Chains swing in the cold air from an escape tunnel. You can climb out to daylight along the narrow ledge by the tunnel gate.",
+      "features": [
+        {
+          "id": "hinge",
+          "name": "Loose hinge",
+          "description": "The lowest hinge on the nearest pen is coming off its plate.",
+          "discovery": "A little brass pin slides freely in its socket. Its flattened end would fit a narrow slot.",
+          "changed": [
+            {
+              "when": "seam-known",
+              "description": "The hinge plate has a fine stepped seam like the one that marks the armoury panel in the gallery."
+            }
+          ]
+        },
+        {
+          "id": "shackles",
+          "name": "Shackles",
+          "description": "A dwarf in a torn leather apron holds up his shackles. “Borin Flintpick, locksmith. A flat pin from that hinge would spring this lock. Then I can warn you about the halls.”",
+          "discovery": "The cuff has a narrow slot above a sprung tongue.",
+          "uses": [
+            {
+              "item": "hinge-pin",
+              "offeredUntil": "borin-free",
+              "text": "The tongue slides back under the pin and the shackles fall open. Borin rubs his wrists. “I can tell you where to find weapons and where to watch your step. When you're ready, lift that tunnel catch for me.”",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "borin-free"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "borin-free",
+              "description": "The open cuffs hang from the wall."
+            }
+          ]
+        },
+        {
+          "id": "tunnel-catch",
+          "name": "Tunnel catch",
+          "description": "Your way out along the ledge is clear. The gate across the wider path is fastened by a slotted catch.",
+          "discovery": "The catch takes a flat pin. Lifting it would let a wounded prisoner leave without attempting the ledge.",
+          "changed": [
+            {
+              "when": "borin-gone",
+              "description": "Borin has gone up the wider path. The gate stands open."
+            },
+            {
+              "when": "borin-free",
+              "description": "Borin can barely stand. Use the hinge pin here to send him home through the gate once you have heard all you want."
+            }
+          ],
+          "uses": [
+            {
+              "item": "hinge-pin",
+              "offeredWhile": "borin-free",
+              "offeredUntil": "borin-gone",
+              "text": "You lever the catch up with the pin. Borin limps through the gate. “Remember the stepped seam at the foot of the gallery wall. The armoury is behind it.” He heads up the tunnel to daylight.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "borin-gone"
+                },
+                {
+                  "type": "set",
+                  "flag": "seam-known"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "hinge-pin",
+          "name": "Hinge pin",
+          "kind": "key",
+          "hiddenIn": "hinge",
+          "description": "A flat brass pin fits both the shackles and the tunnel catch."
+        }
+      ],
+      "creatures": [
+        {
+          "id": "borin",
+          "name": "Borin Flintpick",
+          "description": "The dwarf leans against the gate, keeping his weight off one foot.",
+          "presentUntil": "borin-gone",
+          "topics": [
+            {
+              "id": "royal-guard",
+              "name": "the royal guard",
+              "offeredWhile": "borin-free",
+              "reply": "“Grubnak posted his best guard among the pillars below the gate. Listen for steel on stone before you leave the gallery. The masons used to have another way round.”"
+            },
+            {
+              "id": "armoury-tip",
+              "name": "the hidden armoury",
+              "offeredWhile": "borin-free",
+              "reply": "“I used to mend the locks in the gallery. Look for a stepped seam at the foot of the wall. The panel slides back into the armoury.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "farm",
+      "name": "Mushroom Farm",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Damp straw underfoot smells of earth. Pale mushrooms grow in the rungs of a fallen ladder, while rows of red caps dry on a rack.",
+      "features": [
+        {
+          "id": "bowls",
+          "name": "Stained bowls",
+          "description": "Pictures on the bowls show the same goblin twice, once upright and once doubled over.",
+          "discovery": "The first goblin drinks medicine made from the dried crop on the rack. The second bites a raw cap and clutches his belly. A skull marks the dark gills underneath."
+        },
+        {
+          "id": "drying-rack",
+          "name": "Drying rack",
+          "description": "Little bundles of dried caps hang over a tray marked with the healer's sign.",
+          "discovery": "You lift the tray to reach a narrow shelf where the brewer keeps the finished doses."
+        },
+        {
+          "id": "bitter-cap",
+          "name": "Bitter cap",
+          "description": "Examining this crop means taking a taste. The raw flesh can poison you, but you might identify a second dose of medicine.",
+          "discovery": "The bitter taste matches the scent of the pale liquid on the brewer's bench. Only the clear layer above the sediment is safe.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "nature",
+                "dc": 10
+              },
+              {
+                "skill": "medicine",
+                "dc": 10
+              }
+            ],
+            "bands": {
+              "failure": {
+                "text": "A dark streak in the flesh burns your tongue and your stomach clenches.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 4,
+                    "modifier": 0,
+                    "damageType": "poison",
+                    "defeatEndingId": "fallen"
+                  }
+                ]
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "bitter-cap"
+                  },
+                  {
+                    "type": "item",
+                    "item": "cap-potion"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "rack-potion",
+          "name": "Potion of Healing",
+          "description": "A little clay flask smells of dried mushrooms.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "drying-rack"
+        },
+        {
+          "id": "cap-potion",
+          "name": "Potion of Healing",
+          "description": "A clear dose of bitter medicine fills a narrow vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "bitter-cap"
+        }
+      ]
+    },
+    {
+      "id": "rope-bridge",
+      "name": "Rope Bridge",
+      "at": [4, 3],
+      "floor": -1,
+      "region": "warrens",
+      "description": "Loose planks sway underfoot as the frayed ropes stretch over the chasm.",
+      "avoidable": true,
+      "encounterId": "watch",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "shrine",
+      "name": "Shrine",
+      "at": [4, 4],
+      "floor": -1,
+      "region": "warrens",
+      "description": "A niche in the far wall holds a rough carving of Grubnak. A hundred little candle stubs cling to his outstretched hands.",
+      "avoidable": true,
+      "encounterId": "shrine-watch",
+      "features": [
+        {
+          "id": "offering-bowl",
+          "name": "Offering bowl",
+          "description": "A shallow stone bowl sits below the carving. Wax has dripped through a crack in its base.",
+          "discovery": "The bowl lifts off a little collection box. A channel carries the offerings down through the crack."
+        }
+      ],
+      "items": [
+        {
+          "id": "shrine-silver",
+          "name": "Shrine offerings",
+          "description": "The coins still smell of tallow.",
+          "kind": "coin",
+          "coins": {
+            "sp": 50
+          },
+          "hiddenIn": "offering-bowl"
+        }
+      ]
     }
   ],
   "passages": [
@@ -394,6 +863,78 @@
       "vertical": "shaft",
       "openWhen": "lift-ready",
       "description": "The freight lift runs between the loading bay and a landing in the cavern below."
+    },
+    {
+      "id": "watch-fire",
+      "between": ["landing", "guard-post"],
+      "description": "A painted crown marks the smoky way from the lift to the guard post.",
+      "presence": {
+        "encounter": "post-watch",
+        "text": "Goblin voices echo off the stones as a sentry calls for the cook."
+      }
+    },
+    {
+      "id": "painted-crowns",
+      "between": ["guard-post", "warrens-crossing"],
+      "description": "Painted crowns lead south from the post to the cooking fires in the Warrens.",
+      "presence": {
+        "encounter": "post-watch",
+        "text": "Goblin voices echo off the stones as a sentry calls for the cook."
+      }
+    },
+    {
+      "id": "flue",
+      "between": ["landing", "warrens-crossing"],
+      "hidden": true,
+      "description": "A flue runs between the landing and the Warrens beneath the guard post."
+    },
+    {
+      "id": "bunks",
+      "between": ["guard-post", "barracks"],
+      "description": "A gap between the bunks gives a glimpse of a weapons rack and a strongbox in the Barracks.",
+      "presence": {
+        "encounter": "barracks-watch",
+        "text": "Heavy boots stamp between the bunks as a goblin warrior paces."
+      }
+    },
+    {
+      "id": "draught",
+      "between": ["warrens-crossing", "pens"],
+      "description": "A draught from the Prison Pens rattles the chains along the path to the cooking fires."
+    },
+    {
+      "id": "stained-bowls",
+      "between": ["warrens-crossing", "farm"],
+      "description": "Stained bowls line the path from the Warrens to the Mushroom Farm."
+    },
+    {
+      "id": "king-road",
+      "between": ["warrens-crossing", "chasm"],
+      "description": "A trail of yellow crowns leads east from the cooking fires to the Great Chasm."
+    },
+    {
+      "id": "frayed-ropes",
+      "between": ["chasm", "rope-bridge"],
+      "description": "A rope bridge with frayed stays hangs south of the winch.",
+      "presence": {
+        "encounter": "watch",
+        "text": "Heavy footfalls shake the planks of the rope bridge."
+      }
+    },
+    {
+      "id": "offerings",
+      "between": ["rope-bridge", "shrine"],
+      "description": "At the far end of the bridge a painted hand drops silver offerings into a bowl in the Shrine.",
+      "presence": {
+        "encounter": "shrine-watch",
+        "text": "A goblin stands guard beside the bowl, scimitar drawn."
+      }
+    },
+    {
+      "id": "drawbridge",
+      "between": ["chasm", "gate"],
+      "openWhen": "bridge-down",
+      "description": "The last painted crown points across the drawbridge to the bronze Dwarven Gate."
     }
   ],
   "encounters": [
@@ -415,6 +956,51 @@
           "id": "pack-spider",
           "monster": "spider",
           "description": "A black spider drops on a thread from the web above the pack."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "post-watch",
+      "opponents": [
+        {
+          "id": "post-sentry",
+          "monster": "goblin-minion",
+          "description": "A goblin in a grease-stained cap sits on an upturned barrel, sharpening a knife."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "watch",
+      "opponents": [
+        {
+          "id": "sentry",
+          "monster": "goblin-warrior",
+          "description": "A goblin warrior plants a boot at each end of a swaying plank and draws a scimitar."
+        }
+      ],
+      "presentWhile": "watch-called",
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "shrine-watch",
+      "opponents": [
+        {
+          "id": "shrine-sentry",
+          "monster": "goblin-warrior",
+          "description": "A goblin wearing a necklace of candle stubs draws a scimitar beside the bowl."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "barracks-watch",
+      "opponents": [
+        {
+          "id": "barracks-sentry",
+          "monster": "goblin-warrior",
+          "description": "A broad-shouldered goblin warrior in iron boots ducks under a hammock."
         }
       ],
       "defeatEndingId": "fallen"

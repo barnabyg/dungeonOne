@@ -69,3 +69,10 @@ export async function descendMine(page) {
   await operate(page, "Try the brake");
   await clickAction(page, "move", "landing");
 }
+
+/** From the landing, take the flue straight into the Warrens. */
+export async function followFlue(page) {
+  await inspect(page, "draught-cloth");
+  await inspect(page, "flue-catch");
+  await clickAction(page, "move", "warrens-crossing");
+}
