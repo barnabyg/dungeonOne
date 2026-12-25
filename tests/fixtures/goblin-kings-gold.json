@@ -1,0 +1,443 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 53,
+  "id": "goblin-kings-gold",
+  "title": "The Goblin King's Gold",
+  "objective": "Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Scout the mine and bring some silver home.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "medium",
+  "startRoomId": "mine-entrance",
+  "long": true,
+  "regions": [
+    {
+      "id": "mine",
+      "name": "Abandoned Mine",
+      "backdrop": "ruin"
+    },
+    {
+      "id": "warrens",
+      "name": "Goblin Warrens",
+      "backdrop": "cellar"
+    }
+  ],
+  "flags": ["lift-ready"],
+  "routes": [
+    {
+      "id": "watched-road",
+      "name": "Past the watch",
+      "rooms": ["sorting-shed", "cart-tracks", "loading-bay", "landing"]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "mine-entrance",
+      "name": "Mine Entrance",
+      "at": [0, 2],
+      "region": "mine",
+      "exit": true,
+      "restSite": true,
+      "description": "Daylight catches the iron rails as they run east through a split in the hillside. The stone benches under the overhang are dry enough to sleep on.",
+      "features": [
+        {
+          "id": "haulage-sign",
+          "name": "Dwarven haulage sign",
+          "description": "Ore dust cakes the letters on a cast-iron sign.",
+          "discovery": "Under the dust a picture shows a line of loaded carts following the rails from the Sorting Shed to the freight lift. The last cart hangs over a pit in an iron cage."
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "sorting-shed",
+      "name": "Sorting Shed",
+      "at": [1, 2],
+      "region": "mine",
+      "description": "Ore rattles down a chute into empty trays. The rails bend north-east past a sorting table towards the lift. A wages hatch opens through the south wall.",
+      "features": [
+        {
+          "id": "sorting-table",
+          "name": "Sorting table",
+          "description": "The lip of the sorting table is worn smooth underneath, well below the trays of ore.",
+          "discovery": "Running your hand under the table, you find a latch behind the third iron leg. A plate marks the inspection walk to the lift, below the tracks."
+        },
+        {
+          "id": "inspection-latch",
+          "name": "Inspection latch",
+          "description": "Iron studs and catches run down the legs of the sorting table. A grating lies between them.",
+          "discovery": "The latch lifts a grating over the inspection walk. You can follow it under the tracks to the loading bay.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "sorting-table",
+              "name": "the plate under the sorting table"
+            },
+            "bands": {
+              "failure": {
+                "text": "You tug at the fittings but the grating stays put."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "inspection-latch"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "inspection-walk"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "cart-tracks",
+      "name": "Cart Tracks",
+      "at": [2, 1],
+      "region": "mine",
+      "description": "The tracks run south past a stack of empty carts to the loading bay. A cold draught from the north sets their loose fittings rattling.",
+      "encounterId": "track-watch",
+      "features": [
+        {
+          "id": "condemnation-board",
+          "name": "Condemnation board",
+          "description": "The mine inspector's red handprint marks the northern spur as condemned.",
+          "discovery": "The inspector warns of a sheer drop beyond the old cart stop. A safe shelf runs round the rim as far as a nest of webs."
+        }
+      ],
+      "items": [
+        {
+          "id": "office-key",
+          "name": "Wages key",
+          "description": "The iron key bears the stamp of the foreman's wages hatch.",
+          "kind": "key",
+          "hiddenIn": "track-sentry"
+        }
+      ]
+    },
+    {
+      "id": "loading-bay",
+      "name": "Loading Bay and Mine Lift",
+      "at": [2, 2],
+      "region": "mine",
+      "description": "The rails end at a freight cage hanging over a black shaft. A chain runs from the cage over a wheel to a pan. Four baskets of ore serve as counterweights.",
+      "features": [
+        {
+          "id": "brake",
+          "name": "Freight lift brake",
+          "description": "A brass needle rides beside a notch in the brake plate. You can slide baskets between the floor and the counterweight pan.",
+          "discovery": "On the beam above the brake you read “When the needle lies in the notch, the brake runs free.”",
+          "mechanism": {
+            "controls": [
+              {
+                "id": "baskets",
+                "initial": 1,
+                "solution": 3,
+                "positions": [
+                  "The pan is empty and the needle stands at its highest point, far too light.",
+                  "One basket sits on the pan and the needle rides high, too light.",
+                  "Two baskets weigh on the pan and the needle sits just above the notch, still too light.",
+                  "Three baskets weigh on the pan and the needle lies level in the notch.",
+                  "Four baskets weigh on the pan and the needle sits below the notch, too heavy."
+                ],
+                "forward": "Add a basket",
+                "backward": "Remove a basket"
+              }
+            ],
+            "attempt": "Try the brake",
+            "failure": "The brake jams against the edge of the notch.",
+            "success": "The brake slides free and the cage runs smoothly in either direction.",
+            "sets": "lift-ready"
+          },
+          "changed": [
+            {
+              "when": "lift-ready",
+              "description": "The brake is locked open and the ore baskets are strapped down."
+            }
+          ]
+        },
+        {
+          "id": "lift-tin",
+          "name": "First-aid tin",
+          "description": "A battered tin stamped with a healer's mark hangs by the brake.",
+          "discovery": "The lid opens on a cradle of felt straps just wide enough for a vial."
+        }
+      ],
+      "items": [
+        {
+          "id": "lift-potion",
+          "name": "Potion of Healing",
+          "description": "A rosy liquid sparkles inside the corked vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "lift-tin"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Foreman's Office",
+      "at": [1, 3],
+      "region": "mine",
+      "description": "Light falls through the wages hatch onto a writing desk. Silver coins have worn little hollows in the oak.",
+      "features": [
+        {
+          "id": "desk",
+          "name": "Foreman's desk",
+          "description": "A narrow drawer under the wages ledger has a silver pull.",
+          "discovery": "The drawer is lined with green felt. Under the lip the foreman has pencilled a reminder. “For emergency supplies press both back corners of the false bottom.”"
+        },
+        {
+          "id": "false-bottom",
+          "name": "False bottom",
+          "description": "The drawer is surprisingly shallow for such a deep desk.",
+          "discovery": "The lining lifts to expose a recess cut in the shape of a vial.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "desk",
+              "name": "the foreman's pencilled reminder"
+            },
+            "bands": {
+              "failure": {
+                "text": "The lining sits too snugly for you to get a grip."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "false-bottom"
+                  },
+                  {
+                    "type": "item",
+                    "item": "office-potion"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "savings",
+          "name": "Foreman's savings",
+          "description": "A pile of worn silver pieces bound in paper.",
+          "kind": "coin",
+          "coins": {
+            "sp": 20
+          },
+          "hiddenIn": "desk"
+        },
+        {
+          "id": "office-potion",
+          "name": "Potion of Healing",
+          "description": "A rosy liquid sparkles inside the corked vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "false-bottom"
+        }
+      ]
+    },
+    {
+      "id": "shaft",
+      "name": "Abandoned Shaft",
+      "at": [2, 0],
+      "region": "mine",
+      "description": "At the cart stop the floor falls away into darkness. A broad shelf of rock curves east, and silvery threads stretch across the gap.",
+      "features": [
+        {
+          "id": "webbed-pack",
+          "name": "Webbed pack",
+          "description": "A pack hangs in webs at the far end of the shelf. The silk is tight against the leather.",
+          "discovery": "The silk holds a perfect impression of a shortsword, down to the twist of wire round the grip. Beside it hangs a torn coin purse."
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "nest",
+      "name": "Spider's Nest",
+      "at": [3, 0],
+      "region": "mine",
+      "description": "Sheets of silk muffle your steps in this dead end. Cold air from the shaft draws a thin whistle through the eyelets of a torn pack.",
+      "encounterId": "web-spinner",
+      "features": [
+        {
+          "id": "cocoon",
+          "name": "Silk cocoon",
+          "description": "Silk binds the webbed pack to a broken pit prop.",
+          "discovery": "A slit in the underside of the cocoon lets you reach into the pack and the loose silk beneath."
+        }
+      ],
+      "items": [
+        {
+          "id": "nest-silver",
+          "name": "Loose silver",
+          "description": "Small silver pieces glint under a dusting of silk.",
+          "kind": "coin",
+          "coins": {
+            "sp": 30
+          },
+          "hiddenIn": "cocoon"
+        },
+        {
+          "id": "webbed-shortsword",
+          "name": "Webbed shortsword",
+          "description": "Under the threads the blade still holds a keen edge.",
+          "kind": "gear",
+          "gear": "shortsword",
+          "hiddenIn": "cocoon"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "name": "Lift Landing",
+      "at": [2, 2],
+      "floor": -1,
+      "region": "warrens",
+      "exit": true,
+      "description": "Goblin fires burn far below the lift landing. Smoke curls through the iron mesh of the cage, but the air is clear in a shelter cut into the rock. A ladder climbs a separate escape shaft to daylight.",
+      "restSite": true,
+      "features": [],
+      "items": []
+    }
+  ],
+  "passages": [
+    {
+      "id": "railhead",
+      "between": ["mine-entrance", "sorting-shed"],
+      "description": "The rails run from the light at the mine entrance to the clatter of the sorting shed."
+    },
+    {
+      "id": "ore-chute",
+      "between": ["sorting-shed", "cart-tracks"],
+      "description": "The main rails curve round the ore chute on their way to the freight lift.",
+      "presence": {
+        "encounter": "track-watch",
+        "text": "A goblin taps a dagger against the rail at the bend."
+      }
+    },
+    {
+      "id": "haul-line",
+      "between": ["cart-tracks", "loading-bay"],
+      "description": "The last stretch of track runs straight to the lift.",
+      "presence": {
+        "encounter": "track-watch",
+        "text": "A goblin taps a dagger against the rail at the bend."
+      }
+    },
+    {
+      "id": "inspection-walk",
+      "between": ["sorting-shed", "loading-bay"],
+      "hidden": true,
+      "description": "The inspection walk links the shed to the loading bay below the level of the rails."
+    },
+    {
+      "id": "wages-hatch",
+      "between": ["sorting-shed", "office"],
+      "door": {
+        "id": "office-lock",
+        "name": "Wages hatch",
+        "description": "A little brass plate under the keyhole reads “Spare key held by the track watch.”",
+        "state": "locked",
+        "keyItemIds": ["office-key"]
+      },
+      "description": "A hatch stamped WAGES separates the sorting shed from the foreman's office."
+    },
+    {
+      "id": "condemned-spur",
+      "between": ["cart-tracks", "shaft"],
+      "description": "A condemned spur leaves the main rails for the rim of the abandoned shaft.",
+      "presence": {
+        "encounter": "track-watch",
+        "text": "A dagger taps against the rail back at the bend."
+      }
+    },
+    {
+      "id": "webs",
+      "between": ["shaft", "nest"],
+      "description": "A shelf runs from the rim to the pack caught in the nest.",
+      "presence": {
+        "encounter": "web-spinner",
+        "text": "The strands tremble as a spider picks its way across the pack."
+      }
+    },
+    {
+      "id": "freight-lift",
+      "between": ["loading-bay", "landing"],
+      "vertical": "shaft",
+      "openWhen": "lift-ready",
+      "description": "The freight lift runs between the loading bay and a landing in the cavern below."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "track-watch",
+      "opponents": [
+        {
+          "id": "track-sentry",
+          "monster": "goblin-minion",
+          "description": "A goblin in a leather cap crouches over the rail, beating time with a dagger."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "web-spinner",
+      "opponents": [
+        {
+          "id": "pack-spider",
+          "monster": "spider",
+          "description": "A black spider drops on a thread from the web above the pack."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "Back in daylight",
+      "text": "You come out of the mine alive, with none of the king's plunder."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "Lost in the mine",
+      "text": "The last glimmer of light fades as you fall."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "A share of the spoils",
+      "text": "You carry your finds back to daylight without reaching the king's treasury."
+    }
+  ]
+}
