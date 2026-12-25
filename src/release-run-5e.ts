@@ -126,6 +126,7 @@ const EXPLORE_WORDS: Readonly<
   examine: (_, name) => `Examine the ${name}.`,
   take: (_, name) => `Take the ${name}.`,
   use: (_, name) => `Drink the ${name}.`,
+  operate: (_, name) => name,
   "use-on": ({ item }, name) =>
     `Use the ${item?.name ?? "item"} on the ${name}.`,
   force: (_, name) => `Force the ${name}.`,

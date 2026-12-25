@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { validateModule } from "./bestiary.mjs";
 
 const NAMES = [
+  "freight-lift",
   "goblin-band",
   "goblin-burrow",
   "goblin-trio",
@@ -1700,7 +1701,11 @@ export const forkedTunnels = validateModule(
  */
 export const longWorkings = validateModule(moduleFile("long-workings"));
 
+/** A lift to the lower workings with reversible local ore controls. */
+export const freightLift = validateModule(moduleFile("freight-lift"));
+
 export const FIXTURE_MODULES = [
+  freightLift,
   loneGoblin,
   goblinBand,
   goblinTrio,

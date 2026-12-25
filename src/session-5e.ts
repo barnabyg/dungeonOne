@@ -1,6 +1,6 @@
 import { MINT, RELIEF_COST } from "./cinder-mint-5e.js";
 /**
- * A 5e adventure session and its save file (format version 66).
+ * A 5e adventure session and its save file (format version 72).
  *
  * The save holds the character as it started, the adventure module's digest,
  * the settings it plays by (#506: copied when it started, whatever the
@@ -56,7 +56,7 @@ import {
   SHOWN_DIE_KEYS,
 } from "./runtime-5e.js";
 
-export const FIFTH_SESSION_FORMAT = 71;
+export const FIFTH_SESSION_FORMAT = 72;
 const MAX_SESSION_BYTES = 8 * 1024 * 1024;
 const MAX_TRANSITIONS = 5000;
 const MAX_HISTORY = 5000;

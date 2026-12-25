@@ -1,4 +1,11 @@
 import {
+  atSolution,
+  currentMechanism,
+  mechanismStatus,
+  operations,
+  type MechanismState,
+} from "./mechanism-5e.js";
+import {
   WELL,
   wellReturn,
   wellFee,
@@ -458,6 +465,7 @@ export type FifthState = Readonly<{
   /** The Pearls of Power used since the last long rest (#538), by held id. */
   pearlsUsed?: readonly string[];
   examinedFeatureIds: readonly string[];
+  mechanisms: readonly MechanismState[];
   /**
    * The module's items examined (#491), lying in a room or carried, in the
    * order first examined: the browser marks their Examine.
@@ -746,6 +754,7 @@ export type FifthAction =
   /** Vampiric Touch's attack again (#344), with the action. */
   | Readonly<{ type: "drain-attack"; actorId: string; targetId: string }>
   | Readonly<{ type: "move"; destinationId: string }>
+  | Readonly<{ type: "operate"; operation: string }>
   /** Using a carried item on a feature here (#400), as the module allows. */
   | Readonly<{ type: "use-on"; featureId: string; itemId: string }>
   /**
@@ -1120,6 +1129,13 @@ const TARGET_TOOLS = {
       ...chosen(approach, retry),
     }),
   },
+  operate: {
+    parameter: "operation",
+    action: (operation: string): FifthAction => ({
+      type: "operate",
+      operation,
+    }),
+  },
   // Using a carried item on a feature (#400): `featureId:itemId`.
   use_on: {
     parameter: "use",
@@ -1221,6 +1237,12 @@ export type FifthEvent =
       room: string;
       to: string;
       opponents: readonly string[];
+    }>
+  | Readonly<{
+      type: "operated";
+      featureId: string;
+      solved: boolean;
+      text: string;
     }>
   /**
    * An item used on a feature (#400), with the module's words: its effects
@@ -3563,6 +3585,8 @@ export function renderFifthEvent(
       return [`Someone comes into the ${event.room}.`, ...event.opponents].join(
         " ",
       );
+    case "operated":
+      return event.text;
     case "used-on":
       return event.cost === undefined
         ? `You use the ${event.item} on the ${event.feature}. ${event.text}`
@@ -5242,6 +5266,7 @@ export type ActionKind =
   | "react"
   | "examine"
   | "take"
+  | "operate"
   /** Using an item on a feature (#400). */
   | "use-on"
   /** A fight action (#402): a feature used against an opponent. */
@@ -5294,6 +5319,7 @@ const ACTION_KIND_SET: Readonly<Record<ActionKind, true>> = {
   react: true,
   examine: true,
   take: true,
+  operate: true,
   "use-on": true,
   "use-feature": true,
   force: true,
@@ -7057,6 +7083,25 @@ export function createFifthRuntime(
       change === undefined
         ? feature
         : { ...feature, description: change.description };
+    if (feature.mechanism) {
+      const mechanism = feature.mechanism;
+      const progress = currentMechanism(
+        state.mechanisms,
+        feature.id,
+        mechanism,
+      );
+      return {
+        ...current,
+        description:
+          current.description +
+          " " +
+          mechanismStatus(
+            mechanism,
+            progress,
+            state.flags.includes(mechanism.sets),
+          ),
+      };
+    }
     if (adventure.id === WELL) {
       return wellFeature(state, current, sheet.finds);
     }
@@ -9445,6 +9490,12 @@ export function createFifthRuntime(
         const itemId = field("itemId");
         return itemId === undefined ? undefined : { type: action.type, itemId };
       }
+      case "operate": {
+        const operation = field("operation");
+        return operation === undefined || Object.keys(action).length !== 2
+          ? undefined
+          : { type: "operate", operation };
+      }
       case "use-on": {
         const featureId = field("featureId");
         const itemId = field("itemId");
@@ -10268,6 +10319,11 @@ export function createFifthRuntime(
           event.type === "fled-fight" ? [event.encounterId] : [],
         ),
         "fled",
+      ),
+      ...events.flatMap((event) =>
+        event.type === "operated" && event.solved
+          ? [featureById.get(event.featureId)!.mechanism!.sets]
+          : [],
       ),
       // An item used on a feature (#400) sets its use's flags.
       ...(after.featureUses ?? [])
@@ -11289,6 +11345,56 @@ export function createFifthRuntime(
           ],
         };
       }
+      case "operate": {
+        if (fighting(state)) {
+          return reject("fighting", "Not while you are fighting.");
+        }
+        const feature = room(state).features.find(
+          (f) => f.id === action.operation.split(":")[0],
+        );
+        const mechanism = feature?.mechanism;
+        if (feature && mechanism && !state.flags.includes(mechanism.sets)) {
+          const progress = currentMechanism(
+            state.mechanisms,
+            feature.id,
+            mechanism,
+          );
+          const move = operations(mechanism, progress).find(
+            (option) => option.id === action.operation,
+          );
+          if (move) {
+            const solved =
+              move.attempt && atSolution(mechanism, progress.positions);
+            const next = {
+              id: feature.id,
+              revision: progress.revision + 1,
+              positions: move.positions,
+              failed: move.attempt && !solved,
+            };
+            return {
+              state: {
+                ...state,
+                mechanisms: [
+                  ...state.mechanisms.filter(
+                    (entry) => entry.id !== feature.id,
+                  ),
+                  next,
+                ],
+              },
+              events: [
+                {
+                  type: "operated",
+                  featureId: feature.id,
+                  solved,
+                  text:
+                    move.name + ". " + mechanismStatus(mechanism, next, solved),
+                },
+              ],
+            };
+          }
+        }
+        return reject("unknown-action", "That control is not available now.");
+      }
       case "examine": {
         if (fighting(state)) {
           return reject("fighting", "Not while you are fighting.");
@@ -12053,6 +12159,9 @@ export function createFifthRuntime(
       if (target !== undefined) {
         entry.target = { id: target.id, name: target.name };
       }
+      if (action.type === "operate") {
+        entry.directAction = true;
+      }
       // The feature a fight action uses (#402).
       if (action.type === "use-feature") {
         entry.feature = {
@@ -12787,6 +12896,21 @@ export function createFifthRuntime(
           ),
         ),
       ...(!asked("examine") ? [] : searchable(state)).flatMap(examine),
+      ...(!asked("operate") ? [] : here.features).flatMap(
+        ({ id, mechanism }) =>
+          mechanism && !state.flags.includes(mechanism.sets)
+            ? operations(
+                mechanism,
+                currentMechanism(state.mechanisms, id, mechanism),
+              ).map((option) =>
+                view(
+                  "operate",
+                  { type: "operate", operation: option.id },
+                  option,
+                ),
+              )
+            : [],
+      ),
       // Each item the character carries that a feature here accepts (#400).
       ...(!asked("use-on") ? [] : here.features).flatMap((feature) =>
         (feature.uses ?? []).flatMap(({ item, ...use }) =>
@@ -14138,6 +14262,12 @@ export function createFifthRuntime(
         retryChoices("disarm"),
       ),
       ...targetTool(
+        "operate",
+        "Only when the player asks for one listed action on a mechanism. Clarify ambiguous requests without acting. Never guess a solution. Available controls:",
+        choices("operate"),
+        "The operation id exactly as listed.",
+      ),
+      ...targetTool(
         "use_on",
         "Use an item the character carries on a feature in the room, only when the player asks to (fit it, pour it, throw it, put it in or on something); the engine decides what it does. A price after an item's name is coin the use costs, paid from the purse: say so, and never lower or waive it. Only the items each feature accepts, each once:",
         actions.flatMap(({ action, target, item, available }) =>
@@ -14877,7 +15007,7 @@ export function createFifthRuntime(
     rulesVersion: FIFTH_RULES_VERSION,
     promptVersion: FIFTH_PROMPT_VERSION,
     systemPrompt: fifthDmSystemPrompt(settings),
-    toolSchemaVersion: "5e-tools-v15",
+    toolSchemaVersion: "5e-tools-v16",
     readToolNames: ["look", "get_character_status"],
     mutationToolNames: MUTATION_TOOLS,
     adventure,
@@ -14893,6 +15023,7 @@ export function createFifthRuntime(
       inventory: [],
       usedItemIds: [],
       examinedFeatureIds: [],
+      mechanisms: [],
       examinedItemIds: [],
       clearedEncounterIds: [],
       fledOpponents: [],

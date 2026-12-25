@@ -35,7 +35,7 @@ file. The shape, in short:
   `features` and 12 `items`, and up to 6 `creatures`. The map's layout rules are
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
-- **Feature:** optional `discovery`, `check`, `sets` (a flag), `changed`
+- **Feature:** optional [mechanism](#mechanisms), `discovery`, `check`, `sets` (a flag), `changed`
   (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
@@ -94,6 +94,38 @@ file. The shape, in short:
   `won`, `bypassed`, `peaceful` and `fled`). A stationary encounter can
   appear on `presentWhile` and withdraw on a different `presentUntil` flag.
   A moving encounter uses `movesTo` (`{ roomId, when }`).
+
+## Mechanisms
+
+A feature may have a `mechanism`. Give the feature a stable module-wide
+ID and use its description and optional discovery for observable clues.
+Examining it costs nothing. Leave off the feature's own `check` and
+`sets`. See the [freight lift fixture](../../tests/fixtures/freight-lift.json)
+and its [walkthrough](../acceptance/freight-lift.md).
+
+- Give the mechanism one to three independent `controls`. Each has a
+  distinct `id`, two to twelve distinct `positions` (short descriptions
+  of what the player can see), and zero-based `initial` and `solution`
+  indexes. At least one starts away from its solution.
+- Give each control a `forward` and a `backward` button label. Each press
+  moves one position. The end positions omit the action that would go
+  beyond the limit. Every step can be reversed, so every arrangement
+  can reach the solution. Keep materials local to the mechanism.
+- Give the mechanism an `attempt` label and `failure` and `success`
+  text. Labels must be distinct within a room. Show evidence in the
+  positions and leave the answer out of the labels. Failure holds the
+  current positions and allows another try.
+- Give the mechanism a `sets` flag reserved for success. Declare it in
+  `flags` and use it as a local passage's `openWhen`. That passage must
+  stay safe in both directions. It may have no door, trap, or closing
+  effect. The controls must be reachable without opening their own gate.
+
+The engine offers `operate` with one current operation ID through the
+action list and DM tools. A new adjustment or attempt expires all earlier
+IDs on that mechanism. Successful activation sets the flag once and
+withdraws all operations. Saves and traces preserve progress. The balance
+harness chooses legal operations using the authored solution. Its victory
+shows that the route works. Check the clarity of the clues with players.
 
 ## What the validator refuses
 

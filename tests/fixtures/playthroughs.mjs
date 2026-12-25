@@ -197,6 +197,8 @@ function madeAction({
     // Fleeing a fight through an exit (#396).
     case "flee":
       return { type: action, destinationId: target.id };
+    case "operate":
+      return { type: "operate", operation: target.id };
     case "examine":
       return { type: "examine", targetId: target.id };
     case "take":

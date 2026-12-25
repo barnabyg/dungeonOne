@@ -149,6 +149,7 @@
  * Validation names the first problem it finds. A module in any other format
  * version is refused with a message naming the file.
  */
+import { readMechanism, type Mechanism } from "./mechanism-5e.js";
 import { type Backdrop, readBackdrop } from "./backdrops-5e.js";
 import {
   type GameIconId,
@@ -271,7 +272,7 @@ import {
 
 export type { StatBlock, StatBlockAttack } from "./bestiary-5e.js";
 
-export const FIFTH_ADVENTURE_FORMAT = 52;
+export const FIFTH_ADVENTURE_FORMAT = 53;
 /** The `kind` every adventure module file declares. */
 export const FIFTH_ADVENTURE_KIND = "dungeon-one-5e-adventure";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -568,6 +569,8 @@ export type FifthFeature = Readonly<{
   changed?: readonly FeatureChange[];
   /** The items it accepts (#400), each once, and what using one does. */
   uses?: readonly FeatureUse[];
+  /** Local, reversible controls that open a passage once solved. */
+  mechanism?: Mechanism;
   /** What the character can do with it in a fight here (#402). */
   fightAction?: FeatureFightAction;
 }>;
@@ -890,7 +893,7 @@ export type SureFlagSetter = Readonly<{
    * items or ending its fight, by the room's, feature's, item's or
    * encounter's id.
    */
-  by: "room" | "feature" | "item" | "encounter";
+  by: "room" | "feature" | "item" | "encounter" | "mechanism";
   id: string;
 }>;
 
@@ -900,7 +903,8 @@ export type SureFlagSetter = Readonly<{
  * flag every band of its check sets; taking an item in plain sight or hidden
  * in a feature of the room with no check (not one a band may never reveal,
  * nor one an opponent carries, whose body may never be searched); and
- * ending its fight (`encounterSureFlags`). The validator and the balance
+ * solving a mechanism, whose controls always have a way to the solution;
+ * and ending its fight (`encounterSureFlags`). The validator and the balance
  * harness both count on these, and on nothing else in the room.
  */
 export function sureFlagSetters(
@@ -926,6 +930,9 @@ export function sureFlagSetters(
     ...(room.sets === undefined
       ? []
       : [{ flag: room.sets, by: "room" as const, id: room.id }]),
+    ...room.features.flatMap(({ id, mechanism }) =>
+      mechanism ? [{ flag: mechanism.sets, by: "mechanism" as const, id }] : [],
+    ),
     ...room.features.flatMap(({ id, sets, check }) =>
       [
         ...new Set([
@@ -2831,7 +2838,15 @@ function validateModule(
         const feature = knownKeys(
           raw,
           ["id", "name", "description"],
-          ["discovery", "check", "sets", "changed", "uses", "fightAction"],
+          [
+            "discovery",
+            "check",
+            "sets",
+            "changed",
+            "uses",
+            "fightAction",
+            "mechanism",
+          ],
           at,
         );
         const uses =
@@ -2918,6 +2933,11 @@ function validateModule(
             ? {}
             : { sets: id(feature.sets, `${at} sets`) }),
           ...(uses === undefined ? {} : { uses }),
+          ...(feature.mechanism === undefined
+            ? {}
+            : {
+                mechanism: readMechanism(feature.mechanism, at + " mechanism"),
+              }),
           ...(feature.fightAction === undefined
             ? {}
             : {
@@ -2935,6 +2955,21 @@ function validateModule(
       features,
       ({ name }) => name.toLowerCase(),
       ({ name }) => `${where} has two features named ${name}.`,
+    );
+    distinct(
+      features.flatMap(({ mechanism }) =>
+        mechanism
+          ? [
+              mechanism.attempt,
+              ...mechanism.controls.flatMap((control) => [
+                control.forward,
+                control.backward,
+              ]),
+            ]
+          : [],
+      ),
+      (label) => label.toLowerCase(),
+      (label) => where + " repeats mechanism control " + label,
     );
     const items = list(room.items, `${where} items`, 12, 0).map(
       (raw, number) => {
@@ -4141,6 +4176,36 @@ function validateModule(
       );
     }
   }
+  const mechanismSites = rooms.flatMap((room) =>
+    room.features.flatMap((feature) =>
+      feature.mechanism
+        ? [{ feature, room, flag: feature.mechanism.sets }]
+        : [],
+    ),
+  );
+  for (const { feature, room, flag } of mechanismSites) {
+    const site = "mechanism " + feature.id;
+    if (feature.check !== undefined || feature.sets !== undefined) {
+      fail(site + " must be free to inspect.");
+    }
+    if (setters.has(flag)) {
+      fail(site + " must be the only source of flag " + flag + ".");
+    }
+    setBy(flag, site);
+    const gates = passages.filter((p) => p.openWhen === flag);
+    if (
+      !gates.some((gate) => gate.between.includes(room.id)) ||
+      gates.some(
+        (gate) =>
+          gate.door || gate.trap || gate.closeWhen || closers.has(gate.id),
+      )
+    ) {
+      fail(
+        site +
+          " must open a local passage permanently, without doors or traps.",
+      );
+    }
+  }
   for (const flag of flags) {
     if (!setters.has(flag)) {
       fail(
@@ -4499,6 +4564,15 @@ function validateModule(
   }
   const free = freeReach.rooms;
   const safe = reachable(new Set(closers.keys())).rooms;
+  for (const { feature, room } of mechanismSites) {
+    if (!safe.has(room.id)) {
+      fail(
+        "mechanism " +
+          feature.id +
+          " is behind its own passage or lacks a guaranteed way to reach it.",
+      );
+    }
+  }
   /**
    * Fails when `what` is cut off only because a fight flags place (#398)
    * may never be met where the character is sure to go: the flag its fight

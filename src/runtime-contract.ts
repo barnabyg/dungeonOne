@@ -169,6 +169,7 @@ export type FifthToolName =
   | "pick_lock"
   | "break_door"
   | "unlock"
+  | "operate"
   | "use_on"
   | "use_feature"
   | "disarm"

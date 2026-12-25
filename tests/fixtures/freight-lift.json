@@ -1,0 +1,183 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 53,
+  "id": "freight-lift",
+  "title": "The Freight Lift",
+  "objective": "Reach the landing beneath the mine, then return to daylight.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "medium",
+  "long": true,
+  "regions": [
+    {
+      "id": "upper",
+      "name": "Mine"
+    },
+    {
+      "id": "lower",
+      "name": "Deep Workings"
+    }
+  ],
+  "routes": [
+    {
+      "id": "shaft",
+      "name": "By the lift",
+      "rooms": ["loading", "landing"]
+    }
+  ],
+  "startRoomId": "entrance",
+  "rooms": [
+    {
+      "id": "entrance",
+      "name": "Entrance",
+      "at": [0, 0],
+      "description": "Rails lead east into a mine.",
+      "region": "upper",
+      "restSite": true,
+      "exit": true,
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "loading",
+      "name": "Loading Bay",
+      "at": [1, 0],
+      "description": "A cage hangs above a shaft beside a heap of ore.",
+      "region": "upper",
+      "features": [
+        {
+          "id": "lift",
+          "name": "Freight lift",
+          "description": "A pointer tracks the load in the basket.",
+          "discovery": "A plate warns that the brake grips unless the pointer is level. Ore can go back on the heap.",
+          "mechanism": {
+            "controls": [
+              {
+                "id": "basket",
+                "positions": [
+                  "Empty basket. Too light.",
+                  "One lump. Too light.",
+                  "Two lumps. Balanced.",
+                  "Three lumps. Too heavy."
+                ],
+                "initial": 0,
+                "solution": 2,
+                "forward": "Add ore",
+                "backward": "Remove ore"
+              }
+            ],
+            "attempt": "Try the lift",
+            "failure": "The brake holds.",
+            "success": "The cage runs freely in both directions.",
+            "sets": "running"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "landing",
+      "name": "Lift Landing",
+      "at": [1, 0],
+      "floor": -1,
+      "description": "Lamplight shines on the tracks.",
+      "region": "lower",
+      "restSite": true,
+      "sets": "arrived",
+      "features": [
+        {
+          "id": "purse",
+          "name": "Purse",
+          "description": "A worn purse lies between the rails.",
+          "discovery": "It jingles."
+        }
+      ],
+      "items": [
+        {
+          "id": "silver",
+          "name": "Silver",
+          "description": "Loose silver.",
+          "kind": "coin",
+          "coins": {
+            "sp": 15
+          },
+          "hiddenIn": "purse"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "name": "Rat Tunnel",
+      "at": [2, 0],
+      "floor": -1,
+      "description": "Fresh gnaw marks scar the props.",
+      "region": "lower",
+      "encounterId": "rats",
+      "features": [],
+      "items": []
+    }
+  ],
+  "passages": [
+    {
+      "id": "rails",
+      "between": ["entrance", "loading"],
+      "description": "Rails link the bay to daylight."
+    },
+    {
+      "id": "cage",
+      "between": ["loading", "landing"],
+      "description": "Fires glimmer beyond the shaft.",
+      "vertical": "shaft",
+      "openWhen": "running"
+    },
+    {
+      "id": "props",
+      "between": ["landing", "tunnel"],
+      "description": "A tunnel lined with props."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "rats",
+      "opponents": [
+        {
+          "id": "rat",
+          "monster": "giant-rat"
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "flags": ["running", "arrived"],
+  "endings": [
+    {
+      "id": "home",
+      "kind": "victory",
+      "onEscapeWhen": "arrived",
+      "objective": true,
+      "title": "Home",
+      "text": "You have seen the deep workings.",
+      "xp": 300
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "Retreat",
+      "text": "You return empty handed."
+    },
+    {
+      "id": "silver-out",
+      "kind": "escape-with-loot",
+      "title": "Silver",
+      "text": "You return with silver."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "Fallen",
+      "text": "You fall in the tunnel."
+    }
+  ]
+}

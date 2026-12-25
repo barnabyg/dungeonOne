@@ -3516,6 +3516,7 @@ const ACTIONS = {
   ambush: { label: "Ambush in ", short: "Ambush", busy: "Ambushing in ", busyLabel: "Ambushing…" },
   // A reaction's option (#304) is named in full by its target: "Attack", "Pass peacefully".
   react: { label: "", busy: "", busyLabel: "Answering…" },
+  operate: { label: "", short: "", busy: "Operating ", busyLabel: "Operating…" },
   examine: { label: "Examine ", short: "Examine", busy: "Examining ", busyLabel: "Examining…" },
   take: { label: "Take ", short: "Take", busy: "Taking ", busyLabel: "Taking…" },
   // Using a carried item on a feature (#400), in the feature's row by the item's name.
@@ -3686,7 +3687,7 @@ const topicAndCreature = (target) => {
   }
   return undefined;
 };
-const EXPLORING = ["ambush", "move", "sneak", "examine", "take", "use-on", "force", "pick", "break", "unlock", "search", "disarm", "talk", "regain-slot"];
+const EXPLORING = ["ambush", "move", "sneak", "examine", "take", "operate", "use-on", "force", "pick", "break", "unlock", "search", "disarm", "talk", "regain-slot"];
 // The way-out room's Leave (#520), on its heading.
 const WAY_OUT = "Way out · Leave";
 /**
@@ -3978,7 +3979,7 @@ function renderActions() {
     // here (#530), so they go on its card, which has the encounter's id and
     // so gets the reacting opponents' Trade as a merchant card would.
     const waiting = (action === "ambush" || action === "react") && session.room.waiting;
-    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(target);
+    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(action === "operate" ? { id: target.id.split(":")[0] } : target);
     if (!card) {
       roomWide.push(wrap);
       return;
@@ -5292,19 +5293,20 @@ async function perform({ action, target, item, feature, approach, retry, cunning
   // An item's use (#400) sends its feature and item as one target.
   // A fight action (#402) sends its feature and opponent as one target.
   else await act("/api/5e/session/explore", { action, target: feature ? feature.id + ":" + targetId : item ? targetId + ":" + item.id : targetId, ...(approach ? { approach: approach.id } : {}), ...(retry ? { retry: true } : {}) }, control, busy);
-  keepFocus(action, targetId);
+  keepFocus(action, targetId, target?.name);
 }
 
 // After an action, focus stays on the clicked control while it is still
 // enabled; otherwise it moves to the newest history entry, the action's
 // result, and never to an unrelated action. An action that ends the
 // adventure moves focus to the ending's heading.
-function keepFocus(action, targetId) {
+function keepFocus(action, targetId, label) {
   if (session.ending) {
     element("ending-title").focus();
     return;
   }
-  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && (button.dataset.target || "") === targetId);
+  // An operation gets a fresh id after each press. Its label stays unique in this room.
+  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && (action === "operate" ? button.getAttribute("aria-label") === label : (button.dataset.target || "") === targetId));
   if (same && !same.disabled) same.focus();
   else focusTurnEntry();
 }
