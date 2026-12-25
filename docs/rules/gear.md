@@ -108,10 +108,10 @@ free. Choose an offer to see the price, purse and load after trading. Review
 training and equipment comparisons before buying. Cancel or press Escape to
 leave without trading.
 
-Town sells common equipment at the following default prices. A ranged weapon
+Town sells common equipment and supplies at the following default prices. A ranged weapon
 and its ammunition can be bought together for 26 gp. Both must fit and be
-affordable in a single trade. Purchases go into the pack. Wield or equip
-them on the adventure.
+affordable in a single trade. Purchases go into the pack. Wield, equip or
+use them on the adventure.
 
 | Purpose | Stock and prices |
 | --- | --- |
@@ -120,6 +120,19 @@ them on the adventure.
 | Ammunition | 20 arrows for the shortbow or 20 bolts for the light crossbow, 1 gp per bundle. |
 | Armour and shields | Leather armour 10 gp, chain shirt 50 gp, shield 10 gp. |
 | Tools | Thieves' tools 25 gp. Use from the pack to pick locks or disarm traps where offered. |
+| Healing supplies | Potion of Healing 50 gp, ½ lb. Any class can drink it for 2d4 + 2 HP. |
+| Spell scrolls | Cure Wounds for Clerics and Magic Missile for Wizards, 50 gp each, weightless. |
+
+A scroll requires the spell on your class list to buy or read. You need no
+prepared spell or slot. Each scroll casts once at level 1. Read Cure Wounds
+on yourself when hurt, or choose Magic Missile from a scroll in combat.
+Drinking a potion in combat spends your bonus action, or your reaction
+during Last Stand.
+
+Look for **Potion of Healing (town)** on the adventure. A victory or escape
+keeps unused town supplies. Potions found in the dungeon stay behind.
+Abandonment restores the supplies you started with. You can hold up to
+1,000 town supplies at a time, separate from items you find.
 
 A mace **Fighter** can add a shield for +2 AC. A **Rogue** can keep a shortbow
 and arrows for ranged Sneak Attacks when eligible. A **Cleric** can try locks

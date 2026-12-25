@@ -1,5 +1,7 @@
 import {
   characterCarrying,
+  classOf,
+  packWeight,
   MAX_AMMUNITION,
   toolProficiency,
   validateCharacter,
@@ -7,6 +9,7 @@ import {
 } from "./character-5e.js";
 import {
   AMMUNITION_BUNDLE,
+  adjustedPrice,
   isAmmunitionId,
   isToolId,
   isWeaponId,
@@ -18,9 +21,18 @@ import {
   itemWeight,
   merchantPrice,
   resalePrice,
-  TREASURE_WEIGHT,
+  tooHeavyReason,
   type CatalogueId,
 } from "./equipment-5e.js";
+import { POTIONS } from "./treasure-5e.js";
+import {
+  heldItemName,
+  heldItemText,
+  nextTownItemId,
+  scrollValue,
+  TOWN_SCROLLS,
+} from "./magic-items-5e.js";
+import { SPELLS } from "./spells-5e.js";
 import { itemStats } from "./item-stats-5e.js";
 import type { GameSettings } from "./settings-5e.js";
 
@@ -57,9 +69,10 @@ export type Market = Readonly<{
 // The browser receives only the quote, never a sheet to submit back.
 function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   const { merchantPrices, merchantBuyBack, carryingCapacity } = settings;
+  const carried = characterCarrying(sheet, carryingCapacity);
   const burden = {
-    capacity: characterCarrying(sheet, carryingCapacity).capacity ?? Infinity,
-    other: sheet.treasure.length * TREASURE_WEIGHT,
+    capacity: carried.capacity ?? Infinity,
+    other: packWeight(sheet),
   };
   const offers = purchases.map(({ group, ids }) => {
     const price = ids.reduce(
@@ -136,7 +149,71 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
         purse: sheet.purse + t.value,
       },
     }));
-  return [...offers, ...goods, ...gear];
+  const itemId = nextTownItemId(sheet.magicItems);
+  const supplies = [
+    { potion: "potion-of-healing" } as const,
+    ...TOWN_SCROLLS.map((scroll) => ({ scroll })),
+  ].map((supply) => {
+    const item = { id: itemId ?? "", ...supply };
+    const potion = "potion" in supply ? POTIONS[supply.potion] : undefined;
+    const value =
+      "scroll" in supply
+        ? scrollValue(supply.scroll)
+        : POTIONS[supply.potion].value;
+    const price = adjustedPrice(value, merchantPrices);
+    const offer = {
+      id:
+        "buy:" +
+        ("scroll" in supply ? "scroll-" + supply.scroll : supply.potion),
+      group: potion ? "Healing supplies" : "Spell scrolls",
+      name: heldItemName(item),
+      price,
+      weight: potion?.weight ?? 0,
+      note: heldItemText(item),
+    };
+    const reader = classOf(sheet);
+    if (
+      "scroll" in supply &&
+      !reader.spellcasting?.list.includes(supply.scroll)
+    ) {
+      return {
+        ...offer,
+        reason:
+          SPELLS[supply.scroll].name +
+          " is not on the " +
+          reader.name +
+          " spell list.",
+      };
+    }
+    if (sheet.purse < price) {
+      return {
+        ...offer,
+        reason: "You need " + formatCoins(price - sheet.purse) + " more.",
+      };
+    }
+    if (!itemId) {
+      return { ...offer, reason: "Use a town supply before buying another." };
+    }
+    const after = {
+      ...sheet,
+      purse: sheet.purse - price,
+      magicItems: [...sheet.magicItems, item],
+    };
+    if (characterCarrying(after, carryingCapacity).weight > burden.capacity) {
+      return {
+        ...offer,
+        reason: tooHeavyReason(
+          offer.name,
+          offer.weight,
+          carried.weight,
+          burden.capacity,
+          "sell or drop something first",
+        ),
+      };
+    }
+    return { ...offer, after };
+  });
+  return [...offers, ...supplies, ...goods, ...gear];
 }
 
 function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
@@ -171,6 +248,7 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
             note: purchaseNote(offer.ids, sheet),
           }
         : {}),
+      ...("note" in offer ? { note: offer.note, weight: offer.weight } : {}),
       ...("reason" in offer ? { reason: offer.reason } : {}),
       ...(after
         ? {

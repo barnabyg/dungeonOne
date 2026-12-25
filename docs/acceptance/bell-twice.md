@@ -4,7 +4,7 @@
 
 ## Play first
 
-Use the [single launch command for the ferry](ferry-charter.md) from the repository root in PowerShell 7 with Node 24 and dependencies installed. It builds the browser and prepares a fresh format 30 library with seed 0, a funded Ada and penniless Bea. Earlier libraries and exports cannot load in this build. Keep them separate. Buttons work offline. Set `OPENAI_API_KEY` for narration or typed commands.
+Use the [single launch command for the ferry](ferry-charter.md) from the repository root in PowerShell 7 with Node 24 and dependencies installed. It builds the browser and prepares a fresh format 31 library with seed 0, a funded Ada and penniless Bea. Earlier libraries and exports cannot load in this build. Keep them separate. Buttons work offline. Set `OPENAI_API_KEY` for narration or typed commands.
 
 Choose Bea, **Guild ferry** and **Help splice the cable**. Follow the landing diagram. A wrong match should let you try again. **Cross free** should start the expedition with no change in purse or XP. Play from there without the notes below. Before committing, predict who gets home and how. On returning to the landing, check whether you can tell if the job is done. A second crossing should be free.
 

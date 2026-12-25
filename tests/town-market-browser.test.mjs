@@ -6,7 +6,106 @@ import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { launch } from "./fixtures/session-layout.mjs";
 import { findsYard } from "./fixtures/finds-yard.mjs";
+import { packedBarrow } from "./fixtures/packed-barrow.mjs";
 import { clickAction, startAdventure } from "./fixtures/browser-journey.mjs";
+
+test(
+  "Mira spends a potion and a Cure Wounds scroll, keeping only unused town supplies on escape",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-supplies-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+    );
+    const sheet = data.characters[0].sheet;
+    sheet.purse = 20000;
+    // Leave enough damage for both heals, even after the best potion roll.
+    sheet.hp = 1;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [packedBarrow],
+      qualifies: () => true,
+    });
+    t.after(() => server.close());
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(server.url);
+    await page.locator(".open-character").click();
+    const visit = page.locator("#visit-town");
+    const offers = page.getByLabel("Market offers");
+    const preview = page.locator("#market-preview");
+    const confirm = page.locator("#market-confirm");
+    await visit.click();
+    await offers.selectOption("buy:scroll-magic-missile");
+    assert.match(await preview.innerText(), /not on the Cleric spell list/);
+    assert.ok(await confirm.isDisabled());
+    const potion = "buy:potion-of-healing";
+    const scroll = "buy:scroll-cure-wounds";
+    for (const id of [potion, scroll, potion, scroll]) {
+      await offers.waitFor();
+      await offers.selectOption(id);
+      assert.match(
+        await preview.innerText(),
+        id === potion ? /0\.5 lb.*2d4/ : /0 lb.*no slot/,
+      );
+      assert.equal(await confirm.innerText(), "Buy for 50 gp");
+      await confirm.click();
+      await offers.waitFor({ state: "hidden" });
+      await visit.click();
+    }
+    assert.doesNotMatch(
+      (await offers.locator("option").allTextContents()).join("\n"),
+      /Sell .*?(Potion|Spell Scroll)/,
+    );
+    await offers.selectOption(potion);
+    assert.ok(await confirm.isDisabled());
+    assert.match(await preview.innerText(), /need 50 gp more/);
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.reload();
+    await visit.waitFor();
+    const held = page.locator("#magic-items li");
+    assert.equal(await held.count(), 4);
+    const read = async () =>
+      JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;
+    const bought = await read();
+    assert.equal(bought.purse, 0);
+    const [drink, cast, spare, spareScroll] = bought.magicItems;
+    await startAdventure(page, packedBarrow.id);
+    await clickAction(page, "examine", "scratched-lintel");
+    await clickAction(page, "take", "healing-potion-1");
+    const carried = (id) => page.locator(`#inventory li[data-id="${id}"]`);
+    assert.match(
+      await carried(drink.id).innerText(),
+      /Potion of Healing \(town\)/,
+    );
+    assert.doesNotMatch(await carried("healing-potion-1").innerText(), /town/);
+    await clickAction(page, "use", drink.id);
+    await page.reload();
+    await page.locator("#log li").first().waitFor();
+    assert.equal(await carried("healing-potion-1").count(), 1);
+    assert.equal(await carried(drink.id).count(), 0);
+    await clickAction(page, "read", cast.id);
+    assert.equal(await carried(cast.id).count(), 0);
+    assert.equal(await carried(spare.id).count(), 1);
+    assert.equal(await carried(spareScroll.id).count(), 1);
+    await page.locator("#leave-controls button").click();
+    await page.locator("#confirm-leave").click();
+    await page.locator("#ending-next").click();
+    await visit.waitFor();
+    await page.reload();
+    await visit.waitFor();
+    assert.equal(await held.count(), 2);
+    const settled = await read();
+    assert.deepEqual(settled.magicItems, [spare, spareScroll]);
+    assert.deepEqual(settled.finds, []);
+    assert.equal(settled.purse, 0);
+  },
+);
 
 test(
   "a Wizard compares equipment, sells a dagger and takes a crossbow into play without changing another character",

@@ -93,7 +93,9 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 
 A sheet offers only the modules that pass the balance gate.
 
-**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md). Library and exported character files now use format 30. Keep older files separate.
+**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md).
+
+[Visit town](docs/acceptance/town-market.md) to buy equipment, healing potions and scrolls for your class. Library and exported character files now use format 31. Keep older files separate.
 
 In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. Some choices require a separate confirmation in the browser. Signed payments remain spent even on defeat or abandonment. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
 

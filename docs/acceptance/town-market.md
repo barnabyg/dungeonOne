@@ -2,8 +2,9 @@
 
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
-level-5 Fighter with 100 gp and a previously found gem. No narration is
-needed for the buttons. Set OPENAI_API_KEY for narrated play.
+level-5 Fighter with 100 gp and a previously found gem, and Mira, a level-3
+Cleric with 150 gp. Mira starts at 1 HP so she can test both kinds of healing
+at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play.
 
 ```powershell
 & {
@@ -14,11 +15,17 @@ needed for the buttons. Set OPENAI_API_KEY for narrated play.
   $sheet.purse = 10000
   $sheet.finds = @('abandoned-delve/vault-garnet')
   $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Garnet'; description = 'A red garnet.'; value = 1000 })
+  $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $mira.sheet.purse = 15000
+  $mira.sheet.hp = 1
+  $data.characters += $mira
   $data | ConvertTo-Json -Depth 40 | Set-Content -Encoding utf8NoBOM $path
   npm.cmd run build
   if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
 }
 ```
+
+## Equipment
 
 1. At default settings, open Ada. Adventures are immediately available.
    Choose **Visit town**. In melee weapons, compare a shortsword with Ada's
@@ -36,3 +43,21 @@ needed for the buttons. Set OPENAI_API_KEY for narrated play.
    Ada. Town is unavailable while the adventure is active. Abandon and
    confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
    and 20 bolts still held.
+
+## Potions and scrolls
+
+1. Open Mira. In **Visit town**, select **Spell Scroll (Magic Missile)**.
+   The class warning should explain why the purchase is unavailable.
+   Choose **Potion of Healing** instead. Expect 50 gp, ½ lb and a purse
+   of 100 gp after purchase. Cancel and check Mira still has 150 gp.
+2. Buy two potions and one **Spell Scroll (Cure Wounds)**. Refresh the page.
+   Expect those three items, no coin and no option to sell them. Reopening
+   town should show another potion is unaffordable.
+3. Start **The Abandoned Delve**. Stay at the Broken Gate. In **You carry**,
+   drink one town potion and refresh. Expect increased HP and just one
+   potion left. Read the Cure Wounds scroll. Expect more healing, no slot
+   spent and no scroll left.
+4. Leave from the gate and confirm. Return to Mira and refresh. One potion
+   remains. Start another expedition to check the spent scroll stays gone.
+   Abandon and confirm. Mira keeps the potion. Open Ada and verify she
+   received none of Mira's purchases.

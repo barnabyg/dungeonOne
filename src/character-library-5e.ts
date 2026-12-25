@@ -1,5 +1,5 @@
 /**
- * The 5e character library (format version 30: guild ferry charters, #698).
+ * The 5e character library (format version 31: town supplies, #721).
  *
  * It holds saved 5e characters and at most one pending creation: the
  * ability-score method of a character being created, as the settings had it
@@ -74,7 +74,7 @@ import {
   type GameSettings,
 } from "./settings-5e.js";
 
-export const FIFTH_LIBRARY_FORMAT = 30;
+export const FIFTH_LIBRARY_FORMAT = 31;
 export const CHARTER_PRICE = 75 * COIN_VALUES.gp;
 export const CHARTER_LEVEL = 2;
 type Charter = { ferryCharter?: "paid" | "repaired" };

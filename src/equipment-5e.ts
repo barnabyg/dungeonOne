@@ -1423,9 +1423,12 @@ export type Trade =
  * and at least 1 cp.
  */
 export function merchantPrice(id: CatalogueId, factor = 1): number {
-  return factor === 1
-    ? itemPrice(id)
-    : Math.max(1, Math.round(itemPrice(id) * factor));
+  return adjustedPrice(itemPrice(id), factor);
+}
+
+/** Apply the merchant prices setting to a catalogue value in copper. */
+export function adjustedPrice(value: number, factor: number): number {
+  return Math.max(1, Math.round(value * factor));
 }
 
 /**

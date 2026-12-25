@@ -53,6 +53,7 @@ import {
   MASTERIES,
   MASTERY_WEAPONS,
   proficientWith,
+  POTION_WEIGHT,
   readLoadout,
   STARTING_KITS,
   TOOL_ITEMS,
@@ -79,6 +80,7 @@ import {
   CASTER_ITEMS,
   copyCost,
   heldItemName,
+  MAX_TOWN_ITEMS,
   readHeldMagicItems,
   rechargedBetweenAdventures,
   type Attunement,
@@ -327,7 +329,7 @@ export type Possessions = Readonly<{
   treasure: readonly TreasureRecord[];
   /** Its coin, in copper. */
   purse: number;
-  /** The spell scrolls and wands it holds (#346). */
+  /** Magic items, including purchased potions and scrolls. */
   magicItems: readonly HeldMagicItem[];
 }>;
 
@@ -434,7 +436,7 @@ export type CharacterSheet = Readonly<{
   treasure: readonly TreasureRecord[];
   /** The coin the character holds, in copper. */
   purse: number;
-  /** The spell scrolls and wands the character holds (#346). */
+  /** Magic items, including purchased potions and scrolls. */
   magicItems: readonly HeldMagicItem[];
   /**
    * The ids of the treasure, coin, gear, scrolls and wands found, so none is
@@ -2260,11 +2262,14 @@ export function validateCharacter(value: unknown): CharacterSheet {
   }
   if (
     !Array.isArray(sheet.magicItems) ||
-    sheet.magicItems.length > MAX_EARNED
+    sheet.magicItems.length > MAX_EARNED + MAX_TOWN_ITEMS
   ) {
     throw new Error("Invalid magic items.");
   }
-  readHeldMagicItems(sheet.magicItems, TREASURE_ID);
+  const held = readHeldMagicItems(sheet.magicItems, TREASURE_ID);
+  if (held.filter(({ id }) => TREASURE_ID.test(id)).length > MAX_EARNED) {
+    throw new Error("Invalid magic items.");
+  }
   validateIds(sheet.finds, TREASURE_ID, "Invalid finds.");
   validateIds(sheet.xpAwards, AWARD_ID, "Invalid XP awards.");
   if (sheet.level !== levelForXp(sheet.xp, classMaxLevel(definition))) {
@@ -2832,6 +2837,17 @@ export type CarryingSetting = GameSettings["carryingCapacity"];
  */
 export type Carrying = Readonly<{ weight: number; capacity?: number }>;
 
+/** Weight carried in addition to gear, ammunition and coins between adventures. */
+export function packWeight(
+  sheet: Pick<CharacterSheet, "treasure" | "magicItems">,
+) {
+  return (
+    sheet.treasure.length * TREASURE_WEIGHT +
+    sheet.magicItems.filter(({ potion }) => potion !== undefined).length *
+      POTION_WEIGHT
+  );
+}
+
 /**
  * What a sheet carries between adventures: its gear, its ammunition, its
  * treasure and its purse, against its Strength score × the carrying
@@ -2840,7 +2856,13 @@ export type Carrying = Readonly<{ weight: number; capacity?: number }>;
 export function characterCarrying(
   sheet: Pick<
     CharacterSheet,
-    "abilities" | "equipment" | "stowed" | "ammunition" | "treasure" | "purse"
+    | "abilities"
+    | "equipment"
+    | "stowed"
+    | "ammunition"
+    | "treasure"
+    | "purse"
+    | "magicItems"
   >,
   perStrength: CarryingSetting = DEFAULT_SETTINGS.carryingCapacity,
 ): Carrying {
@@ -2851,7 +2873,7 @@ export function characterCarrying(
       stowed: sheet.stowed,
       ammunition: sheet.ammunition,
       purse: sheet.purse,
-      other: sheet.treasure.length * TREASURE_WEIGHT,
+      other: packWeight(sheet),
     }),
     ...(Number.isFinite(capacity) ? { capacity } : {}),
   };

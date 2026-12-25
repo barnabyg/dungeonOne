@@ -32,13 +32,31 @@
  * of Power (#538) is used rather than worn: outside a fight it regains one
  * spent spell slot of 3rd level or lower, the highest, once per long rest.
  *
- * A character keeps the scrolls, wands and caster items it holds at the end
- * of a surviving adventure; each is a `HeldMagicItem`, named by the find it
- * came from (`adventure/item`), so it is found once.
+ * A character keeps the scrolls, wands, caster items and town potions it
+ * holds at the end of a surviving adventure. Each is a HeldMagicItem.
+ * Dungeon potions belong only to their adventure.
  */
+import { POTIONS } from "./treasure-5e.js";
 import type { ClassId } from "./class-5e.js";
 import type { Tier } from "./equipment-5e.js";
 import { isSpellId, ordinal, SPELLS, type SpellId } from "./spells-5e.js";
+
+/** Town sales have their own ids and never consume space in the finds ledger. */
+export const TOWN_SCROLLS = ["cure-wounds", "magic-missile"] as const;
+export const MAX_TOWN_ITEMS = 1000;
+
+export function nextTownItemId(
+  held: readonly HeldMagicItem[],
+): string | undefined {
+  const ids = new Set(held.map(({ id }) => id));
+  for (let i = 1; i <= MAX_TOWN_ITEMS; i++) {
+    const id = "town:" + i;
+    if (!ids.has(id)) {
+      return id;
+    }
+  }
+  return undefined;
+}
 
 /** What a spell scroll is worth, in copper, by its spell's level (D10). */
 export const SCROLL_VALUES: Readonly<Record<1 | 2 | 3, number>> = {
@@ -219,13 +237,21 @@ export function copyCost(spell: SpellId): number {
 }
 
 /**
- * A scroll or wand a character holds (#346), or a caster item (#537), under
- * the id of the find it came from (`adventure/item`): a scroll's spell, a
- * wand with the charges it has left, or the caster item it is.
+ * A magic item held between adventures. Finds use adventure/item ids.
+ * Potions and scrolls bought in town use independent town:number ids.
  */
 export type HeldMagicItem = Readonly<
   | {
       id: string;
+      potion: "potion-of-healing";
+      scroll?: never;
+      wand?: never;
+      charges?: never;
+      casterItem?: never;
+    }
+  | {
+      id: string;
+      potion?: never;
       scroll: SpellId;
       wand?: never;
       charges?: never;
@@ -233,6 +259,7 @@ export type HeldMagicItem = Readonly<
     }
   | {
       id: string;
+      potion?: never;
       wand: WandId;
       charges: number;
       scroll?: never;
@@ -240,6 +267,7 @@ export type HeldMagicItem = Readonly<
     }
   | {
       id: string;
+      potion?: never;
       casterItem: CasterItemId;
       scroll?: never;
       wand?: never;
@@ -250,16 +278,19 @@ export type HeldMagicItem = Readonly<
 /** A held scroll or wand: an item that casts a spell (#346). */
 export type HeldCastingItem = Exclude<
   HeldMagicItem,
-  Readonly<{ casterItem: CasterItemId }>
+  Readonly<{ casterItem: CasterItemId } | { potion: string }>
 >;
 
 /** Whether a held magic item casts a spell: a scroll or a wand. */
 export function castsSpell(item: HeldMagicItem): item is HeldCastingItem {
-  return item.casterItem === undefined;
+  return item.scroll !== undefined || item.wand !== undefined;
 }
 
 /** What a held magic item is called. */
 export function heldItemName(item: HeldMagicItem): string {
+  if (item.potion) {
+    return POTIONS[item.potion].name;
+  }
   return item.scroll !== undefined
     ? scrollName(item.scroll)
     : item.wand !== undefined
@@ -316,6 +347,10 @@ export function heldItemText(
   item: HeldMagicItem,
   attunement?: AttunementState,
 ): string {
+  if (item.potion) {
+    const { dice, sides, modifier } = POTIONS[item.potion].healing;
+    return `Drink once to regain ${dice}d${sides} + ${modifier} HP. In a fight this takes your bonus action.`;
+  }
   if (item.casterItem !== undefined) {
     const data = CASTER_ITEMS[item.casterItem];
     const effect = `An ${data.rarity} ${data.category} that requires attunement by ${attunementText(data.attunement)}: while attuned, ${casterItemEffect(data)}`;
@@ -359,8 +394,8 @@ export function wandsSpent(items: readonly HeldMagicItem[]): boolean {
 /**
  * Validates a sheet's or a save's held magic items: each a scroll of a
  * spell a scroll may hold, a catalogue wand with whole charges up to its
- * most, or a catalogue caster item (#537), each id unique and matching
- * `idPattern`. Throws on anything else.
+ * most, a catalogue caster item (#537) or a town supply (#721). Each id
+ * must be unique. Only town stock may use a town id. Finds match idPattern.
  */
 export function readHeldMagicItems(
   value: unknown,
@@ -376,6 +411,20 @@ export function readHeldMagicItems(
     const record = entry as Record<string, unknown>;
     const keys = Object.keys(record).sort().join(",");
     const { id } = record;
+    if (
+      typeof id === "string" &&
+      /^town:[1-9][0-9]*$/.test(id) &&
+      Number(id.slice(5)) <= MAX_TOWN_ITEMS
+    ) {
+      if (keys === "id,potion" && record.potion === "potion-of-healing") {
+        return { id, potion: record.potion };
+      }
+      const scroll = TOWN_SCROLLS.find((spell) => spell === record.scroll);
+      if (keys === "id,scroll" && scroll) {
+        return { id, scroll };
+      }
+      throw new Error("Unsupported town item.");
+    }
     if (typeof id !== "string" || !idPattern.test(id)) {
       throw new Error("Unsupported magic item id.");
     }

@@ -6594,6 +6594,18 @@ export function createFifthRuntime(
       placed.map((item) => [item.id, item] as const),
     ),
   );
+  // Potions bought in town work like dungeon potions. Their ids cannot
+  // name a module item, so drinking one never spends a find.
+  for (const item of sheet.magicItems) {
+    if (item.potion) {
+      items.set(item.id, {
+        id: item.id,
+        kind: item.potion,
+        name: heldItemName(item) + " (town)",
+        description: heldItemText(item),
+      });
+    }
+  }
   /** The first of `door`'s keys the character carries (#543), if any. */
   const heldKey = (state: FifthState, door: FifthDoor) => {
     const keyId = door.keyItemIds?.find((id) => state.inventory.includes(id));
@@ -6931,14 +6943,19 @@ export function createFifthRuntime(
     })),
     // Spell scrolls and wands (#346), a wand with its charges; caster
     // items (#537), each saying whether the character is attuned.
-    ...heldItems(state).map((item) => ({
-      id: item.id,
-      name: heldItemName(item),
-      icon: item.scroll === undefined ? WAND_ICON : SCROLL_ICON,
-      description: heldItemText(item, attunement(sheetOf(state)).get(item.id)),
-      ...(item.wand === undefined ? {} : { charges: chargesText(item)! }),
-      group: castsSpell(item) ? ("consumable" as const) : ("other" as const),
-    })),
+    ...heldItems(state)
+      .filter((item) => !item.potion)
+      .map((item) => ({
+        id: item.id,
+        name: heldItemName(item),
+        icon: item.scroll === undefined ? WAND_ICON : SCROLL_ICON,
+        description: heldItemText(
+          item,
+          attunement(sheetOf(state)).get(item.id),
+        ),
+        ...(item.wand === undefined ? {} : { charges: chargesText(item)! }),
+        group: castsSpell(item) ? ("consumable" as const) : ("other" as const),
+      })),
   ];
 
   /** How the opponent fled the encounter's won fight (#237), if it did. */
@@ -7182,8 +7199,38 @@ export function createFifthRuntime(
         !state.inventory.includes(item.id) &&
         !state.usedItemIds.includes(item.id),
     );
-  const carried = (state: FifthState): readonly FifthItem[] =>
-    state.inventory.map((id) => items.get(id)!);
+  const carried = (state: FifthState): readonly FifthItem[] => {
+    const pack = state.inventory.map((id) => items.get(id)!);
+    for (const item of state.possessions.magicItems) {
+      if (item.potion) {
+        pack.push(items.get(item.id)!);
+      }
+    }
+    return pack;
+  };
+  /** Only dungeon potions leave a spent item in the adventure. */
+  const afterDrinking = (
+    state: FifthState,
+    drunk: readonly string[],
+  ): FifthState => {
+    if (drunk.length === 0) {
+      return state;
+    }
+    return {
+      ...state,
+      inventory: state.inventory.filter((id) => !drunk.includes(id)),
+      usedItemIds: [
+        ...state.usedItemIds,
+        ...drunk.filter((id) => state.inventory.includes(id)),
+      ],
+      possessions: {
+        ...state.possessions,
+        magicItems: state.possessions.magicItems.filter(
+          ({ id }) => !drunk.includes(id),
+        ),
+      },
+    };
+  };
   /**
    * Each room's passages, in the module's order, each with the room it
    * leads to: looked up, not searched for, at every step (#410).
@@ -7884,18 +7931,19 @@ export function createFifthRuntime(
     const drunk = events.flatMap((event) =>
       event.type === "potion" ? [event.itemId] : [],
     );
-    const next: FifthState = {
-      ...state,
-      encounter,
-      character: resourcesAfter(state.character, pc),
-      inventory: state.inventory.filter((id) => !drunk.includes(id)),
-      usedItemIds: [...state.usedItemIds, ...drunk],
-      // A scroll read or a wand's charges spent (#346).
-      possessions: {
-        ...state.possessions,
-        magicItems: heldAfter(state.possessions.magicItems, pc),
+    const next = afterDrinking(
+      {
+        ...state,
+        encounter,
+        character: resourcesAfter(state.character, pc),
+        // A scroll read or a wand's charges spent (#346).
+        possessions: {
+          ...state.possessions,
+          magicItems: heldAfter(state.possessions.magicItems, pc),
+        },
       },
-    };
+      drunk,
+    );
     if (encounter.outcome === "ongoing") {
       return { state: next, events };
     }
@@ -11795,10 +11843,12 @@ export function createFifthRuntime(
             ],
           };
         }
-        if (!state.inventory.includes(action.itemId)) {
+        const item = carried(state).find(({ id }) => id === action.itemId);
+        if (!item) {
           return reject("not-carried", "You don't have that.");
         }
-        if (potionOf(items.get(action.itemId)!) === undefined) {
+        const potion = potionOf(item);
+        if (!potion) {
           return reject("not-drinkable", "You can't drink that.");
         }
         if (fighting(state)) {
@@ -11820,17 +11870,15 @@ export function createFifthRuntime(
         }
         const drunk = drinkPotion(
           PLAYER_ID,
-          potionOf(items.get(action.itemId)!)!,
+          potion,
           state.character.hp,
           maxHpOf(state),
           random,
         );
         return {
           state: {
-            ...state,
+            ...afterDrinking(state, [action.itemId]),
             character: { ...state.character, hp: drunk.hpAfter },
-            inventory: state.inventory.filter((id) => id !== action.itemId),
-            usedItemIds: [...state.usedItemIds, action.itemId],
           },
           events: [drunk],
         };
