@@ -149,7 +149,11 @@
  * Validation names the first problem it finds. A module in any other format
  * version is refused with a message naming the file.
  */
-import { readMechanism, type Mechanism } from "./mechanism-5e.js";
+import {
+  mechanismLabels,
+  readMechanism,
+  type Mechanism,
+} from "./mechanism-5e.js";
 import { type Backdrop, readBackdrop } from "./backdrops-5e.js";
 import {
   type GameIconId,
@@ -2958,15 +2962,7 @@ function validateModule(
     );
     distinct(
       features.flatMap(({ mechanism }) =>
-        mechanism
-          ? [
-              mechanism.attempt,
-              ...mechanism.controls.flatMap((control) => [
-                control.forward,
-                control.backward,
-              ]),
-            ]
-          : [],
+        mechanism ? mechanismLabels(mechanism) : [],
       ),
       (label) => label.toLowerCase(),
       (label) => where + " repeats mechanism control " + label,

@@ -3401,10 +3401,12 @@ export function playAdventure(
       }
       const progress = currentMechanism(state.mechanisms, id, mechanism);
       const distance = (positions: readonly number[]) =>
-        mechanism.controls.reduce(
-          (sum, c, index) => sum + Math.abs(c.solution - positions[index]!),
-          0,
-        );
+        mechanism.controls.reduce((sum, c, index) => {
+          const steps = Math.abs(c.solution - positions[index]!);
+          return (
+            sum + (c.disc ? Math.min(steps, c.positions.length - steps) : steps)
+          );
+        }, 0);
       const next = operations(mechanism, progress).find((move) =>
         move.attempt
           ? atSolution(mechanism, progress.positions)

@@ -107,10 +107,19 @@ and its [walkthrough](../acceptance/freight-lift.md).
   distinct `id`, two to twelve distinct `positions` (short descriptions
   of what the player can see), and zero-based `initial` and `solution`
   indexes. At least one starts away from its solution.
-- Give each control a `forward` and a `backward` button label. Each press
+- For a bounded control give `forward` and `backward` button labels. Each press
   moves one position. The end positions omit the action that would go
   beyond the limit. Every step can be reversed, so every arrangement
   can reach the solution. Keep materials local to the mechanism.
+- For a disc, supply a distinct `disc` label such as `left disc` in
+  place of both button labels. Give it three to twelve different symbols
+  as its `positions`, in forward order. A turn moves to the next or
+  previous symbol, wrapping around at either end. Each direction
+  therefore leads to a different symbol. The player sees the current
+  symbol and both neighbouring choices. They can name the disc and
+  either the direction or the destination shown on a button. The seal
+  still takes a separate attempt. See the [royal doors fixture](../../tests/fixtures/royal-doors.json)
+  and its [walkthrough](../acceptance/royal-doors.md).
 - Give the mechanism an `attempt` label and `failure` and `success`
   text. Labels must be distinct within a room. Show evidence in the
   positions and leave the answer out of the labels. Failure holds the

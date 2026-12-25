@@ -5293,20 +5293,22 @@ async function perform({ action, target, item, feature, approach, retry, cunning
   // An item's use (#400) sends its feature and item as one target.
   // A fight action (#402) sends its feature and opponent as one target.
   else await act("/api/5e/session/explore", { action, target: feature ? feature.id + ":" + targetId : item ? targetId + ":" + item.id : targetId, ...(approach ? { approach: approach.id } : {}), ...(retry ? { retry: true } : {}) }, control, busy);
-  keepFocus(action, targetId, target?.name);
+  keepFocus(action, targetId);
 }
 
 // After an action, focus stays on the clicked control while it is still
 // enabled; otherwise it moves to the newest history entry, the action's
 // result, and never to an unrelated action. An action that ends the
 // adventure moves focus to the ending's heading.
-function keepFocus(action, targetId, label) {
+function keepFocus(action, targetId) {
   if (session.ending) {
     element("ending-title").focus();
     return;
   }
-  // An operation gets a fresh id after each press. Its label stays unique in this room.
-  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && (action === "operate" ? button.getAttribute("aria-label") === label : (button.dataset.target || "") === targetId));
+  // Disc labels change with every turn. Match the same feature, control
+  // and direction, ignoring only the revision in an operation id.
+  const identity = (id) => action === "operate" ? id.replace(/:\d+:/u, ":") : id;
+  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && identity(button.dataset.target || "") === identity(targetId));
   if (same && !same.disabled) same.focus();
   else focusTurnEntry();
 }

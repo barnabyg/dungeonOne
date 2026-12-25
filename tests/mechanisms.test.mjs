@@ -4,6 +4,7 @@ import { validateModule } from "./fixtures/bestiary.mjs";
 import {
   drawbridge,
   freightLift as adventure,
+  royalDoors,
   moduleFile,
 } from "./fixtures/modules.mjs";
 import {
@@ -19,6 +20,26 @@ import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 
 const liftFile = moduleFile("freight-lift");
+
+test("every disc and destination is distinguishable, even after turning", () => {
+  for (const [why, change] of [
+    ["same neighbour in both directions", (_, c) => c.positions.pop()],
+    ["repeated symbol", (_, c) => (c.positions[2] = "Hammer")],
+    ["missing name", (_, c) => (c.disc = "")],
+    ["same disc name", (m, c) => (m.controls[1].disc = c.disc)],
+    ["conflicting label", (m) => (m.attempt = "Turn left disc back to pick")],
+    ["mixing bounds with a disc", (_, c) => (c.forward = "Push")],
+  ]) {
+    const file = moduleFile("royal-doors");
+    const mechanism = file.rooms[1].features[0].mechanism;
+    change(mechanism, mechanism.controls[0]);
+    assert.throws(
+      () => validateModule(file),
+      /mechanism|control|position/iu,
+      why,
+    );
+  }
+});
 
 test("a disturbance needs a wrong setting and a dedicated flag calling one remote encounter", () => {
   for (const [why, change] of [
@@ -180,6 +201,94 @@ test("the engine refuses remote, stale, out of range and repeated actions and re
     adventure,
   ]);
   assert.deepEqual(replay.state, run.session.state);
+});
+
+test("the planned route reaches the throne with one turn per misaligned disc either way", () => {
+  function cross(adventure) {
+    const route = adventure.routes[0];
+    assert.ok(requiredPath(adventure, route).roomIds.includes("throne"));
+    const run = playAdventure(
+      createFifthRuntime(adventure, TEST_FIGHTER),
+      "cautious",
+      0,
+      { route },
+    );
+    assert.ok(run.roomIds.includes("throne"));
+    assert.equal(run.endingId, "home");
+    assert.equal(run.checks, 0);
+    return run.actions;
+  }
+  // The gallery's arrangement is one back on each disc. Its mirror is
+  // one forward on each, including crown to hammer across the join.
+  const mirror = moduleFile("royal-doors");
+  const [left, centre, right] = mirror.rooms[1].features[0].mechanism.controls;
+  left.initial = 2;
+  centre.initial = 0;
+  right.initial = 1;
+  assert.equal(cross(validateModule(mirror)), cross(royalDoors));
+});
+
+test("all 27 disc arrangements allow an attempt, recovery and replay through the doors", async () => {
+  const runtime = createFifthRuntime(royalDoors, TEST_FIGHTER);
+  for (const left of ["pick", "hammer", "crown"]) {
+    for (const centre of ["crown", "hammer", "pick"]) {
+      for (const right of ["hammer", "pick", "crown"]) {
+        const run = new FifthTraceRun(
+          FifthSession.begin(0, royalDoors, TEST_FIGHTER),
+        );
+        const click = (choice) => {
+          const { result } = run.click(choice);
+          assert.equal(result.rejection, undefined, result.rejection?.reason);
+        };
+        const press = (name) =>
+          click(operation(runtime, run.session.state, name));
+        const set = (disc, symbol) => {
+          const choice = runtime
+            .projectActions(run.session.state)
+            .find(
+              (v) =>
+                v.available &&
+                v.action === "operate" &&
+                v.target.name.startsWith("Turn " + disc + " disc ") &&
+                v.target.name.endsWith(" to " + symbol),
+            );
+          assert.ok(choice, disc + " to " + symbol);
+          click(runtime.actionOf(choice));
+        };
+        click(move("doors"));
+        if (left !== "pick") {
+          set("left", left);
+        }
+        if (centre !== "crown") {
+          set("centre", centre);
+        }
+        if (right !== "hammer") {
+          set("right", right);
+        }
+        press("Press the seal");
+        if (left !== "hammer" || centre !== "pick" || right !== "crown") {
+          assert.ok(run.click(move("throne")).result.rejection);
+          if (left !== "hammer") {
+            set("left", "hammer");
+          }
+          if (centre !== "pick") {
+            set("centre", "pick");
+          }
+          if (right !== "crown") {
+            set("right", "crown");
+          }
+          press("Press the seal");
+        }
+        click(move("throne"));
+        click(move("doors"));
+        const replay = await replayFifthTrace(
+          JSON.parse(JSON.stringify(run.trace)),
+          [royalDoors],
+        );
+        assert.deepEqual(replay.state, run.session.state);
+      }
+    }
+  }
 });
 
 function bridgeJourney() {
