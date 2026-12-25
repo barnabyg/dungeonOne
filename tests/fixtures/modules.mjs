@@ -8,6 +8,7 @@ import { validateModule } from "./bestiary.mjs";
 const NAMES = [
   "drawbridge",
   "freight-lift",
+  "royal-doors",
   "goblin-band",
   "goblin-burrow",
   "goblin-trio",
@@ -1708,7 +1709,11 @@ export const drawbridge = validateModule(moduleFile("drawbridge"));
 /** A lift to the lower workings with reversible local ore controls. */
 export const freightLift = validateModule(moduleFile("freight-lift"));
 
+/** The gallery relief and three cycling discs at the royal doors. */
+export const royalDoors = validateModule(moduleFile("royal-doors"));
+
 export const FIXTURE_MODULES = [
+  royalDoors,
   drawbridge,
   freightLift,
   loneGoblin,

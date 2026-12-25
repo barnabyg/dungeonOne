@@ -14329,7 +14329,7 @@ export function createFifthRuntime(
       ),
       ...targetTool(
         "operate",
-        "Only when the player asks for one listed action on a mechanism. Clarify ambiguous requests without acting. Never guess a solution. Available controls:",
+        "Only when the player asks for one listed action on a mechanism. For discs, match the named disc and either a direction or a destination symbol. If either choice is unclear, ask which without acting. Never guess a solution. Available controls:",
         choices("operate"),
         "The operation id exactly as listed.",
       ),

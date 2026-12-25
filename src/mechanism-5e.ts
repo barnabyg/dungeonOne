@@ -4,6 +4,7 @@ import {
   fail,
   exactKeys,
   knownKeys,
+  isRecord,
   id,
   integer,
   list,
@@ -15,6 +16,7 @@ type Control = Readonly<{
   positions: readonly string[];
   initial: number;
   solution: number;
+  disc?: string;
   forward: string;
   backward: string;
 }>;
@@ -51,14 +53,27 @@ export function readMechanism(value: unknown, where: string): Mechanism {
   const controls = list(source.controls, where + " controls", 3).map(
     (entry, index) => {
       const at = where + " control " + (index + 1);
+      const disc =
+        isRecord(entry) && "disc" in entry
+          ? text(entry.disc, at + " disc", 30)
+          : undefined;
       const control = exactKeys(
         entry,
-        ["id", "positions", "initial", "solution", "forward", "backward"],
+        [
+          "id",
+          "positions",
+          "initial",
+          "solution",
+          ...(disc ? ["disc"] : ["forward", "backward"]),
+        ],
         at,
       );
-      const positions = list(control.positions, at + " positions", 12, 2).map(
-        (position) => text(position, at + " position", 120),
-      );
+      const positions = list(
+        control.positions,
+        at + " positions",
+        12,
+        disc ? 3 : 2,
+      ).map((position) => text(position, at + " position", 120));
       distinct(
         positions,
         (p) => p.toLowerCase(),
@@ -79,8 +94,16 @@ export function readMechanism(value: unknown, where: string): Mechanism {
           0,
           positions.length - 1,
         ),
-        forward: text(control.forward, at + " forward", 60),
-        backward: text(control.backward, at + " backward", 60),
+        ...(disc
+          ? {
+              disc,
+              forward: "Turn " + disc + " forward",
+              backward: "Turn " + disc + " back",
+            }
+          : {
+              forward: text(control.forward, at + " forward", 60),
+              backward: text(control.backward, at + " backward", 60),
+            }),
       };
     },
   );
@@ -171,9 +194,13 @@ export function mechanismStatus(
   state: MechanismState,
   solved: boolean,
 ): string {
-  const positions = mechanism.controls.map(
-    (control, index) => control.positions[state.positions[index]!],
-  );
+  const positions = mechanism.controls.map((control, index) => {
+    const position = control.positions[state.positions[index]!]!;
+    const label = control.disc;
+    return label
+      ? label.charAt(0).toUpperCase() + label.slice(1) + ": " + position + "."
+      : position;
+  });
   return [
     solved
       ? mechanism.success
@@ -186,6 +213,35 @@ export function mechanismStatus(
     .join(" ");
 }
 
+function moveName(
+  control: Control,
+  direction: "forward" | "backward",
+  position: number,
+) {
+  return (
+    control[direction] +
+    (control.disc ? " to " + control.positions[position] : "")
+  );
+}
+
+// Reserve each disc's own directions as well as its displayed choices.
+// Even discs with disjoint sets of symbols need distinct names.
+export function mechanismLabels(mechanism: Mechanism) {
+  return [
+    mechanism.attempt,
+    ...mechanism.controls.flatMap((control) => [
+      control.forward,
+      control.backward,
+      ...(control.disc
+        ? control.positions.flatMap((_, i) => [
+            moveName(control, "forward", i),
+            moveName(control, "backward", i),
+          ])
+        : []),
+    ]),
+  ];
+}
+
 // The same finite list drives buttons, DM choices and action validation.
 // The revision distinguishes a stale command even after moving back.
 export function operations(mechanism: Mechanism, state: MechanismState) {
@@ -194,11 +250,18 @@ export function operations(mechanism: Mechanism, state: MechanismState) {
     const current = state.positions[index]!;
     const move = (direction: "forward" | "backward", position: number) => ({
       id: prefix + control.id + ":" + direction,
-      name: control[direction],
+      name: moveName(control, direction, position),
       positions: state.positions.map((old, i) =>
         i === index ? position : old,
       ),
     });
+    if (control.disc) {
+      const count = control.positions.length;
+      return [
+        move("backward", (current + count - 1) % count),
+        move("forward", (current + 1) % count),
+      ];
+    }
     return [
       ...(current > 0 ? [move("backward", current - 1)] : []),
       ...(current + 1 < control.positions.length
