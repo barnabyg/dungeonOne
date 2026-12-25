@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModule } from "./fixtures/bestiary.mjs";
-import { freightLift as adventure, moduleFile } from "./fixtures/modules.mjs";
+import {
+  drawbridge,
+  freightLift as adventure,
+  moduleFile,
+} from "./fixtures/modules.mjs";
 import {
   playAdventure,
   requiredPath,
@@ -15,6 +19,44 @@ import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 
 const liftFile = moduleFile("freight-lift");
+
+test("a disturbance needs a wrong setting and a dedicated flag calling one remote encounter", () => {
+  for (const [why, change] of [
+    ["a correct setting", (d) => (d.position = 0)],
+    ["out of bounds", (d) => (d.position = 2)],
+    ["missing control", (d) => (d.control = "missing")],
+    ["no warning on failure", (d) => delete d.failure],
+    ["unknown flag", (d) => (d.sets = "absent")],
+    ["same as success", (d) => (d.sets = "bridge-down")],
+    ["another setter", (d, f) => (f.rooms[0].sets = d.sets)],
+    ["reserved alarm", (d, f) => (f.alarm = { flag: d.sets, text: "Gong!" })],
+    ["never calls the watch", (_, f) => delete f.encounters[0].presentWhile],
+    [
+      "fight at the controls",
+      (_, f) => {
+        f.rooms[1].encounterId = f.rooms[3].encounterId;
+        delete f.rooms[3].encounterId;
+      },
+    ],
+    [
+      "moves another encounter to the controls",
+      (d, f) => {
+        f.rooms[2].encounterId = "second";
+        f.encounters.push({
+          id: "second",
+          opponents: [{ id: "scout", monster: "goblin-warrior" }],
+          defeatEndingId: "fallen",
+          movesTo: { roomId: "chasm", when: d.sets },
+        });
+      },
+    ],
+    ["cuts off retreat", (d, f) => (f.passages[0].closeWhen = d.sets)],
+  ]) {
+    const file = moduleFile("drawbridge");
+    change(file.rooms[1].features[0].mechanism.disturbance, file);
+    assert.throws(() => validateModule(file), /disturbance|alarm/iu, why);
+  }
+});
 
 test("mechanisms require reversible bounded steps, distinct choices and a permanent passage they can reach", () => {
   for (const [why, change] of [
@@ -138,6 +180,98 @@ test("the engine refuses remote, stale, out of range and repeated actions and re
     adventure,
   ]);
   assert.deepEqual(replay.state, run.session.state);
+});
+
+function bridgeJourney() {
+  const runtime = createFifthRuntime(drawbridge, TEST_FIGHTER);
+  const run = new FifthTraceRun(
+    FifthSession.begin(0, drawbridge, TEST_FIGHTER),
+  );
+  const play = (choice) => {
+    const action =
+      typeof choice === "string"
+        ? operation(runtime, run.session.state, choice)
+        : choice;
+    const { result } = run.click(action);
+    assert.equal(result.rejection, undefined, result.rejection?.reason);
+    return result.state;
+  };
+  play(move("chasm"));
+  return { play, run };
+}
+
+test("each lever arrangement can be tested and recovered before and after calling the watch", async () => {
+  for (const spent of [false, true]) {
+    for (let mask = 0; mask < 8; mask++) {
+      const { play, run } = bridgeJourney();
+      if (spent) {
+        play("Lower middle lever");
+        play("Try the winch");
+        play("Raise middle lever");
+      }
+      const left = Boolean(mask & 1);
+      const middle = Boolean(mask & 2);
+      const right = Boolean(mask & 4);
+      if (left) {
+        play("Lower left lever");
+      }
+      if (middle) {
+        play("Lower middle lever");
+      }
+      if (right) {
+        play("Lower right lever");
+      }
+      const tested = play("Try the winch");
+      assert.equal(tested.flags.includes("watch-called"), spent || middle);
+      const solved = left && !middle && right;
+      assert.equal(tested.flags.includes("bridge-down"), solved);
+      if (!solved) {
+        if (!left) {
+          play("Lower left lever");
+        }
+        if (middle) {
+          play("Raise middle lever");
+        }
+        if (!right) {
+          play("Lower right lever");
+        }
+        play("Try the winch");
+      }
+      play(move("gate"));
+      play(move("chasm"));
+      const replay = await replayFifthTrace(
+        JSON.parse(JSON.stringify(run.trace)),
+        [drawbridge],
+      );
+      assert.deepEqual(replay.state, run.session.state);
+    }
+  }
+});
+
+test("repeated loose-clapper tests never replace a defeated sentry", () => {
+  const { play } = bridgeJourney();
+  play("Lower middle lever");
+  play("Try the winch");
+  play(move("rope"));
+  for (let n = 0; n < 3; n++) {
+    play({ type: "attack", actorId: "pc", targetId: "sentry" });
+  }
+  play(move("chasm"));
+  play("Try the winch");
+  play(move("rope"));
+  play(move("chasm"));
+});
+
+test("the automated route crosses the bridge without needing the optional watch", () => {
+  const run = playAdventure(
+    createFifthRuntime(drawbridge, TEST_FIGHTER),
+    "cautious",
+    0,
+    { route: drawbridge.routes[0] },
+  );
+  assert.ok(run.roomIds.includes("gate"));
+  assert.equal(run.endingId, "home");
+  assert.equal(run.xp, 300);
 });
 
 test("a fight at the controls prevents operation", () => {
