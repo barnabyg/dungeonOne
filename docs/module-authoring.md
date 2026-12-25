@@ -113,8 +113,10 @@ problems on paper before building.
   gear they cannot use, revise the stock or the hoard and check again.
   Never count a side-room prize to make the sums work.
 
-Record the proposals and approvals on [the design ticket](https://github.com/barnabyg/dungeonOne/issues/714).
-These checks leave the layout, opponents, prices and balance for review.
+The [design ticket](https://github.com/barnabyg/dungeonOne/issues/714)
+records the proposals and approvals. See the [approved design](goblin-kings-gold.md)
+for the checked map, the encounters and the prices. The complete adventure
+still needs balance testing.
 
 ### What the engine can carry
 

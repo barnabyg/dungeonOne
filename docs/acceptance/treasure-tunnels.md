@@ -7,9 +7,10 @@ includes coin and all gems and art objects, even those on opponents.
 
 ## Worked allocation
 
-This example for [The Goblin King's Gold](https://github.com/barnabyg/dungeonOne/issues/712)
-leaves 60 gp on the direct route. The actual rewards still need
-[design review](https://github.com/barnabyg/dungeonOne/issues/714).
+This example uses the full five-object allowance and leaves 60 gp on the
+direct route. The [approved design for The Goblin King's Gold](../goblin-kings-gold.md#finds-and-purchases)
+uses four objects and puts 75 gp on the direct route. A player who keeps
+the crown can still spend 50 gp after selling the horn and gem.
 
 | Place | Finds | Value |
 | --- | --- | ---: |
