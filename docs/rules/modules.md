@@ -160,8 +160,9 @@ These are the design constraints behind the rest:
   encounter is in two entries. No room may be held by two encounters.
 - **Treasure and magic items.** Treasure, coin and gear are hidden in a feature
   or carried by an opponent, never in plain sight. Findable coin, gems and art
-  stay within the budget and the gem and art limits for the module's maximum
-  level, and each item's tier is allowed at that level (see
+  count toward the budget. The module's length and maximum recommended level
+  set both the budget and the allowed number of gems and art objects.
+  Each item's tier must be allowed at that level (see
   [treasure.md](treasure.md#treasure)). Magic items come only when the module's
   maximum level is 3 or more: one any class may use (a wand is one) and one
   caster-only item in the caster slot, each no lower than its own minimum level;

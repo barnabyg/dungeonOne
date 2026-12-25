@@ -14,7 +14,6 @@ import { createFifthRuntime, renderFifthResult } from "../dist/runtime-5e.js";
 import { TEST_FIGHTER } from "../dist/test-fighter-5e.js";
 import {
   POTIONS,
-  TRADE_GOOD_LIMITS,
   TRADE_GOODS,
   TREASURE_BUDGETS,
   tierAllowed,
@@ -22,6 +21,7 @@ import {
 } from "../dist/treasure-5e.js";
 import { barrowFile, room } from "./fixtures/armoury-barrow.mjs";
 import { validateModule } from "./fixtures/bestiary.mjs";
+import { treasureTunnelsFile } from "./fixtures/treasure-tunnels.mjs";
 import { gemMarket } from "./fixtures/gem-market.mjs";
 import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
@@ -94,7 +94,6 @@ test("the budget rises 50, 100, 300, 450 and 600 gp from level 1 to 5", () => {
     4: 45000,
     5: 60000,
   });
-  assert.deepEqual(TRADE_GOOD_LIMITS, { 1: 1, 2: 2 });
 });
 
 test("a module's findable value counts coin, gems and art objects, not potions or gear", () => {
@@ -135,7 +134,48 @@ test("a module's findable value counts coin, gems and art objects, not potions o
   );
 });
 
-test("a level-1 module hides one gem or art object and a level-2 one two; from level 3 any number", () => {
+test("a long level-1 adventure can hide five valuables and coin worth exactly 100 gp", () => {
+  assert.equal(findableValue(validateModule(treasureTunnelsFile())), 10000);
+});
+
+test("a carried gem counts against the long level-1 limit even below budget", () => {
+  const file = treasureTunnelsFile();
+  const pouch = room(file, "rat-cellar").items.find(({ id }) => id === "pouch");
+  delete pouch.coins;
+  Object.assign(pouch, { kind: "treasure", treasure: "gem-10gp" });
+  assert.throws(
+    () => validateModule(file),
+    /6 gems and art objects .*azurite.*at most 5/,
+  );
+});
+
+test("a long adventure with a maximum level of 2 still allows only two valuables", () => {
+  const file = treasureTunnelsFile();
+  file.recommendedLevels.max = 2;
+  assert.throws(() => validateModule(file), /level 2 hides at most 2/);
+});
+
+test("one extra copper on a carrier exceeds the long level-1 treasure budget", () => {
+  const file = treasureTunnelsFile();
+  room(file, "rat-cellar").items.find(({ id }) => id === "rat-coin").coins.cp =
+    1;
+  assert.throws(
+    () => validateModule(file),
+    /1 cp over the 100 gp budget for a long module at level 1/,
+  );
+});
+
+test("a long level-1 adventure still refuses uncommon finds", () => {
+  const file = treasureTunnelsFile();
+  room(file, "alcove").items.find(({ id }) => id === "healing-potion").kind =
+    "potion-of-greater-healing";
+  assert.throws(
+    () => validateModule(file),
+    /uncommon treasure is found only in modules for level 3 and up/,
+  );
+});
+
+test("a short level-1 module hides one gem or art object and a level-2 one two; from level 3 any number", () => {
   const agate = (n) =>
     hidden({
       id: `agate-${n}`,

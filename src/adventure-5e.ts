@@ -3257,6 +3257,7 @@ function validateModule(
       ),
     ),
     max,
+    long,
   );
   if (tradeProblem !== undefined) {
     fail(`module ${moduleId}: ${tradeProblem}`);

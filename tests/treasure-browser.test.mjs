@@ -13,9 +13,12 @@ import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
+import { startTreasureTunnels } from "./fixtures/treasure-tunnels.mjs";
 import { gemMarket } from "./fixtures/gem-market.mjs";
 import { explore, firstFighter, launch } from "./fixtures/session-layout.mjs";
 import {
+  actionButton,
+  clickAction,
   clickGameAction,
   createFighter,
   leaveShop,
@@ -80,12 +83,124 @@ async function fight(page) {
 }
 
 const newest = (page) => page.locator("#log li").last().textContent();
+
+test(
+  "the crown sells once at its found value and the other finds survive a return visit on Scarce",
+  { timeout: 180000 },
+  async (t) => {
+    const directory = await mkdtemp(join(tmpdir(), "treasure-tunnels-"));
+    const libraryPath = join(directory, "characters.json");
+    const server = await startTreasureTunnels(libraryPath);
+    const browser = await launch();
+    t.after(async () => {
+      await browser.close();
+      await server.close();
+      await rm(directory, { recursive: true, force: true });
+    });
+    const page = await browser.newPage();
+    const setting = async (id, label) => {
+      await page.locator("#setting-" + id).check();
+      await page
+        .locator("#feedback")
+        .filter({ hasText: label })
+        .filter({ hasText: "Saved." })
+        .waitFor();
+    };
+    const leave = async () => {
+      await clickAction(page, "move", "stair-foot");
+      await page.locator("#leave-controls button").click();
+      await page.locator("#confirm-leave").click();
+      await page.locator("#ending-next").click();
+      await page.locator("#sheet").waitFor();
+    };
+    await page.goto(server.url);
+    await page.locator("#open-settings").click();
+    await setting("itemsFound-scarce", "Items found");
+    await setting("treasureFound-75", "Treasure found");
+    await page.goBack();
+    await createFighter(page);
+    await startAdventure(page, "treasure-tunnels");
+    await clickAction(page, "move", "alcove");
+    await clickAction(page, "examine", "iron-chest");
+    assert.equal(await actionButton(page, "take", "healing-potion").count(), 0);
+    await clickAction(page, "take", "cellar-key");
+    assert.equal(await actionButton(page, "take", "horn").count(), 0);
+    await clickAction(page, "examine", "niche");
+    for (const [id, detail] of [
+      ["crown", "Etched birds"],
+      ["agate", "Pale bands"],
+      ["horn", "silver rim"],
+    ]) {
+      await clickAction(page, "examine", id);
+      assert.ok((await newest(page)).includes(detail));
+      await clickAction(page, "take", id);
+    }
+    await leave();
+    const before = (await readAda(libraryPath)).sheet;
+    assert.deepEqual(
+      before.treasure.map(({ name, value }) => [name, value]).sort(),
+      [
+        ["Blue Agate", 750],
+        ["Copper Crown", 1875],
+        ["Drinking Horn", 1875],
+      ],
+    );
+
+    // The sale uses the recorded 75% value even after settings change.
+    await page.locator("#open-settings").click();
+    await setting("treasureFound-150", "Treasure found");
+    await page.goBack();
+    await page.locator("#visit-town").click();
+    const offers = page.locator("#market-offers");
+    await offers.selectOption("trade:treasure-tunnels/crown");
+    assert.doesNotMatch(await offers.textContent(), /Drinking Horn/);
+    assert.match(
+      await page.locator("#market-preview").innerText(),
+      /18 gp 7 sp 5 cp/,
+    );
+    await page.locator("#market-confirm").click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "Sold Copper Crown" })
+      .waitFor();
+    await page.reload();
+    assert.equal(
+      await page.locator("#sheet-purse").innerText(),
+      "18 gp 7 sp 5 cp",
+    );
+
+    await startAdventure(page, "treasure-tunnels");
+    await clickAction(page, "move", "alcove");
+    await clickAction(page, "examine", "iron-chest");
+    await clickAction(page, "examine", "niche");
+    for (const id of ["crown", "agate", "horn"]) {
+      assert.equal(await actionButton(page, "take", id).count(), 0);
+    }
+    await clickAction(page, "take", "cellar-key");
+    await leave();
+    const after = (await readAda(libraryPath)).sheet;
+    assert.deepEqual(
+      after.treasure,
+      before.treasure.filter(({ name }) => name !== "Copper Crown"),
+    );
+    assert.equal(after.purse, 1875);
+    assert.deepEqual(after.finds, before.finds);
+    await page.locator("#visit-town").click();
+    await offers.waitFor();
+    assert.match(await offers.textContent(), /Blue Agate/);
+    assert.doesNotMatch(
+      await offers.textContent(),
+      /Copper Crown|Drinking Horn/,
+    );
+  },
+);
+
 /**
  * Creates Ada, finds the opal, sells it to the pedlar and buys a shortsword
  * with the coin, then hands the page to `finish`.
  */
 async function journey(seed, finish) {
-  const directory = await mkdtemp(join(tmpdir(), "issue-239-browser-"));
+  const directory = await mkdtemp(join(tmpdir(), "treasure-browser-"));
   const libraryPath = join(directory, "characters.json");
   const server = await startFifthBrowserServer({
     libraryPath,

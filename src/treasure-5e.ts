@@ -40,12 +40,13 @@ export const TREASURE_BUDGETS: Readonly<Record<number, number>> = {
 
 /**
  * The most gems and art objects a module may hide, carried ones included, by
- * its maximum recommended level; a long module gets no more. A level left
- * out has no limit.
+ * its maximum recommended level and length. A level left out has no limit.
  */
-export const TRADE_GOOD_LIMITS: Readonly<Partial<Record<number, number>>> = {
-  1: 1,
-  2: 2,
+export const TRADE_GOOD_LIMITS: Readonly<
+  Partial<Record<number, { short: number; long: number }>>
+> = {
+  1: { short: 1, long: 5 },
+  2: { short: 2, long: 2 },
 };
 
 /**
@@ -55,11 +56,12 @@ export const TRADE_GOOD_LIMITS: Readonly<Partial<Record<number, number>>> = {
 export function tradeGoodProblem(
   ids: readonly string[],
   level: number,
+  long = false,
 ): string | undefined {
-  const limit = TRADE_GOOD_LIMITS[level];
+  const limit = TRADE_GOOD_LIMITS[level]?.[long ? "long" : "short"];
   return limit === undefined || ids.length <= limit
     ? undefined
-    : `it hides ${ids.length} gems and art objects (${ids.join(", ")}), but a module for level ${level} hides at most ${limit}.`;
+    : `it hides ${ids.length} gems and art objects (${ids.join(", ")}), but a ${long ? "long " : ""}module for level ${level} hides at most ${limit}.`;
 }
 
 /**
