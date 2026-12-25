@@ -1494,15 +1494,16 @@ visitTown.addEventListener("click", async () => {
     if (ticket !== routeTicket) return;
     const chooser = make("select");
     chooser.id = "market-offers";
-    for (const [action, label] of [["buy", "Buy"], ["trade", "Sell valuables"], ["sell", "Sell carried gear"]]) {
+    for (const [label, items] of Map.groupBy(offers, offer => offer.group)) {
       const group = make("optgroup");
       group.label = label;
-      for (const offer of offers.filter(item => item.id.startsWith(action + ":"))) {
-        const option = make("option", label.split(" ")[0] + " · " + offer.name + " · " + offer.price);
+      for (const offer of items) {
+        const action = offer.id.startsWith("buy:") ? "Buy" : "Sell";
+        const option = make("option", action + " · " + offer.name + " · " + offer.price);
         option.value = offer.id;
         group.append(option);
       }
-      if (group.childElementCount) chooser.append(group);
+      chooser.append(group);
     }
     const preview = make("div");
     preview.id = "market-preview";
@@ -1540,7 +1541,7 @@ visitTown.addEventListener("click", async () => {
       confirm.disabled = Boolean(offer.reason);
       preview.replaceChildren(
         ...(offer.stats ? statsNodes(offer.stats) : []),
-        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + (offer.stats ? "Gear is stowed until equipped." : "Ammunition goes into your pack.") : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
+        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
         offer.reason ? make("p", offer.reason, "error") : make("p", "After trade: " + offer.purse + " · " + carryingText(offer.carrying))
       );
     }

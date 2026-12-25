@@ -1,12 +1,16 @@
 import {
   characterCarrying,
   MAX_AMMUNITION,
+  toolProficiency,
   validateCharacter,
   type CharacterSheet,
 } from "./character-5e.js";
 import {
   AMMUNITION_BUNDLE,
   isAmmunitionId,
+  isToolId,
+  isWeaponId,
+  WEAPONS,
   buyItem,
   sellItem,
   formatCoins,
@@ -20,16 +24,29 @@ import {
 import { itemStats } from "./item-stats-5e.js";
 import type { GameSettings } from "./settings-5e.js";
 
-const stock: readonly CatalogueId[][] = [
-  ["shortbow", "arrows"],
-  ["shortbow"],
-  ["arrows"],
-  ["bolts"],
-  ["shield"],
-  ["chain-shirt"],
-  ["leather"],
-  ["thieves-tools"],
-];
+type Bundle = readonly [CatalogueId, ...CatalogueId[]];
+const stock: Readonly<Record<string, readonly Bundle[]>> = {
+  "Ranged weapons": [
+    ["shortbow", "arrows"],
+    ["shortbow"],
+    ["light-crossbow", "bolts"],
+    ["light-crossbow"],
+  ],
+  "Melee weapons": [
+    ["club"],
+    ["dagger"],
+    ["mace"],
+    ["quarterstaff"],
+    ["shortsword"],
+  ],
+  Ammunition: [["arrows"], ["bolts"]],
+  "Armour and shields": [["shield"], ["chain-shirt"], ["leather"]],
+  Tools: [["thieves-tools"]],
+};
+
+const purchases = Object.entries(stock).flatMap(([group, items]) =>
+  items.map((ids) => ({ group, ids })),
+);
 
 export type Market = Readonly<{
   settings: GameSettings;
@@ -44,7 +61,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     capacity: characterCarrying(sheet, carryingCapacity).capacity ?? Infinity,
     other: sheet.treasure.length * TREASURE_WEIGHT,
   };
-  const offers = stock.map((ids) => {
+  const offers = purchases.map(({ group, ids }) => {
     const price = ids.reduce(
       (sum, id) => sum + merchantPrice(id, merchantPrices),
       0,
@@ -52,9 +69,10 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     const name = ids.map(itemName).join(" + ");
     const offer = {
       id: "buy:" + ids.join("+"),
+      group,
       name,
       price,
-      gear: ids[0],
+      ids,
       weight: ids.reduce((sum, id) => sum + itemWeight(id), 0),
     };
     if (sheet.purse < price) {
@@ -97,6 +115,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       ? [
           {
             id: "sell:" + id,
+            group: "Sell carried gear",
             name: itemName(id),
             price,
             after: { ...sheet, ...trade.holding },
@@ -108,6 +127,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     .filter((t) => !questItems.has(t.id))
     .map((t) => ({
       id: "trade:" + t.id,
+      group: "Sell valuables",
       name: t.name,
       price: t.value,
       after: {
@@ -119,15 +139,37 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   return [...offers, ...goods, ...gear];
 }
 
+function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
+  const id = ids[0];
+  if (isToolId(id)) {
+    const bonus = toolProficiency(sheet, id);
+    return bonus
+      ? `You are proficient. Add +${bonus} to tool checks.`
+      : "You are not proficient. You can still attempt tool checks without a proficiency bonus.";
+  }
+  const ammo = isWeaponId(id) ? WEAPONS[id].ammunition : undefined;
+  if (ammo && !ids.includes(ammo) && sheet.ammunition[ammo] === 0) {
+    return `Stowed on purchase. You have no ${ammo} to fire it. Choose the bundle or buy ammunition separately.`;
+  }
+  return isAmmunitionId(id)
+    ? "Ammunition goes into your pack."
+    : "Gear is stowed until equipped.";
+}
+
 export function marketOffers(sheet: CharacterSheet, market: Market) {
   return exchanges(sheet, market).map((offer) => {
     const after = "after" in offer ? offer.after : undefined;
     return {
       id: offer.id,
+      group: offer.group,
       name: offer.name,
       price: formatCoins(offer.price),
-      ...("gear" in offer && offer.gear
-        ? { stats: itemStats(offer.gear, sheet), weight: offer.weight }
+      ...("ids" in offer
+        ? {
+            stats: itemStats(offer.ids[0], sheet),
+            weight: offer.weight,
+            note: purchaseNote(offer.ids, sheet),
+          }
         : {}),
       ...("reason" in offer ? { reason: offer.reason } : {}),
       ...(after

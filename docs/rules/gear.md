@@ -108,10 +108,28 @@ free. Choose an offer to see the price, purse and load after trading. Review
 training and equipment comparisons before buying. Cancel or press Escape to
 leave without trading.
 
-- Buy shortbows, arrows or bolts in bundles of 20, shields, chain shirts,
-  leather armour or thieves' tools. The shortbow with 20 arrows costs 26 gp
-  at default prices. Both must fit and be affordable together. Equipment goes
-  into the pack. Wield or equip it on the adventure.
+Town sells common equipment at the following default prices. A ranged weapon
+and its ammunition can be bought together for 26 gp. Both must fit and be
+affordable in a single trade. Purchases go into the pack. Wield or equip
+them on the adventure.
+
+| Purpose | Stock and prices |
+| --- | --- |
+| Ranged weapons | Shortbow or light crossbow for 25 gp each. Both are simple, two-handed weapons. |
+| Melee weapons | Club 1 sp, quarterstaff 2 sp, dagger 2 gp, mace 5 gp and shortsword 10 gp. The shortsword is a martial finesse weapon. The others are simple weapons. |
+| Ammunition | 20 arrows for the shortbow or 20 bolts for the light crossbow, 1 gp per bundle. |
+| Armour and shields | Leather armour 10 gp, chain shirt 50 gp, shield 10 gp. |
+| Tools | Thieves' tools 25 gp. Use from the pack to pick locks or disarm traps where offered. |
+
+A mace **Fighter** can add a shield for +2 AC. A **Rogue** can keep a shortbow
+and arrows for ranged Sneak Attacks when eligible. A **Cleric** can try locks
+with thieves' tools even without the Rogue's proficiency bonus. A **Wizard**
+can wield a light crossbow with bolts for a Dexterity attack without a spell
+slot. Check the comparison before buying. Two-handed weapons need both
+hands free of a shield and other weapons.
+
+**Selling and settlement**
+
 - Sell a gem or art object for its recorded value, one stowed ordinary item
   or a complete ammunition bundle. Town excludes treasure whose pickup sets a
   story flag, equipped gear, potions, scrolls and magic items. Selling a find

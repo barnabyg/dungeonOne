@@ -20,13 +20,19 @@ needed for the buttons. Set OPENAI_API_KEY for narrated play.
 }
 ```
 
-1. Open Ada. Adventures are immediately available. Choose **Visit town**.
-   The shortbow with 20 arrows costs 26 gp and leaves 74 gp. Review the
-   two-handed weapon and the change in load. Cancel. Reopen and expect 100 gp.
-2. Buy the bundle. Expect a receipt and the stowed bow and 20 arrows on the
-   sheet. Refresh and check the purchase appears once.
-3. Revisit town, select **Sell · Garnet** and confirm. Expect 84 gp. Reopen
-   and check that the garnet and equipped mace are absent from the sale list.
-4. Start Bramblecote. Use browser Back to return to Ada. Town is unavailable
-   while the adventure is active. Abandon and confirm. Expect town to return
-   with 84 gp, the shortbow and 20 arrows still held.
+1. At default settings, open Ada. Adventures are immediately available.
+   Choose **Visit town**. In melee weapons, compare a shortsword with Ada's
+   mace. In ranged weapons, the light crossbow alone warns that Ada has no
+   bolts. Choose the crossbow with 20 bolts. Check proficiency, two hands,
+   a price of 26 gp, a remaining 74 gp and a load of 23 lb. Cancel.
+2. Reopen town and expect 100 gp. Buy the light crossbow bundle. Expect a
+   receipt, a stowed crossbow and 20 bolts. Refresh and check the purchase
+   appears once.
+3. Revisit town, select **Sell · Garnet** and confirm. Expect 84 gp. Buy
+   a dagger for 2 gp and sell it for 1 gp. Check the purse holds 83 gp and
+   the garnet, dagger and equipped mace are absent from the sale list.
+4. Cancel and start Bramblecote. In **You carry**, wield the light crossbow.
+   Expect its attack in place of the mace. Use browser Back to return to
+   Ada. Town is unavailable while the adventure is active. Abandon and
+   confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
+   and 20 bolts still held.
