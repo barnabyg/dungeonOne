@@ -119,6 +119,16 @@ and its [walkthrough](../acceptance/freight-lift.md).
   `flags` and use it as a local passage's `openWhen`. That passage must
   stay safe in both directions. It may have no door, trap, or closing
   effect. The controls must be reachable without opening their own gate.
+- For a one-time consequence, add `disturbance` with a `control` ID and
+  a zero-based `position` different from that control's solution. Warn
+  the player in the feature description. Moving the control costs nothing.
+  Testing in that position shows the disturbance's `failure` instead of
+  the ordinary failure. Only the first such test adds its `text` and
+  sets its dedicated `sets` flag. Use the flag for one other room's
+  encounter via `presentWhile` and for a lasting `changed` description.
+  It cannot be the alarm, move or withdraw another encounter, or open or
+  close a passage. See the [drawbridge fixture](../../tests/fixtures/drawbridge.json)
+  and its [walkthrough](../acceptance/drawbridge.md).
 
 The engine offers `operate` with one current operation ID through the
 action list and DM tools. A new adjustment or attempt expires all earlier

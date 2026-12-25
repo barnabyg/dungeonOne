@@ -1,6 +1,7 @@
 import {
   atSolution,
   currentMechanism,
+  failedDisturbance,
   mechanismStatus,
   operations,
   type MechanismState,
@@ -1240,6 +1241,7 @@ export type FifthEvent =
     }>
   | Readonly<{
       type: "operated";
+      disturbed?: true;
       featureId: string;
       solved: boolean;
       text: string;
@@ -10368,11 +10370,16 @@ export function createFifthRuntime(
         ),
         "fled",
       ),
-      ...events.flatMap((event) =>
-        event.type === "operated" && event.solved
-          ? [featureById.get(event.featureId)!.mechanism!.sets]
-          : [],
-      ),
+      ...events.flatMap((event) => {
+        if (event.type !== "operated") {
+          return [];
+        }
+        const mechanism = featureById.get(event.featureId)!.mechanism!;
+        if (event.disturbed) {
+          return [mechanism.disturbance!.sets];
+        }
+        return event.solved ? [mechanism.sets] : [];
+      }),
       // An item used on a feature (#400) sets its use's flags.
       ...(after.featureUses ?? [])
         .slice((before.featureUses ?? []).length)
@@ -11419,6 +11426,9 @@ export function createFifthRuntime(
               positions: move.positions,
               failed: move.attempt && !solved,
             };
+            const disturbance = failedDisturbance(mechanism, next);
+            const called =
+              disturbance && !state.flags.includes(disturbance.sets);
             return {
               state: {
                 ...state,
@@ -11434,8 +11444,12 @@ export function createFifthRuntime(
                   type: "operated",
                   featureId: feature.id,
                   solved,
+                  ...(called ? { disturbed: true as const } : {}),
                   text:
-                    move.name + ". " + mechanismStatus(mechanism, next, solved),
+                    move.name +
+                    ". " +
+                    mechanismStatus(mechanism, next, solved) +
+                    (called ? " " + disturbance.text : ""),
                 },
               ],
             };

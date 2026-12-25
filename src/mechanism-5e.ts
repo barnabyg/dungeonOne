@@ -3,6 +3,7 @@ import {
   unique,
   fail,
   exactKeys,
+  knownKeys,
   id,
   integer,
   list,
@@ -24,6 +25,13 @@ export type Mechanism = Readonly<{
   success: string;
   failure: string;
   sets: string;
+  disturbance?: Readonly<{
+    control: string;
+    position: number;
+    sets: string;
+    failure: string;
+    text: string;
+  }>;
 }>;
 
 export type MechanismState = Readonly<{
@@ -34,9 +42,10 @@ export type MechanismState = Readonly<{
 }>;
 
 export function readMechanism(value: unknown, where: string): Mechanism {
-  const source = exactKeys(
+  const source = knownKeys(
     value,
     ["controls", "attempt", "success", "failure", "sets"],
+    ["disturbance"],
     where,
   );
   const controls = list(source.controls, where + " controls", 3).map(
@@ -85,7 +94,61 @@ export function readMechanism(value: unknown, where: string): Mechanism {
     success: text(source.success, where + " success"),
     failure: text(source.failure, where + " failure"),
     sets: id(source.sets, where + " sets"),
+    ...(source.disturbance === undefined
+      ? {}
+      : {
+          disturbance: readDisturbance(
+            source.disturbance,
+            controls,
+            where + " disturbance",
+          ),
+        }),
   };
+}
+
+function readDisturbance(
+  value: unknown,
+  controls: readonly Control[],
+  where: string,
+) {
+  const source = exactKeys(
+    value,
+    ["control", "position", "sets", "failure", "text"],
+    where,
+  );
+  const control = controls.find((entry) => entry.id === source.control);
+  if (!control) {
+    fail(where + " names an unknown control.");
+  }
+  const position = integer(
+    source.position,
+    where + " position",
+    0,
+    control.positions.length - 1,
+  );
+  if (position === control.solution) {
+    fail(where + " must name a wrong position.");
+  }
+  return {
+    control: control.id,
+    position,
+    sets: id(source.sets, where + " sets"),
+    failure: text(source.failure, where + " failure"),
+    text: text(source.text, where + " text"),
+  };
+}
+
+export function failedDisturbance(mechanism: Mechanism, state: MechanismState) {
+  const { disturbance, controls } = mechanism;
+  if (
+    state.failed &&
+    disturbance &&
+    state.positions[controls.findIndex((c) => c.id === disturbance.control)] ===
+      disturbance.position
+  ) {
+    return disturbance;
+  }
+  return undefined;
 }
 
 export function currentMechanism(
@@ -112,7 +175,11 @@ export function mechanismStatus(
     (control, index) => control.positions[state.positions[index]!],
   );
   return [
-    solved ? mechanism.success : state.failed ? mechanism.failure : undefined,
+    solved
+      ? mechanism.success
+      : state.failed
+        ? (failedDisturbance(mechanism, state)?.failure ?? mechanism.failure)
+        : undefined,
     ...positions,
   ]
     .filter(Boolean)

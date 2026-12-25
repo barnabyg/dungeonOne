@@ -4192,6 +4192,33 @@ function validateModule(
       fail(site + " must be the only source of flag " + flag + ".");
     }
     setBy(flag, site);
+    const disturbance = feature.mechanism!.disturbance;
+    if (disturbance) {
+      const called = disturbance.sets;
+      if (setters.has(called)) {
+        fail(
+          site + " disturbance must be the only source of flag " + called + ".",
+        );
+      }
+      setBy(called, site + " disturbance");
+      const watchers = encounters.filter((e) => e.presentWhile === called);
+      if (
+        watchers.length !== 1 ||
+        watchers[0]!.id === room.encounterId ||
+        encounters.some(
+          (e) => e.presentUntil === called || e.movesTo?.when === called,
+        )
+      ) {
+        fail(
+          site + " disturbance must call one encounter away from the controls.",
+        );
+      }
+      if (
+        passages.some((p) => p.openWhen === called || p.closeWhen === called)
+      ) {
+        fail(site + " disturbance must not open or close a passage.");
+      }
+    }
     const gates = passages.filter((p) => p.openWhen === flag);
     if (
       !gates.some((gate) => gate.between.includes(room.id)) ||

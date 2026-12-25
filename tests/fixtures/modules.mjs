@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { validateModule } from "./bestiary.mjs";
 
 const NAMES = [
+  "drawbridge",
   "freight-lift",
   "goblin-band",
   "goblin-burrow",
@@ -1701,10 +1702,14 @@ export const forkedTunnels = validateModule(
  */
 export const longWorkings = validateModule(moduleFile("long-workings"));
 
+/** Three levers with a one-time call to the optional rope bridge. */
+export const drawbridge = validateModule(moduleFile("drawbridge"));
+
 /** A lift to the lower workings with reversible local ore controls. */
 export const freightLift = validateModule(moduleFile("freight-lift"));
 
 export const FIXTURE_MODULES = [
+  drawbridge,
   freightLift,
   loneGoblin,
   goblinBand,
