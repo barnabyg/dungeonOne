@@ -46,9 +46,11 @@ const entries = [
   ],
   [
     "tests/campaign-handoff-browser.test.mjs",
-    "four classes go from Gold through town into the Iron Maw",
+    "four classes reach level five through the four main adventures and town",
     "goblin-kings-gold",
     "iron-maw",
+    "drowned-cathedral",
+    "giants-banquet",
   ],
   [
     "tests/fixtures/gold-expedition.mjs",
