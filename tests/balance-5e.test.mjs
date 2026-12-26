@@ -165,6 +165,31 @@ test("a module whose objective only talking reaches fails the gate with a named 
   );
 });
 
+test("a shortcut released from the far end cannot hide the longer route through a latch (#759)", () => {
+  const loop = variant(ratTunnels, (module) => {
+    module.flags = ["rope-down", "latch-open"];
+    const den = module.rooms.find(({ id }) => id === "den");
+    den.at = [2, 1];
+    den.sets = "rope-down";
+    module.rooms.find(({ id }) => id === "alcove").sets = "latch-open";
+    module.passages.find(({ id }) => id === "stair-to-cellar").openWhen =
+      "latch-open";
+    module.passages.push({
+      id: "return-rope",
+      between: ["stair-foot", "den"],
+      openWhen: "rope-down",
+      description: "A rope drops from the den.",
+    });
+  });
+  assert.deepEqual(requiredPath(loop).roomIds, [
+    "stair-foot",
+    "alcove",
+    "rat-cellar",
+    "den",
+  ]);
+  assert.equal(play(loop, "avoid-optional", 0).outcome, "victory");
+});
+
 // #645: a module whose objective ending is a victory on departure is
 // planned toward its flag: the crank fetched, the notice read for the
 // use's offeredWhile flag, the use made, and then out.

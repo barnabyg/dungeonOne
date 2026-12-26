@@ -1436,9 +1436,23 @@ function newRoutePlanner(adventure: FifthAdventure, talking: boolean) {
               : [],
           ),
         );
-        return setters.size === 0
-          ? undefined
-          : route(position, setters, enterable, "carried");
+        const toward =
+          setters.size === 0
+            ? undefined
+            : route(position, setters, enterable, "carried");
+        // A shortcut may open only from the far side. Try another way
+        // for this leg, excluding one more shut passage on each retry.
+        return (
+          toward ??
+          plan(
+            {
+              ...position,
+              blockedPassageIds: [...position.blockedPassageIds, passage.id],
+            },
+            targets,
+            enterable,
+          )
+        );
       }
       if (unused(position, passage)) {
         // To the feature with the item carried; else to fetch an item.
