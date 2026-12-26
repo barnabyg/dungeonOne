@@ -20,6 +20,10 @@
     "last-furnace": {
       "hash": "6f59721506006feaa1b3f1bd3c99932199b03d294bc991eb8ed5b51f0cbff456",
       "qualified": true
+    },
+    "smugglers-lantern": {
+      "hash": "549fbe5b3ba7304e981b8c6324ccabdeed5331927d658991a04b936ab6a0a7cd",
+      "qualified": true
     }
   }
 }

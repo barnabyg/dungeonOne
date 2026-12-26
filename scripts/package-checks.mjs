@@ -93,6 +93,7 @@ const handouts = {
     "section",
     "stamp",
   ],
+  "smugglers-lantern": ["ruby", "sample", "study", "tracks"],
 };
 const expected = Object.keys(handouts);
 const pictures = expected.flatMap((id) =>
@@ -271,6 +272,7 @@ async function checkGold(url) {
     library.adventures.map(({ id }) => id),
     [
       "goblin-kings-gold",
+      "smugglers-lantern",
       "iron-maw",
       "drowned-cathedral",
       "giants-banquet",

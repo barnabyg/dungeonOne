@@ -23,6 +23,9 @@ const treasures = new Map([
   ["last-furnace/gold-hilt", "gold-hilt"],
   ["last-furnace/seal-garnet", "seal-garnet"],
   ["last-furnace/seal-pearl", "seal-pearl"],
+  ["smugglers-lantern/lantern-lens", "lantern-lens"],
+  ["smugglers-lantern/lantern-quartz", "lantern-quartz"],
+  ["smugglers-lantern/lantern-turquoise", "lantern-turquoise"],
 ]);
 
 export const MARKET_ART = [

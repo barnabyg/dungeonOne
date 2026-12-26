@@ -314,6 +314,7 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
       "goblin-kings-gold",
       "iron-maw",
       "last-furnace",
+      "smugglers-lantern",
     ],
   ]);
   const runs = new Map();
