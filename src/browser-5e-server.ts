@@ -1808,7 +1808,7 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             typeof offer !== "string" ||
             typeof price !== "string"
           ) {
-            throw new Error("Market terms changed. Reopen the market.");
+            throw new Error("Market terms changed.");
           }
           return view(
             await library.tradeInTown(

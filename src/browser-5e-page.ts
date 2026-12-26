@@ -677,7 +677,7 @@ async function request(path, body) {
     body: JSON.stringify(body),
   });
   const value = await response.json();
-  if (!response.ok) throw new Error(value.error || "Request failed.");
+  if (!response.ok) throw Object.assign(new Error(value.error || "Request failed."), { status: response.status });
   return value;
 }
 
@@ -971,7 +971,7 @@ function go(hash, replace, state = null) {
 }
 
 /** Shows the view the URL names; one that no longer exists falls back to the library. */
-function route(focus) {
+async function route(focus) {
   const ticket = ++routeTicket;
   const previousTown = town;
   town = undefined;
@@ -990,6 +990,18 @@ function route(focus) {
   const character = /^#character-([a-f0-9]{32})$/.exec(hash);
   const market = /^#town-([a-f0-9]{32})$/.exec(hash);
   const adventure = /^#adventure-([a-f0-9]{32})$/.exec(hash);
+  // Back or Leave can outrun the receipt. Read the saved sheet for this
+  // route instead of waiting for a reply that may never arrive.
+  if (previousTown?.pending && (character || !hash)) {
+    try {
+      const current = await request("/api/5e/library");
+      if (ticket !== routeTicket) return;
+      library = current;
+    } catch {
+      if (ticket !== routeTicket) return;
+      feedback("Could not check the last town action. Reload to see the saved character.");
+    }
+  }
   if (hash === "#create") openCreation(ticket);
   else if (hash === "#settings") openSettings(ticket);
   else if (character) {

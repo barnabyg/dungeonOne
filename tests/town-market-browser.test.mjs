@@ -9,6 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
+import { acquireFileLock } from "../dist/file-lock.js";
 import { launch } from "./fixtures/session-layout.mjs";
 import { potionCellar } from "./fixtures/modules.mjs";
 import { findsYard } from "./fixtures/finds-yard.mjs";
@@ -143,6 +144,194 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Carried: Shield, Dagger/,
     );
+  },
+);
+
+async function interruptedVisit(t) {
+  const dir = await mkdtemp(join(tmpdir(), "town-interruptions-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+  );
+  const ada = data.characters[0].sheet;
+  ada.purse = 10000;
+  const bea = { ...ada, name: "Bea", id: "b".repeat(32) };
+  data.characters.push({ sheet: bea, revision: 1 });
+  await writeFile(libraryPath, JSON.stringify(data));
+  const { page } = await openTown(t, libraryPath);
+  await page.getByRole("button", { name: "Visit town" }).click();
+  await inspectOffer(page, "buy:light-crossbow+bolts");
+  return { page, libraryPath, ada, bea };
+}
+
+test(
+  "interrupted trades require a new decision after price and character changes in another tab",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, libraryPath, ada, bea } = await interruptedVisit(t);
+    const other = await page.context().browser().newPage();
+    await other.goto(new URL("/#settings", page.url()).href);
+    await other.locator("#setting-merchantPrices-2").check();
+    await other.getByRole("status").filter({ hasText: "Saved." }).waitFor();
+    await page.getByRole("button", { name: /Buy for 26 gp/ }).click();
+    const notice = page.getByRole("alert");
+    await notice.filter({ hasText: /terms changed/i }).waitFor();
+    assert.doesNotMatch(await notice.innerText(), /reopen/i);
+    const buy = page.getByRole("button", { name: /Buy for 52 gp/ });
+    await buy.waitFor();
+    const town = page.getByRole("region", { name: "Town market" });
+    assert.match(await town.innerText(), /Purse 100 gp/);
+    await other.goto(page.url());
+    await inspectOffer(other, "buy:shield");
+    await tradeInTown(other, "Buy for 20 gp");
+    await buy.click();
+    await notice.filter({ hasText: /stale/i }).waitFor();
+    await town.filter({ hasText: "Purse 80 gp" }).waitFor();
+    await tradeInTown(page, "Buy for 52 gp");
+    await page.reload();
+    await town.filter({ hasText: "Purse 28 gp" }).waitFor();
+    const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+    assert.deepEqual(characters[0].sheet, {
+      ...ada,
+      purse: 2800,
+      stowed: ["shield", "light-crossbow"],
+      ammunition: { arrows: 0, bolts: 20 },
+    });
+    assert.deepEqual(characters[1].sheet, bea);
+  },
+);
+
+test(
+  "interrupted bundle response, busy storage and failed gear refresh never replay a write",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, libraryPath, ada, bea } = await interruptedVisit(t);
+    const town = page.getByRole("region", { name: "Town market" });
+    const alert = town.getByRole("alert");
+    const market = "**/characters/market";
+    // Drop the response only after the real server committed the whole bundle.
+    await page.route(
+      market,
+      async (route) => {
+        const saved = await route.fetch();
+        assert.ok(saved.ok());
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await town.getByRole("button", { name: /Buy for 26 gp/ }).dblclick();
+    await town.filter({ hasText: "Purse 74 gp" }).waitFor();
+    assert.match(await alert.innerText(), /no confirmation|response lost/i);
+    await inspectOffer(page, "sell:light-crossbow");
+    const wield = town.getByRole("button", { name: "Wield Light crossbow" });
+    const unlock = await acquireFileLock(libraryPath);
+    try {
+      await wield.click();
+      await alert.filter({ hasText: /storage is busy.*refreshed/i }).waitFor();
+      assert.match(await town.innerText(), /AC 14.*Mace/);
+      assert.ok(await wield.isEnabled());
+    } finally {
+      await unlock();
+    }
+    // This time the gear change succeeds but the next quote never arrives.
+    await page.route(market, (route) => route.abort(), { times: 1 });
+    await wield.dblclick();
+    await alert.filter({ hasText: /gear saved.*could not refresh/i }).waitFor();
+    assert.match(
+      await town.getByRole("status").innerText(),
+      /Wielded Light crossbow/,
+    );
+    assert.ok(
+      await town.getByRole("button", { name: "Leave town" }).isEnabled(),
+    );
+    await town.getByRole("button", { name: "Retry refresh" }).click();
+    await town.filter({ hasText: /AC 14.*Light crossbow/ }).waitFor();
+    await page.reload();
+    await town.filter({ hasText: "Purse 74 gp" }).waitFor();
+    assert.match(await town.innerText(), /20 bolts/);
+    const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+    assert.deepEqual(characters[0].sheet, {
+      ...ada,
+      purse: 7400,
+      equipment: ["leather", "light-crossbow"],
+      stowed: ["mace"],
+      ammunition: { arrows: 0, bolts: 20 },
+    });
+    assert.deepEqual(characters[1].sheet, bea);
+  },
+);
+
+test(
+  "an interrupted sale allows Back and ignores a late receipt while shopping as Bea",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, libraryPath, ada, bea } = await interruptedVisit(t);
+    await inspectOffer(page, "buy:dagger");
+    await tradeInTown(page, "Buy for 2 gp");
+    await tradeInTown(page, "Buy for 2 gp");
+    await inspectOffer(page, "sell:dagger");
+    await page.getByRole("button", { name: /Sell for 1 gp/ }).click();
+    const committed = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    await page.route(
+      "**/characters/market",
+      async (route) => {
+        const response = await route.fetch();
+        committed.resolve(response.ok());
+        await release.promise;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    const town = page.getByRole("region", { name: "Town market" });
+    try {
+      await town.getByRole("button", { name: /Confirm sale/ }).dblclick();
+      assert.ok(await committed.promise);
+      assert.ok(
+        await town.getByRole("button", { name: "Leave town" }).isVisible(),
+      );
+      await page.goBack();
+      await page.locator("#visit-town:focus").waitFor();
+      assert.equal(await page.locator("#sheet-purse").innerText(), "97 gp");
+      await page.getByRole("link", { name: "Characters" }).click();
+      await page.locator(".open-character").filter({ hasText: "Bea" }).click();
+      await page.getByRole("button", { name: "Visit town" }).click();
+      await inspectOffer(page, "buy:shield");
+    } finally {
+      release.resolve();
+    }
+    await tradeInTown(page, "Buy for 10 gp");
+    await page.reload();
+    await town.filter({ hasText: "Purse 90 gp" }).waitFor();
+    const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+    assert.deepEqual(characters[0].sheet, {
+      ...ada,
+      purse: 9700,
+      stowed: ["dagger"],
+    });
+    assert.deepEqual(characters[1].sheet, {
+      ...bea,
+      purse: 9000,
+      stowed: ["shield"],
+    });
+  },
+);
+
+test(
+  "an interrupted double click cannot buy a second bundle even if the receipt arrives between clicks",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await interruptedVisit(t);
+    await tradeInTown(page, "Buy for 26 gp");
+    // Deliver the second click of the same gesture to the refreshed Buy button.
+    await page
+      .getByRole("button", { name: /Buy for 26 gp/ })
+      .dispatchEvent("click", { detail: 2 });
+    const town = page.getByRole("region", { name: "Town market" });
+    assert.match(await town.getByRole("status").innerText(), /Bought.*74 gp/);
+    await leaveTown(page);
+    assert.equal(await page.locator("#sheet-purse").innerText(), "74 gp");
   },
 );
 

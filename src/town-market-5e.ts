@@ -511,7 +511,7 @@ export function makeMarketTrade(
 ) {
   const offer = exchanges(sheet, market).find((o) => o.id === id);
   if (!offer || formatCoins(offer.price) !== price) {
-    throw new Error("This offer has changed. Reopen the market.");
+    throw new Error("This offer has changed.");
   }
   if ("reason" in offer) {
     throw new Error(offer.reason);

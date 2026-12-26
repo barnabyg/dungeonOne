@@ -12,6 +12,7 @@ export const TOWN_HTML = `
 <div id="market-character"></div>
 <div id="market-ferry"></div>
 <p id="market-error" class="error" role="alert"></p>
+<button id="market-retry" type="button" class="secondary" hidden>Retry refresh</button>
 <div id="market-views" role="group" aria-label="Browse">
 <button type="button" class="secondary" data-list="stock">Stock</button>
 <button type="button" class="secondary" data-list="pack">Your possessions</button>
@@ -223,7 +224,7 @@ function confirmMarketSale(offer, action) {
   });
   const confirm = make("button", "Confirm sale", "primary");
   confirm.setAttribute("aria-label", "Confirm sale · " + item);
-  confirm.addEventListener("click", () => submitMarketTrade(offer, confirm));
+  confirm.addEventListener("click", event => submitMarketTrade(offer, event));
   for (const button of [cancel, confirm]) button.setAttribute("aria-describedby", question.id);
   action.remove();
   trade.append(question, cancel, confirm);
@@ -257,7 +258,7 @@ function showMarketOffer(offer) {
     action.setAttribute("aria-label", action.textContent + " · " + (buying ? offer.name : saleName(offer)));
     action.setAttribute("aria-describedby", result.id);
     action.disabled = Boolean(offer.reason);
-    action.addEventListener("click", () => buying ? submitMarketTrade(offer, action) : confirmMarketSale(offer, action));
+    action.addEventListener("click", event => buying ? submitMarketTrade(offer, event) : confirmMarketSale(offer, action));
     trade.append(action);
   }
   marketPreview.replaceChildren(
@@ -288,7 +289,7 @@ function townGearPanel(offer, change) {
   const button = make("button", titleCase(change.action) + " " + change.name, "primary");
   button.setAttribute("aria-describedby", note.id);
   button.disabled = Boolean(change.reason);
-  button.addEventListener("click", () => submitMarketTrade(offer, button, change));
+  button.addEventListener("click", event => submitMarketTrade(offer, event, change));
   panel.append(note, button);
   return panel;
 }
@@ -330,43 +331,87 @@ function renderMarket() {
   if (!offer) returnToMarketList();
 }
 
-async function submitMarketTrade(offer, action, gear) {
+// A retry always starts here with a fresh library read, never with another write.
+async function refreshMarket(visit, result, saved) {
+  const { characterId } = visit;
+  const { receipt, notice, gear } = result;
+  const retry = element("market-retry");
+  retry.hidden = true;
+  const error = element("market-error");
+  error.textContent = "";
+  try {
+    const current = saved ?? await request("/api/5e/library");
+    if (town !== visit) return;
+    library = current;
+    if (townUnavailable(characterId)) return;
+    const quote = await request(marketPath, { characterId, revision: current.revision });
+    if (town !== visit) return;
+    visit.quote = quote;
+    if (gear && visit.list === "pack") {
+      const group = gear.action === "unequip" ? "Stowed" : "Equipped";
+      visit.selected = quote.holdings.find(row => row.group === group && row.item === gear.item)?.id;
+    }
+  } catch {
+    if (town !== visit) return;
+    // Stale balances and actions must not contradict a confirmed receipt.
+    for (const id of marketFacts) element(id).hidden = true;
+    feedback(receipt ?? "");
+    error.textContent = (notice ?? (gear ? "Gear saved." : "Trade saved.")) + " Could not refresh offers. Retry to check your saved character.";
+    retry.hidden = false;
+    retry.onclick = () => refreshMarket(visit, result);
+    retry.focus();
+    return;
+  }
+  enableMarket();
+  renderMarket();
+  element("market-item")?.focus();
+  feedback(receipt ?? "");
+  if (notice) error.textContent = notice + " Saved character and offers refreshed. Check them before choosing again.";
+}
+
+const marketFacts = ["market-character", "market-columns", "market-views", "market-ferry"];
+
+function lockMarket(pending) {
+  town.pending = pending;
+  for (const id of ["market-columns", "market-views", "market-ferry"]) element(id).inert = pending;
+}
+
+function enableMarket() {
+  lockMarket(false);
+  marketPanel.inert = false;
+  element("market-retry").hidden = true;
+  element("market-retry").onclick = null;
+  for (const id of marketFacts) element(id).hidden = false;
+}
+
+async function submitMarketTrade(offer, event, gear) {
+  // Even a fast refresh can put another Buy button under the second click.
+  if (!town || town.pending || marketPanel.inert || event.detail > 1) return;
+  element("market-error").textContent = "";
   const visit = town;
   const { characterId, quote } = visit;
   const key = { characterId, revision: library.revision };
-  setBusy(action, gear ? "Changing gear…" : "Trading…");
-  marketPanel.inert = true;
-  let receipt;
+  const busy = gear ? "Changing gear…" : "Trading…";
+  setBusy(event.currentTarget, busy);
+  lockMarket(true);
+  feedback(busy);
+  let saved;
   try {
-    const saved = gear
+    saved = gear
       ? await request("/api/5e/characters/gear", { ...key, action: gear.action, item: gear.item })
       : await request(marketPath, { ...key, terms: quote.terms, offer: offer.id, price: offer.price });
-    if (town !== visit) return;
-    library = saved;
-    visit.purchase = !gear && offer.level ? offer.id : undefined;
-    receipt = gear
-      ? ({ equip: "Equipped ", unequip: "Unequipped ", wield: "Wielded " })[gear.action] + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
-      : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
-    const refreshed = await request(marketPath, { characterId, revision: saved.revision });
-    if (town !== visit) return;
-    visit.quote = refreshed;
-    if (gear && !offer.level) {
-      const group = gear.action === "unequip" ? "Stowed" : "Equipped";
-      visit.selected = refreshed.holdings.find(row => row.group === group && row.item === gear.item)?.id;
-    }
-    marketPanel.inert = false;
-    renderMarket();
-    element("market-item")?.focus();
-    feedback(receipt);
   } catch (error) {
     if (town !== visit) return;
-    marketPanel.inert = false;
-    clearBusy(action);
-    if (receipt) feedback(receipt);
-    marketColumns.inert = true;
-    element("market-error").textContent = (receipt ? (gear ? "Gear saved. " : "Trade saved. ") + "Could not refresh offers. " : "") + error.message + " Leave town and reopen the market.";
-    element("leave-town").focus();
+    const notice = error.status === 409 ? error.message : "No confirmation received for " + (gear?.name ?? offer.name) + ".";
+    return refreshMarket(visit, { notice });
   }
+  if (town !== visit) return;
+  library = saved;
+  visit.purchase = !gear && offer.level ? offer.id : undefined;
+  const receipt = gear
+    ? ({ equip: "Equipped ", unequip: "Unequipped ", wield: "Wielded " })[gear.action] + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
+    : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
+  return refreshMarket(visit, { gear, receipt }, saved);
 }
 
 function leaveTown() {
@@ -378,7 +423,8 @@ function leaveTown() {
 element("leave-town").addEventListener("click", leaveTown);
 document.addEventListener("keydown", event => {
   if (!town || marketPanel.inert || event.key !== "Escape") return;
-  if (element("market-cancel")) element("market-cancel").click();
+  if (town.pending) leaveTown();
+  else if (element("market-cancel")) element("market-cancel").click();
   else if (marketNarrow.matches && marketColumns.dataset.view === "detail") returnToMarketList();
   else leaveTown();
 });
@@ -406,6 +452,7 @@ visitTown.addEventListener("click", () => {
 function townUnavailable(characterId) {
   const entry = findEntry(characterId);
   if (entry && !entry.defeated && !entry.session) return false;
+  if (town) town.pending = false;
   go(entry ? "#character-" + characterId : "", true);
   const reason = !entry ? "That character no longer exists." : entry.defeated ? entry.sheet.name + " was defeated." : entry.sheet.name + " is on an adventure.";
   feedback("Town unavailable. " + reason);
@@ -425,7 +472,7 @@ async function openTown(characterId, ticket, refresh) {
     if (ticket !== routeTicket) return;
     const entry = findEntry(characterId);
     town = { characterId, quote, list: "stock", selected: quote.offers[0].id };
-    marketPanel.inert = marketColumns.inert = false;
+    enableMarket();
     element("market-error").textContent = "";
     const groups = new Set(quote.offers.filter(item => item.level).map(item => item.group));
     marketCategory.replaceChildren(new Option("All stock", ""), ...Array.from(groups, group => new Option(group, group)));

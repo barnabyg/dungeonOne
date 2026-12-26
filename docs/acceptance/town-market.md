@@ -88,6 +88,25 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    alive, choose **Visit town** from the ending, then **Leave town**.
    Expect Ada's sheet with focus on **Visit town**.
 
+## Changed prices and interrupted trades
+
+Rerun the first block for a fresh library.
+
+1. Open Ada, visit town and inspect the light crossbow with 20 bolts at 26 gp.
+   Open the same address in a second tab. In **Settings**, change **Merchant
+   prices** to **× 2** and wait for **Saved**.
+2. In the first tab press **Buy for 26 gp**. Expect a notice that terms changed.
+   Ada still has 100 gp. Check the new price of 52 gp before deciding.
+3. In the second tab return to town and buy a shield for 20 gp. Back in the
+   first tab, press **Buy for 52 gp**. Expect a stale request notice, a stowed
+   shield and 80 gp. No crossbow or bolts should have arrived yet.
+4. Double-click **Buy for 52 gp**. Reload. Expect one light crossbow, 20 bolts,
+   the shield and 28 gp. Close the second tab.
+
+If a response is lost, check the refreshed purse and possessions before
+deciding whether to try again. **Retry refresh** only reads the saved state.
+A receipt followed by a refresh error means the change was saved.
+
 ## Armourer
 
 For an independent check, rerun the block for a fresh library.
