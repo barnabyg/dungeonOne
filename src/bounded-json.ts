@@ -19,6 +19,7 @@ export function parseBoundedJson(
   byteLimit: number,
   depthLimit = 32,
   strictScalars = true,
+  allowFraction?: (path: string, value: number) => boolean,
 ): unknown {
   const size =
     typeof input === "string"
@@ -152,7 +153,8 @@ export function parseBoundedJson(
     if (
       strictScalars &&
       typeof primitive === "number" &&
-      !Number.isSafeInteger(primitive)
+      !Number.isSafeInteger(primitive) &&
+      !allowFraction?.(path, primitive)
     ) {
       return fail("invalid-integer", path, "Numbers must be safe integers.");
     }

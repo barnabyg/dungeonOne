@@ -5,9 +5,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { launch } from "./fixtures/session-layout.mjs";
+import { potionCellar } from "./fixtures/modules.mjs";
 import { findsYard } from "./fixtures/finds-yard.mjs";
 import { packedBarrow } from "./fixtures/packed-barrow.mjs";
-import { clickAction, startAdventure } from "./fixtures/browser-journey.mjs";
+import {
+  attackChip,
+  castAt,
+  clickAction,
+  startAdventure,
+} from "./fixtures/browser-journey.mjs";
 
 test(
   "Mira spends a potion and a Cure Wounds scroll, keeping only unused town supplies on escape",
@@ -327,5 +333,199 @@ test(
     await page.locator("#confirm-abandon").click();
     await visit.waitFor();
     assert.deepEqual(await read(), bought);
+  },
+);
+
+test(
+  "the armourer shows future stock, the shield trade-off and the attack actually wielded",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "armourer-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    const ada = data.characters[0].sheet;
+    ada.purse = 5000;
+    ada.equipment.push("shield");
+    ada.fightingStyle = "great-weapon-fighting";
+    const [bea] = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+    ).characters;
+    Object.assign(bea.sheet, {
+      id: "b".repeat(32),
+      name: "Bea",
+      level: 1,
+      xp: 0,
+      hp: 12,
+      purse: 5000,
+    });
+    data.characters.push(bea);
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [potionCellar],
+      qualifies: () => true,
+    });
+    t.after(() => server.close());
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({
+      viewport: { width: 320, height: 720 },
+    });
+    const offers = page.getByLabel("Market offers");
+    const preview = page.locator("#market-preview");
+    const confirm = page.locator("#market-confirm");
+    const visit = page.locator("#visit-town");
+    const open = async (name) => {
+      await page.goto(server.url);
+      await page.locator(".open-character").filter({ hasText: name }).click();
+      await visit.click();
+      await offers.waitFor();
+    };
+    await open("Bea");
+    assert.match(
+      await offers.locator('[value="buy:longbow+arrows"]').innerText(),
+      /Level 2.*Longbow.*51 gp/,
+    );
+    await offers.selectOption("buy:greatsword");
+    assert.match(await preview.innerText(), /Available from level 2/);
+    assert.ok(await confirm.isDisabled());
+    await offers.selectOption("buy:shield");
+    assert.ok(await confirm.isEnabled());
+    await page.keyboard.press("Escape");
+    await open("Ada");
+    await offers.selectOption("buy:longbow+arrows");
+    assert.match(await preview.innerText(), /need 1 gp more/);
+    await offers.selectOption("buy:light-crossbow+bolts");
+    assert.match(await preview.innerText(), /Loading.*one shot.*Extra Attack/);
+    assert.match(await preview.innerText(), /0 bolts.*20 bolts/);
+    await offers.selectOption("buy:longsword");
+    assert.match(
+      await preview.innerText(),
+      /Longsword \+7 to hit, 1d8 \+ 4 slashing, Sap/,
+    );
+    await offers.selectOption("buy:greatsword");
+    const quote = await preview.innerText();
+    assert.match(quote, /[Uu]nequip.*shield.*lose 2 AC/);
+    assert.match(quote, /Now: Mace \+7 to hit/);
+    assert.match(quote, /AC 15/);
+    assert.match(
+      quote,
+      /If wielded: Greatsword \+7 to hit, 2d6 \+ 4 slashing, two-handed/,
+    );
+    assert.match(quote, /AC 13/);
+    assert.match(quote, /Great Weapon Fighting.*active/);
+    assert.match(quote, /0 cp · Carrying 26 lb/);
+    assert.ok(
+      await page
+        .locator("#town-market")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
+    await visit.click();
+    await offers.selectOption("buy:greatsword");
+    await confirm.click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "Bought Greatsword" })
+      .waitFor();
+    await page.reload();
+    await visit.waitFor();
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Carried: Greatsword/,
+    );
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "unequip", "shield");
+    await clickAction(page, "swap", "greatsword");
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /AC 13.*Greatsword.*2d6/,
+    );
+    assert.deepEqual(
+      JSON.parse(await readFile(libraryPath, "utf8")).characters[1],
+      bea,
+    );
+  },
+);
+
+test(
+  "a level-two Cleric can buy and read Guiding Bolt after a restart without preparing it",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-bolt-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+    );
+    const mira = data.characters[0].sheet;
+    Object.assign(mira, { purse: 5000, level: 2, xp: 300, hp: 17 });
+    mira.spells.prepared = [
+      "bless",
+      "cure-wounds",
+      "healing-word",
+      "inflict-wounds",
+      "shield-of-faith",
+    ];
+    await writeFile(libraryPath, JSON.stringify(data));
+    const start = () =>
+      startFifthBrowserServer({
+        libraryPath,
+        seed: 0,
+        adventures: [potionCellar],
+        qualifies: () => true,
+      });
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const open = async (url) => {
+      await page.goto(url);
+      await page.locator(".open-character").click();
+      await page.locator("#visit-town").waitFor();
+    };
+    const server = await start();
+    try {
+      await open(server.url);
+      await page.locator("#visit-town").click();
+      await page
+        .getByLabel("Market offers")
+        .selectOption("buy:scroll-guiding-bolt");
+      const preview = await page.locator("#market-preview").innerText();
+      assert.match(preview, /4d6 radiant/);
+      assert.match(preview, /no slot/);
+      await page.getByRole("button", { name: "Buy for 50 gp" }).click();
+      await page
+        .locator("#feedback")
+        .filter({ hasText: "Bought Spell Scroll (Guiding Bolt)" })
+        .waitFor();
+    } finally {
+      await server.close();
+    }
+    const restarted = await start();
+    t.after(() => restarted.close());
+    await open(restarted.url);
+    assert.match(
+      await page.locator("#magic-items").innerText(),
+      /Guiding Bolt/,
+    );
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "move", "cellar");
+    const chip = attackChip(page, "cast:guiding-bolt:town:1");
+    assert.ok(await chip.isVisible());
+    await castAt(page, "guiding-bolt", "goblin", { item: "town:1" });
+    assert.equal(await chip.count(), 0);
+    assert.match(await page.locator("#log").innerText(), /Guiding Bolt/);
+    await page.reload();
+    await page.locator("#log li").first().waitFor();
+    assert.equal(await chip.count(), 0);
+    assert.equal(
+      await page.locator('#inventory [data-id="town:1"]').count(),
+      0,
+    );
   },
 );

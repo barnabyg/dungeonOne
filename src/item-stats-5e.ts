@@ -24,6 +24,7 @@ import {
   magicItemText,
   proficientWith,
   swapWeapon,
+  unequipItem,
   weaponKind,
   type ArmourData,
   type AttackProfile,
@@ -223,6 +224,98 @@ function shieldRefusal(
     : code === "two-handed" && main !== undefined
       ? `To hold it, swap the ${main} for a one-handed weapon first.`
       : undefined;
+}
+
+/** A market preview keeps the actual hand and armour changes beside the attacks. */
+function loadout(profile: CharacterProfile) {
+  const { attack, fightingStyle, attacksPerAction } = profile;
+  const equipment = profile.equipment.map((item) => item.id);
+  const hands = equipment
+    .filter((id) => isWeaponId(id) || isShieldId(id))
+    .map(itemName);
+  const weapon: WeaponData = WEAPONS[attack.weaponId];
+  return {
+    attack: attacksLine(profile),
+    details: [
+      "AC " + profile.armorClass + armourCosts(profile, equipment),
+      hands.length === 2
+        ? hands.join(" + ")
+        : hands[0] +
+          (attack.grip === "two-handed" ? " in both hands" : " + free hand"),
+      ...(fightingStyle
+        ? [
+            fightingStyle.name +
+              (fightingStyle.applies ? " active" : " inactive"),
+          ]
+        : []),
+      ...(attack.loading
+        ? [
+            "Loading allows one shot per action" +
+              (attacksPerAction > 1 ? ", even with Extra Attack" : ""),
+          ]
+        : attacksPerAction > 1
+          ? [attacksPerAction + " attacks per action"]
+          : []),
+      ...(profile.sneakAttack
+        ? [
+            attack.ammunition || weapon.properties.includes("finesse")
+              ? "Sneak Attack possible with advantage"
+              : "No Sneak Attack with this weapon",
+          ]
+        : []),
+    ],
+  };
+}
+
+/** Preview a legal sequence without freeing hands on the actual sheet. */
+export function marketComparison(id: CatalogueId, character: CharacterSheet) {
+  if (!isWeaponId(id) && !isArmourId(id)) {
+    return undefined;
+  }
+  const now = characterProfile(character);
+  const current = loadout(now);
+  if (character.equipment.includes(id)) {
+    return {
+      current,
+      advice: "Already equipped. This copy would stay in your pack.",
+    };
+  }
+  const gear = {
+    equipment: character.equipment,
+    stowed: [...character.stowed, id],
+  };
+  const weapon = isWeaponId(id);
+  let change = weapon ? swapWeapon(gear, id) : equipItem(gear, id);
+  const shield = character.equipment.find(isShieldId);
+  const removeShield =
+    weapon && shield && change.refusal?.code === "two-handed";
+  if (removeShield) {
+    const stowed = unequipItem(gear, shield);
+    if (stowed.gear) {
+      change = swapWeapon(stowed.gear, id);
+    }
+  }
+  if (change.refusal) {
+    return {
+      current,
+      advice:
+        (isShieldId(id) && shieldRefusal(change.refusal.code, character)) ||
+        change.refusal.reason,
+    };
+  }
+  const then = characterProfile({ ...character, ...change.gear });
+  const loss = now.armorClass - then.armorClass;
+  return {
+    current,
+    proposed: loadout(then),
+    action: weapon ? "If wielded" : isShieldId(id) ? "With shield" : "If worn",
+    advice: removeShield
+      ? "Unequip your " +
+        itemName(shield).toLowerCase() +
+        " first" +
+        (loss ? ". You lose " + loss + " AC." : ".")
+      : undefined,
+  };
 }
 
 function compareWith(

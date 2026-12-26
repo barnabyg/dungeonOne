@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
@@ -241,4 +244,120 @@ test("changing from cheap stock to maximum buy-back cannot turn the bundle into 
     makeMarketTrade(resold, generous, "sell:arrows", "5 sp").purse,
     1300,
   );
+});
+
+test("the armourer quotes future stock but refuses early and cross-character confirmation", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "armourer-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  );
+  const ada = data.characters[0].sheet;
+  ada.purse = 5100;
+  const bea = {
+    ...ada,
+    name: "Bea",
+    id: "b".repeat(32),
+    level: 1,
+    xp: 0,
+    hp: 12,
+  };
+  data.characters.push({ sheet: bea, revision: 1 });
+  await writeFile(libraryPath, JSON.stringify(data));
+  const server = await startFifthBrowserServer({
+    libraryPath,
+    seed: 0,
+    adventures: [potionCellar],
+  });
+  t.after(() => server.close());
+  async function post(path, body) {
+    const response = await fetch(server.url + "/api/5e/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: server.url },
+      body: JSON.stringify(body),
+    });
+    return response.json();
+  }
+  const market = (hero, confirmation) =>
+    post("characters/market", {
+      characterId: hero.id,
+      revision: data.revision,
+      ...confirmation,
+    });
+  const early = await market(bea);
+  assert.equal(early.error, undefined);
+  const ready = await market(ada);
+  for (const [offer, price] of [
+    ["buy:longsword", "15 gp"],
+    ["buy:greatsword", "50 gp"],
+    ["buy:longbow", "50 gp"],
+    ["buy:longbow+arrows", "51 gp"],
+    ["buy:scroll-guiding-bolt", "50 gp"],
+  ]) {
+    const later = early.offers.find((o) => o.id === offer);
+    assert.equal(later?.price, price, offer);
+    assert.match(later.reason, /level 2/);
+    assert.match(
+      (await market(bea, { terms: early.terms, offer, price })).error,
+      /level 2/,
+    );
+    const now = ready.offers.find((o) => o.id === offer);
+    assert.equal(now.price, price);
+    if (offer.includes("scroll")) {
+      assert.match(now.reason, /spell list/);
+    } else {
+      assert.equal(now.reason, undefined);
+    }
+  }
+  const trade = {
+    terms: ready.terms,
+    offer: "buy:longbow+arrows",
+    price: "51 gp",
+  };
+  assert.match(
+    (await market(bea, { ...trade, offer: "buy:shield", price: "10 gp" }))
+      .error,
+    /terms changed/,
+  );
+  assert.match(
+    (await market(ada, { ...trade, price: "50 gp" })).error,
+    /offer has changed/,
+  );
+  assert.match(
+    (
+      await market(ada, {
+        ...trade,
+        offer: "buy:scroll-guiding-bolt",
+        price: "50 gp",
+      })
+    ).error,
+    /spell list/,
+  );
+  for (const [id, value] of [
+    ["merchantPrices", 0.5],
+    ["merchantBuyBack", 25],
+    ["carryingCapacity", 5],
+  ]) {
+    await post("settings", { id, value });
+    assert.match((await market(ada, trade)).error, /terms changed/);
+    if (id === "merchantPrices") {
+      assert.equal(
+        (await market(bea)).offers.find((o) => o.id === trade.offer).price,
+        "25 gp 5 sp",
+      );
+    }
+    await post("settings", { id, value: DEFAULT_SETTINGS[id] });
+  }
+  assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), data);
+  await market(ada, trade);
+  assert.match((await market(ada, trade)).error, /stale/);
+  const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+  assert.deepEqual(characters[0].sheet, {
+    ...ada,
+    purse: 0,
+    stowed: ["longbow"],
+    ammunition: { arrows: 20, bolts: 0 },
+  });
+  assert.deepEqual(characters[1].sheet, bea);
 });

@@ -20,7 +20,7 @@ import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { adventureDigest, type FifthAdventure } from "./adventure-5e.js";
 import { writeFileAtomically } from "./atomic-file.js";
-import { JsonInputError, parseBoundedJson } from "./bounded-json.js";
+import { JsonInputError } from "./bounded-json.js";
 import type {
   DmDiagnostic,
   DmModel,
@@ -28,7 +28,11 @@ import type {
   DmTurnResult,
 } from "./dm-turn.js";
 import { validateCharacter, type CharacterSheet } from "./character-5e.js";
-import { readSettings, type GameSettings } from "./settings-5e.js";
+import {
+  parseWithSettings,
+  readSettings,
+  type GameSettings,
+} from "./settings-5e.js";
 import { RANDOM_ALGORITHM } from "./random.js";
 import type { FifthAction, FifthResult, FifthState } from "./runtime-5e.js";
 import {
@@ -376,7 +380,7 @@ export async function verifyFifthTraceFile(
 ): Promise<Readonly<{ turns: number; state: FifthState }>> {
   let decoded: unknown;
   try {
-    decoded = parseBoundedJson(await readFile(path), MAX_TRACE_BYTES, 64);
+    decoded = parseWithSettings(await readFile(path), MAX_TRACE_BYTES, 64);
   } catch (error) {
     if (error instanceof JsonInputError) {
       throw new Error(`${path} is not a valid 5e trace.`);

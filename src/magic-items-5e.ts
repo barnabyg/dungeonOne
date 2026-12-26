@@ -42,7 +42,11 @@ import type { Tier } from "./equipment-5e.js";
 import { isSpellId, ordinal, SPELLS, type SpellId } from "./spells-5e.js";
 
 /** Town sales have their own ids and never consume space in the finds ledger. */
-export const TOWN_SCROLLS = ["cure-wounds", "magic-missile"] as const;
+export const TOWN_SCROLLS = [
+  { scroll: "cure-wounds", level: 1 },
+  { scroll: "magic-missile", level: 1 },
+  { scroll: "guiding-bolt", level: 2 },
+] as const;
 export const MAX_TOWN_ITEMS = 1000;
 
 export function nextTownItemId(
@@ -419,7 +423,9 @@ export function readHeldMagicItems(
       if (keys === "id,potion" && record.potion === "potion-of-healing") {
         return { id, potion: record.potion };
       }
-      const scroll = TOWN_SCROLLS.find((spell) => spell === record.scroll);
+      const scroll = TOWN_SCROLLS.find(
+        (stock) => stock.scroll === record.scroll,
+      )?.scroll;
       if (keys === "id,scroll" && scroll) {
         return { id, scroll };
       }

@@ -29,6 +29,11 @@ import {
   scarceCandidateIds,
   scarceItemIds,
 } from "../dist/runtime-5e.js";
+import {
+  FifthTraceRun,
+  writeFifthTrace,
+  verifyFifthTraceFile,
+} from "../dist/trace-5e.js";
 import { FifthSession } from "../dist/session-5e.js";
 import {
   DEFAULT_SETTINGS,
@@ -634,5 +639,41 @@ test("an older character library is refused with the move-aside message", async 
     assert.equal(await readFile(path, "utf8"), bytes);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("fractional merchant prices survive an adventure restart and file replay", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "armourer-prices-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, "session.json");
+  const trace = join(dir, "trace.json");
+  for (const merchantPrices of [0.5, 0.75, 1.5]) {
+    const settings = withSettings({ merchantPrices });
+    const session = await FifthSession.create(
+      path,
+      "e".repeat(32),
+      0,
+      findsYard,
+      BEA,
+      settings,
+    );
+    const run = new FifthTraceRun(session);
+    run.click({ type: "examine", targetId: "woodpile" });
+    await session.persist();
+    await writeFifthTrace(trace, run.trace);
+    const saved = await FifthSession.load(path, [findsYard]);
+    assert.deepEqual(saved.settings, settings);
+    assert.deepEqual(
+      (await verifyFifthTraceFile(trace, [findsYard])).state,
+      saved.state,
+    );
+    await writeFifthTrace(trace, {
+      ...run.trace,
+      settings: { ...settings, merchantPrices: 0.3 },
+    });
+    await assert.rejects(
+      verifyFifthTraceFile(trace, [findsYard]),
+      /not a valid 5e trace/,
+    );
   }
 });

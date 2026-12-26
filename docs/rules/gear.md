@@ -108,10 +108,13 @@ free. Choose an offer to see the price, purse and load after trading. Review
 training and equipment comparisons before buying. Cancel or press Escape to
 leave without trading.
 
-Town sells common equipment and supplies at the following default prices. A ranged weapon
-and its ammunition can be bought together for 26 gp. Both must fit and be
-affordable in a single trade. Purchases go into the pack. Wield, equip or
-use them on the adventure.
+Each character sees later offers with their required level and current price.
+Earlier stock remains on sale. Town unlocks are independent of starting
+kits, merchant stock and dungeon treasure. A weapon and ammunition bought
+together must fit and be affordable in a single trade. Purchases go into
+the pack. Wield, equip or use them on the adventure.
+
+**From level 1** at default prices
 
 | Purpose | Stock and prices |
 | --- | --- |
@@ -123,9 +126,23 @@ use them on the adventure.
 | Healing supplies | Potion of Healing 50 gp, ½ lb. Any class can drink it for 2d4 + 2 HP. |
 | Spell scrolls | Cure Wounds for Clerics and Magic Missile for Wizards, 50 gp each, weightless. |
 
+**From level 2** the armourer adds these offers at default prices.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Longsword | 15 gp | 1d8 in one hand with a shield or 1d10 with both hands free. |
+| Greatsword | 50 gp | 2d6 with both hands. Below Strength 13, Heavy gives disadvantage. |
+| Longbow | 50 gp or 51 gp with 20 arrows | 1d8 with both hands. Heavy checks Dexterity 13. Unlike the light crossbow, it can fire twice with Extra Attack. |
+| Spell Scroll (Guiding Bolt) | 50 gp | Clerics can make a ranged spell attack for 4d6 radiant damage. A hit gives the next attack on the target advantage. |
+
+All three weapons use martial proficiency. Anyone can buy one. Check the
+preview for your actual attack bonus, mastery, hands and Fighting Style.
+The AC shown for a two-handed weapon assumes you first unequip your shield.
+The shield stays equipped until you take it off yourself.
+
 A scroll requires the spell on your class list to buy or read. You need no
-prepared spell or slot. Each scroll casts once at level 1. Read Cure Wounds
-on yourself when hurt, or choose Magic Missile from a scroll in combat.
+prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
+when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.
 Drinking a potion in combat spends your bonus action, or your reaction
 during Last Stand.
 
