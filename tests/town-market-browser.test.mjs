@@ -244,6 +244,39 @@ test(
 );
 
 test(
+  "changing category or switching to Stock dismisses a sale without stealing focus",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-5-ada");
+    data.characters[0].sheet.stowed = ["dagger"];
+    const { page } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    const sell = async () => {
+      await inspectOffer(page, "sell:dagger");
+      await page.getByRole("button", { name: /Sell for 1 gp/ }).click();
+      await page.getByRole("button", { name: "Cancel" }).waitFor();
+    };
+    const dismissed = async (control) => {
+      assert.equal(
+        await page.getByRole("button", { name: /Confirm sale/ }).count(),
+        0,
+      );
+      assert.ok(await control.evaluate((el) => el === document.activeElement));
+    };
+    await sell();
+    const category = page.getByRole("combobox", { name: "Category" });
+    await category.focus();
+    await category.selectOption({ label: "Tools" });
+    await dismissed(category);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await sell();
+    const stock = page.getByRole("button", { name: "Stock", exact: true });
+    await stock.press("Enter");
+    await dismissed(stock);
+  },
+);
+
+test(
   "Ada recognises the same goods in stock and possessions and can also trade with illustrations blocked",
   { timeout: 180000 },
   async (t) => {

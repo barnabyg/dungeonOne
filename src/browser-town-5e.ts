@@ -128,7 +128,6 @@ const marketNarrow = matchMedia("(max-width:960px)");
 let town;
 
 function marketView(view) {
-  element("market-cancel")?.click();
   marketColumns.dataset.view = view;
   for (const button of element("market-views").children) {
     button.setAttribute("aria-pressed", String(button.dataset.list === town.list));
@@ -223,6 +222,7 @@ function renderMarketHoldings() {
 }
 
 function returnToMarketList() {
+  if (element("market-cancel")) showMarketOffer(selectedMarketOffer());
   marketView(town.list);
   (marketColumns.querySelector('[aria-pressed="true"]') || element(town.list === "stock" ? "market-category" : "pack-title")).focus();
 }
