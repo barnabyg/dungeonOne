@@ -59,7 +59,7 @@
       "name": "Upper Shelter",
       "at": [1, 1],
       "region": "jaws",
-      "description": "There’s room to sleep under the overhang, beside an empty ladder socket. The chain runs east through the open jaws.",
+      "description": "There’s room to sleep under the overhang, beside the ladder socket. The chain runs east through the open jaws.",
       "features": [],
       "items": [],
       "restSite": true
