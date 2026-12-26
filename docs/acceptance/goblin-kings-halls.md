@@ -5,7 +5,7 @@ Start in the repository root with PowerShell 7, Node 24 and dependencies
 installed. No AI key is needed. Use a fresh library path for each scenario.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-seal-727/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-reliefs-734/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start **The
@@ -47,20 +47,28 @@ library path and the final seed in the launch command. To restart, wait
 for the reply to finish and the controls to become available. Press Ctrl+C,
 rerun the same command and continue the adventure at the new URL.
 
-- **Seed 0, read the procession.** Examine the Carved procession. The
-  inscription names the royal seal. The smith holds a hammer, the miner
-  wields a pick and the ruler wears a crown. Find them over the left,
-  centre and right discs respectively. Turn each disc back once and
-  press the seal. The doors open.
+- **Seed 0, compare the reliefs.** Examine the Carved procession. Study
+  the stone carving first. Record the inscription and what distinguishes
+  each figure from left to right. Choose **Read description** to compare,
+  then **Close**. Examine the hollow plinth and stair pin and take the
+  masons' stair. Turn one disc, note all three settings and examine the
+  Royal seal. Match each figure to its counterpart in the gallery. Which
+  emblem would you try under each one, and why? Check the description
+  and close. Your settings should be unchanged. Set all three discs,
+  press the seal and finish as above.
 - **Seed 0, sneak and retreat.** Skip the procession again. Try Investigation
   on the stair pin before examining the plinth. After the miss, examine
   the plinth and pin in order to open the stair without another roll.
-  Turn only the left disc back and click **Press the seal**. The bolt
-  scrapes, the doors stay shut and gold lines link the discs to the
-  carvings. Return to the gallery, revisit the doors and restart.
+  Turn only the left disc back. Examine the Royal seal. Look for the
+  top of a riveted housing beneath each figure. Close and check that
+  the discs still show hammer, crown and hammer. Click **Press the seal**.
+  The bolt scrapes, the doors stay shut and gold lines link the discs
+  to the carvings. Return to the gallery, revisit the doors and restart.
   The relief and gold lines are still visible and the left disc still
-  shows the hammer. Use Tab and Enter to turn the centre and right discs
-  back and press the seal. Sneak into the Throne Room.
+  shows the hammer. Turn the centre disc back, then examine the seal
+  again. The picture should match the first visit. Close to see hammer,
+  pick and hammer. Use Tab and Enter to turn the right disc back and
+  press the seal. Sneak into the Throne Room.
   You can see the king but cannot take the crown or open the treasury.
   Return by the stair and leave at the gallery for 0 XP.
 - **Seed 7, use the room.** Open the doors as on the direct route. Enter
@@ -92,6 +100,22 @@ rerun the same command and continue the adventure at the new URL.
   stair and leave at the gallery. This time there is no warning. The sheet
   shows 350 XP and 40 gp. Repeat once more. The gold and crown stay gone,
   the horn is still available and leaving without it adds no XP or coin.
+
+## Checking the two illustrations
+
+On a seed 0 Fighter run, both pictures fit the 1100 × 850 browser window.
+At that size and at the full 1536 × 1024 export, the gold lettering stood
+out against the dark recesses. The gallery inscription beneath the figures
+read “At the royal seal, give each figure its emblem.” The bronze doors
+read “Give each figure its emblem.” Both carry three mountain peaks in a
+ring. **Read description** gave the same inscriptions and order.
+
+The smith's square hammer, the miner's curved pick and the seated ruler's
+crown have distinct outlines even without the gilding. On the doors they
+line up with the left, centre and right housings. Only the upper rims show.
+The controls still showed the player's settings after a wrong press and
+restart. This was a check against the design. The owner's fresh playthrough
+of the illustrations is still pending.
 
 The [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
 also cover Borin's directions, abandonment and defeat. The

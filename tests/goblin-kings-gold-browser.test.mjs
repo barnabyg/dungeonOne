@@ -624,6 +624,16 @@ async function takeStair(page) {
   await clickAction(page, "move", "royal-doors");
 }
 
+async function readHandout(page, title, label, evidence) {
+  const viewer = page.getByRole("dialog", { name: title });
+  const image = viewer.getByRole("img", { name: label });
+  await image.waitFor();
+  await image.evaluate((picture) => picture.decode());
+  await viewer.getByRole("button", { name: "Read description" }).click();
+  assert.match(await viewer.innerText(), evidence);
+  await viewer.getByRole("button", { name: "Close", exact: true }).click();
+}
+
 async function openDoors(page) {
   await operate(page, "Turn left disc back to hammer");
   await operate(page, "Turn centre disc back to pick");
@@ -639,6 +649,12 @@ test(
     const progress = () => page.locator("#objectives").innerText();
     await reachGallery(page);
     await inspect(page, "procession");
+    await readHandout(
+      page,
+      /Carved procession.*Hall of Kings/u,
+      /stone relief/iu,
+      /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
+    );
     assert.match(
       await page.locator("#log li").last().innerText(),
       /royal seal.*smith.*hammer.*miner.*pick.*ruler.*crown/isu,
@@ -935,11 +951,25 @@ test(
       /Left disc: pick. Centre disc: crown. Right disc: hammer./u,
     );
     await operate(page, "Turn left disc back to hammer");
+    async function studySeal() {
+      await inspect(page, "seal");
+      await readHandout(
+        page,
+        /Royal seal.*Royal Doors/u,
+        /bronze relief/iu,
+        /Give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
+      );
+    }
+    await studySeal();
+    assert.match(
+      await readSeal(),
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u,
+    );
     await settled(page, () =>
       page.getByRole("button", { name: "Press the seal" }).click(),
     );
     const retry =
-      /bolt scrapes.*doors stay shut.*each disc.*figure above.*Left disc: hammer. Centre disc: crown. Right disc: hammer./su;
+      /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
     assert.match(await latest.innerText(), retry);
     assert.match(await readSeal(), retry);
     await clickAction(page, "move", "gallery");
@@ -948,6 +978,11 @@ test(
     await restart();
     assert.match(await readSeal(), retry);
     await operate(page, "Turn centre disc back to pick");
+    await studySeal();
+    assert.match(
+      await readSeal(),
+      /Left disc: hammer\. Centre disc: pick\. Right disc: hammer\./u,
+    );
     await operate(page, "Turn right disc back to crown");
     await operate(page, "Press the seal");
     await clickAction(page, "sneak", "throne");
