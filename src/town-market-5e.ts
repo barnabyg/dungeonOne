@@ -30,6 +30,7 @@ import {
   merchantPrice,
   resalePrice,
   tooHeavyReason,
+  type AmmunitionId,
   type CatalogueId,
 } from "./equipment-5e.js";
 import { POTIONS } from "./treasure-5e.js";
@@ -285,6 +286,13 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   return [...offers, ...supplies, ...goods, ...gear];
 }
 
+function shotsOnHand(sheet: CharacterSheet, ammo: AmmunitionId) {
+  const held = sheet.ammunition[ammo];
+  return held
+    ? ammunitionCount(ammo, held) + " on hand."
+    : `You have no ${ammo} to fire it.`;
+}
+
 function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
   const id = ids[0];
   if (isToolId(id)) {
@@ -298,8 +306,8 @@ function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
     : isAmmunitionId(id)
       ? id
       : undefined;
-  if (ammo && !ids.includes(ammo) && sheet.ammunition[ammo] === 0) {
-    return `Stowed on purchase. You have no ${ammo} to fire it. Choose the bundle or buy ammunition separately.`;
+  if (ammo && !ids.includes(ammo)) {
+    return `Stowed on purchase. No ${ammo} included. ${shotsOnHand(sheet, ammo)} Choose the bundle or buy ammunition separately.`;
   }
   const note = isAmmunitionId(id)
     ? "Ammunition goes into your pack."
@@ -312,11 +320,9 @@ function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
     note +
     " " +
     ammunitionCount(ammo, held) +
-    (ids.includes(ammo)
-      ? " now, " +
-        ammunitionCount(ammo, held + AMMUNITION_BUNDLE) +
-        " after purchase."
-      : " on hand.")
+    " now, " +
+    ammunitionCount(ammo, held + AMMUNITION_BUNDLE) +
+    " after purchase."
   );
 }
 
@@ -371,6 +377,7 @@ export function marketHoldings(
     const equipped = group === "Equipped";
     const id = (equipped ? "equipped:" : "sell:") + item;
     const ammo = isAmmunitionId(item);
+    const required = isWeaponId(item) ? WEAPONS[item].ammunition : undefined;
     const sale = sales.get(id);
     return {
       ...sale,
@@ -383,7 +390,9 @@ export function marketHoldings(
       quantity: ammo ? AMMUNITION_BUNDLE : 1,
       note: ammo
         ? itemWeight(item) + " lb per bundle of " + AMMUNITION_BUNDLE + "."
-        : "",
+        : required
+          ? shotsOnHand(sheet, required)
+          : "",
       stats: itemStats(item, sheet, { compare: false }),
       gear: townGearActions(sheet, item, equipped),
       reason: sale

@@ -338,7 +338,7 @@ async function submitMarketTrade(offer, action, gear) {
     library = saved;
     visit.purchase = !gear && offer.level ? offer.id : undefined;
     receipt = gear
-      ? (gear.action === "equip" ? "Equipped " : "Unequipped ") + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
+      ? ({ equip: "Equipped ", unequip: "Unequipped ", wield: "Wielded " })[gear.action] + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
       : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
     const refreshed = await request(marketPath, { characterId, revision: saved.revision });
     if (town !== visit) return;

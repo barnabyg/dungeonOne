@@ -13,6 +13,7 @@ import {
   DONNING_MINUTES,
   MASTERIES,
   WEAPONS,
+  ammunitionCount,
   equipItem,
   isArmourId,
   isBodyArmourId,
@@ -272,6 +273,12 @@ export function loadout(profile: CharacterProfile) {
               (fightingStyle.applies ? " active" : " inactive"),
           ]
         : []),
+      ...(attack.ammunition
+        ? [
+            ammunitionCount(attack.ammunition, 1) +
+              " per shot, disadvantage from round 2",
+          ]
+        : []),
       ...(attack.loading
         ? [
             "Loading allows one shot per action" +
@@ -300,13 +307,11 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   const second = weapon ? equipItem(gear, id).gear : undefined;
   const equipped =
     second && loadout(characterProfile({ ...character, ...second }));
-  if (character.equipment.includes(id)) {
-    return equipped
-      ? { current, equipped }
-      : {
-          current,
-          advice: "Already equipped. This copy would stay stowed.",
-        };
+  if (!weapon && character.equipment.includes(id)) {
+    return {
+      current,
+      advice: "Already equipped. This copy would stay stowed.",
+    };
   }
   let change = weapon ? swapWeapon(gear, id) : equipItem(gear, id);
   const shield = character.equipment.find(isShieldId);
@@ -344,7 +349,13 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
     current,
     proposed: loadout(then),
     equipped,
-    action: weapon ? "If wielded" : isShieldId(id) ? "With shield" : "If worn",
+    action: removeShield
+      ? "If wielded without shield"
+      : weapon
+        ? "If wielded"
+        : isShieldId(id)
+          ? "With shield"
+          : "If worn",
     advice,
   };
 }
