@@ -142,9 +142,12 @@ test(
   async (t) => {
     const { page, room, recent, press, click, walk, take } = await atBand(t);
     await walk("catches");
+    const recovery =
+      /move either pin back and forth.*jam leaves both pins where you put them/isu;
     const clue =
       /left block up.*right one down.*top of the left ear.*underside of the right.*right takes the strain first/isu;
     assert.match(await room.innerText(), clue);
+    assert.match(await room.innerText(), recovery);
     assert.match(
       await room.innerText(),
       /bell tongue.*call the gallery guard/u,
@@ -162,6 +165,7 @@ test(
     );
     assert.doesNotMatch(await recent.innerText(), /bell rings once/iu);
     assert.match(await room.innerText(), clue);
+    assert.match(await room.innerText(), recovery);
     await press("Lower right pin");
     await press("Test the winch");
     assert.equal(
