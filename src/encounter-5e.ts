@@ -209,8 +209,7 @@
  * The state allows any number of combatants per side.
  */
 import {
-  ARMOUR,
-  untrainedSource,
+  isUntrainedArmourSource,
   type Ammunition,
   type AmmunitionId,
 } from "./equipment-5e.js";
@@ -2664,20 +2663,10 @@ function canDodge(state: EncounterState, target: Combatant): boolean {
   );
 }
 
-// The combatant already records the source of armour disadvantage. Match
-// only that source, so other penalties never suppress casting (SRD 5.2.1 p. 92).
-const UNTRAINED_ARMOUR = new Set(
-  Object.values(ARMOUR)
-    .filter(({ category }) => category !== "shield")
-    .map(({ name }) => untrainedSource(name)),
-);
-
 function wearsUntrainedArmour(actor: Combatant): boolean {
   return (
     actor.armour === true &&
-    actor.abilityDisadvantages?.strength?.some((source) =>
-      UNTRAINED_ARMOUR.has(source),
-    ) === true
+    actor.abilityDisadvantages?.strength?.some(isUntrainedArmourSource) === true
   );
 }
 

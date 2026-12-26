@@ -1005,6 +1005,16 @@ export type EquipmentContext = Readonly<{
 export const untrainedSource = (armour: string): string =>
   `${armour} (untrained)`;
 
+// Only these armour penalties also suppress casting (SRD 5.2.1 p. 92).
+const UNTRAINED_ARMOUR = new Set(
+  Object.values(ARMOUR)
+    .filter(({ category }) => category !== "shield")
+    .map(({ name }) => untrainedSource(name)),
+);
+
+export const isUntrainedArmourSource = (source: string): boolean =>
+  UNTRAINED_ARMOUR.has(source);
+
 /**
  * The body armour in `equipment` its wearer is not trained with, by name, or
  * undefined (SRD 5.2): every D20 Test with Strength or Dexterity, attack rolls
