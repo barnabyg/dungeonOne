@@ -880,7 +880,7 @@ test("the gate gives each released module the figures its proposal quotes (#291,
       }
       if (quoted.sweeps !== undefined) {
         assert.deepEqual(
-          verdict.sweeps.map(({ region, survival: way }) => [
+          (verdict.sweeps ?? []).map(({ region, survival: way }) => [
             region,
             ...figures(way),
           ]),
