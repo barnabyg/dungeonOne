@@ -82,15 +82,17 @@ test("a long peal leaves the watch in place once it has been met, even by sneaki
   );
   move("head", "gallery", "rope");
   blocked("shelter");
+  const room = () => run.session.runtime.projectRoom(run.session.state);
+  assert.match(
+    room().features.find((feature) => feature.id === "pull").description,
+    /before you first step onto the span/iu,
+  );
   click({ type: "examine", targetId: "pull" });
   assert.deepEqual(run.session.state.flags, ["gate-held"]);
   click({ type: "take", itemId: "toggle" });
   click({ type: "use-on", featureId: "pull", itemId: "toggle" });
   move("shelter");
-  assert.doesNotMatch(
-    run.session.runtime.projectRoom(run.session.state).description,
-    /empty ladder socket/u,
-  );
+  assert.doesNotMatch(room().description, /empty ladder socket/u);
   move("rope", "gallery", "head");
   const { runtime, state } = run.session;
   assert.match(

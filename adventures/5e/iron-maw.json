@@ -292,7 +292,7 @@
         {
           "id": "pull",
           "name": "Bell pull",
-          "description": "A round hole in the knot takes a wooden toggle. Pulling it will release the ladder and call an unsuspecting span guard away to the far watch.",
+          "description": "A round hole in the knot takes a wooden toggle. Pulling it releases the ladder. To call the guard away to the far watch, ring before you first step onto the span.",
           "discovery": "A notice beside the knot reads “ON THE LONG PEAL, REPORT TO FAR WATCH.”",
           "uses": [
             {
