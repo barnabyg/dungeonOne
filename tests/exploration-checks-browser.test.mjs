@@ -373,8 +373,10 @@ async function checkedPlaque(t, { failureReveals = false } = {}) {
     qualifies: () => true,
   };
   // Perception 3 on the die, then 4 damage and a 20 on a paid retry.
-  let server = await startFifthBrowserServer({ ...options, seed: 4 });
-  t.after(() => server.close());
+  const server = await startFifthBrowserServer({ ...options, seed: 4 });
+  let resumed;
+  const currentServer = () => resumed ?? server;
+  t.after(() => currentServer().close());
   const browser = await launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -396,7 +398,7 @@ async function checkedPlaque(t, { failureReveals = false } = {}) {
   const status = async () =>
     (
       await page.request.get(
-        server.url + "/api/5e/handouts/" + initial.session.id + "/plaque",
+        `${currentServer().url}/api/5e/handouts/${initial.session.id}/plaque`,
       )
     ).status();
   const hidden = async (response) => {
@@ -413,8 +415,8 @@ async function checkedPlaque(t, { failureReveals = false } = {}) {
 
   const restart = async () => {
     await server.close();
-    server = await startFifthBrowserServer({ ...options, seed: 9 });
-    await page.goto(server.url + "/#adventure-" + initial.session.id);
+    resumed = await startFifthBrowserServer({ ...options, seed: 9 });
+    await page.goto(resumed.url + "/#adventure-" + initial.session.id);
     await examine.waitFor();
   };
   delete plaque.handout;
