@@ -1,6 +1,6 @@
 /**
- * The 5e bestiary (format version 10: condition immunities may list
- * exhaustion, #340): the shared monsters adventure modules
+ * The 5e bestiary (format version 11: a melee attack can deal
+ * fixed damage, #718): the shared monsters adventure modules
  * fight, each an SRD 5.2 stat block (or a house one derived from it) under an
  * id, with the character levels it suits. A module's opponent names a
  * bestiary monster by id, or authors a one-off stat block inline. A stat
@@ -53,7 +53,7 @@ import {
   fail,
 } from "./json-shape.js";
 
-export const FIFTH_BESTIARY_FORMAT = 10;
+export const FIFTH_BESTIARY_FORMAT = 11;
 
 /** The monster traits the engine applies. */
 export const MONSTER_TRAITS = [
@@ -158,8 +158,24 @@ export type FifthBestiary = Readonly<{
   monsters: readonly FifthMonster[];
 }>;
 
-function damage(value: unknown, where: string): StatBlockAttack["damage"] {
+function damage(
+  value: unknown,
+  where: string,
+  fixedAllowed = false,
+): StatBlockAttack["damage"] {
   const raw = exactKeys(value, ["dice", "sides", "modifier", "type"], where);
+  // Fixed damage is a modifier alone. A critical doubles only rolled dice.
+  if (fixedAllowed && raw.dice === 0) {
+    if (raw.sides !== 0) {
+      fail(`${where} must have zero sides for fixed damage.`);
+    }
+    return {
+      dice: 0,
+      sides: 0,
+      modifier: integer(raw.modifier, `${where} fixed damage modifier`, 1, 20),
+      type: damageType(raw.type, `${where} type`),
+    };
+  }
   return {
     dice: integer(raw.dice, `${where} dice`, 1, 10),
     sides: integer(raw.sides, `${where} sides`, 2, 12),
@@ -333,7 +349,7 @@ export function statBlock(value: unknown, where: string): StatBlock {
       return {
         name: text(attack.name, `${at} name`, 60),
         bonus: integer(attack.bonus, `${at} bonus`, -5, 20),
-        damage: damage(attack.damage, `${at} damage`),
+        damage: damage(attack.damage, `${at} damage`, true),
         ...(attack.rider === undefined
           ? {}
           : { rider: rider(attack.rider, `${at} rider`) }),

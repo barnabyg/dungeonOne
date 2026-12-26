@@ -1,4 +1,12 @@
 import {
+  atSolution,
+  currentMechanism,
+  failedDisturbance,
+  mechanismStatus,
+  operations,
+  type MechanismState,
+} from "./mechanism-5e.js";
+import {
   WELL,
   wellReturn,
   wellFee,
@@ -458,6 +466,7 @@ export type FifthState = Readonly<{
   /** The Pearls of Power used since the last long rest (#538), by held id. */
   pearlsUsed?: readonly string[];
   examinedFeatureIds: readonly string[];
+  mechanisms: readonly MechanismState[];
   /**
    * The module's items examined (#491), lying in a room or carried, in the
    * order first examined: the browser marks their Examine.
@@ -746,6 +755,7 @@ export type FifthAction =
   /** Vampiric Touch's attack again (#344), with the action. */
   | Readonly<{ type: "drain-attack"; actorId: string; targetId: string }>
   | Readonly<{ type: "move"; destinationId: string }>
+  | Readonly<{ type: "operate"; operation: string }>
   /** Using a carried item on a feature here (#400), as the module allows. */
   | Readonly<{ type: "use-on"; featureId: string; itemId: string }>
   /**
@@ -1120,6 +1130,13 @@ const TARGET_TOOLS = {
       ...chosen(approach, retry),
     }),
   },
+  operate: {
+    parameter: "operation",
+    action: (operation: string): FifthAction => ({
+      type: "operate",
+      operation,
+    }),
+  },
   // Using a carried item on a feature (#400): `featureId:itemId`.
   use_on: {
     parameter: "use",
@@ -1221,6 +1238,13 @@ export type FifthEvent =
       room: string;
       to: string;
       opponents: readonly string[];
+    }>
+  | Readonly<{
+      type: "operated";
+      disturbed?: true;
+      featureId: string;
+      solved: boolean;
+      text: string;
     }>
   /**
    * An item used on a feature (#400), with the module's words: its effects
@@ -3319,7 +3343,11 @@ export function renderFifthEvent(
         dodged === undefined
           ? ""
           : `, halved to ${event.damage + (event.rider?.damage ?? 0)} by Uncanny Dodge`;
-      const damage = `Damage ${damageDice(event)} ${signed(event.damageModifier)}${sneakAttackDice(event)} = ${dealt}${adjusted}${rider}${resisted}${halved}; ${target.name} has ${event.hpAfter}/${target.maxHp} HP.${left}`;
+      const rolledDice =
+        event.damageRolls.length === 0
+          ? ""
+          : `${damageDice(event)} ${signed(event.damageModifier)}${sneakAttackDice(event)} = `;
+      const damage = `Damage ${rolledDice}${dealt}${adjusted}${rider}${resisted}${halved}; ${target.name} has ${event.hpAfter}/${target.maxHp} HP.${left}`;
       // A hit offered for Uncanny Dodge first (#308) said its roll then.
       if (event.resumed === true) {
         return `${dodged === undefined ? `${target.name} takes the hit` : `${target.name} uses Uncanny Dodge`} from ${name(event.actorId)}'s ${event.weapon}.${imageRoll} ${damage}`;
@@ -3563,6 +3591,8 @@ export function renderFifthEvent(
       return [`Someone comes into the ${event.room}.`, ...event.opponents].join(
         " ",
       );
+    case "operated":
+      return event.text;
     case "used-on":
       return event.cost === undefined
         ? `You use the ${event.item} on the ${event.feature}. ${event.text}`
@@ -5242,6 +5272,7 @@ export type ActionKind =
   | "react"
   | "examine"
   | "take"
+  | "operate"
   /** Using an item on a feature (#400). */
   | "use-on"
   /** A fight action (#402): a feature used against an opponent. */
@@ -5294,6 +5325,7 @@ const ACTION_KIND_SET: Readonly<Record<ActionKind, true>> = {
   react: true,
   examine: true,
   take: true,
+  operate: true,
   "use-on": true,
   "use-feature": true,
   force: true,
@@ -5334,6 +5366,8 @@ export const ACTION_KINDS = Object.keys(
 export type ActionView = Readonly<{
   action: ActionKind;
   target?: Readonly<{ id: string; name: string }>;
+  /** A mechanism control keeps its focus key when the operation ID expires. */
+  control?: Readonly<{ featureId: string; focusKey: string }>;
   /** The carried item an item's use (#400) uses on its target, a feature. */
   item?: Readonly<{ id: string; name: string }>;
   /** The feature a fight action (#402) uses against its target, an opponent. */
@@ -6568,6 +6602,18 @@ export function createFifthRuntime(
       placed.map((item) => [item.id, item] as const),
     ),
   );
+  // Potions bought in town work like dungeon potions. Their ids cannot
+  // name a module item, so drinking one never spends a find.
+  for (const item of sheet.magicItems) {
+    if (item.potion) {
+      items.set(item.id, {
+        id: item.id,
+        kind: item.potion,
+        name: heldItemName(item) + " (town)",
+        description: heldItemText(item),
+      });
+    }
+  }
   /** The first of `door`'s keys the character carries (#543), if any. */
   const heldKey = (state: FifthState, door: FifthDoor) => {
     const keyId = door.keyItemIds?.find((id) => state.inventory.includes(id));
@@ -6905,14 +6951,19 @@ export function createFifthRuntime(
     })),
     // Spell scrolls and wands (#346), a wand with its charges; caster
     // items (#537), each saying whether the character is attuned.
-    ...heldItems(state).map((item) => ({
-      id: item.id,
-      name: heldItemName(item),
-      icon: item.scroll === undefined ? WAND_ICON : SCROLL_ICON,
-      description: heldItemText(item, attunement(sheetOf(state)).get(item.id)),
-      ...(item.wand === undefined ? {} : { charges: chargesText(item)! }),
-      group: castsSpell(item) ? ("consumable" as const) : ("other" as const),
-    })),
+    ...heldItems(state)
+      .filter((item) => !item.potion)
+      .map((item) => ({
+        id: item.id,
+        name: heldItemName(item),
+        icon: item.scroll === undefined ? WAND_ICON : SCROLL_ICON,
+        description: heldItemText(
+          item,
+          attunement(sheetOf(state)).get(item.id),
+        ),
+        ...(item.wand === undefined ? {} : { charges: chargesText(item)! }),
+        group: castsSpell(item) ? ("consumable" as const) : ("other" as const),
+      })),
   ];
 
   /** How the opponent fled the encounter's won fight (#237), if it did. */
@@ -7057,6 +7108,25 @@ export function createFifthRuntime(
       change === undefined
         ? feature
         : { ...feature, description: change.description };
+    if (feature.mechanism) {
+      const mechanism = feature.mechanism;
+      const progress = currentMechanism(
+        state.mechanisms,
+        feature.id,
+        mechanism,
+      );
+      return {
+        ...current,
+        description:
+          current.description +
+          " " +
+          mechanismStatus(
+            mechanism,
+            progress,
+            state.flags.includes(mechanism.sets),
+          ),
+      };
+    }
     if (adventure.id === WELL) {
       return wellFeature(state, current, sheet.finds);
     }
@@ -7137,8 +7207,38 @@ export function createFifthRuntime(
         !state.inventory.includes(item.id) &&
         !state.usedItemIds.includes(item.id),
     );
-  const carried = (state: FifthState): readonly FifthItem[] =>
-    state.inventory.map((id) => items.get(id)!);
+  const carried = (state: FifthState): readonly FifthItem[] => {
+    const pack = state.inventory.map((id) => items.get(id)!);
+    for (const item of state.possessions.magicItems) {
+      if (item.potion) {
+        pack.push(items.get(item.id)!);
+      }
+    }
+    return pack;
+  };
+  /** Only dungeon potions leave a spent item in the adventure. */
+  const afterDrinking = (
+    state: FifthState,
+    drunk: readonly string[],
+  ): FifthState => {
+    if (drunk.length === 0) {
+      return state;
+    }
+    return {
+      ...state,
+      inventory: state.inventory.filter((id) => !drunk.includes(id)),
+      usedItemIds: [
+        ...state.usedItemIds,
+        ...drunk.filter((id) => state.inventory.includes(id)),
+      ],
+      possessions: {
+        ...state.possessions,
+        magicItems: state.possessions.magicItems.filter(
+          ({ id }) => !drunk.includes(id),
+        ),
+      },
+    };
+  };
   /**
    * Each room's passages, in the module's order, each with the room it
    * leads to: looked up, not searched for, at every step (#410).
@@ -7241,15 +7341,15 @@ export function createFifthRuntime(
     );
   const isOpen = (state: FifthState, door: FifthDoor) =>
     state.openedDoorIds.includes(door.id);
+  const doorShut = (state: FifthState, passage: FifthPassage) =>
+    passage.door !== undefined && !isOpen(state, passage.door);
   /**
    * Whether some way out of the room is open to flee by (#396): one not
    * closed, whose door, if it has one, is open.
    */
   const wayOutOpen = (state: FifthState) =>
     ways(state).some(
-      ({ passage }) =>
-        !isClosed(state, passage) &&
-        (passage.door === undefined || isOpen(state, passage.door)),
+      ({ passage }) => !isClosed(state, passage) && !doorShut(state, passage),
     );
   /**
    * The remembered outcome of the check at `site`, once it is made: its
@@ -7365,12 +7465,11 @@ export function createFifthRuntime(
     site: CheckSite,
   ): boolean => {
     const known = check?.noRollWhen;
+    if (known === undefined || !holds(state, known)) {
+      return false;
+    }
     const last = outcomeAt(state, site);
-    return (
-      known !== undefined &&
-      holds(state, known) &&
-      (last === undefined || !isSuccess(last.band))
-    );
+    return last === undefined || !isSuccess(last.band);
   };
   /**
    * Whether an action at `site` may make its check (#284): with `retry`, only
@@ -7839,18 +7938,19 @@ export function createFifthRuntime(
     const drunk = events.flatMap((event) =>
       event.type === "potion" ? [event.itemId] : [],
     );
-    const next: FifthState = {
-      ...state,
-      encounter,
-      character: resourcesAfter(state.character, pc),
-      inventory: state.inventory.filter((id) => !drunk.includes(id)),
-      usedItemIds: [...state.usedItemIds, ...drunk],
-      // A scroll read or a wand's charges spent (#346).
-      possessions: {
-        ...state.possessions,
-        magicItems: heldAfter(state.possessions.magicItems, pc),
+    const next = afterDrinking(
+      {
+        ...state,
+        encounter,
+        character: resourcesAfter(state.character, pc),
+        // A scroll read or a wand's charges spent (#346).
+        possessions: {
+          ...state.possessions,
+          magicItems: heldAfter(state.possessions.magicItems, pc),
+        },
       },
-    };
+      drunk,
+    );
     if (encounter.outcome === "ongoing") {
       return { state: next, events };
     }
@@ -9445,6 +9545,12 @@ export function createFifthRuntime(
         const itemId = field("itemId");
         return itemId === undefined ? undefined : { type: action.type, itemId };
       }
+      case "operate": {
+        const operation = field("operation");
+        return operation === undefined || Object.keys(action).length !== 2
+          ? undefined
+          : { type: "operate", operation };
+      }
       case "use-on": {
         const featureId = field("featureId");
         const itemId = field("itemId");
@@ -10269,6 +10375,16 @@ export function createFifthRuntime(
         ),
         "fled",
       ),
+      ...events.flatMap((event) => {
+        if (event.type !== "operated") {
+          return [];
+        }
+        const mechanism = featureById.get(event.featureId)!.mechanism!;
+        if (event.disturbed) {
+          return [mechanism.disturbance!.sets];
+        }
+        return event.solved ? [mechanism.sets] : [];
+      }),
       // An item used on a feature (#400) sets its use's flags.
       ...(after.featureUses ?? [])
         .slice((before.featureUses ?? []).length)
@@ -10315,6 +10431,7 @@ export function createFifthRuntime(
             // A hidden passage no band has opened stays unknown.
             if (
               was === now ||
+              (!now && doorShut(flagged, passage)) ||
               (passage.hidden === true &&
                 !revealedIn(after).opened.has(passage.id))
             ) {
@@ -11289,6 +11406,63 @@ export function createFifthRuntime(
           ],
         };
       }
+      case "operate": {
+        if (fighting(state)) {
+          return reject("fighting", "Not while you are fighting.");
+        }
+        for (const feature of room(state).features) {
+          const { mechanism } = feature;
+          if (!mechanism || state.flags.includes(mechanism.sets)) {
+            continue;
+          }
+          const progress = currentMechanism(
+            state.mechanisms,
+            feature.id,
+            mechanism,
+          );
+          const move = operations(mechanism, progress).find(
+            (option) => option.id === action.operation,
+          );
+          if (move) {
+            const solved =
+              move.attempt && atSolution(mechanism, progress.positions);
+            const next = {
+              id: feature.id,
+              revision: progress.revision + 1,
+              positions: move.positions,
+              failed: move.attempt && !solved,
+            };
+            const disturbance = failedDisturbance(mechanism, next);
+            const called =
+              disturbance && !state.flags.includes(disturbance.sets);
+            return {
+              state: {
+                ...state,
+                mechanisms: [
+                  ...state.mechanisms.filter(
+                    (entry) => entry.id !== feature.id,
+                  ),
+                  next,
+                ],
+              },
+              events: [
+                {
+                  type: "operated",
+                  featureId: feature.id,
+                  solved,
+                  ...(called ? { disturbed: true as const } : {}),
+                  text:
+                    move.name +
+                    ". " +
+                    mechanismStatus(mechanism, next, solved) +
+                    (called ? " " + disturbance.text : ""),
+                },
+              ],
+            };
+          }
+        }
+        return reject("unknown-action", "That control is not available now.");
+      }
       case "examine": {
         if (fighting(state)) {
           return reject("fighting", "Not while you are fighting.");
@@ -11689,10 +11863,12 @@ export function createFifthRuntime(
             ],
           };
         }
-        if (!state.inventory.includes(action.itemId)) {
+        const item = carried(state).find(({ id }) => id === action.itemId);
+        if (!item) {
           return reject("not-carried", "You don't have that.");
         }
-        if (potionOf(items.get(action.itemId)!) === undefined) {
+        const potion = potionOf(item);
+        if (!potion) {
           return reject("not-drinkable", "You can't drink that.");
         }
         if (fighting(state)) {
@@ -11714,17 +11890,15 @@ export function createFifthRuntime(
         }
         const drunk = drinkPotion(
           PLAYER_ID,
-          potionOf(items.get(action.itemId)!)!,
+          potion,
           state.character.hp,
           maxHpOf(state),
           random,
         );
         return {
           state: {
-            ...state,
+            ...afterDrinking(state, [action.itemId]),
             character: { ...state.character, hp: drunk.hpAfter },
-            inventory: state.inventory.filter((id) => id !== action.itemId),
-            usedItemIds: [...state.usedItemIds, action.itemId],
           },
           events: [drunk],
         };
@@ -12029,7 +12203,11 @@ export function createFifthRuntime(
     const view = (
       kind: ActionKind,
       action: FifthAction,
-      target?: Readonly<{ id: string; name: string }>,
+      target?: Readonly<{
+        id: string;
+        name: string;
+        control?: ActionView["control"];
+      }>,
       approach?: CheckSpec,
       retry?: string,
     ): ActionView => {
@@ -12052,6 +12230,10 @@ export function createFifthRuntime(
       };
       if (target !== undefined) {
         entry.target = { id: target.id, name: target.name };
+      }
+      if (action.type === "operate" && target?.control) {
+        entry.control = target.control;
+        entry.directAction = true;
       }
       // The feature a fight action uses (#402).
       if (action.type === "use-feature") {
@@ -12084,9 +12266,13 @@ export function createFifthRuntime(
       } else if (
         action.type === "examine" &&
         (state.examinedFeatureIds.includes(action.targetId) ||
-          state.examinedItemIds.includes(action.targetId))
+          state.examinedItemIds.includes(action.targetId)) &&
+        !waived(state, featureById.get(action.targetId)?.check, {
+          kind: "examine",
+          id: action.targetId,
+        })
       ) {
-        // An Examine already made says so (#491); another try does not.
+        // Mark a repeat look, but leave a newly decisive clue actionable.
         entry.examined = true;
       }
       if (
@@ -12787,6 +12973,21 @@ export function createFifthRuntime(
           ),
         ),
       ...(!asked("examine") ? [] : searchable(state)).flatMap(examine),
+      ...(!asked("operate") ? [] : here.features).flatMap(
+        ({ id, mechanism }) =>
+          mechanism && !state.flags.includes(mechanism.sets)
+            ? operations(
+                mechanism,
+                currentMechanism(state.mechanisms, id, mechanism),
+              ).map((option) =>
+                view(
+                  "operate",
+                  { type: "operate", operation: option.id },
+                  option,
+                ),
+              )
+            : [],
+      ),
       // Each item the character carries that a feature here accepts (#400).
       ...(!asked("use-on") ? [] : here.features).flatMap((feature) =>
         (feature.uses ?? []).flatMap(({ item, ...use }) =>
@@ -13499,7 +13700,8 @@ export function createFifthRuntime(
                   ? " (closed)"
                   : passage.hidden === true
                     ? " (opened)"
-                    : passage.openWhen !== undefined
+                    : passage.openWhen !== undefined &&
+                        !doorShut(there, passage)
                       ? " (open now)"
                       : ""
               }`,
@@ -13615,7 +13817,7 @@ export function createFifthRuntime(
             ? { route: "closed" as const }
             : hidden === true
               ? { route: "opened" as const }
-              : openWhen !== undefined
+              : openWhen !== undefined && !doorShut(state, passage)
                 ? { route: "open-now" as const }
                 : {}),
           // A closed way has no door or trap left to deal with (#282).
@@ -14136,6 +14338,12 @@ export function createFifthRuntime(
         "The id of the trap to disarm.",
         approachChoices("disarm"),
         retryChoices("disarm"),
+      ),
+      ...targetTool(
+        "operate",
+        "Only when the player asks for one listed action on a mechanism. For discs, match the named disc and either a direction or a destination symbol. If either choice is unclear, ask which without acting. Never guess a solution. Available controls:",
+        choices("operate"),
+        "The operation id exactly as listed.",
       ),
       ...targetTool(
         "use_on",
@@ -14877,7 +15085,7 @@ export function createFifthRuntime(
     rulesVersion: FIFTH_RULES_VERSION,
     promptVersion: FIFTH_PROMPT_VERSION,
     systemPrompt: fifthDmSystemPrompt(settings),
-    toolSchemaVersion: "5e-tools-v15",
+    toolSchemaVersion: "5e-tools-v16",
     readToolNames: ["look", "get_character_status"],
     mutationToolNames: MUTATION_TOOLS,
     adventure,
@@ -14893,6 +15101,7 @@ export function createFifthRuntime(
       inventory: [],
       usedItemIds: [],
       examinedFeatureIds: [],
+      mechanisms: [],
       examinedItemIds: [],
       clearedEncounterIds: [],
       fledOpponents: [],

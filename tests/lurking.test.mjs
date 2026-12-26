@@ -103,6 +103,7 @@ test("bestiary stat blocks give SRD 5.2's Stealth bonus, or roll Dexterity", () 
       Object.entries(stealth).filter(([, bonus]) => bonus !== undefined),
     ),
     {
+      spider: 4,
       "giant-spider": 7,
       "goblin-minion": 6,
       "goblin-warrior": 6,

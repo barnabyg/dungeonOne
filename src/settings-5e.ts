@@ -3,7 +3,7 @@
  * in `settings.json` beside the character library (format version 1).
  *
  * The defaults are the game as balanced: the gate, the harness, the career
- * simulation, the DM evaluations and the CLI always play at them. Starting an
+ * simulation, the DM evaluations and new CLI runs use them. Starting an
  * adventure copies the full set into its session, which plays by that copy
  * to the end, whatever the file says later.
  *

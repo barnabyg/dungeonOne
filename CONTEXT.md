@@ -105,7 +105,7 @@ What a bestiary monster carries, as coin dice and perhaps a trinket. An authorin
 _Avoid_: Loot table, Treasure class
 
 **Merchant**:
-A creature in a module that sells gear at catalogue prices and buys gear at half and treasure at full value. There is no market between adventures.
+A creature in a module that sells gear at catalogue prices and buys gear at half and treasure at full value. The town market handles trade between adventures.
 _Avoid_: Shop, Market, Vendor
 
 **Trade**:
@@ -114,6 +114,10 @@ Buying or selling. A trade in a merchant's room happens outside a fight and sett
 **Town market**:
 An optional shop on a living character's sheet between adventures. Orders change only that character's possessions.
 _Avoid_: Purchase (for selling too), Haggle
+
+**Town supplies**:
+Potions and scrolls bought at the town market. Unused copies stay with the character between adventures. Abandoning an adventure restores the supplies the character took into it.
+_Avoid_: Finds, Gear
 
 **Ledger**:
 The record on a character of every treasure, coin and gear find and every XP award credited, so each is earned once. It only grows: losing an item never takes its find away.

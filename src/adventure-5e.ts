@@ -149,6 +149,11 @@
  * Validation names the first problem it finds. A module in any other format
  * version is refused with a message naming the file.
  */
+import {
+  mechanismLabels,
+  readMechanism,
+  type Mechanism,
+} from "./mechanism-5e.js";
 import { type Backdrop, readBackdrop } from "./backdrops-5e.js";
 import {
   type GameIconId,
@@ -271,7 +276,7 @@ import {
 
 export type { StatBlock, StatBlockAttack } from "./bestiary-5e.js";
 
-export const FIFTH_ADVENTURE_FORMAT = 52;
+export const FIFTH_ADVENTURE_FORMAT = 53;
 /** The `kind` every adventure module file declares. */
 export const FIFTH_ADVENTURE_KIND = "dungeon-one-5e-adventure";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -568,6 +573,8 @@ export type FifthFeature = Readonly<{
   changed?: readonly FeatureChange[];
   /** The items it accepts (#400), each once, and what using one does. */
   uses?: readonly FeatureUse[];
+  /** Local, reversible controls that open a passage once solved. */
+  mechanism?: Mechanism;
   /** What the character can do with it in a fight here (#402). */
   fightAction?: FeatureFightAction;
 }>;
@@ -890,7 +897,7 @@ export type SureFlagSetter = Readonly<{
    * items or ending its fight, by the room's, feature's, item's or
    * encounter's id.
    */
-  by: "room" | "feature" | "item" | "encounter";
+  by: "room" | "feature" | "item" | "encounter" | "mechanism";
   id: string;
 }>;
 
@@ -900,7 +907,8 @@ export type SureFlagSetter = Readonly<{
  * flag every band of its check sets; taking an item in plain sight or hidden
  * in a feature of the room with no check (not one a band may never reveal,
  * nor one an opponent carries, whose body may never be searched); and
- * ending its fight (`encounterSureFlags`). The validator and the balance
+ * solving a mechanism, whose controls always have a way to the solution;
+ * and ending its fight (`encounterSureFlags`). The validator and the balance
  * harness both count on these, and on nothing else in the room.
  */
 export function sureFlagSetters(
@@ -926,6 +934,9 @@ export function sureFlagSetters(
     ...(room.sets === undefined
       ? []
       : [{ flag: room.sets, by: "room" as const, id: room.id }]),
+    ...room.features.flatMap(({ id, mechanism }) =>
+      mechanism ? [{ flag: mechanism.sets, by: "mechanism" as const, id }] : [],
+    ),
     ...room.features.flatMap(({ id, sets, check }) =>
       [
         ...new Set([
@@ -2831,7 +2842,15 @@ function validateModule(
         const feature = knownKeys(
           raw,
           ["id", "name", "description"],
-          ["discovery", "check", "sets", "changed", "uses", "fightAction"],
+          [
+            "discovery",
+            "check",
+            "sets",
+            "changed",
+            "uses",
+            "fightAction",
+            "mechanism",
+          ],
           at,
         );
         const uses =
@@ -2918,6 +2937,11 @@ function validateModule(
             ? {}
             : { sets: id(feature.sets, `${at} sets`) }),
           ...(uses === undefined ? {} : { uses }),
+          ...(feature.mechanism === undefined
+            ? {}
+            : {
+                mechanism: readMechanism(feature.mechanism, at + " mechanism"),
+              }),
           ...(feature.fightAction === undefined
             ? {}
             : {
@@ -2935,6 +2959,13 @@ function validateModule(
       features,
       ({ name }) => name.toLowerCase(),
       ({ name }) => `${where} has two features named ${name}.`,
+    );
+    distinct(
+      features.flatMap(({ mechanism }) =>
+        mechanism ? mechanismLabels(mechanism) : [],
+      ),
+      (label) => label.toLowerCase(),
+      (label) => where + " repeats mechanism control " + label,
     );
     const items = list(room.items, `${where} items`, 12, 0).map(
       (raw, number) => {
@@ -3257,6 +3288,7 @@ function validateModule(
       ),
     ),
     max,
+    long,
   );
   if (tradeProblem !== undefined) {
     fail(`module ${moduleId}: ${tradeProblem}`);
@@ -4140,6 +4172,64 @@ function validateModule(
       );
     }
   }
+  const mechanismSites = rooms.flatMap((room) =>
+    room.features.flatMap((feature) =>
+      feature.mechanism
+        ? [{ feature, room, flag: feature.mechanism.sets }]
+        : [],
+    ),
+  );
+  for (const { feature, room, flag } of mechanismSites) {
+    const site = "mechanism " + feature.id;
+    if (feature.check !== undefined || feature.sets !== undefined) {
+      fail(site + " must be free to inspect.");
+    }
+    if (setters.has(flag)) {
+      fail(site + " must be the only source of flag " + flag + ".");
+    }
+    setBy(flag, site);
+    const disturbance = feature.mechanism!.disturbance;
+    if (disturbance) {
+      const called = disturbance.sets;
+      if (setters.has(called)) {
+        fail(
+          site + " disturbance must be the only source of flag " + called + ".",
+        );
+      }
+      setBy(called, site + " disturbance");
+      const watchers = encounters.filter((e) => e.presentWhile === called);
+      if (
+        watchers.length !== 1 ||
+        watchers[0]!.id === room.encounterId ||
+        watchers[0]!.presentUntil !== undefined ||
+        encounters.some(
+          (e) => e.presentUntil === called || e.movesTo?.when === called,
+        )
+      ) {
+        fail(
+          site + " disturbance must call one encounter away from the controls.",
+        );
+      }
+      if (
+        passages.some((p) => p.openWhen === called || p.closeWhen === called)
+      ) {
+        fail(site + " disturbance must not open or close a passage.");
+      }
+    }
+    const gates = passages.filter((p) => p.openWhen === flag);
+    if (
+      !gates.some((gate) => gate.between.includes(room.id)) ||
+      gates.some(
+        (gate) =>
+          gate.door || gate.trap || gate.closeWhen || closers.has(gate.id),
+      )
+    ) {
+      fail(
+        site +
+          " must open a local passage permanently, without doors or traps.",
+      );
+    }
+  }
   for (const flag of flags) {
     if (!setters.has(flag)) {
       fail(
@@ -4361,14 +4451,21 @@ function validateModule(
     ): Reach => {
       const reached = new Set(from);
       const flagged = new Set(set);
-      // A key in a feature with a check is found only on some bands.
+      const met = (fight: FifthEncounter, own: string) =>
+        fixed ? reached.has(own) : surelyMet(fight, own, reached, flagged);
       const keyed = (shut: FifthDoor) =>
-        (shut.keyItemIds ?? []).some(
-          (keyId) =>
-            reached.has(itemRooms.get(keyId)!.roomId) &&
-            featureById.get(itemRooms.get(keyId)!.item.hiddenIn ?? "")
-              ?.check === undefined,
-        );
+        (shut.keyItemIds ?? []).some((keyId) => {
+          const { roomId, item } = itemRooms.get(keyId)!;
+          const holder = featureById.get(item.hiddenIn ?? "");
+          if (item.hiddenIn !== undefined && holder === undefined) {
+            // A carrier takes the key with it if its encounter moves.
+            const placed = placedByFlags.find(([, own]) => own === roomId);
+            if (placed) {
+              return met(...placed);
+            }
+          }
+          return reached.has(roomId) && holder?.check === undefined;
+        });
       // A use of an item on a feature (#400) is made for sure once its
       // feature's room and its item are reached for sure.
       const used = new Set<string>();
@@ -4407,9 +4504,7 @@ function validateModule(
           ),
           ...[...reached].flatMap((roomId) => roomFlags.get(roomId)!),
           ...placedByFlags.flatMap(([fight, own]) =>
-            (fixed ? reached.has(own) : surelyMet(fight, own, reached, flagged))
-              ? encounterSureFlags(fight)
-              : [],
+            met(fight, own) ? encounterSureFlags(fight) : [],
           ),
         ];
         for (const flag of sureFlags) {
@@ -4498,6 +4593,15 @@ function validateModule(
   }
   const free = freeReach.rooms;
   const safe = reachable(new Set(closers.keys())).rooms;
+  for (const { feature, room } of mechanismSites) {
+    if (!safe.has(room.id)) {
+      fail(
+        "mechanism " +
+          feature.id +
+          " is behind its own passage or lacks a guaranteed way to reach it.",
+      );
+    }
+  }
   /**
    * Fails when `what` is cut off only because a fight flags place (#398)
    * may never be met where the character is sure to go: the flag its fight
@@ -5136,9 +5240,11 @@ export function orderFifthAdventures<
 
 export const BELL_TWICE = "bell-twice";
 
-/** Automatic careers never assume a visit to town or a ferry charter. */
+const GOBLIN_KINGS_GOLD = "goblin-kings-gold";
+
+/** Automatic careers take Bramblecote as their sole opener and skip the charter. */
 export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
-  return id !== BELL_TWICE;
+  return id !== BELL_TWICE && id !== GOBLIN_KINGS_GOLD;
 }
 
 /**
@@ -5150,6 +5256,7 @@ export const FIFTH_ADVENTURE_FILES = {
   [BELL_TWICE]: "bell-twice.json",
   "bramblecote-cider-house": "bramblecote-cider-house.json",
   "coldwater-weirgate": "coldwater-weirgate.json",
+  [GOBLIN_KINGS_GOLD]: "goblin-kings-gold.json",
   "last-shift-at-cinder-mint": "last-shift-at-cinder-mint.json",
   "thornwood-lodge": "thornwood-lodge.json",
   "well-of-the-hollow-moon": "well-of-the-hollow-moon.json",

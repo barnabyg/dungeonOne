@@ -66,7 +66,8 @@
   While that holds, examining the feature rolls nothing: its success band
   applies, said as "No roll needed: you know what to look for (name).", and the
   check is remembered as a success. It also applies after a failure made before
-  the clue was found. The examine action offers no approaches then.
+  the clue was found. In that case the button changes from **✓ Examined**
+  back to **Examine** until you use the clue. There is no approach to choose.
 - **Circumstances.** Each approach may name circumstances that give it
   **advantage** or **disadvantage**: the character holds a named item, has made
   a named discovery, has won a named encounter, or a named flag is set (with

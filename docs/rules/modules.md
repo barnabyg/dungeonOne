@@ -35,7 +35,7 @@ file. The shape, in short:
   `features` and 12 `items`, and up to 6 `creatures`. The map's layout rules are
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
-- **Feature:** optional `discovery`, `check`, `sets` (a flag), `changed`
+- **Feature:** optional [mechanism](#mechanisms), `discovery`, `check`, `sets` (a flag), `changed`
   (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
@@ -95,6 +95,61 @@ file. The shape, in short:
   appear on `presentWhile` and withdraw on a different `presentUntil` flag.
   A moving encounter uses `movesTo` (`{ roomId, when }`).
 
+## Mechanisms
+
+A feature may have a `mechanism`. Give the feature a stable module-wide
+ID and use its description and optional discovery for observable clues.
+Examining it costs nothing. Leave off the feature's own `check` and
+`sets`. See the [freight lift fixture](../../tests/fixtures/freight-lift.json)
+and its [walkthrough](../acceptance/freight-lift.md).
+
+- Give the mechanism one to three independent `controls`. Each has a
+  distinct `id`, two to twelve distinct `positions` (short descriptions
+  of what the player can see), and zero-based `initial` and `solution`
+  indexes. At least one starts away from its solution.
+- For a bounded control give `forward` and `backward` button labels. Each press
+  moves one position. The end positions omit the action that would go
+  beyond the limit. Every step can be reversed, so every arrangement
+  can reach the solution. Keep materials local to the mechanism.
+- For a disc, supply a distinct `disc` label such as `left disc` in
+  place of both button labels. Give it three to twelve different symbols
+  as its `positions`, in forward order. A turn moves to the next or
+  previous symbol, wrapping around at either end. Each direction
+  therefore leads to a different symbol. The player sees the current
+  symbol and both neighbouring choices. They can name the disc and
+  either the direction or the destination shown on a button. The seal
+  still takes a separate attempt. See the [royal doors fixture](../../tests/fixtures/royal-doors.json)
+  and its [walkthrough](../acceptance/royal-doors.md).
+- Give the mechanism an `attempt` label and `failure` and `success`
+  text. Labels must be distinct within a room. Show evidence in the
+  positions and leave the answer out of the labels. Failure holds the
+  current positions and allows another try.
+- Give the mechanism a `sets` flag reserved for success. Declare it in
+  `flags` and use it as a local passage's `openWhen`. That passage must
+  stay safe in both directions. It may have no door, trap, or closing
+  effect. The controls must be reachable without opening their own gate.
+- For a one-time consequence, add `disturbance` with a `control` ID and
+  a zero-based `position` different from that control's solution. Warn
+  the player in the feature description. Moving the control costs nothing.
+  Testing in that position shows the disturbance's `failure` instead of
+  the ordinary failure. Only the first such test adds its `text` and
+  sets its dedicated `sets` flag. Use the flag for one other room's
+  encounter via `presentWhile` and for a lasting `changed` description.
+  The called encounter cannot withdraw on another flag (`presentUntil`).
+  It cannot be the alarm, move or withdraw another encounter, or open or
+  close a passage. See the [drawbridge fixture](../../tests/fixtures/drawbridge.json)
+  and its [walkthrough](../acceptance/drawbridge.md).
+
+The engine offers `operate` with one current operation ID through the
+action list and DM tools. A new adjustment or attempt expires all earlier
+IDs on that mechanism. Treat IDs as opaque. The browser places each
+action on the feature named by `control.featureId` and restores focus
+with `control.focusKey`, which stays stable across adjustments.
+Successful activation sets the flag once and
+withdraws all operations. Saves and traces preserve progress. The balance
+harness chooses legal operations using the authored solution. Its victory
+shows that the route works. Check the clarity of the clues with players.
+
 ## What the validator refuses
 
 Unknown references and malformed fields are refused with a message naming them.
@@ -105,7 +160,9 @@ These are the design constraints behind the rest:
   reachable without a check or trap, or through checks every band of which
   leaves a way forward (a door's success opens it; a band's `open` opens a
   hidden passage). A locked door counts as open when one of its keys can be
-  reached that way and is not hidden in a feature with a check. A band no
+  reached that way and is not hidden in a feature with a check. A key
+  carried by an opponent counts only where its encounter is sure to be met,
+  including after a move. A band no
   character of the module's maximum level can roll at its DC doesn't count, and
   an authored band nobody can roll is refused. A passage any band, use or flag
   can close is never counted on, and a closer that can cut off an essential room
@@ -122,7 +179,9 @@ These are the design constraints behind the rest:
   set for sure by entering a room reached, examining its features, taking its
   items (not those hidden in a feature with a check or carried by an opponent)
   and ending its fight, and by a check reached for sure every band of which sets
-  it. A fight's flag is sure only when every final outcome sets it: `won`, and
+  it. Solving a reachable mechanism also counts. Disturbing it requires
+  a particular mistake, so its disturbance flag never counts as sure.
+  A fight's flag is sure only when every final outcome sets it: `won`, and
   `peaceful` too when the fight is reaction-eligible. Slipping past or fleeing
   leaves a fight unresolved, so `bypassed` and `fled` flags are never counted
   on. A way only an unsure flag opens is never counted on. Every declared flag
@@ -160,8 +219,9 @@ These are the design constraints behind the rest:
   encounter is in two entries. No room may be held by two encounters.
 - **Treasure and magic items.** Treasure, coin and gear are hidden in a feature
   or carried by an opponent, never in plain sight. Findable coin, gems and art
-  stay within the budget and the gem and art limits for the module's maximum
-  level, and each item's tier is allowed at that level (see
+  count toward the budget. The module's length and maximum recommended level
+  set both the budget and the allowed number of gems and art objects.
+  Each item's tier must be allowed at that level (see
   [treasure.md](treasure.md#treasure)). Magic items come only when the module's
   maximum level is 3 or more: one any class may use (a wand is one) and one
   caster-only item in the caster slot, each no lower than its own minimum level;

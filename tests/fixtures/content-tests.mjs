@@ -8,6 +8,22 @@
  */
 export const CONTENT_TESTS = new Map([
   [
+    "tests/fixtures/measure-gold.mjs",
+    "paired qualification runs for the Gold handoff",
+  ],
+  [
+    "tests/goblin-kings-gold.test.mjs",
+    "Gold routes, replay and alternative career",
+  ],
+  [
+    "tests/goblin-kings-gold-browser.test.mjs",
+    "Gold offline browser journeys and settlement",
+  ],
+  [
+    "tests/fixtures/goblin-kings-journey.mjs",
+    "starts Gold from the built-in adventure list",
+  ],
+  [
     "tests/bell-twice.test.mjs",
     "plays both island approaches, three outcomes and the clicker policy",
   ],

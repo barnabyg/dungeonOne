@@ -2,8 +2,9 @@
 
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
-level-5 Fighter with 100 gp and a previously found gem. No narration is
-needed for the buttons. Set OPENAI_API_KEY for narrated play.
+level-5 Fighter with 100 gp and a previously found gem, and Mira, a level-3
+Cleric with 150 gp. Mira starts at 1 HP so she can test both kinds of healing
+at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play.
 
 ```powershell
 & {
@@ -14,19 +15,49 @@ needed for the buttons. Set OPENAI_API_KEY for narrated play.
   $sheet.purse = 10000
   $sheet.finds = @('abandoned-delve/vault-garnet')
   $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Garnet'; description = 'A red garnet.'; value = 1000 })
+  $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $mira.sheet.purse = 15000
+  $mira.sheet.hp = 1
+  $data.characters += $mira
   $data | ConvertTo-Json -Depth 40 | Set-Content -Encoding utf8NoBOM $path
   npm.cmd run build
   if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
 }
 ```
 
-1. Open Ada. Adventures are immediately available. Choose **Visit town**.
-   The shortbow with 20 arrows costs 26 gp and leaves 74 gp. Review the
-   two-handed weapon and the change in load. Cancel. Reopen and expect 100 gp.
-2. Buy the bundle. Expect a receipt and the stowed bow and 20 arrows on the
-   sheet. Refresh and check the purchase appears once.
-3. Revisit town, select **Sell · Garnet** and confirm. Expect 84 gp. Reopen
-   and check that the garnet and equipped mace are absent from the sale list.
-4. Start Bramblecote. Use browser Back to return to Ada. Town is unavailable
-   while the adventure is active. Abandon and confirm. Expect town to return
-   with 84 gp, the shortbow and 20 arrows still held.
+## Equipment
+
+1. At default settings, open Ada. Adventures are immediately available.
+   Choose **Visit town**. In melee weapons, compare a shortsword with Ada's
+   mace. In ranged weapons, the light crossbow alone warns that Ada has no
+   bolts. Choose the crossbow with 20 bolts. Check proficiency, two hands,
+   a price of 26 gp, a remaining 74 gp and a load of 23 lb. Cancel.
+2. Reopen town and expect 100 gp. Buy the light crossbow bundle. Expect a
+   receipt, a stowed crossbow and 20 bolts. Refresh and check the purchase
+   appears once.
+3. Revisit town, select **Sell · Garnet** and confirm. Expect 84 gp. Buy
+   a dagger for 2 gp and sell it for 1 gp. Check the purse holds 83 gp and
+   the garnet, dagger and equipped mace are absent from the sale list.
+4. Cancel and start Bramblecote. In **You carry**, wield the light crossbow.
+   Expect its attack in place of the mace. Use browser Back to return to
+   Ada. Town is unavailable while the adventure is active. Abandon and
+   confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
+   and 20 bolts still held.
+
+## Potions and scrolls
+
+1. Open Mira. In **Visit town**, select **Spell Scroll (Magic Missile)**.
+   The class warning should explain why the purchase is unavailable.
+   Choose **Potion of Healing** instead. Expect 50 gp, ½ lb and a purse
+   of 100 gp after purchase. Cancel and check Mira still has 150 gp.
+2. Buy two potions and one **Spell Scroll (Cure Wounds)**. Refresh the page.
+   Expect those three items, no coin and no option to sell them. Reopening
+   town should show another potion is unaffordable.
+3. Start **The Abandoned Delve**. Stay at the Broken Gate. In **You carry**,
+   drink one town potion and refresh. Expect increased HP and just one
+   potion left. Read the Cure Wounds scroll. Expect more healing, no slot
+   spent and no scroll left.
+4. Leave from the gate and confirm. Return to Mira and refresh. One potion
+   remains. Start another expedition to check the spent scroll stays gone.
+   Abandon and confirm. Mira keeps the potion. Open Ada and verify she
+   received none of Mira's purchases.

@@ -1,12 +1,19 @@
 import {
   characterCarrying,
+  classOf,
+  packWeight,
   MAX_AMMUNITION,
+  toolProficiency,
   validateCharacter,
   type CharacterSheet,
 } from "./character-5e.js";
 import {
   AMMUNITION_BUNDLE,
+  adjustedPrice,
   isAmmunitionId,
+  isToolId,
+  isWeaponId,
+  WEAPONS,
   buyItem,
   sellItem,
   formatCoins,
@@ -14,22 +21,44 @@ import {
   itemWeight,
   merchantPrice,
   resalePrice,
-  TREASURE_WEIGHT,
+  tooHeavyReason,
   type CatalogueId,
 } from "./equipment-5e.js";
+import { POTIONS } from "./treasure-5e.js";
+import {
+  heldItemName,
+  heldItemText,
+  nextTownItemId,
+  scrollValue,
+  TOWN_SCROLLS,
+} from "./magic-items-5e.js";
+import { SPELLS } from "./spells-5e.js";
 import { itemStats } from "./item-stats-5e.js";
 import type { GameSettings } from "./settings-5e.js";
 
-const stock: readonly CatalogueId[][] = [
-  ["shortbow", "arrows"],
-  ["shortbow"],
-  ["arrows"],
-  ["bolts"],
-  ["shield"],
-  ["chain-shirt"],
-  ["leather"],
-  ["thieves-tools"],
-];
+type Bundle = readonly [CatalogueId, ...CatalogueId[]];
+const stock: Readonly<Record<string, readonly Bundle[]>> = {
+  "Ranged weapons": [
+    ["shortbow", "arrows"],
+    ["shortbow"],
+    ["light-crossbow", "bolts"],
+    ["light-crossbow"],
+  ],
+  "Melee weapons": [
+    ["club"],
+    ["dagger"],
+    ["mace"],
+    ["quarterstaff"],
+    ["shortsword"],
+  ],
+  Ammunition: [["arrows"], ["bolts"]],
+  "Armour and shields": [["shield"], ["chain-shirt"], ["leather"]],
+  Tools: [["thieves-tools"]],
+};
+
+const purchases = Object.entries(stock).flatMap(([group, items]) =>
+  items.map((ids) => ({ group, ids })),
+);
 
 export type Market = Readonly<{
   settings: GameSettings;
@@ -40,11 +69,12 @@ export type Market = Readonly<{
 // The browser receives only the quote, never a sheet to submit back.
 function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   const { merchantPrices, merchantBuyBack, carryingCapacity } = settings;
+  const carried = characterCarrying(sheet, carryingCapacity);
   const burden = {
-    capacity: characterCarrying(sheet, carryingCapacity).capacity ?? Infinity,
-    other: sheet.treasure.length * TREASURE_WEIGHT,
+    capacity: carried.capacity ?? Infinity,
+    other: packWeight(sheet),
   };
-  const offers = stock.map((ids) => {
+  const offers = purchases.map(({ group, ids }) => {
     const price = ids.reduce(
       (sum, id) => sum + merchantPrice(id, merchantPrices),
       0,
@@ -52,9 +82,10 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     const name = ids.map(itemName).join(" + ");
     const offer = {
       id: "buy:" + ids.join("+"),
+      group,
       name,
       price,
-      gear: ids[0],
+      ids,
       weight: ids.reduce((sum, id) => sum + itemWeight(id), 0),
     };
     if (sheet.purse < price) {
@@ -97,6 +128,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       ? [
           {
             id: "sell:" + id,
+            group: "Sell carried gear",
             name: itemName(id),
             price,
             after: { ...sheet, ...trade.holding },
@@ -108,6 +140,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     .filter((t) => !questItems.has(t.id))
     .map((t) => ({
       id: "trade:" + t.id,
+      group: "Sell valuables",
       name: t.name,
       price: t.value,
       after: {
@@ -116,7 +149,88 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
         purse: sheet.purse + t.value,
       },
     }));
-  return [...offers, ...goods, ...gear];
+  const itemId = nextTownItemId(sheet.magicItems);
+  const supplies = [
+    { potion: "potion-of-healing" } as const,
+    ...TOWN_SCROLLS.map((scroll) => ({ scroll })),
+  ].map((supply) => {
+    const item = { id: itemId ?? "", ...supply };
+    const potion = "potion" in supply ? POTIONS[supply.potion] : undefined;
+    const value =
+      "scroll" in supply
+        ? scrollValue(supply.scroll)
+        : POTIONS[supply.potion].value;
+    const price = adjustedPrice(value, merchantPrices);
+    const offer = {
+      id:
+        "buy:" +
+        ("scroll" in supply ? "scroll-" + supply.scroll : supply.potion),
+      group: potion ? "Healing supplies" : "Spell scrolls",
+      name: heldItemName(item),
+      price,
+      weight: potion?.weight ?? 0,
+      note: heldItemText(item),
+    };
+    const reader = classOf(sheet);
+    if (
+      "scroll" in supply &&
+      !reader.spellcasting?.list.includes(supply.scroll)
+    ) {
+      return {
+        ...offer,
+        reason:
+          SPELLS[supply.scroll].name +
+          " is not on the " +
+          reader.name +
+          " spell list.",
+      };
+    }
+    if (sheet.purse < price) {
+      return {
+        ...offer,
+        reason: "You need " + formatCoins(price - sheet.purse) + " more.",
+      };
+    }
+    if (!itemId) {
+      return { ...offer, reason: "Use a town supply before buying another." };
+    }
+    const after = {
+      ...sheet,
+      purse: sheet.purse - price,
+      magicItems: [...sheet.magicItems, item],
+    };
+    if (characterCarrying(after, carryingCapacity).weight > burden.capacity) {
+      return {
+        ...offer,
+        reason: tooHeavyReason(
+          offer.name,
+          offer.weight,
+          carried.weight,
+          burden.capacity,
+          "sell or drop something first",
+        ),
+      };
+    }
+    return { ...offer, after };
+  });
+  return [...offers, ...supplies, ...goods, ...gear];
+}
+
+function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
+  const id = ids[0];
+  if (isToolId(id)) {
+    const bonus = toolProficiency(sheet, id);
+    return bonus
+      ? `You are proficient. Add +${bonus} to tool checks.`
+      : "You are not proficient. You can still attempt tool checks without a proficiency bonus.";
+  }
+  const ammo = isWeaponId(id) ? WEAPONS[id].ammunition : undefined;
+  if (ammo && !ids.includes(ammo) && sheet.ammunition[ammo] === 0) {
+    return `Stowed on purchase. You have no ${ammo} to fire it. Choose the bundle or buy ammunition separately.`;
+  }
+  return isAmmunitionId(id)
+    ? "Ammunition goes into your pack."
+    : "Gear is stowed until equipped.";
 }
 
 export function marketOffers(sheet: CharacterSheet, market: Market) {
@@ -124,11 +238,17 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
     const after = "after" in offer ? offer.after : undefined;
     return {
       id: offer.id,
+      group: offer.group,
       name: offer.name,
       price: formatCoins(offer.price),
-      ...("gear" in offer && offer.gear
-        ? { stats: itemStats(offer.gear, sheet), weight: offer.weight }
+      ...("ids" in offer
+        ? {
+            stats: itemStats(offer.ids[0], sheet),
+            weight: offer.weight,
+            note: purchaseNote(offer.ids, sheet),
+          }
         : {}),
+      ...("note" in offer ? { note: offer.note, weight: offer.weight } : {}),
       ...("reason" in offer ? { reason: offer.reason } : {}),
       ...(after
         ? {

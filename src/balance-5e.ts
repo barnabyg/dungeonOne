@@ -9,6 +9,7 @@
  * player gets by default, with each of its starting kits. "Weak" and "strong" are percentiles of that sample by total
  * ability modifier.
  */
+import { currentMechanism, operations, atSolution } from "./mechanism-5e.js";
 import {
   authoredChecks,
   effectsOf,
@@ -1250,10 +1251,12 @@ function newRoutePlanner(adventure: FifthAdventure, talking: boolean) {
     ]),
   );
   /** Whether `setter` is still to be done from `position` (#397). */
-  const undone = (position: Position, { by, id }: SureFlagSetter) => {
+  const undone = (position: Position, { by, id, flag }: SureFlagSetter) => {
     switch (by) {
       case "room":
         return !position.visitedRoomIds.includes(id);
+      case "mechanism":
+        return !position.flags.includes(flag);
       case "feature":
         return !position.examinedFeatureIds.includes(id);
       case "item":
@@ -2085,6 +2088,7 @@ const PLAYED_ACTIONS: Readonly<Record<ActionKind, boolean>> = {
   move: true,
   examine: true,
   take: true,
+  operate: true,
   // Every style uses an item on a feature as soon as it carries one the
   // feature accepts (#400), before it leaves the room.
   "use-on": true,
@@ -2256,6 +2260,7 @@ const FIRST_ACTIONS: ReadonlySet<ActionKind> = new Set([
   "react",
   "cast",
   "take",
+  "operate",
   "use-on",
 ]);
 const EXAMINING: ReadonlySet<ActionKind> = new Set(["examine"]);
@@ -3387,6 +3392,32 @@ export function playAdventure(
       offered(first, "use-on")[0];
     if (find !== undefined) {
       return find;
+    }
+    // Only the harness knows the solution. Select a legal move toward
+    // it and let the runtime apply that one step, including its effects.
+    for (const { id, mechanism } of room.features) {
+      if (!mechanism || state.flags.includes(mechanism.sets)) {
+        continue;
+      }
+      const progress = currentMechanism(state.mechanisms, id, mechanism);
+      const distance = (positions: readonly number[]) =>
+        mechanism.controls.reduce((sum, c, index) => {
+          const steps = Math.abs(c.solution - positions[index]!);
+          return (
+            sum + (c.disc ? Math.min(steps, c.positions.length - steps) : steps)
+          );
+        }, 0);
+      const next = operations(mechanism, progress).find((move) =>
+        move.attempt
+          ? atSolution(mechanism, progress.positions)
+          : distance(move.positions) < distance(progress.positions),
+      );
+      const option = offered(first, "operate").find(
+        ({ target }) => target?.id === next?.id,
+      );
+      if (option) {
+        return option;
+      }
     }
     // Then each kind only when the choice comes to it (#410): a heal when
     // low, a careful style's search, then the way on, and a door's ways

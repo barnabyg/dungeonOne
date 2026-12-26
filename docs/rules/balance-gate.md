@@ -135,7 +135,7 @@ dry shelf. The gate counts no sure-held items for the Fighter or Rogue.
 | Last Shift at Cinder Mint   | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
 | The Well of the Hollow Moon | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
 
-**Recorded verdicts.** `npm.cmd test` gates all six built-in modules for every
+**Recorded verdicts.** `npm.cmd test` gates all built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each
 module's figures, so a change that alters how the gate plays fails. The browser
 server reads `adventures/5e/gate-verdicts.json` (`src/gate-verdicts-5e.ts`),

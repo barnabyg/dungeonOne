@@ -20,19 +20,21 @@ import {
   RENAMED_SKELETONS,
   skeletonBarracks,
 } from "./fixtures/renamed-skeletons.mjs";
+import { dice } from "./fixtures/engine-dice.mjs";
 import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("the bestiary holds the shipped monsters, the Giant Rat (#232), the #235 additions, the level 4–5 monsters (#288) and the Mastiff (#291)", () => {
+test("modules can name every shipped monster by its bestiary id", () => {
   assert.equal(bestiary.formatVersion, FIFTH_BESTIARY_FORMAT);
   assert.deepEqual(
     bestiary.monsters.map(({ id, statBlock }) => [id, statBlock.name]),
     [
       ["zombie", "Zombie"],
       ["skeleton", "Skeleton"],
+      ["spider", "Spider"],
       ["giant-spider", "Giant Spider"],
       ["ghoul", "Ghoul"],
       ["goblin-minion", "Goblin Minion"],
@@ -53,6 +55,51 @@ test("the bestiary holds the shipped monsters, the Giant Rat (#232), the #235 ad
       ["warrior-veteran", "Warrior Veteran"],
       ["mastiff", "Mastiff"],
     ],
+  );
+});
+
+test("the Spider bites for one piercing plus poison, doubling only poison dice on a critical", () => {
+  const nest = fightRoom("nest", "Webbed Shaft", [
+    { id: "spider", monster: "spider" },
+  ]);
+  const runtime = createFifthRuntime(nest, TEST_FIGHTER);
+  for (const [roll, poison, damage] of [
+    [19, [[4, 3]], "3 = 3 poison"],
+    [
+      20,
+      [
+        [4, 3],
+        [4, 4],
+      ],
+      "3 + 4 = 7 poison",
+    ],
+  ]) {
+    const random = dice([20, 1], [20, 19], [20, roll], ...poison);
+    const begun = runtime.handleAction(
+      runtime.createSession(),
+      { type: "begin" },
+      random,
+    );
+    assert.equal(random.remaining(), 0);
+    const text = runtime.renderResult(begun);
+    assert.match(text, /Spider attacks Ada with Bite/u);
+    assert.ok(text.includes(`Damage 1 piercing, plus ${damage}`), text);
+  }
+});
+
+test("fixed attacks have no die sides, must deal damage and cannot replace rolled riders", () => {
+  const validate = (part, change) => {
+    const spider = structuredClone(monster("spider"));
+    const [bite] = spider.statBlock.attacks;
+    Object.assign(part === "attack" ? bite.damage : bite.rider.damage, change);
+    validateFifthBestiary({ ...bestiary, monsters: [spider] });
+  };
+  assert.throws(() => validate("attack", { sides: 4 }), /fixed damage/u);
+  assert.throws(() => validate("attack", { modifier: 0 }), /fixed damage/u);
+  assert.throws(() => validate("attack", { dice: 1 }), /damage sides/u);
+  assert.throws(
+    () => validate("rider", { dice: 0, sides: 0, modifier: 1 }),
+    /rider damage dice/u,
   );
 });
 
@@ -219,13 +266,13 @@ test("a bestiary in another format version is refused by name and left unchanged
   const directory = await mkdtemp(join(tmpdir(), "issue-231-"));
   try {
     const path = join(directory, "old-bestiary.json");
-    const bytes = JSON.stringify({ ...bestiary, formatVersion: 0 });
+    const bytes = JSON.stringify({ ...bestiary, formatVersion: 10 });
     await writeFile(path, bytes);
     await assert.rejects(loadFifthBestiary(path), (error) => {
       assert.match(
         error.message,
         new RegExp(
-          String.raw`old-bestiary\.json is a 5e bestiary in format version 0, not ${FIFTH_BESTIARY_FORMAT}\. Move it aside; the file has not been changed\.`,
+          String.raw`old-bestiary\.json is a 5e bestiary in format version 10, not ${FIFTH_BESTIARY_FORMAT}\. Move it aside; the file has not been changed\.`,
         ),
       );
       return true;

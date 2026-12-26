@@ -68,7 +68,12 @@ import {
   settleFifthSession,
   startFifthAdventure,
 } from "./session-5e.js";
-import { PLAYER_ID, spellSummary, type FifthAction } from "./runtime-5e.js";
+import {
+  PLAYER_ID,
+  potionOf,
+  spellSummary,
+  type FifthAction,
+} from "./runtime-5e.js";
 import type { DamageType } from "./encounter-5e.js";
 import { SPELLS, type CurseId, type SpellId } from "./spells-5e.js";
 import { loadGateVerdicts, recordedOrGated } from "./gate-verdicts-5e.js";
@@ -246,6 +251,17 @@ function rewardsView(session: FifthSession) {
   return {
     xp: settlement.xp.map(({ name, xp }) => ({ name, xp })),
     treasure: settlement.finds.map(treasureView),
+    // The final pack is still visible. Its local potions end here, while
+    // bought potions live in the character's permanent possessions.
+    ...(session.adventure.rooms.some(({ items }) =>
+      items.some(
+        (item) =>
+          session.state.inventory.includes(item.id) &&
+          potionOf(item) !== undefined,
+      ),
+    )
+      ? { expeditionPotions: true }
+      : {}),
     ...(settlement.coin.length === 0
       ? {}
       : {
@@ -748,6 +764,7 @@ const EXPLORE_ACTIONS: Record<string, (target: string) => FifthAction> = {
   flee: (destinationId) => ({ type: "flee", destinationId }),
   ambush: (roomId) => ({ type: "ambush", roomId }),
   react: (option) => ({ type: "react", option }),
+  operate: (operation) => ({ type: "operate", operation }),
   examine: (targetId) => ({ type: "examine", targetId }),
   take: (itemId) => ({ type: "take", itemId }),
   use: (itemId) => ({ type: "use-item", itemId }),

@@ -1055,6 +1055,7 @@ const TOOL_OF: Readonly<Record<ActionKind, string | undefined>> = {
   search: "search",
   disarm: "disarm",
   talk: "talk",
+  operate: "operate",
   "use-on": "use_on",
   "use-feature": "use_feature",
   equip: "equip",

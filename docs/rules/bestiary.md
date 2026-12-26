@@ -15,6 +15,14 @@ Sleep's saves). An attack may have a `rider`: extra damage and a condition
 last 1–10 turns and may repeat the save. A monster without Multiattack uses only
 its first attack.
 
+In bestiary format 11 a melee attack can deal a fixed amount. Set both
+`dice` and `sides` to zero and give `modifier` the amount (1 to 20). Damage
+riders still require dice. A critical hit doubles the number of dice rolled
+and leaves fixed damage unchanged. For example, the
+[Spider](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf#page=357)
+bites at +4 for 1 piercing and 1d4 poison. A critical deals 1 piercing
+and 2d4 poison. Neither hit gives the poisoned condition.
+
 The Giant Spider's poison and the knockdowns of the Wolf, Mastiff, Dire Wolf and
 Brown Bear are derived house riders: SRD 5.2's numbers differ, and its
 knockdowns land on any hit with no save, which would cost a prone character a
@@ -24,6 +32,7 @@ content.
 
 | Monster (id)                            | Source               | CR (XP)   | Levels | Attacks used                       | Traits                      |
 | --------------------------------------- | -------------------- | --------- | ------ | ---------------------------------- | --------------------------- |
+| Spider (`spider`)                       | SRD 5.2              | 0 (10)    | 1      | Bite                               |                             |
 | Giant Rat (`giant-rat`)                 | SRD 5.2              | 1/8 (25)  | 1      | Bite                               | Pack Tactics                |
 | Goblin Minion (`goblin-minion`)         | SRD 5.2              | 1/8 (25)  | 1      | Dagger                             | Nimble Escape               |
 | Kobold (`kobold`)                       | House                | 1/8 (25)  | 1      | Spike                              | Nimble Escape, Pack Tactics |
@@ -53,6 +62,8 @@ zombies).
 
 Left out of the stat blocks, so the engine never meets them:
 
+- the Spider's Spider Climb and Web Walker, since the game tracks neither
+  positions nor web contact.
 - the Ghoul's Multiattack and its Bite's necrotic damage; it fights with its
   paralysing Claw;
 - the Goblin Boss's Multiattack (two attacks made it far deadlier than its CR

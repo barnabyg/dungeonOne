@@ -1,0 +1,197 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 53,
+  "id": "drawbridge",
+  "title": "The Drawbridge",
+  "objective": "Reach the Dwarven Gate and return to the Warrens.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "medium",
+  "routes": [
+    {
+      "id": "winch",
+      "name": "By the drawbridge",
+      "rooms": ["chasm", "gate"]
+    }
+  ],
+  "startRoomId": "warrens",
+  "rooms": [
+    {
+      "id": "warrens",
+      "name": "Warrens",
+      "at": [0, 0],
+      "description": "A painted crown points east.",
+      "exit": true,
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "chasm",
+      "name": "Great Chasm",
+      "at": [1, 0],
+      "description": "A drawbridge spans the gap to the east. A frayed rope bridge hangs to the south.",
+      "features": [
+        {
+          "id": "winch",
+          "name": "Drawbridge winch",
+          "description": "A sentry has scratched, “A loose clapper on the turning drum calls the footbridge watch.”",
+          "discovery": "A carving shows two level leaves and a bound bell.",
+          "changed": [
+            {
+              "when": "watch-called",
+              "description": "Fresh boot marks lead to the rope bridge. The footbridge watch has answered the drum."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "left",
+                "positions": [
+                  "Left lever up. A taut rope holds the left leaf high.",
+                  "Left lever down. The rope slackens and the left leaf dips."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower left lever",
+                "backward": "Raise left lever"
+              },
+              {
+                "id": "middle",
+                "positions": [
+                  "Middle lever up. The rope binds the clapper.",
+                  "Middle lever down. The clapper hangs loose."
+                ],
+                "initial": 0,
+                "solution": 0,
+                "forward": "Lower middle lever",
+                "backward": "Raise middle lever"
+              },
+              {
+                "id": "right",
+                "positions": [
+                  "Right lever up. A taut rope holds the right leaf high.",
+                  "Right lever down. The rope slackens and the right leaf dips."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower right lever",
+                "backward": "Raise right lever"
+              }
+            ],
+            "attempt": "Try the winch",
+            "failure": "A raised leaf strains against its line.",
+            "success": "Both leaves seat. The drawbridge locks level.",
+            "sets": "bridge-down",
+            "disturbance": {
+              "control": "middle",
+              "position": 1,
+              "sets": "watch-called",
+              "failure": "The clapper strikes the drum and trips the catch.",
+              "text": "Footsteps answer on the rope bridge."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "gate",
+      "name": "Dwarven Gate",
+      "at": [2, 0],
+      "description": "Two bronze doors bear a dwarven seal.",
+      "sets": "arrived",
+      "features": [
+        {
+          "id": "purse",
+          "name": "Purse",
+          "description": "A worn purse lies by the doors.",
+          "discovery": "It jingles."
+        }
+      ],
+      "items": [
+        {
+          "id": "silver",
+          "name": "Silver",
+          "description": "Loose silver.",
+          "kind": "coin",
+          "coins": {
+            "sp": 15
+          },
+          "hiddenIn": "purse"
+        }
+      ]
+    },
+    {
+      "id": "rope",
+      "name": "Rope Bridge",
+      "at": [1, 1],
+      "description": "Planks sway over the chasm.",
+      "encounterId": "watch",
+      "features": [],
+      "items": []
+    }
+  ],
+  "passages": [
+    {
+      "id": "crown",
+      "between": ["warrens", "chasm"],
+      "description": "Crowns mark the path."
+    },
+    {
+      "id": "leaves",
+      "between": ["chasm", "gate"],
+      "description": "A two-leaf drawbridge.",
+      "openWhen": "bridge-down"
+    },
+    {
+      "id": "planks",
+      "between": ["chasm", "rope"],
+      "description": "The first planks of a rope bridge."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "watch",
+      "opponents": [
+        {
+          "id": "sentry",
+          "monster": "goblin-warrior"
+        }
+      ],
+      "presentWhile": "watch-called",
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "flags": ["bridge-down", "watch-called", "arrived"],
+  "endings": [
+    {
+      "id": "home",
+      "kind": "victory",
+      "onEscapeWhen": "arrived",
+      "objective": true,
+      "title": "Home",
+      "text": "You have seen the gate.",
+      "xp": 300
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "Retreat",
+      "text": "You return empty handed."
+    },
+    {
+      "id": "silver-out",
+      "kind": "escape-with-loot",
+      "title": "Silver",
+      "text": "You return with silver."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "Fallen",
+      "text": "You fall on the planks."
+    }
+  ]
+}

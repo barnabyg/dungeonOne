@@ -141,11 +141,13 @@ options say.
 ## Career simulation
 
 `npm.cmd run career` (`src/career-5e.ts`) asks whether a new character can reach
-level 5 by playing the shipped modules. By default it skips The Bell That Rang
-Twice, so no career depends on obtaining a ferry charter. The town study uses
-the same six adventures. The island still gets its own balance gate. To simulate
-a custom itinerary including the island, pass module file paths to the career
-command. The simulation assumes access to those modules.
+level 5 by playing the shipped modules. By default it starts at Bramblecote and skips
+The Bell That Rang Twice, so no career depends on obtaining a ferry charter.
+The town study uses the same six adventures. The island and the alternative
+opener [The Goblin King's Gold](../acceptance/goblin-kings-gold.md) each
+get their own balance gate. The shipped module tests also play careers
+with Gold in place of Bramblecote. To simulate a custom itinerary,
+pass module file paths to the career command. The simulation assumes access to those modules.
 
 Each seed starts the gate's weakest character of a class at level 1 with 0 XP,
 the class's default choices and kit, and the _conserve_ policy for a caster. It plays the modules in

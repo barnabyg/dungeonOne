@@ -86,7 +86,7 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("the built-in modules include the four career adventures, the island and both level-5 expeditions", () => {
+test("the built-in modules include the four career adventures, alternative opener, island and both level-5 expeditions", () => {
   assert.deepEqual(
     shipped.map(({ id }) => id),
     [
@@ -94,6 +94,7 @@ test("the built-in modules include the four career adventures, the island and bo
       "bell-twice",
       "bramblecote-cider-house",
       "coldwater-weirgate",
+      "goblin-kings-gold",
       "last-shift-at-cinder-mint",
       "thornwood-lodge",
       "well-of-the-hollow-moon",
@@ -113,6 +114,11 @@ test("leaving any shipped module at its start warns of the objective's award los
     "bramblecote-cider-house": [
       "Objective not met: Recover a family treasure for the Pells and get out alive.",
       "A few things saved",
+      300,
+    ],
+    "goblin-kings-gold": [
+      "Objective not met: Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
+      "The fall of Grubnak",
       300,
     ],
     // Its objective names the fast drain (#641): draining the marsh
@@ -260,7 +266,7 @@ test("a new character's career through the shipped modules reaches the required 
   const career = shipped.filter(inDefaultCareer);
   assert.deepEqual(
     shipped.filter((module) => !career.includes(module)).map(({ id }) => id),
-    ["bell-twice"],
+    ["bell-twice", "goblin-kings-gold"],
   );
   for (const module of shipped) {
     assert.ok(
@@ -277,6 +283,31 @@ test("a new character's career through the shipped modules reaches the required 
     assert.ok(
       report.modules.every(({ played }) => played > 0),
       renderCareerResult(report),
+    );
+  }
+});
+
+test("each class can open with Gold, start the Delve at level two and reach five", (t) => {
+  const gold = gated.find(({ id }) => id === "goblin-kings-gold");
+  if (!gold) {
+    return t.skip("Only run when gating the alternative opener");
+  }
+  const career = [
+    gold,
+    ...shipped.filter(
+      (module) => inDefaultCareer(module) && module.recommendedLevels.min > 1,
+    ),
+  ];
+  for (const classId of GATE_CLASSES) {
+    const report = simulateCareer(career, { classId });
+    const [first, next] = report.modules;
+    assert.equal(first.adventureId, gold.id);
+    assert.equal(next.adventureId, "abandoned-delve");
+    assert.deepEqual(next.levels, { min: 2, max: 2 });
+    assert.equal(next.played, first.survived);
+    assert.ok(report.ok, renderCareerResult(report));
+    t.diagnostic(
+      `${classId} starting with Gold: ${next.played} entered the Delve, ${report.reaching} reached level five`,
     );
   }
 });
@@ -476,6 +507,59 @@ const QUOTED_FIGURES = {
       sweeps: [
         ["keep", 3, "quarterstaff-and-dagger", 0.935],
         ["culverts", 3, "quarterstaff-and-dagger", 0.97],
+      ],
+    },
+  },
+  // Gold (#725): the cart and supper bell divert the unalerted guards.
+  // The mine sweep still recovers the key and braves the Spider.
+  "goblin-kings-gold": {
+    fighter: {
+      survival: [1, "mace", 0.87],
+      alwaysFail: [1, 0.87],
+      overCap: ["track-sentry", "pack-spider", "post-sentry", "knight"],
+      enemyCount: 8,
+      xp: 660,
+      routes: [["watched-road", 1, "mace", 0.87]],
+      sweeps: [
+        ["mine", 1, "mace", 0.835],
+        ["warrens", 1, "mace", 0.87],
+        ["halls", 1, "mace", 0.87],
+      ],
+    },
+    rogue: {
+      survival: [1, "shortsword", 0.88],
+      alwaysFail: [1, 0.88],
+      overCap: ["track-sentry", "pack-spider", "post-sentry"],
+      xp: 660,
+      routes: [["watched-road", 1, "shortsword", 0.88]],
+      sweeps: [
+        ["mine", 1, "shortsword", 0.78],
+        ["warrens", 1, "shortsword", 0.88],
+        ["halls", 1, "shortsword", 0.88],
+      ],
+    },
+    cleric: {
+      survival: [1, "mace-and-shield", 0.91],
+      alwaysFail: [1, 0.91],
+      overCap: ["pack-spider"],
+      xp: 660,
+      routes: [["watched-road", 1, "mace-and-shield", 0.91]],
+      sweeps: [
+        ["mine", 1, "mace-and-shield", 0.735],
+        ["warrens", 1, "mace-and-shield", 0.91],
+        ["halls", 1, "mace-and-shield", 0.91],
+      ],
+    },
+    wizard: {
+      survival: [1, "quarterstaff-and-dagger", 0.885],
+      alwaysFail: [1, 0.885],
+      overCap: ["pack-spider"],
+      xp: 660,
+      routes: [["watched-road", 1, "quarterstaff-and-dagger", 0.885]],
+      sweeps: [
+        ["mine", 1, "quarterstaff-and-dagger", 0.6],
+        ["warrens", 1, "quarterstaff-and-dagger", 0.885],
+        ["halls", 1, "quarterstaff-and-dagger", 0.885],
       ],
     },
   },
@@ -902,6 +986,8 @@ test("only bestiary monsters with a treasure type carry loot in the shipped modu
     "coldwater-weirgate/lookout-coins@lookout",
     "coldwater-weirgate/old-sullage-coins@old-sullage",
     "coldwater-weirgate/sergeant-larrow-coins@sergeant-larrow",
+    "goblin-kings-gold/office-key@track-sentry",
+    "goblin-kings-gold/royal-key@grubnak",
     "last-shift-at-cinder-mint/collectors-key@mess-collector",
     "last-shift-at-cinder-mint/mess-silver@mess-collector",
     "thornwood-lodge/captain-hesk-coins@captain-hesk",
@@ -927,6 +1013,7 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     ]),
     [
       ["bramblecote-cider-house", "1–1", "medium"],
+      ["goblin-kings-gold", "1–1", "medium"],
       ["bell-twice", "2–2", "easy"],
       // Medium since #499's Last Stand; Hard from #442 (its expansion).
       ["abandoned-delve", "2–2", "medium"],

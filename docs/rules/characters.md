@@ -160,6 +160,11 @@ with each discarded die struck through.
   Carrying coin found in the adventure out counts as escaping with loot, even
   once it is spent. Coin buys gear at merchants inside adventures and at the
   [town market](gear.md#town-market) between them.
+- **Town supplies.** The library saves bought potions and scrolls in
+  `magicItems` under ids such as `town:1`. Each held copy has its own id.
+  Only the town catalogue accepts these ids. Finds use `adventure/item`
+  and are credited separately. A potion found on an adventure expires on
+  departure. An unused town potion stays with its owner.
 - **Guild ferry.** For The Bell That Rang Twice a living character between
   adventures may buy a permanent charter for 75 gp at the guild ferry or
   repair the cable for free. Both routes are available from town and the
@@ -176,7 +181,7 @@ with each discarded die struck through.
   Abandonment and defeat never refund a share. Defeat still bars departure.
   The charter stays with its character, including in a saved copy, and cannot
   be sold or given to another character. The ledger still controls repeat
-  rewards. Library and exported character format **30** refuse earlier
+  rewards. Library and exported character format **31** refuse earlier
   versions unchanged under [ADR 0005](../adr/0005-start-afresh-on-5e-and-suspend-compatibility.md).
 - **Settling.** An adventure starts holding the character's possessions: its
   equipment, the treasure it holds and its purse. Settling a victory or an

@@ -84,6 +84,7 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 | Module                      | File                                           | Levels | Difficulty |
 | --------------------------- | ---------------------------------------------- | ------ | ---------- |
 | The Bramblecote Cider House | `adventures/5e/bramblecote-cider-house.json`   | 1      | Medium     |
+| The Goblin King's Gold      | `adventures/5e/goblin-kings-gold.json`         | 1      | Medium     |
 | The Bell That Rang Twice    | `adventures/5e/bell-twice.json`                | 2      | Easy       |
 | The Abandoned Delve         | `adventures/5e/abandoned-delve.json`           | 2      | Medium     |
 | The Coldwater Weirgate      | `adventures/5e/coldwater-weirgate.json`        | 3–4    | Medium     |
@@ -93,7 +94,11 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 
 A sheet offers only the modules that pass the balance gate.
 
-**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md). Library and exported character files now use format 30. Keep older files separate.
+**The Goblin King's Gold** is a level-one alternative to Bramblecote. Descend through three floors of a dwarven mine, defeat Grubnak and reach his treasury. Get out alive to earn level two and spend your winnings in town. [Play with buttons and a fresh character](docs/acceptance/goblin-kings-gold.md).
+
+**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md).
+
+[Visit town](docs/acceptance/town-market.md) to buy equipment, healing potions and scrolls for your class. Library and exported character files now use format 31. Keep older files separate.
 
 In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. Some choices require a separate confirmation in the browser. Signed payments remain spent even on defeat or abandonment. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
 

@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-bestiary",
-  "formatVersion": 10,
+  "formatVersion": 11,
   "monsters": [
     {
       "id": "zombie",
@@ -92,6 +92,58 @@
         "damageVulnerabilities": ["bludgeoning"],
         "damageImmunities": ["poison"],
         "conditionImmunities": ["exhaustion", "poisoned"],
+        "morale": "never"
+      }
+    },
+    {
+      "id": "spider",
+      "description": "A black spider with a pale stripe across its back hangs from a single thread.",
+      "levelBand": {
+        "min": 1,
+        "max": 1
+      },
+      "treasureType": "none",
+      "statBlock": {
+        "name": "Spider",
+        "size": "Tiny",
+        "type": "Beast",
+        "armorClass": 12,
+        "hitPoints": {
+          "average": 1,
+          "formula": "1d4 - 1"
+        },
+        "abilities": {
+          "strength": 2,
+          "dexterity": 14,
+          "constitution": 8,
+          "intelligence": 1,
+          "wisdom": 10,
+          "charisma": 2
+        },
+        "challengeRating": "0",
+        "xp": 10,
+        "passivePerception": 10,
+        "stealth": 4,
+        "attacks": [
+          {
+            "name": "Bite",
+            "bonus": 4,
+            "damage": {
+              "dice": 0,
+              "sides": 0,
+              "modifier": 1,
+              "type": "piercing"
+            },
+            "rider": {
+              "damage": {
+                "dice": 1,
+                "sides": 4,
+                "modifier": 0,
+                "type": "poison"
+              }
+            }
+          }
+        ],
         "morale": "never"
       }
     },

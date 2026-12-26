@@ -33,6 +33,7 @@ export const ACTION_LABELS: Readonly<Record<ActionView["action"], string>> = {
   disarm: "Disarm ",
   talk: "Talk to ",
   // The item goes before its feature (#400): "Use Stone Snake on Stone Door".
+  operate: "",
   "use-on": "Use ",
   // The feature goes before its opponent (#402): "Use Leaning Statue
   // against Giant Rat".

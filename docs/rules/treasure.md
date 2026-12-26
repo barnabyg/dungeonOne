@@ -26,7 +26,9 @@ module's level.
   so a later adventure draws for it again. Merchant stock is unchanged.
 - **Potions.** Potion of Healing: common, 50 gp. Potion of Greater Healing:
   uncommon, 4d4 + 4 HP, 200 gp (half an uncommon magic item's 400 gp, as for
-  every consumable). No merchant buys a potion.
+  every consumable). No merchant buys a potion. A potion found during play
+  lasts only for that expedition. Unused potions bought in town stay on the
+  character sheet after a surviving return.
 - **Never used up.** Treasure is sold or carried out: the validator refuses a
   feature use that consumes it. A use may cost coin, which is spent from the
   purse (see [Using an item on a feature](checks.md#using-an-item-on-a-feature)).
@@ -37,10 +39,14 @@ module's level.
   (`TREASURE_BUDGETS`, tunable); a long module gets twice that
   (`LONG_MODULE_BUDGET_FACTOR`). A module's treasure should be **75–100% of its
   budget**; a test checks the shipped modules.
-- **Gems and art by level** (`TRADE_GOOD_LIMITS`, tunable): low-level treasure
-  is mostly copper and silver. The validator refuses more than **one gem or art
-  object in a module for level 1, or two for level 2**, carried ones included,
-  long or not. From level 3 there is no limit beyond the budget.
+- **Gems and art by level.** Count each placed gem or art object once,
+  including those opponents carry. The maximum recommended level and
+  `long` determine the count under `TRADE_GOOD_LIMITS`. At level 1 a short
+  module allows **one** and a long module allows **five**. At level 2 both
+  lengths allow **two**. From level 3 only the budget limits their number.
+  The five places let an author split a hoard between several discoveries
+  while keeping the long level-1 ceiling of **100 gp**, including coin.
+  See the [worked example and seeded walkthrough](../acceptance/treasure-tunnels.md).
 - **Tiers by level** (`TIER_MIN_LEVEL`): a hidden item's tier must be allowed at
   the module's maximum recommended level: common always, uncommon from level 3,
   rare never. Merchant stock goes by the _lowest_ recommended level instead, on

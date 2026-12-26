@@ -1494,15 +1494,16 @@ visitTown.addEventListener("click", async () => {
     if (ticket !== routeTicket) return;
     const chooser = make("select");
     chooser.id = "market-offers";
-    for (const [action, label] of [["buy", "Buy"], ["trade", "Sell valuables"], ["sell", "Sell carried gear"]]) {
+    for (const [label, items] of Map.groupBy(offers, offer => offer.group)) {
       const group = make("optgroup");
       group.label = label;
-      for (const offer of offers.filter(item => item.id.startsWith(action + ":"))) {
-        const option = make("option", label.split(" ")[0] + " · " + offer.name + " · " + offer.price);
+      for (const offer of items) {
+        const action = offer.id.startsWith("buy:") ? "Buy" : "Sell";
+        const option = make("option", action + " · " + offer.name + " · " + offer.price);
         option.value = offer.id;
         group.append(option);
       }
-      if (group.childElementCount) chooser.append(group);
+      chooser.append(group);
     }
     const preview = make("div");
     preview.id = "market-preview";
@@ -1540,7 +1541,7 @@ visitTown.addEventListener("click", async () => {
       confirm.disabled = Boolean(offer.reason);
       preview.replaceChildren(
         ...(offer.stats ? statsNodes(offer.stats) : []),
-        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + (offer.stats ? "Gear is stowed until equipped." : "Ammunition goes into your pack.") : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
+        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
         offer.reason ? make("p", offer.reason, "error") : make("p", "After trade: " + offer.purse + " · " + carryingText(offer.carrying))
       );
     }
@@ -2039,6 +2040,9 @@ function rewardNodes(rewards, name) {
   if (rewards.treasure.length > 0) {
     list("ending-treasure", "Treasure kept", rewards.treasure.map(treasureItem));
   }
+  if (rewards.expeditionPotions) {
+    nodes.push(make("p", "Potions found here were usable only on this expedition. You keep unused potions bought in town."));
+  }
   // Coin found may have been spent; the purse is what is kept.
   if (rewards.purse) {
     const purse = make("p", (rewards.coin ? "Coin found: " + rewards.coin + ". " : "") + "Purse: " + rewards.purse + ".");
@@ -2350,10 +2354,10 @@ const diceChips = (group, separator, sides = true) =>
  */
 const hpChange = (group, label) => [
   make("strong", group.total),
-  label + " (",
+  label + (group.dice.length ? " (" : ""),
   ...diceChips(group, " + "),
   // A hit's weapon damage before a rider's extra damage (#232) leaves the HP to the rider's.
-  (group.modifier === 0 ? "" : withSign(group.modifier)) + (group.halved ? ", halved" : "") + (group.adjustment ? ", " + ADJUSTMENTS[group.adjustment] : "") + ")" + (group.hpAfter === undefined ? "" : " → " + group.hpAfter + "/" + group.maxHp + " HP"),
+  (group.dice.length && group.modifier !== 0 ? withSign(group.modifier) : "") + (group.halved ? ", halved" : "") + (group.adjustment ? ", " + ADJUSTMENTS[group.adjustment] : "") + (group.dice.length ? ")" : "") + (group.hpAfter === undefined ? "" : " → " + group.hpAfter + "/" + group.maxHp + " HP"),
 ];
 
 /** One compact roll, such as "d20 12 + 5 = 17 vs AC 15" or "7 slashing (d6 4 + 3) → 0/7 HP". */
@@ -3515,6 +3519,7 @@ const ACTIONS = {
   ambush: { label: "Ambush in ", short: "Ambush", busy: "Ambushing in ", busyLabel: "Ambushing…" },
   // A reaction's option (#304) is named in full by its target: "Attack", "Pass peacefully".
   react: { label: "", busy: "", busyLabel: "Answering…" },
+  operate: { label: "", short: "", busy: "Operating ", busyLabel: "Operating…" },
   examine: { label: "Examine ", short: "Examine", busy: "Examining ", busyLabel: "Examining…" },
   take: { label: "Take ", short: "Take", busy: "Taking ", busyLabel: "Taking…" },
   // Using a carried item on a feature (#400), in the feature's row by the item's name.
@@ -3685,7 +3690,7 @@ const topicAndCreature = (target) => {
   }
   return undefined;
 };
-const EXPLORING = ["ambush", "move", "sneak", "examine", "take", "use-on", "force", "pick", "break", "unlock", "search", "disarm", "talk", "regain-slot"];
+const EXPLORING = ["ambush", "move", "sneak", "examine", "take", "operate", "use-on", "force", "pick", "break", "unlock", "search", "disarm", "talk", "regain-slot"];
 // The way-out room's Leave (#520), on its heading.
 const WAY_OUT = "Way out · Leave";
 /**
@@ -3889,6 +3894,7 @@ function renderActions() {
     if (examined) button.classList.add("examined");
     button.dataset.action = action;
     if (target) button.dataset.target = target.id;
+    if (option.control) button.dataset.focusKey = option.control.focusKey;
     if (option.item) button.dataset.item = option.item.id;
     if (option.feature) button.dataset.feature = option.feature.id;
     if (option.approach) button.dataset.approach = option.approach.id;
@@ -3977,7 +3983,7 @@ function renderActions() {
     // here (#530), so they go on its card, which has the encounter's id and
     // so gets the reacting opponents' Trade as a merchant card would.
     const waiting = (action === "ambush" || action === "react") && session.room.waiting;
-    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(target);
+    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(option.control ? { id: option.control.featureId } : target);
     if (!card) {
       roomWide.push(wrap);
       return;
@@ -5277,7 +5283,7 @@ function strikeChoice(effects) {
   return wrap;
 }
 
-async function perform({ action, target, item, feature, approach, retry, cunningStrike: effect }) {
+async function perform({ action, target, control: mechanismControl, item, feature, approach, retry, cunningStrike: effect }) {
   const targetId = target ? target.id : "";
   // The clicked control, found again after the bar re-renders, shows busy.
   const control = "button.act[data-action=" + JSON.stringify(action) + "]" + (targetId ? "[data-target=" + JSON.stringify(targetId) + "]" : ":not([data-target])") + (item ? "[data-item=" + JSON.stringify(item.id) + "]" : "") + (feature ? "[data-feature=" + JSON.stringify(feature.id) + "]" : "") + (approach ? "[data-approach=" + JSON.stringify(approach.id) + "]" : "") + (retry ? "[data-retry]" : ":not([data-retry])");
@@ -5291,7 +5297,7 @@ async function perform({ action, target, item, feature, approach, retry, cunning
   // An item's use (#400) sends its feature and item as one target.
   // A fight action (#402) sends its feature and opponent as one target.
   else await act("/api/5e/session/explore", { action, target: feature ? feature.id + ":" + targetId : item ? targetId + ":" + item.id : targetId, ...(approach ? { approach: approach.id } : {}), ...(retry ? { retry: true } : {}) }, control, busy);
-  keepFocus(action, targetId);
+  keepFocus(action, mechanismControl?.focusKey ?? targetId);
 }
 
 // After an action, focus stays on the clicked control while it is still
@@ -5303,7 +5309,7 @@ function keepFocus(action, targetId) {
     element("ending-title").focus();
     return;
   }
-  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && (button.dataset.target || "") === targetId);
+  const same = [...document.querySelectorAll("button.act")].find(({ dataset }) => dataset.action === action && (dataset.focusKey ?? dataset.target ?? "") === targetId);
   if (same && !same.disabled) same.focus();
   else focusTurnEntry();
 }

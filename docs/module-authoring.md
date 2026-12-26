@@ -10,9 +10,17 @@ learn them again. The module format and what the validator refuses are in
 
 ## Design in stages, story first
 
-A module is designed story first, and so is a rework of a shipped one. Each
-stage is a short proposal the owner approves before the next begins. Stages 1 to
-4 name no cell, DC or coin.
+Start with the story the player might tell on coming home. Keep the narrative
+path for existing adventures and choose it for a new one when the story turns
+on what the character learns and decides. Choose the [dungeon-first path](#dungeon-first-path)
+when the story is how far the character dared go, what they risked and what
+they brought back.
+
+On either path, record the owner's approval of each short proposal before
+starting the next. Stages 1 to 4 name no cell, DC or coin. Check what the
+engine can carry as you go and flag any missing support for review.
+
+### Narrative path
 
 | Stage                 | Propose                                                                                                                           | Done when                                                                                                             |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -27,7 +35,7 @@ The objective text is the job as the character is told it. The best ending is
 left to be found (see the objective rule under
 [Settled authoring rules](#settled-authoring-rules)).
 
-### Fit the story to the journey
+#### Fit the story to the journey
 
 At premise review, write the story someone might retell in two sentences.
 At the clue web, count distinct revelations, principal actors, consequential
@@ -46,6 +54,70 @@ Check again against the actual paths at map review.
 See [Bramblecote's worked design](bramblecote-narrative.md) for an example
 of simplifying a mystery while keeping several ways to solve it.
 
+### Dungeon-first path
+
+A cast, secret, clue web and alternative endings are optional. A single
+stated objective can be the best ending. A warning or a puzzle clue still
+needs to be legible before the player acts.
+
+1. **Legend.** Give the player a reason to enter, a goal and a reason to come
+   back alive. Can they set out without a conversation?
+2. **Descent and branches.** Trace the direct route by its landmarks. At
+   each fork give the cue for the way deeper, what hints at danger or a
+   prize, where the player can turn back, what they gain and how they
+   rejoin or leave. Cross out every branch at once. Can every class still
+   finish without a successful check, special training or a scarce item?
+3. **Obstacles and recovery.** Show what the player can see, try and learn
+   before and after a mistake. Trace a solution from the start and a way
+   back to a solution from every reachable state. For encounters, show
+   warnings, ways past and what happens on flight and return. Where can a
+   wounded character rest and how can they get out from each depth?
+4. **Guardian, treasure and next expedition.** Say what beats the guardian,
+   what opens the hoard and when leaving counts as victory. Give the player
+   time to search and choose what to carry. What can each class do next with
+   just the direct route's rewards? What extra risk buys a better return?
+5. **Design ticket.** Submit [the checked map and numbers](#the-design-ticket)
+   for approval. Trace the direct route and each detour on the actual map.
+6. **Build and playtest.** Build in a separate ticket. Run the module tests
+   and balance gate. Watch an uncoached player choose at forks and explain
+   a solution in their own words. Check retreat, victory and what carries
+   into the next adventure. The owner plays through with a fresh character.
+
+#### Worked review of The Goblin King's Gold
+
+[The Goblin King's Gold](https://github.com/barnabyg/dungeonOne/issues/712)
+is an alternative to the existing level-one opener. Its legend is
+settled. Grubnak has hoarded the proceeds of caravan raids in a dwarven mine.
+Defeat him, plunder his treasury and get out alive. Use the brief to catch
+problems on paper before building.
+
+- **Read the fork.** Rails lead to the lift. A warning by the abandoned
+  shaft and equipment caught in webs let the player weigh the risk of
+  leaving the tracks. Can they still turn back when they see the prize?
+- **Remove the detours.** Follow the rails, the painted crowns through
+  the warrens and the royal architecture to Grubnak. If only Borin
+  explains how to open the royal doors, the prison is compulsory. Put the
+  evidence in the gallery on the direct route. Borin can point to the
+  optional armoury. Give it a clue nearby for anyone who missed him.
+- **Try to get stuck.** If the lift reads too heavy and ore can only be
+  added, overshooting strands the player. Trace adding and removing local
+  ore, reading the indicator and trying the lift again. Repeat the check
+  for the bridge and discs. Mark a rest site and a way out on each depth.
+- **Win and leave.** Trace flight and a return to face Grubnak. Only a
+  win should open the way to his hoard. Can the victor search the treasury,
+  choose what to carry and reach daylight without another fight?
+- **Follow the winnings home.** For each starting class, list
+  what the direct route pays at defaults with the crown kept and sold.
+  Compare it with the price, training, spell and load requirements of a
+  purchase useful in the Abandoned Delve. If the Wizard can afford only
+  gear they cannot use, revise the stock or the hoard and check again.
+  Never count a side-room prize to make the sums work.
+
+The [design ticket](https://github.com/barnabyg/dungeonOne/issues/714)
+records the proposals and approvals. See the [approved design](goblin-kings-gold.md)
+for the checked map, the encounters and the prices. The [qualification report](acceptance/goblin-kings-gold.md)
+records the diversions added in playtesting and the final measurements.
+
 ### What the engine can carry
 
 Check every promise in stages 2 to 4 against these before the owner approves it.
@@ -58,8 +130,11 @@ The detail is in [rules/flags.md](rules/flags.md),
   topic or a use, withdraws a creature, changes a feature's description, and
   picks the ending on leaving. The engine sets one from a
   feature examined, an item taken, a room entered, a fight's outcome, a check's
-  band or an item used on a feature. A topic sets none, so a bargain is struck
-  by using an item on a feature.
+  band, an item used on a feature or a mechanism operated. A reachable
+  mechanism always has a solution, so its success flag counts as sure.
+  A disturbance requires an attempt at a particular wrong setting.
+  Never make its flag or the encounter it calls essential. A topic sets
+  none, so a bargain is struck by using an item on a feature.
 - **A mindless opponent obeys and never answers.** A reaction, a parley or a
   toll on an Undead is refused. Give such an actor a behaviour the player can
   read and a lever that changes it, as the Delve's posts stand aside for a
@@ -77,8 +152,13 @@ The detail is in [rules/flags.md](rules/flags.md),
 Stage 5 is a design ticket, which pauses for the owner's approval before any
 content is written. The proposal on the ticket has:
 
-- [ ] the approved premise, secret, cast, choices and clue web, and **what
-      checking them against the engine changed**;
+- [ ] the approved first four stages for the chosen path and **what checking
+      them against the engine changed**;
+- [ ] for a dungeon, the route and branch checks, rest sites and exits,
+      guardian and departure conditions, and purchases per class at the
+      proposed prices. For each mechanism include the clues, starting
+      positions, controls, feedback, shortest solution, recoverable errors
+      and lasting effects. List what still needs simulation.
 - [ ] every feature with its tag and what it carries, and every flag with what
       sets it and what uses it;
 - [ ] the rooms, their regions and the routes through them;
@@ -99,14 +179,15 @@ separate ticket from the approved design.
 Every room automatically gets a first impression from its description and one visible feature, creature or item when the browser has an AI key. Write the room description as something a player can perceive on arrival. Keep secrets in discoveries, checks or dialogue topics. The engine uses revealed discoveries for return visits.
 
 - **Every feature is a clue, a lever, a risk or a reward,** and may be two. A
-  _clue_ is a source for a revelation. A _lever_ changes the world: it opens a
+  _clue_ supports a revelation or helps solve a puzzle. A _lever_ opens a
   way, sets a flag or gives an item another feature needs. A _risk_ costs
   something when it is tried without thought. A _reward_ is loot. Cut a feature
   that is none of these and fold its words into the room's description. Keep
   reward-only features few: they are what a player clicks through.
-- **Three sources for every revelation,** in more than one region and of more
-  than one kind: a feature, a creature's topic, the way an actor behaves. Put a
-  source for what the best ending needs in the first rooms.
+- **In a clue web, give each revelation at least three sources** across
+  regions. Use at least two kinds of source from features, creatures' topics
+  and the way actors behave. Put a source for what the best ending needs in
+  the first rooms.
 - **A clue decides what it is a clue to.** When a discovery says where
   something is, give the search it points at `noRollWhen` with that discovery:
   the character who found the clue looks and finds, with no roll, and one who
@@ -151,11 +232,13 @@ around, such as a strongroom or a vault.
   - _voice_: talk someone into handing over the key or opening the way.
 - **Every obstacle on the way to the main prize offers a way that isn't
   might:** a mind or voice way, or one open to everyone, such as a key or a tool
-  that no fight or check guards. A key on an opponent is a might way, even one
-  who may surrender, since the fight comes first. A second route round the
-  obstacle counts by the ways past its own obstacles: the Weirgate's grate has a
+  that no fight or check guards, or a puzzle anyone can solve. A key on
+  an opponent is a might way, even one who may surrender, since the fight
+  comes first. Judge a second route by its own obstacles. The Weirgate's grate has a
   key on a bandit, a pick and a break, but the culvert round it opens with a
-  crank lying in the keeper's office.
+  crank lying in the keeper's office. If defeating a dungeon guardian is
+  itself the stated job, the guardian may require a win. Show how each class
+  can win with what it has on the direct route.
 - **Let the mind win sometimes.** Give mind checks things worth having that
   might can't get as well: a quieter way, a hidden hoard, advantage on a later
   check. Offer a mind check as two approaches, an Intelligence skill for the
@@ -165,7 +248,7 @@ around, such as a strongroom or a vault.
 - **Might is loud.** Mark every band of a break or force `"noisy": true`,
   success included. A noisy band needs the module to have an alarm, so give it
   one whose effects make the noise cost something. The quiet ways then stay worth finding.
-- **The best ending has a way that isn't might too.** Where it takes a fight,
+- **A hidden best ending has a way that isn't might too.** Where it takes a fight,
   give the fight an action that mind or voice makes, as the Delve's oath
   (Religion, History or Intimidation) leaves the Castellan paralysed.
 - **The gate doesn't check this.** It never talks, and its objective is the
@@ -177,14 +260,16 @@ The balance gate's judged runs examine every feature, take every item, use every
 item a feature accepts and pay for any use they can afford. They are the
 _clicker_: a player who presses every button and chooses nothing.
 
-- **The clicker never reaches the best ending.** A module whose best ending is
-  found in play has a test that no judged run ends in it, as
-  `tests/abandoned-delve.test.mjs` has. Build that ending on a choice the
+- **The clicker never reaches a hidden best ending.** If the module has
+  one, test that no judged run ends in it, as
+  `tests/abandoned-delve.test.mjs` does. Build that ending on a choice the
   clicker makes the other way: it always takes the Castellan's deal, which
   closes the relief.
-- **The clicker trips every risk.** It rings the bell and takes every badge, so
-  the gate's figures are the module at its loudest. Measure them at the build
-  before declaring a difficulty.
+- **Measure risks the clicker skips.** It rings bells triggered by examination
+  and takes every available badge. At a mechanism it uses the solution and
+  only then makes an attempt. A disturbance needs a wrong attempt, so test
+  that route separately. Measure its consequences alongside the gate results
+  before declaring a difficulty. See the [rope bridge comparison](acceptance/goblin-kings-gold.md#the-rope-bridge).
 - **Play it through with a fresh character.** A character who has played the
   module holds its loot and awards in the ledger, and finds neither again.
 
@@ -248,7 +333,9 @@ explains its output and the sketch format.
   4–5), carry a character from level 1 to level 5. Each has 10–20 rooms and two
   regions, each region with a rest site and an exit. The optional fifth module,
   Last Shift at Cinder Mint, starts at level 5 and has 28 rooms. Its two
-  narrative victories award no additional ending XP. The Well of the Hollow
+  narrative victories award no additional ending XP. The Goblin King's Gold
+  is an alternative level-one opener with 26 rooms over three floors.
+  Its victory pays 300 XP on departure. The Well of the Hollow
   Moon is a second optional level-5 module, with 28 rooms on four floors and
   four victories on departure. Recovering the moon pays no ending XP.
   Three repair outcomes share the original 700 XP credit. See
@@ -266,7 +353,7 @@ explains its output and the sketch format.
   each outcome. Keep the original award ID when reworking a module. A career plays a module
   only once it reaches the module's minimum level, so a career that falls
   short of a level stalls.
-- **An objective that leaves the best ending to be found.** Mark the ending
+- **An objective that leaves secrets to be found.** Mark the ending
   the objective text names with `objective: true`. The Leave warning compares
   only against it, so a victory found in play is never announced. An escape
   with loot that should mean one prize, not any coin, names it with
