@@ -30,7 +30,14 @@ function labelDm(requests) {
   };
 }
 
-export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
+export async function playMechanism(
+  t,
+  browser,
+  id,
+  typed,
+  makeDm = labelDm,
+  seed = 0,
+) {
   const directory = await mkdtemp(join(tmpdir(), id + "-"));
   const requests = [];
   const dm = typed ? makeDm(requests) : undefined;
@@ -39,7 +46,7 @@ export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
     server = await startMechanism(
       "tests/fixtures/" + id + ".json",
       join(directory, "characters.json"),
-      0,
+      seed,
       dm,
     );
   }

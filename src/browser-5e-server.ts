@@ -75,6 +75,7 @@ import {
   potionOf,
   spellSummary,
   type FifthAction,
+  type FifthEvent,
 } from "./runtime-5e.js";
 import type { DamageType } from "./encounter-5e.js";
 import { SPELLS, type CurseId, type SpellId } from "./spells-5e.js";
@@ -1122,6 +1123,7 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   const save = async (
     session: FifthSession,
     previouslyVisited = session.state.visitedRoomIds.length,
+    examinations: readonly FifthEvent[] = [],
   ) => {
     await persist(session);
     const data = await settleFifthSession(library, session);
@@ -1130,7 +1132,27 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
     } else if (session.state.visitedRoomIds.length > previouslyVisited) {
       beginArrival(session);
     }
-    return { library: await view(data), session: projectSession(session) };
+    const response = {
+      library: await view(data),
+      session: projectSession(session),
+    };
+    // Only this reply's resolved examinations can open the viewer. Prior
+    // discoveries remain available in the journal, including after a reload.
+    const presented = examinations.flatMap((event) =>
+      event.type === "discovered"
+        ? [event.featureId]
+        : event.type === "examined" && event.discovery !== undefined
+          ? [event.targetId]
+          : [],
+    );
+    if (!presented.length) {
+      return response;
+    }
+    const earned = new Set(response.session.handouts.map(({ id }) => id));
+    return {
+      ...response,
+      presentHandouts: presented.filter((id) => earned.has(id)),
+    };
   };
   const requireCurrent = (session: FifthSession, sequence: unknown) => {
     if (sequence !== session.transitions.length) {
@@ -1172,23 +1194,11 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
         reply: "",
         cards: [session.card(result, rolls)],
       });
-      const response = await save(session, previouslyVisited);
-      if (action.type !== "examine") {
-        return response;
-      }
-      const presented = result.events.flatMap((event) =>
-        event.type === "discovered"
-          ? [event.featureId]
-          : event.type === "examined" && event.discovery !== undefined
-            ? [event.targetId]
-            : [],
+      return save(
+        session,
+        previouslyVisited,
+        action.type === "examine" ? result.events : [],
       );
-      return {
-        ...response,
-        presentHandouts: response.session.handouts
-          .filter(({ id }) => presented.includes(id))
-          .map(({ id }) => id),
-      };
     });
 
   let url = "";
@@ -1531,11 +1541,23 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           // Save each committed action, and settle the character if it
           // ended the fight, before the reply is written.
           const previouslyVisited = session.state.visitedRoomIds.length;
-          await session.converse(message, modelFor(session), async () => {
-            await persist(session);
-            await settleFifthSession(library, session);
-          });
-          return save(session, previouslyVisited);
+          const { turn } = await session.converse(
+            message,
+            modelFor(session),
+            async () => {
+              await persist(session);
+              await settleFifthSession(library, session);
+            },
+          );
+          const examinations = turn.toolResults.flatMap(
+            ({ result: { action, engineResult } }) =>
+              action?.type === "examine" &&
+              engineResult &&
+              "events" in engineResult
+                ? (engineResult.events as readonly FifthEvent[])
+                : [],
+          );
+          return save(session, previouslyVisited, examinations);
         });
       }
       case "/api/5e/creation":

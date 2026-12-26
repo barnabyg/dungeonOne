@@ -18,6 +18,160 @@ import { launch } from "./fixtures/session-layout.mjs";
 const focused = (locator) =>
   locator.evaluate((node) => node === document.activeElement);
 
+const examine = (target, retry = false) => ({
+  toolCalls: [
+    {
+      id: "look",
+      name: "examine",
+      argumentsJson: JSON.stringify({ target, ...(retry ? { retry } : {}) }),
+    },
+  ],
+});
+
+test(
+  "asking the DM to examine shows the same find as the button, even on a repeat",
+  { timeout: 120000 },
+  async (t) => {
+    const typed = await playMechanism(
+      t,
+      await launch(),
+      "plaque-hall",
+      true,
+      (requests) => ({
+        async respond(request) {
+          requests.push(request);
+          return examine("plaque");
+        },
+      }),
+    );
+    const { page, directory, press, requests } = typed;
+    const direct = await plaque(t);
+    await clickAction(direct.page, "examine", "plaque");
+    const expected = await direct.saved();
+    const viewer = page.getByRole("dialog", {
+      name: /Wall plaque.*Gallery of Deeds/,
+    });
+    const input = page.locator("#message");
+    for (const intent of ["Read the plaque", "Read it again"]) {
+      await press(intent);
+      assert.equal(await viewer.isVisible(), true);
+      await viewer
+        .getByRole("img", { name: /Bronze watch plaque/ })
+        .evaluate((img) => img.decode());
+      await page.keyboard.press("Escape");
+      await viewer.waitFor({ state: "hidden" });
+      assert.ok(await focused(input));
+      assert.ok(await input.isEditable());
+      assert.equal(await input.inputValue(), "");
+      assert.match(await typed.log(), /KEEP THE WATCH/u);
+      const saved = await sessionFile(directory);
+      assert.deepEqual(saved.state, expected.state);
+      assert.deepEqual(saved.random, expected.random);
+    }
+    assert.ok(await actionButton(page, "examine", "flask").isVisible());
+    assert.doesNotMatch(
+      JSON.stringify(requests[0]),
+      /KEEP THE WATCH|tiny crescent/u,
+    );
+    assert.doesNotMatch(
+      JSON.stringify(requests),
+      /watch\.png|Bronze watch plaque|iVBORw0KGgo|\/handouts\/|"solution"/u,
+    );
+    await page.reload();
+    await input.waitFor();
+    assert.equal(await viewer.isVisible(), false);
+    assert.match(await typed.log(), /KEEP THE WATCH/u);
+  },
+);
+
+test(
+  "only a successful DM retry presents both plaques, first discovery first, with the cost and reply intact",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, requests, press, log, restart } = await playMechanism(
+      t,
+      await launch(),
+      "plaque-hall",
+      true,
+      (requests) => ({
+        async respond(request) {
+          requests.push(request);
+          switch (request.playerInput) {
+            case "Read a plaque":
+              return { text: "Which plaque?" };
+            case "Read the ceiling":
+              return examine("ceiling");
+            case "Is it illustrated?":
+              return { text: "You see a picture." };
+            case "Read the dusty plaque":
+              return examine("twin");
+            case "Try again":
+              return examine("twin", true);
+            default:
+              return { text: "You remember the gallery." };
+          }
+        },
+      }),
+      4, // d20 of 3, 4 damage for another try, d20 of 20
+    );
+    const journal = page.getByRole("button", { name: "Journal", exact: true });
+    const dialogs = page.getByRole("dialog");
+    for (const intent of [
+      "Read a plaque",
+      "Read the ceiling",
+      "Is it illustrated?",
+      "Read the dusty plaque",
+    ]) {
+      await press(intent);
+      assert.equal(await dialogs.count(), 0);
+      assert.equal(await journal.isVisible(), false);
+    }
+    assert.match(await log(), /Dust obscures the marks/u);
+    await press("Try again");
+    assert.doesNotMatch(
+      JSON.stringify(requests),
+      /KEEP THE WATCH|tiny crescent|watch\.png|matching watch plaque/u,
+    );
+    assert.equal(await dialogs.count(), 1);
+    assert.match(await dialogs.innerText(), /Dusty plaque/u);
+    await dialogs
+      .getByRole("img", { name: "A matching watch plaque" })
+      .evaluate((img) => img.decode());
+    await page.keyboard.press("Escape");
+    await dialogs.waitFor({ state: "hidden" });
+    assert.ok(await focused(page.locator("#message")));
+    const reply = await log();
+    assert.match(reply, /4 bludgeoning/u);
+    assert.equal(reply.match(/KEEP THE WATCH/gu)?.length, 2);
+    await restart();
+    assert.equal(await dialogs.count(), 0);
+    assert.equal(await log(), reply);
+    await journal.press("Enter");
+    const entries = page.getByRole("dialog", { name: "Adventure journal" });
+    for (const name of [
+      /Dusty plaque.*Gallery of Deeds/u,
+      /Wall plaque.*Gallery of Deeds/u,
+    ]) {
+      await entries.getByRole("button", { name }).press("Enter");
+      await page
+        .getByRole("dialog", { name })
+        .getByRole("img")
+        .evaluate((img) => img.decode());
+      await page.keyboard.press("Escape");
+      await entries.waitFor();
+    }
+    await page.keyboard.press("Escape");
+    await clickAction(page, "move", "doors");
+    await press("What did I see in the gallery?");
+    assert.equal(await dialogs.count(), 0);
+    assert.match(requests.at(-1).scene.knownRooms.join(" "), /KEEP THE WATCH/u);
+    assert.doesNotMatch(
+      JSON.stringify(requests),
+      /watch\.png|matching watch plaque|iVBORw0KGgo|\/handouts\/|"solution"/u,
+    );
+  },
+);
+
 const plaque = async (t, context = {}) => {
   const directory = await mkdtemp(join(tmpdir(), "plaque-viewer-"));
   t.after(() => rm(directory, { recursive: true, force: true }));

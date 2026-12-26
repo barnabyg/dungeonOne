@@ -40,6 +40,39 @@
             "file": "watch.png",
             "label": "Bronze watch plaque with a star and an inscription"
           }
+        },
+        {
+          "id": "twin",
+          "name": "Dusty plaque",
+          "description": "A second plaque sits behind a loose stone.",
+          "discovery": "It is a copy of the wall plaque. A star hangs above “KEEP THE WATCH”, with a tiny crescent at the lower right.",
+          "handout": {
+            "file": "watch.png",
+            "label": "A matching watch plaque"
+          },
+          "check": {
+            "skill": "perception",
+            "dc": 12,
+            "retry": {
+              "cost": {
+                "type": "damage",
+                "dice": 1,
+                "sides": 4,
+                "modifier": 0,
+                "damageType": "bludgeoning",
+                "defeatEndingId": "fallen"
+              }
+            },
+            "bands": {
+              "failure": { "text": "Dust obscures the marks." },
+              "success": {
+                "effects": [
+                  { "type": "discovery", "feature": "twin" },
+                  { "type": "discovery", "feature": "plaque" }
+                ]
+              }
+            }
+          }
         }
       ],
       "items": [
