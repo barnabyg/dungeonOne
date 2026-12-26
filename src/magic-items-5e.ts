@@ -52,6 +52,8 @@ export const TOWN_SCROLLS = [
   { scroll: "guiding-bolt", level: 2 },
   { scroll: "aid", level: 3 },
   { scroll: "mirror-image", level: 3 },
+  { scroll: "spiritual-weapon", level: 4 },
+  { scroll: "scorching-ray", level: 4 },
 ] as const;
 export const MAX_TOWN_ITEMS = 1000;
 

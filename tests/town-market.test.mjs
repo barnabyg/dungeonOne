@@ -88,6 +88,64 @@ test("town sells only readable scrolls, even for a forged request", async () => 
   );
 });
 
+test("a breastplate unlocks at four, without opening sales of permanent magic", async () => {
+  const junior = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-3-ada.json", "utf8"),
+  ).characters[0].sheet;
+  const locked = { ...junior, purse: 45000 };
+  const offer = marketOffers(locked, town).find(
+    (row) => row.id === "buy:breastplate",
+  );
+  assert.equal(offer?.price, "400 gp");
+  assert.match(offer.reason, /level 4/);
+  assert.throws(
+    () => makeMarketTrade(locked, town, offer.id, "400 gp"),
+    /level 4/,
+  );
+  const buyer = { ...sheet, purse: 45000 };
+  const bought = makeMarketTrade(buyer, town, offer.id, "400 gp");
+  assert.equal(bought.purse, 5000);
+  assert.deepEqual(bought.stowed, ["breastplate"]);
+  assert.throws(
+    () => makeMarketTrade(buyer, town, "buy:breastplate-plus-1", "400 gp"),
+    /changed/,
+  );
+});
+
+test("inspecting a found Prayer of Healing scroll preserves its longer casting time", () => {
+  const hero = {
+    ...sheet,
+    magicItems: [{ id: "yard/spell", scroll: "prayer-of-healing" }],
+  };
+  const held = marketHoldings(hero, marketOffers(hero, town));
+  const prayer = held.find((row) => row.id === "magic:yard/spell");
+  assert.match(prayer.note, /while exploring only.*Takes 10 minutes/);
+});
+
+test("level-four scrolls need the right level and class even with enough gold", async () => {
+  const junior = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+  ).characters[0].sheet;
+  const early = { ...junior, purse: 20000 };
+  for (const id of [
+    "buy:scroll-spiritual-weapon",
+    "buy:scroll-scorching-ray",
+  ]) {
+    const offer = marketOffers(early, town).find((row) => row.id === id);
+    assert.equal(offer?.price, "200 gp");
+    assert.throws(() => makeMarketTrade(early, town, id, "200 gp"), /level 4/);
+    assert.throws(
+      () => makeMarketTrade({ ...sheet, purse: 20000 }, town, id, "200 gp"),
+      /Fighter spell list/,
+    );
+    assert.match(offer.note, /Spell attack \+5/);
+  }
+  const weapon = marketOffers(early, town).find(
+    (row) => row.id === "buy:scroll-spiritual-weapon",
+  );
+  assert.match(weapon.note, /Takes a bonus action with no slot/);
+});
+
 test("level-three supplies enforce level, class, adjusted prices and carrying capacity", async () => {
   const market = {
     ...town,

@@ -368,6 +368,16 @@ const MUNDANE_ARMOUR = {
     stealthDisadvantage: false,
     tier: "common",
   },
+  breastplate: {
+    name: "Breastplate",
+    price: 40000,
+    weight: 20,
+    category: "medium",
+    armorClass: 14,
+    dexterityCap: 2,
+    stealthDisadvantage: false,
+    tier: "rare",
+  },
   "chain-mail": {
     name: "Chain mail",
     price: 7500,

@@ -186,6 +186,18 @@ tier for dungeon merchants and treasure.
 | Spell Scroll (Aid) | Cleric | Raise current and maximum HP by 5 until a long rest. |
 | Spell Scroll (Mirror Image) | Wizard | Create three duplicates in a fight. A duplicate can take a hit for you. |
 
+**From level 4** the following options compete for the same savings.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Breastplate | 400 gp | Medium, 20 lb. AC 14 plus Dexterity modifier (maximum +2). Both Cleric orders and Fighters gain 1 AC over a chain shirt at the same weight. No Strength requirement or Stealth penalty. |
+| Spell Scroll (Spiritual Weapon) | 200 gp | Clerics attack with a bonus action and can keep attacking with the weapon on later turns while concentrating. |
+| Spell Scroll (Scorching Ray) | 200 gp | Wizards make three ranged spell attacks for 2d6 fire each. Choose one foe or split the rays. |
+
+The game assigns the ordinary [breastplate](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf#page=92)
+the rare availability tier to reserve it for town. It cannot appear in
+starting gear, dungeon merchants’ stock or placed treasure.
+
 A scroll requires the spell on your class list to buy or read. You need no
 prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
 when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.

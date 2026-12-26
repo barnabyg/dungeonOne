@@ -193,6 +193,27 @@ A receipt followed by a refresh error means the change was saved.
    (town)**. Check that her HP increases. Refresh, leave and confirm.
    Expect just one unused town potion on Rhea's sheet and no coin.
 
+## Level 4 armour and scrolls
+
+The later exercises use disposable characters with a Dexterity increase
+and all level choices resolved. Use the command at the top for a new
+library each time.
+
+1. Open Tess, a Thaumaturge with a shield, chain shirt and 600 gp.
+   Compare chain mail with a breastplate. Only the breastplate lets her
+   keep casting and avoid Stealth disadvantage. Spend 400 gp and equip
+   it. Expect AC 18, 54 lb carried and the chain shirt in her pack.
+2. Spend the remaining 200 gp on **Spell Scroll (Spiritual Weapon)**.
+   Restart, start Gold and check AC 18. Move to the Sorting Shed and
+   then Cart Tracks. In the attack chooser, use the scroll on a foe.
+   Check the log for the bonus action and spent scroll. Her regular
+   action is still available if the fight continues.
+3. Open Ori, a Wizard with 450 gp. Inspect Scorching Ray. The spell is in
+   the book already, so there is no copying fee or offer. Buy it once
+   and restart. Expect 250 gp. In the same fight use the scroll, select
+   the targets and cast. Check that the scroll disappears without
+   spending a spell slot.
+
 ## Qualification results
 
 - **Uncoached visit.** An independent agent used the browser with the

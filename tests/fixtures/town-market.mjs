@@ -1,4 +1,24 @@
 import assert from "node:assert/strict";
+import {
+  applyLevelChoice,
+  LEVEL_XP,
+  withOwedChoices,
+} from "../../dist/character-5e.js";
+
+/** Resolve level-three caster fixtures for the later market exercises. */
+export function marketCaster(sheet, level, gp) {
+  const raised = { ...sheet, level, xp: LEVEL_XP[level], purse: gp * 100 };
+  if (sheet.class === "cleric") {
+    raised.divineOrder = "thaumaturge";
+    raised.spells = {
+      ...sheet.spells,
+      cantrips: [...sheet.spells.cantrips, "thaumaturgy"],
+    };
+  }
+  return withOwedChoices(
+    applyLevelChoice(raised, { increase: { dexterity: 2 } }),
+  );
+}
 
 /** Wait for the local illustration even when it loads on demand. */
 export async function picture(image, key) {

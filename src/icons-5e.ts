@@ -357,6 +357,7 @@ const CATALOGUE_ICONS: Readonly<
   "studded-leather": "leather-armor",
   "chain-shirt": "mail-shirt",
   "chain-mail": "chain-mail",
+  breastplate: "breastplate",
   plate: "breastplate",
   shield: "bordered-shield",
   "thieves-tools": "lockpicks",

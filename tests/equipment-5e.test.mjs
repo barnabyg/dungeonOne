@@ -151,6 +151,7 @@ test("the catalogue holds the SRD 5.2 armour with price, AC, Dex cap, Strength a
       "uncommon",
     ],
     ["chain-shirt", 5000, "medium", 13, 2, undefined, false, "common"],
+    ["breastplate", 40000, "medium", 14, 2, undefined, false, "rare"],
     ["chain-mail", 7500, "heavy", 16, 0, 13, true, "uncommon"],
     ["plate", 150000, "heavy", 18, 0, 15, true, "rare"],
     ["shield", 1000, "shield", 2, undefined, undefined, false, "common"],

@@ -1,5 +1,6 @@
 import {
   inspectOffer,
+  marketCaster,
   picture,
   leaveTown,
   tradeInTown,
@@ -17,6 +18,7 @@ import { findsYard } from "./fixtures/finds-yard.mjs";
 import { packedBarrow } from "./fixtures/packed-barrow.mjs";
 import {
   attackChip,
+  castArea,
   castAt,
   clickAction,
   startAdventure,
@@ -1676,6 +1678,89 @@ test(
     assert.deepEqual(
       JSON.parse(await readFile(libraryPath, "utf8")).characters[1],
       bea,
+    );
+  },
+);
+
+test(
+  "a level-four Thaumaturge can wear a breastplate and use Spiritual Weapon after a restart",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-3-mira");
+    const [entry] = data.characters;
+    entry.sheet = marketCaster(entry.sheet, 4, 600);
+    const { page, restart } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    const preview = page.locator("#market-preview");
+    await inspectOffer(page, "buy:breastplate");
+    await picture(
+      page.locator('[data-offer="buy:breastplate"] img'),
+      "breastplate",
+    );
+    const suit = await preview.innerText();
+    assert.match(suit, /trained with medium armour/);
+    assert.match(suit, /If worn:.*AC 18.*Can cast spells/s);
+    assert.doesNotMatch(suit, /Stealth disadvantage/);
+    assert.match(suit, /200 gp · Carrying 54 lb/);
+    await tradeInTown(page, "Buy for 400 gp");
+    await preview.getByRole("button", { name: "Equip Breastplate" }).click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Equipped Breastplate. AC 18" })
+      .waitFor();
+    await inspectOffer(page, "buy:scroll-spiritual-weapon");
+    await picture(
+      page.locator('[data-offer="buy:scroll-spiritual-weapon"] img'),
+      "scroll-spiritual-weapon",
+    );
+    assert.match(
+      await preview.innerText(),
+      /bonus action.*Spell attack \+5.*concentration/is,
+    );
+    await tradeInTown(page, "Buy for 200 gp");
+    await restart();
+    assert.match(await page.locator("#sheet-purse").innerText(), /No coin/);
+    await startAdventure(page, potionCellar.id);
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /AC 18.*breastplate.*shield/,
+    );
+    await clickAction(page, "move", "cellar");
+    await castAt(page, "spiritual-weapon", "goblin", { item: "town:1" });
+    assert.match(
+      await page.locator("#log").innerText(),
+      /bonus action from the Spell Scroll \(Spiritual Weapon\), which is used up/,
+    );
+  },
+);
+
+test(
+  "a level-four Wizard can cast a known but unprepared Scorching Ray from the market",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-3-vela");
+    const [entry] = data.characters;
+    entry.sheet = marketCaster(entry.sheet, 4, 450);
+    assert.ok(!entry.sheet.spells.prepared.includes("scorching-ray"));
+    const { page, restart } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    await inspectOffer(page, "buy:scroll-scorching-ray");
+    await picture(
+      page.locator('[data-offer="buy:scroll-scorching-ray"] img'),
+      "scroll-scorching-ray",
+    );
+    const offer = await page.locator("#market-preview").innerText();
+    assert.match(offer, /already in your spellbook/);
+    assert.doesNotMatch(offer, /copy it/i);
+    await tradeInTown(page, "Buy for 200 gp");
+    await restart();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "250 gp");
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "move", "cellar");
+    await castArea(page, "scorching-ray", ["goblin"], { item: "town:1" });
+    assert.match(
+      await page.locator("#log").innerText(),
+      /Spell Scroll \(Scorching Ray\), which is used up/,
     );
   },
 );
