@@ -133,13 +133,17 @@ test("neither a successful sneak nor a blow from the chain admits a player to th
 });
 
 test("turning back from the winch with no loot is an escape without XP", () => {
-  const { click, move, operate, run } = play();
+  const { click, move, operate, run } = expedition(maw, 1, {
+    sheet: { ...testFighterAt(2), purse: 4000 },
+  });
   move("shelter", "band", "catches");
   operate("Test the winch");
   move("band", "shelter", "road");
   click({ type: "leave", roomId: "road" });
   assert.equal(run.session.state.status, "escaped");
   assert.equal(run.session.state.endingId, "retreat");
+  assert.equal(run.session.state.possessions.purse, 4000);
+  assert.match(run.trace.turns.at(-1).card.text, /no new loot/u);
   assert.deepEqual(
     run.session.runtime.projectSettlement(run.session.state).xp,
     [],

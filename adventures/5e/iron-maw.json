@@ -1045,7 +1045,7 @@
       "id": "retreat",
       "kind": "escape-without-loot",
       "title": "Back on the road",
-      "text": "You emerge from the jaws alive, with empty pockets."
+      "text": "You emerge from the jaws alive, with no new loot."
     },
     {
       "id": "spoils",
