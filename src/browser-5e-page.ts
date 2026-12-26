@@ -912,7 +912,7 @@ ${formatCoins}
 ${parseCoins}
 
 // Each view has its own history entry and URL: the library is the bare page,
-// the others a hash (#create, #character-<id>, #adventure-<id>), so a reload
+// the others a hash (#create, #character-<id>, #town-<id>, #adventure-<id>), so a reload
 // or Back and Forward return to the view without the server routing them.
 let routeTicket = 0;
 // The breadcrumb under Characters of the view on show, for Settings to run through.
@@ -954,6 +954,7 @@ function show(id, title, trail) {
       event.preventDefault();
       const from = history.state?.settingsFrom;
       if (id === "settings" && from && item.hash === from.hash) history.back();
+      else if (town && item.hash) leaveTown();
       else go(item.hash, false, item.state);
     });
     entry.append(link);
@@ -972,7 +973,9 @@ function go(hash, replace, state = null) {
 /** Shows the view the URL names; one that no longer exists falls back to the library. */
 function route(focus) {
   const ticket = ++routeTicket;
+  const previousTown = town;
   town = undefined;
+  if (previousTown) marketPanel.inert = true;
   if (ferryDialog.open) ferryDialog.close();
   feedback("");
   if (element("delete-dialog").open) {
@@ -985,12 +988,21 @@ function route(focus) {
   if (element("end-turn-dialog").open) element("end-turn-dialog").close();
   const hash = location.hash;
   const character = /^#character-([a-f0-9]{32})$/.exec(hash);
+  const market = /^#town-([a-f0-9]{32})$/.exec(hash);
   const adventure = /^#adventure-([a-f0-9]{32})$/.exec(hash);
   if (hash === "#create") openCreation(ticket);
   else if (hash === "#settings") openSettings(ticket);
   else if (character) {
-    if (findEntry(character[1])) openSheet(character[1]); else lost("That character no longer exists.");
-  } else if (adventure) openAdventure(adventure[1], ticket);
+    const id = character[1];
+    const entry = findEntry(id);
+    if (!entry) return lost("That character no longer exists.");
+    openSheet(id);
+    if (previousTown?.characterId === id) {
+      visitTown.focus();
+      if (previousTown.ferry) openFerry(entry);
+    }
+  } else if (market) openTown(market[1], ticket, focus);
+  else if (adventure) openAdventure(adventure[1], ticket);
   else if (hash) lost("There is no such page.");
   else showLibrary(focus);
 }
@@ -1606,6 +1618,8 @@ function openSheet(id) {
   if (!entry) return;
   const { sheet, profile, purse, stowed, ammunition, carrying, treasure, magicItems, gear } = entry;
   shownSheetId = sheet.id;
+  clearBusy(visitTown);
+  visitTown.disabled = false;
   visitTown.hidden = Boolean(entry.session || entry.defeated);
   element("sheet-name").textContent = sheet.name;
   element("sheet-crest").replaceChildren(icon(CLASS_ICONS[sheet.class]));

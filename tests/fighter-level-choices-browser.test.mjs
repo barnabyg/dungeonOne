@@ -137,8 +137,21 @@ test(
       assert.deepEqual(record.sheet.abilityScoreImprovements, []);
       assert.equal(record.sheet.weaponMasteries.length, 3);
 
+      // Visit straight from the ending. Back returns to Ada's choices,
+      // and revisiting the market can't credit the level a second time.
+      await page.locator("#ending-town").click();
+      const market = page.getByRole("region", { name: "Town market" });
+      await market.waitFor();
+      assert.match(await market.innerText(), /Ada.*Level 4 Fighter/u);
+      await page.goBack();
+      await page.locator("#visit-town:focus").waitFor();
+      await page.goForward();
+      await market.waitFor();
+      await page.getByRole("button", { name: "Leave town" }).click();
+      await page.locator("#visit-town:focus").waitFor();
+      assert.deepEqual(await stored(libraryPath, ada.id), record);
+
       // The sheet asks for the choices and offers no adventure.
-      await page.locator("#ending-next").click();
       await page.locator("#level-choice").waitFor({ state: "visible" });
       assert.equal(
         await page.locator("#level-choice-title").textContent(),

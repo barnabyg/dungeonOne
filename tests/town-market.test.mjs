@@ -13,6 +13,7 @@ import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
 import { potionCellar } from "./fixtures/modules.mjs";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
+import { changeTownGear } from "../dist/town-gear-5e.js";
 
 const { sheet } = JSON.parse(
   await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
@@ -435,6 +436,43 @@ test("changing from cheap stock to maximum buy-back cannot turn the bundle into 
   assert.equal(
     makeMarketTrade(resold, generous, "sell:arrows", "5 sp").purse,
     1300,
+  );
+});
+
+test("town moves one copy at a time and keeps a weapon in hand", () => {
+  const hero = {
+    ...sheet,
+    equipment: ["leather", "dagger"],
+    stowed: ["dagger", "dagger", "shortbow", "shield"],
+    ammunition: { arrows: 7, bolts: 0 },
+  };
+  assert.throws(() => changeTownGear(hero, "unequip", "dagger"), /no weapon/);
+  assert.throws(() => changeTownGear(hero, "equip", "shortbow"), /light/);
+  assert.throws(() => changeTownGear(hero, "wield", "shield"), /Invalid/);
+  assert.throws(() => changeTownGear(hero, "wield", "longbow"), /don't carry/);
+  const paired = changeTownGear(hero, "equip", "dagger");
+  assert.deepEqual(paired.equipment, ["leather", "dagger", "dagger"]);
+  assert.deepEqual(paired.stowed, ["dagger", "shortbow", "shield"]);
+  assert.throws(
+    () => changeTownGear(paired, "equip", "dagger"),
+    /hands are full/,
+  );
+  assert.throws(
+    () => changeTownGear(paired, "equip", "shield"),
+    /hands are full/,
+  );
+  assert.deepEqual(
+    changeTownGear(paired, "unequip", "dagger").equipment,
+    hero.equipment,
+  );
+  const bow = changeTownGear(paired, "wield", "shortbow");
+  assert.deepEqual(bow.equipment, ["leather", "shortbow"]);
+  assert.deepEqual(bow.stowed, ["dagger", "shield", "dagger", "dagger"]);
+  assert.deepEqual(bow.ammunition, { arrows: 7, bolts: 0 });
+  const guarded = changeTownGear(hero, "equip", "shield");
+  assert.throws(
+    () => changeTownGear(guarded, "wield", "shortbow"),
+    /needs both hands/,
   );
 });
 

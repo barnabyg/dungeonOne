@@ -114,6 +114,58 @@ test(
 );
 
 test(
+  "an old town visit redirects to the character who is now adventuring or defeated",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-history-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+    );
+    const ada = data.characters[0].sheet;
+    const bea = { ...ada, name: "Bea", id: "b".repeat(32), hp: 0 };
+    data.characters.push({ sheet: bea, revision: 1, defeated: true });
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page } = await openTown(t, libraryPath);
+    const sheetUrl = page.url();
+    const visit = page.getByRole("button", { name: "Visit town" });
+    await visit.click();
+    await page.getByRole("heading", { name: "Town market" }).waitFor();
+    const townUrl = page.url();
+    await page.goBack();
+    const other = await page.context().browser().newPage();
+    await other.goto(sheetUrl);
+    await startAdventure(other, potionCellar.id);
+    await page.goForward();
+    const notice = page.locator("#feedback");
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /town unavailable.*adventure/i);
+    assert.ok(await visit.isHidden());
+    assert.ok(await page.locator("#abandon-adventure").isVisible());
+    await page.goto(townUrl.replace(ada.id, bea.id));
+    await notice.filter({ hasText: /town unavailable.*defeated/i }).waitFor();
+    assert.equal(await page.locator("#sheet-name").innerText(), "Bea");
+    assert.ok(await visit.isHidden());
+    const origin = new URL(sheetUrl).origin;
+    const { revision } = JSON.parse(await readFile(libraryPath, "utf8"));
+    for (const characterId of [ada.id, bea.id]) {
+      const response = await page.request.post(
+        origin + "/api/5e/characters/market",
+        {
+          headers: { Origin: origin },
+          data: { characterId, revision },
+        },
+      );
+      assert.match((await response.json()).error, /Town unavailable/);
+    }
+    await page.goto(townUrl.replace(ada.id, "c".repeat(32)));
+    await notice.filter({ hasText: /no longer exists/ }).waitFor();
+    assert.ok(await page.locator("#library").isVisible());
+  },
+);
+
+test(
   "Ada buys a bundle, sells a find and trades a dagger in one visit",
   { timeout: 180000 },
   async (t) => {
@@ -805,7 +857,22 @@ test(
     assert.equal(bought.purse, 1150);
     assert.equal(bought.ammunition.arrows, 20);
     assert.deepEqual(bought.stowed, ["shortbow"]);
-    await leaveTown(page);
+    await page.goBack();
+    await page.locator("#visit-town:focus").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "11 gp 5 sp");
+    await page.goForward();
+    const market = page.getByRole("region", { name: "Town market" });
+    await market.waitFor();
+    assert.match(await market.innerText(), /Purse 11 gp 5 sp/);
+    await page.reload();
+    await market.waitFor();
+    assert.match(await market.innerText(), /Purse 11 gp 5 sp/);
+    await inspectOffer(page, "sell:shortbow");
+    await page.keyboard.press("Escape");
+    assert.ok(await market.isVisible());
+    assert.ok(await preview.isHidden());
+    await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
     await page.reload();
     await visit.waitFor();
     await startAdventure(page, findsYard.id);
@@ -1071,7 +1138,7 @@ test(
     assert.match(quote, /AC 15/);
     assert.match(
       quote,
-      /If wielded: Greatsword \+7 to hit, 2d6 \+ 4 slashing, two-handed/,
+      /If wielded without shield: Greatsword \+7 to hit, 2d6 \+ 4 slashing, two-handed/,
     );
     assert.match(quote, /AC 13/);
     assert.match(quote, /Great Weapon Fighting.*active/);
@@ -1090,19 +1157,47 @@ test(
       .locator("#feedback")
       .filter({ hasText: "Bought Greatsword" })
       .waitFor();
+    const wield = preview.getByRole("button", { name: "Wield Greatsword" });
+    assert.ok(await wield.isDisabled());
+    await inspectOffer(page, "sell:greatsword");
+    assert.match(
+      await preview.innerText(),
+      /If wielded without shield: Greatsword.*AC 13.*Unequip your shield/s,
+    );
+    assert.ok(await wield.isDisabled());
+    await inspectOffer(page, "equipped:shield");
+    await preview.getByRole("button", { name: "Unequip Shield" }).click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Unequipped Shield. AC 13" })
+      .waitFor();
+    await inspectOffer(page, "sell:greatsword");
+    assert.match(
+      await preview.innerText(),
+      /If wielded: Greatsword.*Stows Mace\./s,
+    );
+    await wield.click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Wielded Greatsword. AC 13" })
+      .waitFor();
+    assert.ok(
+      await preview
+        .getByRole("button", { name: "Unequip Greatsword" })
+        .isDisabled(),
+    );
+    assert.match(await preview.innerText(), /no weapon in hand/);
     await leaveTown(page);
     await page.reload();
     await visit.waitFor();
     assert.match(
       await page.locator("#sheet-body").innerText(),
-      /Carried: Greatsword/,
+      /Greatsword Equipped/,
     );
     await startAdventure(page, potionCellar.id);
-    await clickAction(page, "unequip", "shield");
-    await clickAction(page, "swap", "greatsword");
     assert.match(
       await page.locator("#gear-numbers").innerText(),
-      /AC 13.*Greatsword.*2d6/,
+      /AC 13.*Greatsword \+7 to hit, 2d6 \+ 4 slashing, critical on 19–20, two-handed/,
     );
     assert.deepEqual(
       JSON.parse(await readFile(libraryPath, "utf8")).characters[1],
@@ -1254,6 +1349,65 @@ test(
 );
 
 test(
+  "Vex replaces both blades with a bow and keeps exactly the arrows she paid for",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-bow-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
+    );
+    const vex = data.characters[0].sheet;
+    vex.purse = 2600;
+    vex.ammunition.arrows = 1;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.locator("#visit-town").click();
+    const details = page.getByRole("region", { name: "Item details" });
+    await inspectOffer(page, "buy:shortbow");
+    assert.match(
+      await details.innerText(),
+      /No arrows included.*1 arrow on hand/,
+    );
+    await inspectOffer(page, "buy:shortbow+arrows");
+    assert.match(
+      await details.innerText(),
+      /1 arrow now, 21 arrows after purchase/,
+    );
+    assert.match(
+      await details.innerText(),
+      /1 arrow per shot.*disadvantage from round 2/,
+    );
+    await tradeInTown(page, "Buy for 26 gp");
+    assert.match(await details.innerText(), /Stows Shortsword, Dagger\./);
+    await details.getByRole("button", { name: "Wield Shortbow" }).click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Wielded Shortbow" })
+      .waitFor();
+    await inspectOffer(page, "equipped:shortbow");
+    assert.match(await details.innerText(), /21 arrows on hand/);
+    const attack = /Shortbow \+6 to hit, 1d6 \+ 4 piercing/;
+    assert.match(await details.innerText(), attack);
+    const stowed = page.getByRole("list", { name: "Stowed" });
+    for (const blade of ["Shortsword", "Dagger"]) {
+      assert.ok(
+        await stowed
+          .getByRole("button", { name: new RegExp(blade) })
+          .isVisible(),
+      );
+    }
+    await restart();
+    await startAdventure(page, potionCellar.id);
+    const gear = await page.locator("#gear-numbers").innerText();
+    assert.match(gear, attack);
+    assert.match(gear, /disadvantage from round 2.*21 arrows/);
+    assert.doesNotMatch(gear, /extra attack/);
+  },
+);
+
+test(
   "the armourer compares wielding a weapon and equipping a second Light weapon",
   { timeout: 180000 },
   async (t) => {
@@ -1268,7 +1422,7 @@ test(
     vex.abilityRolls.dexterity = [4, 3, 3, 1];
     vex.abilities.dexterity = 12;
     await writeFile(libraryPath, JSON.stringify(data));
-    const { page } = await openTown(t, libraryPath);
+    const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
     await inspectOffer(page, "buy:thieves-tools");
@@ -1308,12 +1462,24 @@ test(
       /If equipped: Dagger .*; Dagger .*Nick as an extra attack/,
     );
     await tradeInTown(page, "Buy for 2 gp");
-    await leaveTown(page);
-    await startAdventure(page, potionCellar.id);
-    await clickAction(page, "equip", "dagger");
-    assert.match(
-      await page.locator("#gear-numbers").innerText(),
-      /Dagger.*Dagger/,
+    assert.match(await preview.innerText(), /Stows Dagger\./);
+    assert.ok(
+      await preview.getByRole("button", { name: "Wield Dagger" }).isEnabled(),
     );
+    await preview.getByRole("button", { name: "Equip Dagger" }).click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Equipped Dagger" })
+      .waitFor();
+    await inspectOffer(page, "equipped:dagger");
+    const pair =
+      "Dagger +3 to hit, 1d4 + 1 piercing; Dagger +3 to hit, 1d4 piercing, Nick as an extra attack";
+    assert.ok((await preview.innerText()).includes("Now: " + pair));
+    assert.ok(
+      await preview.getByRole("button", { name: "Unequip Dagger" }).isEnabled(),
+    );
+    await restart();
+    await startAdventure(page, potionCellar.id);
+    assert.ok((await page.locator("#gear-numbers").innerText()).includes(pair));
   },
 );
