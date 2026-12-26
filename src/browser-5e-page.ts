@@ -3323,19 +3323,18 @@ element("open-journal").addEventListener("click", () => {
 
 function renderObjectives() {
   const box = element("objectives");
-  const {status, completed, total, decision} = session.objectiveProgress;
+  const {status, completed, total} = session.objectiveProgress;
   box.hidden = session.status !== "playing" || status === "untracked";
   if (box.hidden) return;
   const ready = status === "met" || status === "alternative";
   const title = completed.length
     ? "Objectives " + completed.length + " of " + total + " (" + completed.join(", ") + ")"
     : ready ? "Objectives complete" : "Objectives in progress";
-  const detail = decision ? " · " + decision : "";
   box.classList.toggle("ready", ready);
   // Keep the full text available when the single line is truncated.
-  if (box.textContent !== title + detail) {
-    box.title = title + detail;
-    box.replaceChildren(make("strong", title), detail);
+  if (box.textContent !== title) {
+    box.title = title;
+    box.replaceChildren(make("strong", title));
   }
 }
 
@@ -3884,7 +3883,7 @@ const cardOf = (target) => {
 
 /**
  * The attacks a flight would draw (#396), as Flee's menu says them (#525):
- * "Draws attacks from Snagtooth and Wick".
+ * "Draws attacks from the guard and the sentry".
  */
 function drawnAttacks(attackers) {
   if (!attackers || !attackers.length) return "Draws no attacks";
@@ -4046,8 +4045,7 @@ function renderActions() {
     const asking = action === "talk" && short ? topicAndCreature(target) : undefined;
     // Leave sits on the way-out room's heading (#520), named in full.
     const leaving = action === "leave";
-    const deal = action === "use-on" && target?.id === "door-grille" && option.item?.id === "bronze-key";
-    const face = make("span", deal ? "Give Vale the key and let him leave with the payroll" : option.directAction ? label : option.retry ? (short ? "Try again" : label) : asking ? asking.topic.name : examined ? "✓ Examined" : short ? (option.item ? "Use " + option.item.name : ACTIONS[action].short) : parley ? target.name : fleeing ? wayName(direction, target.name) : leaving ? WAY_OUT : label);
+    const face = make("span", option.directAction ? label : option.retry ? (short ? "Try again" : label) : asking ? asking.topic.name : examined ? "✓ Examined" : short ? (option.item ? "Use " + option.item.name : ACTIONS[action].short) : parley ? target.name : fleeing ? wayName(direction, target.name) : leaving ? WAY_OUT : label);
     if (detail) {
       const small = make("small", detail, "act-detail");
       small.id = "action-detail-" + index;
@@ -4059,7 +4057,6 @@ function renderActions() {
     button.dataset.busyLabel = words.busyLabel;
     button.type = "button";
     if (short || parley || fleeing) button.setAttribute("aria-label", label + (examined ? " (examined)" : "") + markWords(exit));
-    if (deal) button.setAttribute("aria-label", face.textContent);
     if (leaving) button.setAttribute("aria-label", WAY_OUT + " the adventure");
     // One opponent makes attacking the fight's primary action; several are peers.
     button.className = heal ? "heal secondary" : action === "attack" ? "attack " + (attacks === 1 ? "primary" : "secondary") : action === "light-attack" || action === "spectral-attack" || action === "drain-attack" ? "attack secondary" : action === "end-turn" ? "secondary" : group + (action === "move" ? " primary" : " secondary");

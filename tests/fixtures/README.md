@@ -39,4 +39,4 @@ Each fixture file's header comment, and each export's doc comment, says what it 
 - `estimate-wolf-pair.json`: two renamed Wolves, for `tests/estimate-5e.test.mjs`, which checks the encounter estimate against the gate and harness.
 - `bestiary-lairs.json`: a lair off a crossroads for each of several bestiary monsters (kobolds, hobgoblin, bugbear, gnoll, ogre), for `tests/issue-235.test.mjs`.
 - `fox-barrow-sketch.json`: a layout sketch, not a module, for the mapping tool's tests (`tests/issue-456.test.mjs`).
-- `libraries/*.json`: character libraries the browser journeys and handoffs start from. The tests check each file against the generator that makes it (`libraryAt`, `levelThreeLibrary`, `levelFourCareerLibrary`, `rogueLibrary`, `levelTwoVex`, `libraryOf`); regenerate it from that when the library format changes.
+- `libraries/*.json`: character libraries the browser journeys and handoffs start from. The tests check each file against the generator that makes it (`libraryAt`, `levelThreeLibrary`, `rogueLibrary`, `levelTwoVex`, `libraryOf`); regenerate it from that when the library format changes.

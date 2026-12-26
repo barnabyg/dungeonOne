@@ -61,14 +61,14 @@ node scripts/run-tests.mjs --modules goblin-kings-gold --test-name-pattern 'reca
 
 ## Shared rules
 
-Names below identify `tests/<name>.test.mjs` at the reference revision. Keep independent tests. Replace only missing behaviour on small examples.
+The first column identifies the outgoing tests and plots at the reference revision. The second names the current tests in `tests/` after removing those plots (#749).
 
-| Outgoing ID and retiring evidence | Shared evidence and remaining work |
+| Retired adventure and evidence | Shared checks retained |
 | --- | --- |
-| `bramblecote-cider-house` · Wick's key in `four-module-handoff-browser` | `issue-238-browser` already wins surrender, asks for the ring and escapes with it. Check that a surrendered key opens a door once. Replace `journal-browser`'s earned conclusions and `objectives-browser`'s disguised Bramblecote ID with independent evidence, hidden alternatives, progress and restart. Move the named module/class timeout in `shipped-modules` to Gold. |
-| `abandoned-delve` · porter, dead delver, oath and muster | `rest-browser` interrupts a rest without healing, `issue-335` counts wandering XP once, `issue-210-browser` trades and abandons, `copy-scroll-browser` reads one scroll and copies the other, `issue-402` applies poison or paralysis for two turns. Drop the muster, wages and story ending. |
-| `coldwater-weirgate` · sleepers, toll and alarm | `issue-303-browser` shows lurking surprise, `issue-302-browser` banks bypass XP, `sneaking` covers re-entry and one award. `issue-304-browser`, `shop-browser` and `issue-305-browser` cover peaceful reactions, reaction trade and toll settlement versus abandonment. `issue-401-browser` reloads the alarm, `issue-403` rolls the regional table. Combine `issue-281`'s graded topic with a flag on **every** band and verify repeat behaviour. `issue-537-browser` keeps the attuned wand's bonus. |
-| `thornwood-lodge` · trophy wall, portcullis, caches and merchant | `issue-284-browser` retries the cliff after finding rope. `issue-284` stacks Champion advantage with a helpful item. Check cancellation by disadvantage without the lever. `encounter-placement` follows moving encounters, `issue-210` prices gear, `issue-345-browser` keeps a +1 weapon, `issue-538-browser` offers slot recovery and `issue-539` excludes optional, failable and opponent-carried finds from sure-held assumptions. |
+| `bramblecote-cider-house` · Wick's key in `four-module-handoff-browser` | `issue-238-browser` wins surrender, asks for the ring and escapes with it. `surrender` checks handover and unlocking. `objectives-browser` and `journal-browser` check hidden alternatives and earned conclusions. The timeout check in `shipped-modules` names Gold and the Fighter. |
+| `abandoned-delve` · porter, dead delver, oath and muster | `rest-browser` interrupts a rest without healing, `issue-335` counts wandering XP once, `issue-210-browser` trades and abandons, `copy-scroll-browser` reads one scroll and copies the other, `issue-402` applies poison or paralysis for two turns. `gold-dm` checks enabled actions and refusal. `release-run` checks typed discovery and button fallback. |
+| `coldwater-weirgate` · sleepers, toll and alarm | `issue-303-browser` shows lurking surprise, `issue-302-browser` banks bypass XP, `sneaking` covers re-entry and one award. `issue-304-browser`, `shop-browser` and `issue-305-browser` cover peaceful reactions, reaction trade and toll settlement versus abandonment. `issue-401-browser` reloads the alarm, `issue-403` rolls the regional table. `graded-checks` checks a follow-up on every grade. `issue-537-browser` keeps the attuned wand's bonus. |
+| `thornwood-lodge` · trophy wall, portcullis, caches and merchant | `issue-284-browser` retries the cliff after finding rope. `retries` checks Champion advantage with a helpful item and cancellation by disadvantage. `encounter-placement` follows moving encounters, `issue-210` prices gear, `issue-345-browser` keeps a +1 weapon, `issue-538-browser` offers slot recovery and `issue-539` excludes optional, failable and opponent-carried finds from sure-held assumptions. |
 
 ### Passing encounter and exploration checks (#744)
 
@@ -83,6 +83,12 @@ Run just these fixture files from the repository root in PowerShell 7 after inst
 ```powershell
 npm.cmd test -- tests/surrender.test.mjs tests/graded-checks.test.mjs tests/retries.test.mjs
 ```
+
+### Four career plots removed (#749)
+
+The `item-uses-browser` test reuses the Delve deal's two local IDs. The visible and accessible labels must name the current module's item and target. The priced variant still checks refusal and payment. Gold keeps replay in `goblin-kings-gold`, seal and objective progress in `goblin-kings-gold-browser` and accessible discovery and recall in `handouts-browser`.
+
+Use Git history for the 4,100 XP test character, map exports, plot studies and career comparisons. The [current market walkthrough](town-market.md) uses Gold. Retired IDs still identify refused starts and veteran property, including the protected Christening Cup. The Hesk in `issue-428` is a renamed test hermit for checking articles before proper names.
 
 ## Continuity and property
 

@@ -1,8 +1,8 @@
 # The Goblin King's Gold
 
-This alternative level-one opener follows the dungeon-first path. The
-[brief](https://github.com/barnabyg/dungeonOne/issues/712) leaves the other
-openers and the level-two Abandoned Delve in place. The
+Gold is the only built-in adventure while the campaign is being rebuilt.
+The [original brief](https://github.com/barnabyg/dungeonOne/issues/712)
+introduced it as a level-one opener. The
 [design ticket](https://github.com/barnabyg/dungeonOne/issues/714) records
 owner review. The [qualification report and browser walkthrough](acceptance/goblin-kings-gold.md)
 covers the journey through the treasury and back to daylight. It records
@@ -149,8 +149,9 @@ inspect the gem and drinking horn and unwrap a separate prize. Leave by a
 quiet service passage, accessible only from the treasury. The Leave preview
 shows victory even if the player takes nothing. Earlier retreat, including
 after the fight but before entry, keeps eligible finds and encounter awards
-without spending the victory award. Settlement on victory funds the step to
-the Abandoned Delve at defaults.
+without spending the victory award. At defaults, a first victory takes a new
+character to level two. The character can trade in town and revisit Gold.
+There is no level-two destination yet.
 
 Concentrate the money in the hoard. Selling the horn and gem with the chest
 money should buy a Fighter a shield, a Rogue a shortbow with arrows, a Cleric
@@ -432,7 +433,7 @@ assume no spare potions and count the crown at 1 lb and coins at 50 per lb.
 Add 0.5 lb per unused potion. Even three spares fit under the minimum 45 lb
 capacity for these examples.
 
-| Class and useful purchase for the Delve | Cost | Keep crown, purse and load after | Sell crown, purse and load after |
+| Class and useful purchase for a return trip | Cost | Keep crown, purse and load after | Sell crown, purse and load after |
 | --- | ---: | ---: | ---: |
 | Fighter, shield for +2 AC beside the mace | 10 gp | 40 gp, 21.8 lb | 65 gp, 21.3 lb |
 | Rogue, shortbow and 20 arrows for ranged attacks with both hands | 26 gp | 24 gp, 18.48 lb | 49 gp, 17.98 lb |
@@ -442,7 +443,7 @@ capacity for these examples.
 As alternatives to scrolls, a Cleric can buy thieves' tools to attempt a lock
 without proficiency, and a Wizard can buy the light crossbow bundle for a
 Dexterity attack. Preview equipment, load and training before buying.
-Reload after confirming. Finish owed level choices, start the Delve with
+Reload after confirming. Finish owed level choices, return to Gold with
 that character, then equip the purchase or cast from the scroll. Confirm
 spent stock stays spent on surviving settlement.
 

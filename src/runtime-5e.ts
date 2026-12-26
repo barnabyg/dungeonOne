@@ -16,27 +16,7 @@ import {
   wellRoom,
   wellAward,
 } from "./hollow-moon-5e.js";
-import { DELVE, delveVictory, muster, contraryEvidence } from "./delve-5e.js";
-import {
-  LODGE,
-  lodgePayment,
-  hangerId,
-  stoodDown,
-  lodgeFeature,
-  lodgeUse,
-  lodgeUseText,
-  lodgeVisible,
-  lodgeSettled,
-} from "./thornwood-5e.js";
-import { coldwaterJournal } from "./journal-5e.js";
 import { matchupOf, type Matchup, type MatchupView } from "./matchup-5e.js";
-import {
-  WEIR,
-  canOperate,
-  weirWitness,
-  weirUseResult,
-  commission,
-} from "./coldwater-5e.js";
 import { endingText } from "./adventure-ending-5e.js";
 import {
   riskyControls,
@@ -1383,7 +1363,7 @@ export type FifthEvent =
     }>
   /**
    * Another try at a check already made (#284): what it is made on, as the
-   * card names it ("the Sheer Cliff", "asking Hesk about the burrow"), and
+   * card names it ("the Sheer Cliff", "asking the guard about the road"), and
    * why it is offered, a cost paid first or a changed circumstance.
    */
   | Readonly<{ type: "retry"; name: string; reason: string }>
@@ -6580,11 +6560,7 @@ export function createFifthRuntime(
       only !== undefined && only.while === undefined && only.until === undefined
         ? only.encounterId
         : encounterInRoom(here, roomId, state.flags, state.metEncounters);
-    return encounterId === undefined ||
-      (adventure.id === DELVE &&
-        state.flags.includes("watch-relieved") &&
-        ["guard-zombie", "barracks-skeletons"].includes(encounterId)) ||
-      (adventure.id === LODGE && stoodDown(state, encounterId))
+    return encounterId === undefined
       ? undefined
       : encounterById.get(encounterId);
   };
@@ -6686,12 +6662,8 @@ export function createFifthRuntime(
   /** The use of item `itemId` on feature `featureId` (#400), if authored. */
   const useOf = (featureId: string, itemId: string): FeatureUse | undefined =>
     featureById.get(featureId)?.uses?.find(({ item }) => item === itemId);
-  const usePrice = (featureId: string, use: FeatureUse) => {
-    const amount = use.coins === undefined ? 0 : coinsInCopper(use.coins);
-    return adventure.id === DELVE && featureId === "muster-bell"
-      ? asFound(amount)
-      : amount;
-  };
+  const usePrice = (use: FeatureUse) =>
+    use.coins === undefined ? 0 : coinsInCopper(use.coins);
   /** Each authored check, by the id its outcome is remembered under (#281). */
   const siteChecks = new Map(
     authoredChecks(adventure).map((site) => [checkSiteId(site), site.check]),
@@ -6765,8 +6737,7 @@ export function createFifthRuntime(
     const victory = adventure.endings.find(
       (ending) =>
         ending.onEscapeWhen !== undefined &&
-        state.flags.includes(ending.onEscapeWhen) &&
-        (adventure.id !== DELVE || delveVictory(state, ending.id)),
+        state.flags.includes(ending.onEscapeWhen),
     );
     if (victory !== undefined) {
       return victory;
@@ -7132,9 +7103,7 @@ export function createFifthRuntime(
     if (adventure.id === WELL) {
       return wellFeature(state, current, sheet.finds);
     }
-    return adventure.id === LODGE
-      ? lodgeFeature(state, current, sheet.finds)
-      : current;
+    return current;
   };
   /** What the character can examine to find things: features, then bodies. */
   const searchable = (
@@ -7142,9 +7111,7 @@ export function createFifthRuntime(
   ): readonly (Named & Readonly<{ discovery?: string; body?: true }>)[] => [
     ...room(state)
       .features.filter(
-        (f) =>
-          (adventure.id !== WELL || wellVisible(state, f.id, sheet.finds)) &&
-          (adventure.id !== LODGE || lodgeVisible(state, f.id)),
+        (f) => adventure.id !== WELL || wellVisible(state, f.id, sheet.finds),
       )
       .map((feature) => featureNow(state, feature)),
     ...bodies(state).map((body) => ({ ...body, body: true as const })),
@@ -7529,10 +7496,7 @@ export function createFifthRuntime(
     offer: Pick<FifthTopic, "offeredWhile" | "offeredUntil">,
   ) =>
     (offer.offeredWhile === undefined ||
-      state.flags.includes(offer.offeredWhile) ||
-      (adventure.id === WEIR &&
-        offer.offeredWhile === "knows-drowning" &&
-        coldwaterJournal(state).some((entry) => entry.id === "flood-risk"))) &&
+      state.flags.includes(offer.offeredWhile)) &&
     (offer.offeredUntil === undefined ||
       !state.flags.includes(offer.offeredUntil));
   /**
@@ -7552,13 +7516,8 @@ export function createFifthRuntime(
       [
         // One present until a flag has left play once it is set (#639).
         ...room(state).creatures.filter(
-          ({ id, presentUntil }) =>
-            (adventure.id !== WEIR || weirWitness(state, id)) &&
-            (adventure.id !== LODGE ||
-              (!lodgeSettled(state) &&
-                (id !== "hesk-at-the-door" ||
-                  !state.flags.includes("hesk-dead")))) &&
-            (presentUntil === undefined || !state.flags.includes(presentUntil)),
+          ({ presentUntil }) =>
+            presentUntil === undefined || !state.flags.includes(presentUntil),
         ),
         ...captives(state),
         ...(trader === undefined ? [] : [trader]),
@@ -10481,16 +10440,6 @@ export function createFifthRuntime(
         "That is not an action this adventure understands.",
       );
     }
-    if (
-      adventure.id === LODGE &&
-      lodgeSettled(state) &&
-      action.type !== "leave"
-    ) {
-      return reject(
-        "unknown-action",
-        "The case is closed. Leave by the Forest Gate.",
-      );
-    }
     // Unseen in a fight's room (#302), the character may only slip on (or
     // out of the adventure), spring an ambush or drink a potion: anything
     // else in the room would give it away.
@@ -11212,12 +11161,7 @@ export function createFifthRuntime(
         const spec = choice.spec!;
         const roll = policyRoll(
           abilityCheck(sheetOf(state), spec, dice, {
-            advantage:
-              adventure.id === DELVE &&
-              action.featureId === "iron-chest" &&
-              contraryEvidence(state)
-                ? ["Evidence against Vale"]
-                : [],
+            advantage: [],
             disadvantage: checkDisadvantages(state.encounter!, PLAYER_ID),
           }),
           spec,
@@ -11304,9 +11248,7 @@ export function createFifthRuntime(
         if (
           use === undefined ||
           !offeredNow(state, use) ||
-          (adventure.id === WELL && !wellUse(state, feature.id, sheet.finds)) ||
-          (adventure.id === LODGE && !lodgeUse(state, feature.id, item.id)) ||
-          (adventure.id === WEIR && !canOperate(state, feature.id))
+          (adventure.id === WELL && !wellUse(state, feature.id, sheet.finds))
         ) {
           return reject(
             "wrong-item",
@@ -11327,7 +11269,7 @@ export function createFifthRuntime(
         }
         // A use's price (#600) comes from the purse, as a toll does, and
         // normally rolls back. A signed contribution also commits to the library.
-        const price = usePrice(feature.id, use);
+        const price = usePrice(use);
         const held = state.possessions.purse;
         if (
           adventure.id === MINT &&
@@ -11376,10 +11318,7 @@ export function createFifthRuntime(
               },
         );
         return {
-          state:
-            adventure.id === WEIR
-              ? weirUseResult(outcome.state, feature.id)
-              : outcome.state,
+          state: outcome.state,
           events: [
             {
               type: "used-on",
@@ -11387,12 +11326,7 @@ export function createFifthRuntime(
               feature: feature.name,
               itemId: item.id,
               item: item.name,
-              text:
-                adventure.id === DELVE && feature.id === "muster-bell"
-                  ? muster(state, use.text)
-                  : adventure.id === LODGE
-                    ? lodgeUseText(feature.id, use.text, sheet.finds)
-                    : use.text,
+              text: use.text,
               ...(price === 0 ? {} : { cost: { price, purse } }),
             },
             ...(use.consumes === true
@@ -12248,7 +12182,7 @@ export function createFifthRuntime(
       // after its name, as a toll's is after its option's.
       if (action.type === "use-on") {
         const use = useOf(action.featureId, action.itemId)!;
-        const cost = usePrice(action.featureId, use);
+        const cost = usePrice(use);
         const { name } = items.get(action.itemId)!;
         entry.item = {
           id: action.itemId,
@@ -12912,9 +12846,6 @@ export function createFifthRuntime(
       ];
     }
     const here = room(state);
-    if (adventure.id === LODGE && lodgeSettled(state)) {
-      return [view("leave", { type: "leave", roomId: here.id }, here)];
-    }
     return [
       // Tactical Mind on the check just failed (#315), offered only now.
       ...(state.tacticalMind === undefined
@@ -12998,8 +12929,6 @@ export function createFifthRuntime(
           !(adventure.id === MINT && feature.id === signature.featureId) &&
           state.inventory.includes(item) &&
           (adventure.id !== WELL || wellUse(state, feature.id, sheet.finds)) &&
-          (adventure.id !== LODGE || lodgeUse(state, feature.id, item)) &&
-          (adventure.id !== WEIR || canOperate(state, feature.id)) &&
           offeredNow(state, use)
             ? [
                 view(
@@ -15024,17 +14953,7 @@ export function createFifthRuntime(
           ]),
     ];
     const fee =
-      adventure.id === WELL
-        ? wellFee(state, ending, sheet.finds)
-        : adventure.id === WEIR
-          ? commission(ending, sheet.finds)
-          : adventure.id === LODGE
-            ? lodgePayment(ending, sheet.finds)
-            : undefined;
-    const blade =
-      adventure.id === LODGE &&
-      ending?.id === "the-kings-witness" &&
-      !sheet.finds.includes(hangerId);
+      adventure.id === WELL ? wellFee(state, ending, sheet.finds) : undefined;
     const finds = carried(state)
       .filter((item) => item.kind === "treasure")
       .map(treasureRecord);
@@ -15042,14 +14961,6 @@ export function createFifthRuntime(
       possessions: {
         ...state.possessions,
         purse: state.possessions.purse + (fee?.copper ?? 0),
-        ...(blade
-          ? {
-              stowed: [
-                ...state.possessions.stowed,
-                "shortsword-plus-1" as const,
-              ],
-            }
-          : {}),
         treasure: [...state.possessions.treasure, ...finds],
       },
       // Each award at the adventure's XP rate (#509), scaled and rounded
@@ -15067,19 +14978,16 @@ export function createFifthRuntime(
         })),
       ],
       // Gear, scrolls and wands (#346) taken here, kept or not.
-      gear: [
-        ...(blade ? [hangerId] : []),
-        ...state.usedItemIds
-          .map((id) => items.get(id)!)
-          .filter(
-            (item) =>
-              item.kind === "gear" ||
-              item.kind === "scroll" ||
-              item.kind === "wand",
-          )
-          .map(treasureId)
-          .filter((id) => !found.has(id)),
-      ],
+      gear: state.usedItemIds
+        .map((id) => items.get(id)!)
+        .filter(
+          (item) =>
+            item.kind === "gear" ||
+            item.kind === "scroll" ||
+            item.kind === "wand",
+        )
+        .map(treasureId)
+        .filter((id) => !found.has(id)),
     };
   };
 
