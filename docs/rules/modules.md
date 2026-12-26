@@ -135,6 +135,7 @@ and its [walkthrough](../acceptance/freight-lift.md).
   the ordinary failure. Only the first such test adds its `text` and
   sets its dedicated `sets` flag. Use the flag for one other room's
   encounter via `presentWhile` and for a lasting `changed` description.
+  The called encounter cannot withdraw on another flag (`presentUntil`).
   It cannot be the alarm, move or withdraw another encounter, or open or
   close a passage. See the [drawbridge fixture](../../tests/fixtures/drawbridge.json)
   and its [walkthrough](../acceptance/drawbridge.md).
@@ -156,7 +157,9 @@ These are the design constraints behind the rest:
   reachable without a check or trap, or through checks every band of which
   leaves a way forward (a door's success opens it; a band's `open` opens a
   hidden passage). A locked door counts as open when one of its keys can be
-  reached that way and is not hidden in a feature with a check. A band no
+  reached that way and is not hidden in a feature with a check. A key
+  carried by an opponent counts only where its encounter is sure to be met,
+  including after a move. A band no
   character of the module's maximum level can roll at its DC doesn't count, and
   an authored band nobody can roll is refused. A passage any band, use or flag
   can close is never counted on, and a closer that can cut off an essential room
@@ -173,7 +176,9 @@ These are the design constraints behind the rest:
   set for sure by entering a room reached, examining its features, taking its
   items (not those hidden in a feature with a check or carried by an opponent)
   and ending its fight, and by a check reached for sure every band of which sets
-  it. A fight's flag is sure only when every final outcome sets it: `won`, and
+  it. Solving a reachable mechanism also counts. Disturbing it requires
+  a particular mistake, so its disturbance flag never counts as sure.
+  A fight's flag is sure only when every final outcome sets it: `won`, and
   `peaceful` too when the fight is reaction-eligible. Slipping past or fleeing
   leaves a fight unresolved, so `bypassed` and `fled` flags are never counted
   on. A way only an unsure flag opens is never counted on. Every declared flag

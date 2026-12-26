@@ -10,8 +10,10 @@ is two flags).
   a feature examined (`sets` on the feature, whatever its check's band), an item
   taken or given (`sets` on the item), a room first entered (`sets` on the room;
   the start room's is set as the adventure begins), an encounter's outcome
-  (`sets` on the encounter: `won`, `bypassed`, `peaceful` or `fled`), or a
-  check's band (a `set` effect). Setting a flag again changes nothing. No DM
+  (`sets` on the encounter: `won`, `bypassed`, `peaceful` or `fled`), a
+  check's band or use of an item (a `set` effect), solving a mechanism
+  (`mechanism.sets`) or triggering its disturbance (`disturbance.sets`).
+  Setting a flag again changes nothing. No DM
   tool takes a flag, so a player asking for one changes nothing.
 - **Passages.** A passage may be open only once a flag is set (`openWhen`) or
   closed once one is (`closeWhen`), anywhere in the module: a lever in one room
@@ -20,11 +22,14 @@ is two flags).
 - **Sure flags.** Reachability counts only flags set **for sure**
   (`sureFlagSetters` in `src/adventure-5e.ts`). A room sets a flag for sure by:
   entering it; examining a feature, by its own `sets` or a flag every band of
-  its check sets; taking an item in plain sight or hidden in an unchecked
+  its check sets; solving a mechanism; taking an item in plain sight or hidden in an unchecked
   feature of the room (not one a band may never reveal, nor one an opponent
   carries); or ending its fight, by its `won` flag, and for an encounter with a
   reaction only if `peaceful` sets the same flag. A fight flags place counts
   only where it surely is. A flag only some bands of a check set is never sure.
+  The controls of a [mechanism](modules.md) always allow a solution. Its
+  disturbance is optional. Only an attempt at the specified wrong setting
+  calls the encounter, so reachability never assumes its flag.
 - The flags set are part of the session's state, in the order set, so a reload
   replays them.
 
@@ -32,7 +37,9 @@ is two flags).
 
 - An encounter may be in its room only once a flag is set (`presentWhile`), only
   until one is (`presentUntil`), or in another room once one is (`movesTo`:
-  `{ "roomId", "when" }`); at most one of the three.
+  `{ "roomId", "when" }`). A move cannot have either presence condition.
+  An encounter called by a disturbance must stay available once called,
+  so it cannot have `presentUntil`.
 - Only an encounter not yet met goes where the flags place it. Once the
   character has sneaked up on it, been lain in wait for, met its reaction,
   fought it, slipped past it or fled it, it stays where it was met

@@ -130,8 +130,11 @@ The detail is in [rules/flags.md](rules/flags.md),
   topic or a use, withdraws a creature, changes a feature's description, and
   picks the ending on leaving. The engine sets one from a
   feature examined, an item taken, a room entered, a fight's outcome, a check's
-  band or an item used on a feature. A topic sets none, so a bargain is struck
-  by using an item on a feature.
+  band, an item used on a feature or a mechanism operated. A reachable
+  mechanism always has a solution, so its success flag counts as sure.
+  A disturbance requires an attempt at a particular wrong setting.
+  Never make its flag or the encounter it calls essential. A topic sets
+  none, so a bargain is struck by using an item on a feature.
 - **A mindless opponent obeys and never answers.** A reaction, a parley or a
   toll on an Undead is refused. Give such an actor a behaviour the player can
   read and a lever that changes it, as the Delve's posts stand aside for a
