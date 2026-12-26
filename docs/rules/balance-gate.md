@@ -43,7 +43,7 @@ is in [the authoring guide](../module-authoring.md#settled-authoring-rules).
   survived more of them; each kit's line names it. Casters are judged from level
   3 (`CASTER_JUDGED_LEVEL`): early magic is weak, so a level below is reported,
   not judged, and a module whose levels are all below passes the check. The
-  career check still requires each caster class to reach level 2 on at least one seed.
+  career check still requires each caster class to reach level 3 on at least one seed.
 - **Declared routes.** Each declared route is judged as the fewest-fights route
   is (the weakest character, _cautious_, every kit and level, seeded and
   always-fail), and every route must survive. The verdict gives each route's
@@ -125,7 +125,9 @@ a module gated alone holds none. The career simulation plays what each character
 holds, attuned items included.
 
 The Goblin King's Gold opens the career. No class starts it with a find
-from an earlier adventure.
+from an earlier adventure. Its guaranteed finds supply no caster item
+for The Iron Maw. The [Maw qualification](../acceptance/iron-maw-balance.md)
+records every kit and both region sweeps, including the early casters.
 
 **Recorded verdicts.** `npm.cmd test` gates all built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each
@@ -138,7 +140,7 @@ change moves a verdict, run `npm.cmd run gate:verdicts` and commit the file.
 
 **Test timeouts are hang guards, not performance budgets.** A gate job that
 freezes is stopped and fails, naming its module and class (for example,
-`goblin-kings-gold` for the Fighter). CI runs Gold on one runner, `gate-1`,
+`goblin-kings-gold` for the Fighter). CI runs Gold and The Iron Maw on one runner, `gate-1`,
 with class workers. Both browser jobs and `checks` run alongside it. All
 four jobs must succeed for `verify` to pass. No test asserts how long the
 gate takes.

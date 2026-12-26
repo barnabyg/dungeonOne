@@ -1,6 +1,6 @@
 # The Goblin King's Gold
 
-Gold is the only built-in adventure while the campaign is being rebuilt.
+Gold opens the career before [The Iron Maw](iron-maw.md).
 The [original brief](https://github.com/barnabyg/dungeonOne/issues/712)
 introduced it as a level-one opener. The
 [design ticket](https://github.com/barnabyg/dungeonOne/issues/714) records
@@ -151,7 +151,7 @@ shows victory even if the player takes nothing. Earlier retreat, including
 after the fight but before entry, keeps eligible finds and encounter awards
 without spending the victory award. At defaults, a first victory takes a new
 character to level two. The character can trade in town and revisit Gold.
-There is no level-two destination yet.
+[The Iron Maw](acceptance/iron-maw-handoff.md) is the level-two destination.
 
 Concentrate the money in the hoard. Selling the horn and gem with the chest
 money should buy a Fighter a shield, a Rogue a shortbow with arrows, a Cleric

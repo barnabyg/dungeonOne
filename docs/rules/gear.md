@@ -128,6 +128,14 @@ the pack. Wield, equip or use them on the adventure.
 | Healing supplies | Potion of Healing 50 gp, ½ lb. Any class can drink it for 2d4 + 2 HP. |
 | Spell scrolls | Cure Wounds for Clerics and Magic Missile for Wizards, 50 gp each, weightless. |
 
+**Spending expedition rewards.** In the [direct journey](../acceptance/iron-maw-handoff.md),
+the mine pays 15 gp in coin. Selling the horn and turquoise brings that
+to 50 gp while keeping the crown. A shield leaves 40 gp, a shortbow with
+arrows leaves 24 gp and a class scroll uses the whole purse. Compare the
+bow to attacking with two weapons before buying. The Maw adds 75 gp if
+you collect the direct coin. Keep or sell its 25 gp trophy separately.
+A level unlock does not guarantee you can afford the new stock.
+
 **From level 2** the armourer adds these offers at default prices.
 
 | Offer | Price | What to compare |

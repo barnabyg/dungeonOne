@@ -4,6 +4,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  actionButton,
+  castAt,
+  fight,
   clickAction,
   openCreation,
   saveFighter as saveCharacter,
@@ -14,13 +17,12 @@ import { withRestartDiagnostics } from "./restart-diagnostics.mjs";
 import { loadBuiltInFifthAdventures } from "../../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
-/** Start a new character with the class defaults. A restart reopens the adventure on disk. */
+/** Start a new character, using class defaults unless specified. A restart reopens the adventure on disk. */
 export async function startGold(
   t,
   browser,
   seed,
-  classId = "fighter",
-  extra = [],
+  { classId = "fighter", extra = [], kit, order } = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
   const libraryPath = join(directory, "characters.json");
@@ -30,7 +32,12 @@ export async function startGold(
       libraryPath,
       seed,
       ...(extra.length && {
-        adventures: [...(await loadBuiltInFifthAdventures()), ...extra],
+        adventures: [
+          ...(await loadBuiltInFifthAdventures()).filter(
+            ({ id }) => id === "goblin-kings-gold",
+          ),
+          ...extra,
+        ],
         qualifies: () => true,
       }),
     });
@@ -56,6 +63,15 @@ export async function startGold(
       })
       .waitFor();
   }
+  if (kit) {
+    await page.locator("#kit-" + kit).check();
+  }
+  if (order) {
+    await page.locator("#order-" + order).check();
+    if (order === "thaumaturge") {
+      await page.locator("#cantrip-fields input:not(:checked)").first().check();
+    }
+  }
   await saveCharacter(page);
   assert.deepEqual(
     await page
@@ -63,7 +79,9 @@ export async function startGold(
       .evaluateAll((buttons) =>
         buttons.map((button) => button.dataset.adventure),
       ),
-    ["goblin-kings-gold", ...extra.map(({ id }) => id)],
+    extra.length
+      ? ["goblin-kings-gold", ...extra.map(({ id }) => id)]
+      : ["goblin-kings-gold", "iron-maw"],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {
@@ -81,7 +99,11 @@ export async function startGold(
           await server.close();
           await start();
           await page.goto(server.url + "/" + hash);
-          await page.locator("#adventure").waitFor();
+          await page
+            .locator(
+              hash.startsWith("#character-") ? "#sheet-name" : "#adventure",
+            )
+            .waitFor();
         },
       );
     },
@@ -176,4 +198,55 @@ export async function correctSeal(page) {
   await operate(page, "Turn centre disc back to pick");
   await operate(page, "Turn right disc back to crown");
   await operate(page, "Press the seal");
+}
+
+export async function takeHoard(page) {
+  await inspect(page, "throne-back");
+  await clickAction(page, "take", "crown");
+  await enterTreasury(page);
+  for (const [feature, item] of [
+    ["chest", "caravan-gold"],
+    ["gem-case", "turquoise"],
+    ["drinking-stand", "horn"],
+    ["wrapped-prize", "wrapped-potion"],
+  ]) {
+    assert.equal(await actionButton(page, "take", item).count(), 0);
+    await inspect(page, feature);
+    await clickAction(page, "take", item);
+  }
+}
+
+export async function defeatKing(page, spell) {
+  await reachGallery(page);
+  await takeStair(page);
+  await openDoors(page);
+  await clickAction(page, "move", "throne");
+  if (spell) {
+    await castAt(page, spell, "grubnak");
+  }
+  await fight(page);
+  assert.equal(await page.locator("#ending").isVisible(), false);
+}
+
+export async function enterTreasury(page) {
+  await inspect(page, "grubnak");
+  await clickAction(page, "take", "royal-key");
+  await clickAction(page, "unlock", "treasury-lock");
+  await clickAction(page, "move", "treasury");
+}
+
+export async function settle(page) {
+  await page.locator("#confirm-leave").click();
+  await page.locator("#ending").waitFor();
+  await page.locator("#ending-next").click();
+  await page.locator("#sheet-name").waitFor();
+}
+
+export async function abandonVisit(page) {
+  await page.goBack();
+  await page.locator("#abandon-adventure").click();
+  await page.locator("#confirm-abandon").click();
+  await page.locator("#visit-town").waitFor();
+  await page.reload();
+  await page.locator("#sheet-name").waitFor();
 }

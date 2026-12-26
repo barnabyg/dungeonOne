@@ -5272,6 +5272,7 @@ export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
  */
 export const FIFTH_ADVENTURE_FILES = {
   [GOBLIN_KINGS_GOLD]: "goblin-kings-gold.json",
+  "iron-maw": "iron-maw.json",
 } as const;
 export type FifthAdventureId = keyof typeof FIFTH_ADVENTURE_FILES;
 

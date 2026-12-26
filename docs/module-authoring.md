@@ -383,7 +383,9 @@ explains its output and the sketch format.
   design every module for one character.
 - **The current career.** The Goblin King's Gold has 26 rooms over three
   floors. Each depth has a rest site and a way out. A victory takes a
-  fresh character to level 2. Character rules still support level 5.
+  fresh character to level 2. [The Iron Maw](iron-maw.md) has 20 rooms on
+  two floors. The 600 XP for a first victory takes that character to
+  level 3. Character rules still support level 5.
   The validator allows at most 50 rooms, 100 passages and 30 encounters.
 - **The XP path.** At defaults, a first victory should cover the next
   SRD 5.2 level step (`LEVEL_XP`) without optional fights. In Gold,
@@ -445,7 +447,20 @@ explains its output and the sketch format.
 Check the [retirement audit](acceptance/retirement-audit.md) before
 removing an example. Exercise shared rules on small adventures in
 `tests/fixtures/`. Use Gold to check the actual player journey, illustrated
-discoveries, two objectives, return to town and a second visit.
+discoveries, two objectives, return to town and a second visit. Use the
+[handoff to the Maw](acceptance/iron-maw-handoff.md) to check how a
+purchase is actually used, and the [detours](acceptance/iron-maw-detours.md)
+for risks that the automatic player misses.
+
+Keep a new dungeon outside the catalogue until a connected route,
+the final module, artwork and class results have been reviewed. Compare
+the finished map to the approved sketch. Test the direct shopper and the
+extra cost of exploration on real arrivals. Repeat affected runs after
+tuning. At release update the built-in files, package allowlist, independent
+roster and career target, test ownership, quoted gate figures and recorded
+verdicts together. Play again from the extracted package without forcing
+eligibility. See the [release checklist and measurements](acceptance/iron-maw-release.md).
+
 For a new module, include a checked map, class-by-class rewards and
 budget, a direct and an exploratory route, a fresh-character browser
 walkthrough and the owner's uncoached playtest.

@@ -140,9 +140,10 @@ options say.
 ## Career simulation
 
 `npm.cmd run career` (`src/career-5e.ts`) asks whether a new character can reach
-level 2 by completing [The Goblin King's Gold](../acceptance/goblin-kings-gold.md).
-Gold is the only adventure in this release. The required level stays at 2
-even if no adventure loads. Characters can still reach level 5 under the rules.
+level 3 by completing [The Goblin King's Gold](../acceptance/goblin-kings-gold.md)
+and [The Iron Maw](../acceptance/iron-maw-handoff.md). The release check
+requires both in order and keeps the target at 3 even if a module is
+missing. The character rules still allow level 5.
 To check another target, pass `--required-level` and a number from 1 to 5.
 To simulate a custom itinerary, pass module file paths to the career command.
 The simulation assumes access to those modules.
@@ -290,7 +291,7 @@ healing and supplies are amounts used. Text omits zero use. Career means
 include defeats except for closing purse, which covers only survivors.
 
 **Reproduction and sensitivity.** Omit paths for the default career (Gold
-alone today). Supply paths in order to test a candidate before release.
+then The Iron Maw). Supply paths in order to test a candidate before release.
 The default seeds 0, 3, 9 and 12 include the four matches noted above.
 `--seeds` selects starters, `--trials` defaults to the same list.
 `--qualify` fixes both lists to 0–199. Omit `--class` for all offered classes.
@@ -299,7 +300,10 @@ build or `--all-builds` for every starting kit and both Cleric orders.
 
 - Override the final module’s declared `--route`, `--detour`, `--style`,
   `--checks`, `--casting` or `--guardian` encounter ID. The sole encounter
-  with a boss is the default guardian. Outside Gold, C follows the direct
+  with a boss is the default guardian. In the [Iron Maw comparison](../acceptance/iron-maw-balance.md) C
+  takes the scree, signals before crossing the span, releases the prisoner
+  and fights at the rack. An explicit `--route` without a `--detour` makes
+  C use that route too. Outside Gold and the Maw, C follows the direct
   route unless given a detour. `--all-watches` changes Gold. For separate
   waypoints at each stage use `comparePreparation(steps, options)` in
   `src/compare-preparation-5e.ts`. Only Gold has dedicated sale priorities.
@@ -315,6 +319,11 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   `equipment` lists missing career seeds with each side’s level or null.
   Each pair links its `origin` to the career and shows both trial records.
   `level` includes the character’s level-up breakdown.
+
+Run `npm.cmd run compare -- --all-builds --qualify` for the [two-adventure
+baseline](../acceptance/iron-maw-balance.md). It includes the costs of optional
+routes. Compare uses and reserves as well as wins. The Rogue’s bow can
+cost a second attack and unspent money helps only on a later trip.
 
 For a full control sample run this separately from routine checks.
 

@@ -26,6 +26,10 @@ _Avoid_: Caster style, Nova
 How the harness answers a reaction band: attack whenever offered (judged) or take a peaceful option whenever offered (reported).
 _Avoid_: Diplomacy style
 
+**Default career**:
+The ordered expeditions the career simulation plays once each as the character reaches the recommended levels. Gold followed by The Iron Maw has a level-three target. Players remain free to visit either expedition first.
+_Avoid_: Level cap, Required order
+
 **Preparation profile**:
 The route, finds, purchases and tactics used in a career comparison. A keeps the starting kit, B shops after a direct descent and C explores before shopping. See [comparing preparation](../rules/balance-harness.md#comparing-preparation-758).
 _Avoid_: Play style (one part of the profile)

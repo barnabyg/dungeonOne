@@ -71,8 +71,8 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("Gold alone ships and has a recorded gate verdict", () => {
-  const expected = ["goblin-kings-gold"];
+test("Gold and The Iron Maw ship with recorded gate verdicts", () => {
+  const expected = ["goblin-kings-gold", "iron-maw"];
   assert.deepEqual(
     shipped.map(({ id }) => id),
     expected,
@@ -86,6 +86,11 @@ test("leaving any shipped module at its start warns of the objective's award los
       "Objective not met: Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
       "The fall of Grubnak",
       300,
+    ],
+    "iron-maw": [
+      "Objective not met: From the road you can see the wolf fortress’s single gold fang. It’s hollow, and every ransom ever paid at the jaws went straight into it. Follow the chain down the wolf’s throat, beat the Bandit gaoler and his Wolf, and come home with the gold cap small enough to fit in your fist. Reach the hollow and escape alive. The cap is yours to take or leave.",
+      "Out of the jaws",
+      600,
     ],
   };
   for (const module of shipped) {
@@ -201,7 +206,7 @@ test("a new character's career through the shipped modules reaches the required 
   const career = shipped.filter(inDefaultCareer);
   assert.deepEqual(
     career.map(({ id }) => id),
-    ["goblin-kings-gold"],
+    ["goblin-kings-gold", "iron-maw"],
   );
   for (const module of shipped) {
     assert.ok(
@@ -212,10 +217,11 @@ test("a new character's career through the shipped modules reaches the required 
   for (const classId of GATE_CLASSES) {
     const report = simulateCareer(career, { classId });
     assert.equal(report.classId, classId);
-    assert.equal(report.requiredLevel, 2);
+    assert.equal(report.requiredLevel, 3);
     assert.equal(report.modules[0].played, 200);
-    assert.equal(report.reaching, report.modules[0].survived);
-    t.diagnostic(classId + ": " + report.reaching + " of 200 reached level 2");
+    assert.equal(report.modules[1].played, report.modules[0].survived);
+    assert.equal(report.reaching, report.modules[1].survived);
+    t.diagnostic(classId + ": " + report.reaching + " of 200 reached level 3");
     assert.equal(report.ok, true, renderCareerResult(report));
     // Every module is played by some career.
     assert.ok(
@@ -324,6 +330,69 @@ const QUOTED_FIGURES = {
       ],
     },
   },
+  // The Iron Maw (#764), including the two optional healing finds.
+  "iron-maw": {
+    fighter: {
+      survival: [2, "mace", 0.895],
+      alwaysFail: [2, 0.85],
+      xp: 850,
+      overCap: ["hound"],
+      routes: [
+        ["trough", 2, "mace", 0.895],
+        ["gallery", 2, "mace", 0.895],
+      ],
+      sweeps: [
+        ["jaws", 2, "mace", 0.89],
+        ["throat", 2, "mace", 0.885],
+      ],
+      enemyCount: 5,
+    },
+    rogue: {
+      survival: [2, "shortsword", 0.79],
+      alwaysFail: [2, 0.8],
+      xp: 850,
+      overCap: ["hound"],
+      routes: [
+        ["trough", 2, "shortsword", 0.79],
+        ["gallery", 2, "shortsword", 0.79],
+      ],
+      sweeps: [
+        ["jaws", 2, "shortsword", 0.78],
+        ["throat", 2, "shortsword", 0.78],
+      ],
+      enemyCount: 5,
+    },
+    cleric: {
+      survival: [2, "mace-and-shield", 0.81],
+      alwaysFail: [2, 0.74],
+      xp: 850,
+      overCap: ["hound"],
+      routes: [
+        ["trough", 2, "mace-and-shield", 0.81],
+        ["gallery", 2, "mace-and-shield", 0.81],
+      ],
+      sweeps: [
+        ["jaws", 2, "mace-and-shield", 0.775],
+        ["throat", 2, "mace-and-shield", 0.755],
+      ],
+      enemyCount: 5,
+    },
+    wizard: {
+      survival: [2, "quarterstaff-and-dagger", 0.835],
+      alwaysFail: [2, 0.755],
+      xp: 850,
+      overCap: ["hound"],
+      routes: [
+        ["trough", 2, "quarterstaff-and-dagger", 0.835],
+        ["gallery", 2, "quarterstaff-and-dagger", 0.835],
+      ],
+      sweeps: [
+        ["jaws", 2, "quarterstaff-and-dagger", 0.815],
+        ["throat", 2, "quarterstaff-and-dagger", 0.78],
+      ],
+      enemyCount: 5,
+    },
+  },
 };
 
 test("the gate gives each released module the figures its proposal quotes (#291, #410, #412, #440, #442, #443, #445)", () => {
@@ -396,7 +465,7 @@ test("the gate gives each released module the figures its proposal quotes (#291,
   }
 });
 
-test("Sleep is judged and no ordinary foe exceeds the control cap in Gold", () => {
+test("Sleep is judged and no ordinary foe exceeds the control cap in either adventure", () => {
   for (const adventure of gated) {
     for (const classId of ["wizard", "cleric"]) {
       const { control } = gateOf(adventure).classes.find(
@@ -543,6 +612,9 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
       `${min}–${max}`,
       difficulty,
     ]),
-    [["goblin-kings-gold", "1–1", "medium"]],
+    [
+      ["goblin-kings-gold", "1–1", "medium"],
+      ["iron-maw", "2–2", "hard"],
+    ],
   );
 });

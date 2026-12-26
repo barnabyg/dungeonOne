@@ -67,30 +67,37 @@ const packagedFiles = new Set(manifest.files.map((entry) => entry.path));
 // 5e adventure modules, the bestiary they name and the gate's recorded
 // verdicts on them: the browser loads them at startup.
 const gold = "goblin-kings-gold";
+const maw = "iron-maw";
 const pictures = [
-  "carved-procession",
-  "drawbridge-winch",
-  "hollow-plinth",
-  "knights-effigy",
-  "royal-seal",
-  "stained-bowls",
-].map((name) => "adventures/5e/" + gold + "/" + name + ".png");
+  ...[
+    "carved-procession",
+    "drawbridge-winch",
+    "hollow-plinth",
+    "knights-effigy",
+    "royal-seal",
+    "stained-bowls",
+  ].map((name) => "adventures/5e/" + gold + "/" + name + ".png"),
+  ...["filed-shackle", "jaw-casting", "slit-sketch", "tooth-mounting"].map(
+    (name) => "adventures/5e/" + maw + "/" + name + ".png",
+  ),
+];
 const content = new Set([
   "adventures/5e/bestiary.json",
   "adventures/5e/gate-verdicts.json",
   "adventures/5e/" + gold + ".json",
+  "adventures/5e/" + maw + ".json",
   ...pictures,
 ]);
 assert.deepEqual(
   new Set([...packagedFiles].filter((file) => file.startsWith("adventures/"))),
   content,
-  "Expected only Gold, its six handouts, bestiary and gate verdicts.",
+  "Expected Gold, The Iron Maw, ten handouts, bestiary and gate verdicts.",
 );
 const { loadBuiltInFifthAdventures } = await import("../dist/adventure-5e.js");
 const adventures = await loadBuiltInFifthAdventures();
 assert.deepEqual(
   adventures.map(({ id }) => id),
-  [gold],
+  [gold, maw],
 );
 const references = adventures.flatMap(({ id, rooms }) =>
   rooms.flatMap(({ features }) =>
@@ -153,7 +160,7 @@ try {
       recursive: true,
     },
   );
-  // Startup validates all six pictures. Check them against the source files
+  // Startup validates all ten pictures. Check them against the source files
   // and earn a picture through the same API a player uses.
   for (const file of content) {
     assert.ok(
@@ -211,7 +218,7 @@ async function checkGold(url) {
   const library = await (await fetch(url + "/api/5e/library")).json();
   assert.deepEqual(
     library.adventures.map(({ id }) => id),
-    [gold],
+    [gold, maw],
   );
   assert.equal(library.ferry, undefined);
   let cookie;

@@ -3,8 +3,12 @@ import { FifthSession } from "../../dist/session-5e.js";
 import { TEST_FIGHTER } from "../../dist/test-fighter-5e.js";
 import { FifthTraceRun } from "../../dist/trace-5e.js";
 
-export function expedition(gold, seed, { allowDefeat = false } = {}) {
-  const session = FifthSession.begin(seed, gold, TEST_FIGHTER);
+export function expedition(
+  adventure,
+  seed,
+  { allowDefeat = false, sheet = TEST_FIGHTER } = {},
+) {
+  const session = FifthSession.begin(seed, adventure, sheet);
   const run = new FifthTraceRun(session);
   const actions = () =>
     session.runtime
@@ -17,7 +21,11 @@ export function expedition(gold, seed, { allowDefeat = false } = {}) {
       assert.notEqual(result.state.status, "defeat");
     }
   }
-  const move = (destinationId) => click({ type: "move", destinationId });
+  function move(...rooms) {
+    for (const destinationId of rooms) {
+      click({ type: "move", destinationId });
+    }
+  }
   function fight(destinationId) {
     move(destinationId);
     for (let turn = 0; turn < 40; turn++) {
@@ -45,5 +53,5 @@ export function expedition(gold, seed, { allowDefeat = false } = {}) {
   }
   const blocked = (destinationId) =>
     assert.ok(run.click({ type: "move", destinationId }).result.rejection);
-  return { run, click, move, fight, operate, recover, blocked };
+  return { run, click, move, fight, operate, recover, blocked, actions };
 }

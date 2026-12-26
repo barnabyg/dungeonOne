@@ -2,7 +2,7 @@
 
 **Medium, level 1.** The mine has 26 rooms across three floors. A first
 victory takes a fresh adventurer to level 2. You can trade and revisit
-the mine. There is no new destination for level 2 yet.
+the mine or take the same character to [The Iron Maw](iron-maw-handoff.md).
 
 ## Play from the character sheet
 
@@ -113,7 +113,9 @@ warrior to the rope bridge. A second attempt calls no more.
 
 ### What reaches town
 
-At default rates the [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
+The [Iron Maw handoff](iron-maw-handoff.md) continues these four characters into the sequel.
+The following Gold-only results record the retirement release.
+At default rates the [browser journeys](https://github.com/barnabyg/dungeonOne/blob/cccec0c/tests/goblin-kings-gold-browser.test.mjs)
 use a fresh library for each class. They take all three shortcuts and
 skip the side rooms. Defeating Grubnak earns 50 XP. Entering the treasury then
 leaving alive pays another 300 XP once, even if you take nothing.
