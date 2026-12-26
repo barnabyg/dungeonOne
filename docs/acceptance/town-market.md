@@ -13,8 +13,8 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   $data = Get-Content -Raw tests/fixtures/libraries/level-5-ada.json | ConvertFrom-Json
   $sheet = $data.characters[0].sheet
   $sheet.purse = 10000
-  $sheet.finds = @('abandoned-delve/vault-garnet')
-  $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Garnet'; description = 'A red garnet.'; value = 1000 })
+  $sheet.finds = @('goblin-kings-gold/turquoise')
+  $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Turquoise'; description = 'A blue stone.'; value = 1000 })
   $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
   $mira.sheet.purse = 15000
   $mira.sheet.hp = 1
@@ -35,10 +35,10 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
 2. Reopen town and expect 100 gp. Buy the light crossbow bundle. Expect a
    receipt, a stowed crossbow and 20 bolts. Refresh and check the purchase
    appears once.
-3. Revisit town, select **Sell · Garnet** and confirm. Expect 84 gp. Buy
+3. Revisit town, select **Sell · Turquoise** and confirm. Expect 84 gp. Buy
    a dagger for 2 gp and sell it for 1 gp. Check the purse holds 83 gp and
-   the garnet, dagger and equipped mace are absent from the sale list.
-4. Cancel and start Bramblecote. In **You carry**, wield the light crossbow.
+   the turquoise, dagger and equipped mace are absent from the sale list.
+4. Cancel and start **The Goblin King's Gold**. In **You carry**, wield the light crossbow.
    Expect its attack in place of the mace. Use browser Back to return to
    Ada. Town is unavailable while the adventure is active. Abandon and
    confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
@@ -53,11 +53,11 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
 2. Buy two potions and one **Spell Scroll (Cure Wounds)**. Refresh the page.
    Expect those three items, no coin and no option to sell them. Reopening
    town should show another potion is unaffordable.
-3. Start **The Abandoned Delve**. Stay at the Broken Gate. In **You carry**,
+3. Start **The Goblin King's Gold**. Stay at the Mine Entrance. In **You carry**,
    drink one town potion and refresh. Expect increased HP and just one
    potion left. Read the Cure Wounds scroll. Expect more healing, no slot
    spent and no scroll left.
-4. Leave from the gate and confirm. Return to Mira and refresh. One potion
+4. Leave from the entrance and confirm. Return to Mira and refresh. One potion
    remains. Start another expedition to check the spent scroll stays gone.
    Abandon and confirm. Mira keeps the potion. Open Ada and verify she
    received none of Mira's purchases.

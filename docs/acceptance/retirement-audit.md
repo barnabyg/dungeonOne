@@ -123,6 +123,23 @@ npm.cmd run build && npm.cmd run browser -- --seed 7 --characters $p
 2. Visit town. Of the three valuables, only Blue gem can be sold. Confirm for 25 gp. Expect 100 gp, Pell Christening Cup and Hollow moon.
 3. Once the sheet responds, stop with Ctrl+C. Run only the final line again with the same `$p` and check the same holdings.
 
+## Launch replacements (#747)
+
+The offline launcher journey in `default-launch-browser` resumes the
+same fight on disk and settles Gold at 350 XP and 15 gp. The Gold
+browser journey checks concealed, partial and full objective progress
+through restart. The small `objectives-browser` fixture also checks
+that a higher-priority alternate ending stays hidden. In
+`journal-browser` a failed search followed by the first clue still
+leaves the conclusion hidden. Both discoveries together unlock the
+evidence once, including on restart. `handouts-browser` retains failed
+checks, scripted retry and journal recall.
+
+`release-run` and `gold-dm` cover the CLI, browser API, refusal,
+interpretation, narration and button fallback. The [release walkthrough](goblin-kings-gold.md#reproduce-the-release-checks)
+separates scripted checks from live play. The map check reported no
+errors or warnings. The README picture shows seed 8 in the Sorting Shed.
+
 ## Cutover checklist
 
 - **Offers and careers.** Remove all seven JSON files from `adventures/5e`, their `FIFTH_ADVENTURE_FILES` entries and recorded verdicts. `inDefaultCareer` skips Bell and Gold, leaving Bramblecote → Delve → Weirgate → Lodge → both finales. Replace both level-five roster checks with an explicit Gold-only, level-two expectation for all classes. Keep level-five rules. Update `fixtures/goblin-kings-journey.mjs`, which expects two openers.

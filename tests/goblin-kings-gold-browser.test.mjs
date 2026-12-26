@@ -15,6 +15,12 @@ import {
   inspect,
   startGold,
   operate,
+  crossChasm,
+  reachGallery,
+  takeStair,
+  readHandout,
+  openDoors,
+  correctSeal,
   descendMine,
   followFlue,
 } from "./fixtures/goblin-kings-journey.mjs";
@@ -545,7 +551,7 @@ test(
     await clickAction(page, "take", "cap-potion");
     const turns = page.locator("#log li");
     const count = await turns.count();
-    await page.getByRole("button", { name: "Journal", exact: true }).click();
+    await page.getByRole("button", { name: /^Journal \(\d+\)$/u }).click();
     await page
       .getByRole("button", { name: /Stained bowls.*Mushroom Farm/u })
       .click();
@@ -640,47 +646,6 @@ test(
   },
 );
 
-async function crossChasm(page) {
-  await clickAction(page, "move", "chasm");
-  await operate(page, "Lower left lever");
-  await operate(page, "Lower right lever");
-  await operate(page, "Try the winch");
-  await clickAction(page, "move", "gate");
-  await clickAction(page, "move", "gallery");
-}
-
-async function reachGallery(page) {
-  await descendMine(page);
-  await followFlue(page);
-  await crossChasm(page);
-}
-
-async function takeStair(page) {
-  await inspect(page, "hollow-plinth");
-  await readHandout(
-    page,
-    /Hollow plinth.*Hall of Kings/u,
-    /handprint/iu,
-    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
-  );
-  await inspect(page, "stair-pin");
-  assert.match(
-    await page.locator("#log li").last().innerText(),
-    /No roll needed/iu,
-  );
-  await clickAction(page, "move", "royal-doors");
-}
-
-async function readHandout(page, title, label, evidence) {
-  const viewer = page.getByRole("dialog", { name: title });
-  const image = viewer.getByRole("img", { name: label });
-  await image.waitFor();
-  await image.evaluate((picture) => picture.decode());
-  await viewer.getByRole("button", { name: "Read description" }).click();
-  assert.match(await viewer.innerText(), evidence);
-  await viewer.getByRole("button", { name: "Close", exact: true }).click();
-}
-
 const procession = /Carved procession.*Hall of Kings/u;
 const wrongSeal =
   /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
@@ -692,17 +657,6 @@ async function readProcession(page) {
     /stone relief/iu,
     /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
   );
-}
-
-async function openDoors(page) {
-  await operate(page, "Turn left disc back to hammer");
-  await correctSeal(page);
-}
-
-async function correctSeal(page) {
-  await operate(page, "Turn centre disc back to pick");
-  await operate(page, "Turn right disc back to crown");
-  await operate(page, "Press the seal");
 }
 
 test(
@@ -734,7 +688,7 @@ test(
     const turns = page.locator("#log li");
     const count = await turns.count();
     await page
-      .getByRole("button", { name: "Journal", exact: true })
+      .getByRole("button", { name: /^Journal \(\d+\)$/u })
       .press("Enter");
     const entry = page.getByRole("button", { name: procession });
     await entry.press("Enter");

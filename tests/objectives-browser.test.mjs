@@ -17,9 +17,8 @@ import { validateModule } from "./fixtures/bestiary.mjs";
 // an alternative that takes precedence. Use a small test-owned map.
 function recoveryJob() {
   const file = moduleFile("lever-weir");
-  file.id = "bramblecote-cider-house";
-  file.objective = "Recover a family treasure for the Pells and get out alive.";
-  file.flags.push("family", "case-filed");
+  file.objective = "Recover the missing toll and get out alive.";
+  file.flags.push("recovered", "case-filed");
 
   delete file.endings[0].objective;
   file.endings.unshift(
@@ -34,7 +33,7 @@ function recoveryJob() {
     {
       id: "recovered",
       kind: "victory",
-      onEscapeWhen: "family",
+      onEscapeWhen: "recovered",
       objective: true,
       title: "Recovered",
       text: "The job is done.",
@@ -42,33 +41,15 @@ function recoveryJob() {
     },
   );
   const booth = file.rooms.find((r) => r.id === "toll-booth");
-  booth.items.push(
-    {
-      id: "pell-savings",
-      name: "Family Savings",
-      description: "A sealed purse.",
-      kind: "coin",
-      coins: { gp: 1 },
-      hiddenIn: "cash-box",
-      sets: "family",
-    },
-    {
-      id: "press-seal",
-      name: "Pell Press Seal",
-      description: "A brass seal.",
-      kind: "tool",
-      hiddenIn: "cash-box",
-      sets: "family",
-    },
-    {
-      id: "christening-cup",
-      name: "Christening Cup",
-      description: "A pewter cup.",
-      kind: "tool",
-      hiddenIn: "cash-box",
-      sets: "family",
-    },
-  );
+  booth.items.push({
+    id: "missing-toll",
+    name: "Missing toll",
+    description: "A sealed purse.",
+    kind: "coin",
+    coins: { gp: 1 },
+    hiddenIn: "cash-box",
+    sets: "recovered",
+  });
   booth.features.push({
     id: "statement",
     name: "Statement",
@@ -112,33 +93,13 @@ test(
       await clickAction(page, "examine", "cash-box");
       await clickAction(page, "take", "toll-silver");
       assert.equal(await panel.innerText(), "Objectives in progress");
-      await clickAction(page, "take", "pell-savings");
-      assert.equal(
-        await panel.innerText(),
-        "Objectives 1 of 3 (Family savings)",
-      );
+      await clickAction(page, "take", "missing-toll");
+      assert.equal(await panel.innerText(), "Objectives complete");
       await page.reload();
       await panel.waitFor();
-      assert.equal(
-        await panel.innerText(),
-        "Objectives 1 of 3 (Family savings)",
-      );
-      await clickAction(page, "take", "press-seal");
-      assert.equal(
-        await panel.innerText(),
-        "Objectives 2 of 3 (Pell press seal, Family savings)",
-      );
-      await clickAction(page, "take", "christening-cup");
-      assert.equal(
-        await panel.innerText(),
-        "Objectives 3 of 3 (Pell press seal, Family savings, Christening cup)",
-      );
+      assert.equal(await panel.innerText(), "Objectives complete");
       await clickAction(page, "move", "weir-gate");
       assert.equal(await height(), singleLine);
-      assert.equal(
-        await panel.innerText(),
-        "Objectives 3 of 3 (Pell press seal, Family savings, Christening cup)",
-      );
       await page.locator("#leave-controls button").click();
       assert.equal(await page.locator("#leave-warning").innerText(), "");
       await page.locator("#cancel-leave").click();
@@ -150,6 +111,10 @@ test(
       await page.locator("#leave-controls button").click();
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor();
+      assert.equal(
+        await page.locator("#ending-title").innerText(),
+        "Secret ending",
+      );
       assert.equal(await panel.isVisible(), false);
       await page.locator("#ending-next").click();
       await startAdventure(page, adventure.id);

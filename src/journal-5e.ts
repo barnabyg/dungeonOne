@@ -726,7 +726,8 @@ function bellJournal(state: FifthState) {
 export function journalView({
   adventure,
   state,
-}: Pick<FifthSession, "adventure" | "state">): Entry[] {
+  runtime,
+}: Pick<FifthSession, "adventure" | "state" | "runtime">): Entry[] {
   if (adventure.id === BELL_TWICE) {
     return bellJournal(state);
   }
@@ -754,8 +755,35 @@ export function journalView({
   ) {
     return cinderMint(state);
   }
-  return adventure.id === "bramblecote-cider-house" &&
+  if (
+    adventure.id === "bramblecote-cider-house" &&
     adventure.flags?.includes("backed")
-    ? bramblecote(state)
-    : [];
+  ) {
+    return bramblecote(state);
+  }
+
+  // A failed search also marks a feature examined. Use the same earned
+  // discoveries as handouts, in either order, before linking two clues.
+  const features = adventure.rooms.flatMap((room) => room.features);
+  const entries: Entry[] = [];
+  for (const target of features) {
+    const clue = target.check?.noRollWhen;
+    if (
+      clue?.type !== "discovered" ||
+      !target.discovery ||
+      !runtime.discoveryMade(state, target.id) ||
+      !runtime.discoveryMade(state, clue.feature)
+    ) {
+      continue;
+    }
+    const source = features.find((feature) => feature.id === clue.feature);
+    if (source?.discovery && source.id !== target.id) {
+      entries.push({
+        id: target.id,
+        conclusion: `You can use ${clue.name} to examine ${target.name} without a roll.`,
+        evidence: [source.discovery, target.discovery],
+      });
+    }
+  }
+  return entries;
 }

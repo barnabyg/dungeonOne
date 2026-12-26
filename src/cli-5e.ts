@@ -2,7 +2,7 @@
  * The 5e command-line adapter: a testing and regression route, not the
  * player's game (players use the browser).
  *
- * It plays a built-in 5e adventure module (The Abandoned Delve by default),
+ * It plays a built-in 5e adventure module (The Goblin King's Gold by default),
  * or the module file `--adventure-file` names, with a fixed level-1 Fighter
  * from a seed. Each turn it lists the action
  * bar the browser shows, from the runtime's `projectActions`: every action,
@@ -41,7 +41,7 @@ import {
   writeFifthTrace,
 } from "./trace-5e.js";
 
-const DEFAULT_ADVENTURE = "abandoned-delve";
+const DEFAULT_ADVENTURE = "goblin-kings-gold";
 const DEFAULT_MAX_CALLS = 30;
 
 const USAGE = [
