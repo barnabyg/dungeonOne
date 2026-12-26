@@ -166,7 +166,11 @@
           "id": "slit-sketch",
           "name": "Guard’s slit sketch",
           "description": "A guard has drawn the view from the slit above the span.",
-          "discovery": "The slit looks straight down the deck to the far door. A covered trough runs underneath. A rope crosses overhead from the right gallery and drops down the left side to a distant watch bell. Beneath it someone has written “ON THE LONG PEAL, REPORT TO FAR WATCH.”"
+          "discovery": "From the approach the slit looks straight along the deck to an arched door. Beneath the planks a chain runs through a covered trough. A rope picked out in red crosses overhead from the gallery on your right. It passes over a pulley on your left and drops along the wall to the clapper of a brass bell beside the far door. Below the sketch a hand has written “ON THE LONG PEAL, REPORT TO FAR WATCH.”",
+          "handout": {
+            "file": "slit-sketch.png",
+            "label": "A guard’s ink sketch of the span and bell rope through a watch slit"
+          }
         }
       ],
       "items": []
@@ -424,13 +428,17 @@
       "at": [2, 1],
       "floor": -1,
       "region": "throat",
-      "description": "The last link hangs in a great hollow inside the fang. Above it a narrow slot widens into a chute. Three notches cut the band round the opening.",
+      "description": "The chain ends inside the hollow fang, just above the three notches you saw from the road. High overhead, a narrow slot opens into a chute whose lip is worn smooth by the passage of coins.",
       "features": [
         {
           "id": "mounting",
           "name": "Tooth mounting",
-          "description": "A smith has cast a section through the mounting.",
-          "discovery": "Three notches mark the band. A narrow slot below the cap slopes into a broad hollow at the end of the chain. Across the hollow runs one word, “RANSOMS.”"
+          "description": "A smith’s cutaway shows how ransom money came down the chute. You’re at the receiving end, with no payment due.",
+          "discovery": "The smith has shown the fang upright, its gold point uppermost. A narrow slot just below the cap slopes down from the left into a broad hollow. A chain from the right ends at its rim. Beneath the hollow three deep V-shaped notches cut into the top of the iron band. One word stands out in brass across the hollow, “RANSOMS.”",
+          "handout": {
+            "file": "tooth-mounting.png",
+            "label": "A smith’s cutaway of the upright fang and its iron band"
+          }
         },
         {
           "id": "bags",
@@ -529,7 +537,7 @@
     {
       "id": "sound-boards",
       "between": ["head", "gallery"],
-      "description": "Sound boards run along the side of the gallery."
+      "description": "Sound boards lead into the gallery, where the timbers sag with rot beneath a signal rope."
     },
     {
       "id": "rot",

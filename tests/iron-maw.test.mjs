@@ -4,9 +4,12 @@ import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   characterAtLevel,
   percentileCharacters,
+  playAdventure,
   requiredPath,
 } from "../dist/balance-5e.js";
 
+import { createFifthRuntime, scarceItemIds } from "../dist/runtime-5e.js";
+import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
@@ -103,6 +106,118 @@ test("neither a successful sneak nor a blow from the chain admits a player to th
     maw,
   ]);
   assert.deepEqual(replay.state, run.session.state);
+});
+
+test("turning back from the winch with no loot is an escape without XP", () => {
+  const { click, move, operate, run } = play();
+  move("shelter", "band", "catches");
+  operate("Test the winch");
+  move("band", "shelter", "road");
+  click({ type: "leave", roomId: "road" });
+  assert.equal(run.session.state.status, "escaped");
+  assert.equal(run.session.state.endingId, "retreat");
+  assert.deepEqual(
+    run.session.runtime.projectSettlement(run.session.state).xp,
+    [],
+  );
+});
+
+test("no detour, successful check or healing find is necessary for any class", () => {
+  const seed = 41;
+  const missing = scarceItemIds(maw, seed);
+  assert.ok(missing.has("medic-potion") && missing.has("guard-potion"));
+  for (const classId of ["fighter", "rogue", "cleric", "wizard"]) {
+    const [{ dice }] = percentileCharacters({ classId, percentiles: [5] });
+    const sheet = characterAtLevel(
+      dice,
+      2,
+      undefined,
+      false,
+      undefined,
+      classId,
+    );
+    const runtime = createFifthRuntime(
+      maw,
+      sheet,
+      { checks: "always-fail" },
+      { ...DEFAULT_SETTINGS, itemsFound: "scarce" },
+      seed,
+    );
+    const run = playAdventure(runtime, "avoid-optional", seed);
+    assert.equal(run.outcome, "victory", classId);
+    assert.deepEqual(run.roomIds, requiredPath(maw).roomIds, classId);
+    assert.deepEqual(
+      run.encounters.map(({ id }) => id),
+      ["gaoler"],
+      classId,
+    );
+    assert.equal(run.healing.potions, 0);
+    assert.equal(run.settlement.possessions.purse, 7500);
+    assert.deepEqual(
+      run.settlement.finds.map(({ name, value }) => [name, value]),
+      [["Gold tooth cap", 2500]],
+    );
+  }
+});
+
+test("a failed drop still permits an empty-handed victory via Upper Shelter and Ransom Road", async () => {
+  const game = play(10);
+  reachHead(game);
+  const { click, move, run } = game;
+  click({ type: "examine", targetId: "slit-sketch" });
+  move("trough", "landing", "cistern", "bend", "gaol");
+  click({
+    type: "use-feature",
+    featureId: "spare-chain",
+    approach: "investigation",
+    targetId: "keeper",
+  });
+  assert.equal(run.session.state.fightActions[0].band, "failure");
+  for (const targetId of [
+    "keeper",
+    "keeper",
+    "wolf",
+    "wolf",
+    "wolf",
+    "wolf",
+    "wolf",
+  ]) {
+    click({ type: "end-turn", actorId: "pc" });
+    click({ type: "attack", actorId: "pc", targetId });
+  }
+  move("fang");
+  click({ type: "examine", targetId: "mounting" });
+  move(
+    "gaol",
+    "bend",
+    "cistern",
+    "landing",
+    "trough",
+    "head",
+    "stair",
+    "catches",
+    "band",
+    "shelter",
+  );
+  click({ type: "long-rest" });
+  move("road");
+  click({ type: "leave", roomId: "road" });
+  const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
+    maw,
+  ]);
+  assert.equal(replay.state.status, "victory");
+  assert.deepEqual(replay.state, run.session.state);
+  const runtime = run.session.runtime;
+  for (const feature of ["slit-sketch", "mounting"]) {
+    assert.ok(runtime.discoveryMade(replay.state, feature));
+  }
+  const { xp, coin, finds } = runtime.projectSettlement(replay.state);
+  assert.deepEqual(
+    xp.map((award) => award.xp),
+    [75, 600],
+  );
+  assert.deepEqual(coin, []);
+  assert.deepEqual(finds, []);
 });
 
 // Also spend the slots in actual play, without modifying any resources.
