@@ -26,6 +26,12 @@ test("town sells only readable scrolls, even for a forged request", async () => 
     ...town,
     settings: { ...DEFAULT_SETTINGS, merchantPrices: 0.5 },
   };
+  const mirror = marketOffers({ ...wizard, purse: 15000 }, market).find(
+    (offer) => offer.id === "buy:scroll-mirror-image",
+  );
+  assert.equal(mirror.price, "100 gp");
+  assert.equal(mirror.purse, "50 gp");
+  assert.match(mirror.note, /100 gp more .*200 gp total.*need 50 gp more/);
   const buyer = { ...wizard, purse: 2500 };
   const id = "buy:scroll-magic-missile";
   const bought = makeMarketTrade(buyer, market, id, "25 gp");
@@ -44,6 +50,51 @@ test("town sells only readable scrolls, even for a forged request", async () => 
   assert.throws(
     () => makeMarketTrade(buyer, market, "buy:scroll-cure-wounds", "25 gp"),
     /spell list/,
+  );
+});
+
+test("level-three supplies enforce level, class, adjusted prices and carrying capacity", async () => {
+  const market = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, merchantPrices: 0.5, carryingCapacity: 5 },
+  };
+  const ada = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  ).characters[0].sheet;
+  const early = { ...ada, purse: 20000 };
+  const potion = "buy:potion-of-greater-healing";
+  for (const id of [potion, "buy:scroll-aid", "buy:scroll-mirror-image"]) {
+    const offer = marketOffers(early, town).find((o) => o.id === id);
+    assert.equal(offer?.price, "200 gp", id);
+    assert.match(offer.reason, /level 3/);
+    assert.throws(() => makeMarketTrade(early, town, id, "200 gp"), /level 3/);
+    if (id !== potion) {
+      assert.throws(
+        () => makeMarketTrade({ ...sheet, purse: 10000 }, market, id, "100 gp"),
+        /Fighter spell list/,
+      );
+    }
+  }
+  const loaded = {
+    ...sheet,
+    purse: 10000,
+    stowed: [
+      "plate",
+      "shield",
+      "dagger",
+      "dagger",
+      "dagger",
+      "dagger",
+      "dagger",
+    ],
+  };
+  assert.throws(
+    () => makeMarketTrade(loaded, market, potion, "100 gp"),
+    /Strength/,
+  );
+  assert.equal(
+    makeMarketTrade({ ...sheet, purse: 10000 }, market, potion, "100 gp").purse,
+    0,
   );
 });
 
