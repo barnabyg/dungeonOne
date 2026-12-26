@@ -250,8 +250,7 @@ clean build. In an interactive terminal it opens a local progress dashboard;
 set `VERIFY_DASHBOARD=0` to turn it off or `VERIFY_DASHBOARD=1` to force it.
 `AGENTS.md` ("Choosing tests") says which tests to run while you work.
 
-The manual test recipe is the
-[level-five career walkthrough](docs/acceptance/level-five-career.md). Each optional expedition above links to its own seeded playtest.
+Use the [campaign release guide](docs/acceptance/campaign-release.md) for a fresh playtest, the four-class walkthrough, package checks and timing results. Each optional expedition above links to its own seeded playtest.
 
 ## SRD 5.2 attribution
 
