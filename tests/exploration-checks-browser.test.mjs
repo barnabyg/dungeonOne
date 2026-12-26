@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
+import { libraryAt } from "../dist/test-fighter-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
 import { sealedCrypt } from "./fixtures/modules.mjs";
 import { validateModule } from "./fixtures/bestiary.mjs";
@@ -504,3 +505,65 @@ test(
     await picture.evaluate((img) => img.decode());
   },
 );
+
+for (const typed of [false, true]) {
+  test(
+    "Tactical Mind reveals the illustrated discovery on a regraded examination by " +
+      (typed ? "DM request" : "button"),
+    { timeout: 120000 },
+    async (t) => {
+      const module = JSON.parse(
+        await readFile("tests/fixtures/plaque-hall.json", "utf8"),
+      );
+      const plaque = module.rooms[0].features.find(({ id }) => id === "plaque");
+      plaque.check = {
+        skill: "perception",
+        dc: 12,
+        bands: {
+          failure: { text: "The cover stays shut." },
+          success: { effects: [{ type: "item", item: "flask" }] },
+          "success-by-5": {
+            effects: [
+              { type: "item", item: "flask" },
+              { type: "discovery", feature: "plaque" },
+            ],
+          },
+        },
+      };
+      const { page, viewer, picture, saved, opener } = await playPlaque(t, {
+        module,
+        library: libraryAt(2),
+        seed: 15, // Perception 9 becomes 19 with Tactical Mind.
+        dmModel: {
+          async respond() {
+            return {
+              toolCalls: [
+                { id: "mind", name: "tactical_mind", argumentsJson: "{}" },
+              ],
+            };
+          },
+        },
+      });
+      await settled(page, () => opener.click());
+      assert.match(await lastEntry(page).innerText(), /The cover stays shut/);
+      assert.equal(await viewer.count(), 0);
+      if (typed) {
+        await page.locator("#message").fill("Use Tactical Mind");
+        await settled(page, () => page.locator("#send-message").click());
+      } else {
+        await clickAction(page, "tactical-mind");
+      }
+      assert.ok(await viewer.isVisible(), await lastEntry(page).innerText());
+      await picture.evaluate((image) => image.decode());
+      await page.keyboard.press("Escape");
+      assert.match(
+        await lastEntry(page).innerText(),
+        /Tactical Mind.*Second Wind.*Potion of Healing.*KEEP THE WATCH/s,
+      );
+      const file = await saved();
+      assert.deepEqual(file.state.checks, [
+        { id: "examine:plaque", band: "success-by-5", tacticalMind: true },
+      ]);
+    },
+  );
+}

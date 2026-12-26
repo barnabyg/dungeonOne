@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadFifthAdventure } from "../../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
-import { actionButton, createAndStart } from "./browser-journey.mjs";
+import {
+  actionButton,
+  createAndStart,
+  startAdventure,
+} from "./browser-journey.mjs";
 import { sessionFile } from "./save-files.mjs";
 import { launch } from "./session-layout.mjs";
 
@@ -21,7 +25,10 @@ async function loadPlaque(directory, module) {
   return loadFifthAdventure(path);
 }
 
-export async function playPlaque(t, { context, module, seed = 0 } = {}) {
+export async function playPlaque(
+  t,
+  { context, module, seed = 0, library, dmModel } = {},
+) {
   const directory = await mkdtemp(join(tmpdir(), "plaque-viewer-"));
   let server;
   let browser;
@@ -33,9 +40,14 @@ export async function playPlaque(t, { context, module, seed = 0 } = {}) {
     }
   });
   const adventure = await loadPlaque(directory, module);
+  const libraryPath = join(directory, "characters.json");
+  if (library) {
+    await writeFile(libraryPath, JSON.stringify(library));
+  }
   const start = (seed) =>
     startFifthBrowserServer({
-      libraryPath: join(directory, "characters.json"),
+      libraryPath,
+      dmModel,
       adventures: [adventure],
       qualifies: () => true,
       seed,
@@ -44,9 +56,14 @@ export async function playPlaque(t, { context, module, seed = 0 } = {}) {
   browser = await launch();
   const page = await browser.newPage(context);
   const fresh = () => createAndStart(page, server.url, adventure.id);
+  async function chooseFighter() {
+    await page.goto(server.url);
+    await page.locator("#characters button").filter({ hasText: "Ada" }).click();
+    await startAdventure(page, adventure.id);
+  }
   const [opened] = await Promise.all([
     page.waitForResponse((r) => r.url().endsWith("/api/5e/adventures/start")),
-    fresh(),
+    library ? chooseFighter() : fresh(),
   ]);
   const initial = await opened.json();
   const viewer = page.getByRole("dialog", {

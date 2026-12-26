@@ -286,6 +286,12 @@ function treasureView({ name, description, value }: TreasureRecord) {
   return { name, description, value: formatCoins(value) };
 }
 
+// Tactical Mind can regrade an examination. Check each result separately
+// so a discovery from another tool in the reply cannot open the viewer.
+function examinationEvents(events: readonly FifthEvent[]) {
+  return events.some((event) => event.type === "examined") ? events : [];
+}
+
 /** Only earned features have a player-facing description, label or URL. */
 function earnedHandouts({ adventure, runtime, state }: FifthSession) {
   return adventure.rooms.flatMap((room) =>
@@ -1194,11 +1200,7 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
         reply: "",
         cards: [session.card(result, rolls)],
       });
-      return save(
-        session,
-        previouslyVisited,
-        action.type === "examine" ? result.events : [],
-      );
+      return save(session, previouslyVisited, examinationEvents(result.events));
     });
 
   let url = "";
@@ -1550,11 +1552,11 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             },
           );
           const examinations = turn.toolResults.flatMap(
-            ({ result: { action, engineResult } }) =>
-              action?.type === "examine" &&
-              engineResult &&
-              "events" in engineResult
-                ? (engineResult.events as readonly FifthEvent[])
+            ({ result: { engineResult } }) =>
+              engineResult && "events" in engineResult
+                ? examinationEvents(
+                    engineResult.events as readonly FifthEvent[],
+                  )
                 : [],
           );
           return save(session, previouslyVisited, examinations);
