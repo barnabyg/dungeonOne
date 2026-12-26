@@ -85,6 +85,14 @@ const handouts = {
     "sluice-plate",
   ],
   "giants-banquet": ["collar", "frieze", "scales", "setting", "weights"],
+  "last-furnace": [
+    "crucible",
+    "dedication",
+    "parapet",
+    "plate",
+    "section",
+    "stamp",
+  ],
 };
 const expected = Object.keys(handouts);
 const pictures = expected.flatMap((id) =>
@@ -261,7 +269,13 @@ async function checkGold(url) {
   const library = await (await fetch(url + "/api/5e/library")).json();
   assert.deepEqual(
     library.adventures.map(({ id }) => id),
-    expected,
+    [
+      "goblin-kings-gold",
+      "iron-maw",
+      "drowned-cathedral",
+      "giants-banquet",
+      "last-furnace",
+    ],
   );
   assert.equal(library.ferry, undefined);
   const market = await fetch(url + "/api/5e/characters/market", {

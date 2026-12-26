@@ -20,6 +20,9 @@ const treasures = new Map([
   ["giants-banquet/bowl", "bowl"],
   ["giants-banquet/collar-garnet", "collar-garnet"],
   ["giants-banquet/seahorse", "seahorse"],
+  ["last-furnace/gold-hilt", "gold-hilt"],
+  ["last-furnace/seal-garnet", "seal-garnet"],
+  ["last-furnace/seal-pearl", "seal-pearl"],
 ]);
 
 export const MARKET_ART = [

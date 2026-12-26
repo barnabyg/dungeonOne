@@ -71,12 +71,13 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("The four main dungeons ship with recorded gate verdicts", () => {
+test("The release dungeons ship with recorded gate verdicts", () => {
   const expected = [
     "goblin-kings-gold",
     "iron-maw",
     "drowned-cathedral",
     "giants-banquet",
+    "last-furnace",
   ];
   assert.deepEqual(
     shipped.map(({ id }) => id),
@@ -85,7 +86,7 @@ test("The four main dungeons ship with recorded gate verdicts", () => {
   assert.deepEqual(Object.keys(recorded.verdicts), expected.toSorted());
 });
 
-test("leaving any shipped module at its start warns of the objective's award lost (#475)", () => {
+test("leaving any shipped module at its start warns of the unmet objective and any award lost (#475)", () => {
   const objectives = {
     "goblin-kings-gold": [
       "Objective not met: Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
@@ -107,6 +108,9 @@ test("leaving any shipped module at its start warns of the objective's award los
       "A pinch of salt",
       3800,
     ],
+    "last-furnace": [
+      "Objective not met: The war ended before the last sword cooled, yet a gauntlet still beats the muster under the mountain. Follow the glowing runners of the buried forge. Divert the metal, defeat the Bandit Captain and hound and break the blade mould. Get home alive. The gold hilt alone would buy a farm.",
+    ],
   };
   for (const module of shipped) {
     const runtime = createFifthRuntime(module, ada);
@@ -119,7 +123,11 @@ test("leaving any shipped module at its start warns of the objective's award los
     const [unmet, title, xp] = objectives[module.id];
     assert.equal(
       leaving.warning,
-      `${unmet} Leaving now gives up the ${xp} XP for “${title}”. You keep the XP for any fights you have won.`,
+      unmet +
+        (xp === undefined
+          ? ""
+          : ` Leaving now gives up the ${xp} XP for “${title}”.`) +
+        " You keep the XP for any fights you have won.",
       module.id,
     );
   }
@@ -542,6 +550,69 @@ const QUOTED_FIGURES = {
       ],
     },
   },
+  // The Last Furnace · docs/acceptance/last-furnace.md
+  "last-furnace": {
+    fighter: {
+      survival: [5, "two-daggers", 0.94],
+      alwaysFail: [5, 0.945],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "two-daggers", 0.94],
+        ["rescue", 5, "two-daggers", 0.94],
+      ],
+      sweeps: [
+        ["forge", 5, "two-daggers", 0.94],
+        ["watch", 5, "two-daggers", 0.905],
+      ],
+    },
+    rogue: {
+      survival: [5, "shortsword", 1],
+      alwaysFail: [5, 1],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "shortsword", 1],
+        ["rescue", 5, "shortsword", 1],
+      ],
+      sweeps: [
+        ["forge", 5, "shortsword", 1],
+        ["watch", 5, "shortsword", 1],
+      ],
+    },
+    cleric: {
+      survival: [5, "mace-and-shield", 0.895],
+      alwaysFail: [5, 0.895],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "mace-and-shield", 0.895],
+        ["rescue", 5, "mace-and-shield", 0.895],
+      ],
+      sweeps: [
+        ["forge", 5, "mace-and-shield", 0.895],
+        ["watch", 5, "mace-and-shield", 0.83],
+      ],
+    },
+    wizard: {
+      survival: [5, "quarterstaff-and-dagger", 0.92],
+      alwaysFail: [5, 0.915],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "quarterstaff-and-dagger", 0.92],
+        ["rescue", 5, "quarterstaff-and-dagger", 0.92],
+      ],
+      sweeps: [
+        ["forge", 5, "quarterstaff-and-dagger", 0.92],
+        ["watch", 5, "quarterstaff-and-dagger", 0.835],
+      ],
+    },
+  },
 };
 
 test("the gate gives each released module the figures its proposal quotes (#291, #410, #412, #440, #442, #443, #445)", () => {
@@ -621,6 +692,7 @@ test("Sleep is judged and only the reported foes exceed the control cap", () => 
       wizard: ["raider-foe"],
     },
     "giants-banquet": { wizard: ["host"] },
+    "last-furnace": { cleric: ["soldier"], wizard: ["soldier"] },
   };
   for (const adventure of gated) {
     for (const classId of ["wizard", "cleric"]) {
@@ -774,9 +846,11 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     ]),
     [
       ["goblin-kings-gold", "1–1", "medium"],
+
       ["iron-maw", "2–2", "hard"],
       ["drowned-cathedral", "3–4", "hard"],
       ["giants-banquet", "4–5", "medium"],
+      ["last-furnace", "5–5", "medium"],
     ],
   );
 });

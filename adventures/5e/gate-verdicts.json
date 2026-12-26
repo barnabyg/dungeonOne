@@ -16,6 +16,10 @@
     "iron-maw": {
       "hash": "2c057139d2c3c2800eb6698cb792b4665ef28c5456cee6483263bdea62d33624",
       "qualified": true
+    },
+    "last-furnace": {
+      "hash": "6f59721506006feaa1b3f1bd3c99932199b03d294bc991eb8ed5b51f0cbff456",
+      "qualified": true
     }
   }
 }
