@@ -12,7 +12,7 @@ installed. The buttons work without an API key. Set `OPENAI_API_KEY`
 only for an AI Dungeon Master. Start with a fresh library.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --seed 0 --characters ./.scratch/gold-725-first/characters.json
+npm.cmd run build && npm.cmd run browser -- --seed 0 --characters ./.scratch/gold-726-town/characters.json
 ```
 
 Open the local URL and create a Fighter with the defaults. The first two
@@ -28,8 +28,9 @@ beat the king and what you would buy for the next expedition.
    inspection walk straight to the Loading Bay.
 2. Examine the brake. Add one basket and try it. The needle is still
    too high. After the reply finishes and input is enabled, press Ctrl+C,
-   repeat the same command and continue at the new URL. The pan still holds
-   two baskets. Add a third and try the brake. Ride down to see the fires.
+   repeat the same command and select **Continue** at the new URL. The pan
+   still holds two baskets. Add a third and try the brake. Ride down to
+   see the fires.
 3. In the [Warrens](goblin-kings-warrens.md), examine the smoky draught
    cloth and flue catch. Follow the flue and the painted crowns to the
    Great Chasm. Lower both outer levers, leave the middle up and try the
@@ -51,6 +52,45 @@ beat the king and what you would buy for the next expedition.
    cancel and check that the purse still holds 15 gp. Confirm the purchase
    and reload. Expect 5 gp and the shield. Start **The Abandoned Delve**,
    equip the shield alongside the mace and check that AC rises from 13 to 15.
+
+### What reaches town
+
+At default rates the [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
+use a fresh library for each class. They take all three shortcuts and
+skip the side rooms. Defeating Grubnak earns 50 XP. Entering the treasury then
+leaving alive pays another 300 XP once, even if you take nothing.
+
+| Class and seed | Sales to supplement the chest’s 15 gp | Confirmed purchase | In the Delve after reloading |
+| --- | --- | --- | --- |
+| Fighter 0 | Keep all three valuables | Shield, 10 gp | 5 gp left. Equip it for AC 15. |
+| Rogue 0 | Sell the crown for 25 gp | Shortbow and 20 arrows, 26 gp | 14 gp left. Wield the bow with 20 arrows ready. |
+| Cleric 1 | Sell the turquoise and horn for 35 gp | Cure Wounds scroll, 50 gp | No coin left. Heal after fighting the Zombie at the Guard Post. |
+| Wizard 1 | Sell the turquoise and horn for 35 gp | Magic Missile scroll, 50 gp | No coin left. Hit the Zombie for 12 force damage with all three spell slots left. |
+
+The Cleric prepares Shield of Faith. The Wizard chooses Arcana Expertise,
+writes Ray of Sickness and Ice Knife into the spellbook and prepares Ice
+Knife. Both keep the crown and both scrolls stay spent after returning
+to the Broken Gate, escaping and reloading.
+
+**Other routes.** On seed 1 the Fighter who escapes with the foreman's
+savings banks 2 gp and 25 XP. On seed 8 the Fighter who raids the
+armoury and tomb before winning brings back a chain shirt, 85 gp in
+coin and valuables, and 450 XP. The [nine-fight replay](../../tests/goblin-kings-gold.test.mjs)
+on seed 460 reaches 100 gp and 660 XP, including the same 300 XP award.
+
+**Recovery.** In the Fighter journey a file lock blocks the library write
+after Leave saves the victory. Restarting the server and reloading the
+ending gives exactly 350 XP, 15 gp and one of each valuable. A second
+character's sheet stays unchanged. A separate Fighter on seed 1 leaves
+with the crown before entering the treasury, sells it and comes back
+twice. The first return earns the outstanding 300 XP and the 15 gp
+chest. The second still leaves the Fighter at 350 XP and 40 gp.
+
+Run the journeys and the market checks without an AI service.
+
+```powershell
+npm.cmd test -- tests/goblin-kings-gold-browser.test.mjs tests/goblin-kings-gold.test.mjs tests/town-market-browser.test.mjs tests/town-market.test.mjs
+```
 
 ## Why the encounters changed
 
@@ -176,9 +216,44 @@ node tests/fixtures/measure-gold.mjs
 
 ## Uncoached play and remaining review
 
+**The owner still needs to play a fresh character.**
+
+### After the diversions and the bowl revision
+
+An independent agent played Nessa, a fresh default Fighter on seed 0.
+When the cart rolled away, the warning and Sneak option disappeared
+from the tracks. Nessa followed the watchman north for the wages key.
+Flee warned of an attack that cost her 3 HP. She returned, lost another
+6 HP and used Second Wind before winning with the mace. Back at the
+desk, the clue to a failed false-bottom search looked useless because
+the control still said **Examined**. It was possible to try again.
+
+Nessa followed the needle to three baskets and used the cook's bell.
+She noticed the voices and Sneak option disappear, ambushed the
+barracks guard and used the pin to free Borin. She asked both questions.
+Reading the bowls made tasting the cap safe. She worked out the
+bridge and found both the plinth route and the chain shirt. The
+procession told her to turn each disc back once to put the hammer
+before the pick and the crown last.
+
+The snagged cloak tempted her to pull the rug. A 26 on Athletics
+put Grubnak on the floor, but he still hit at disadvantage and got
+back up. The seven rounds included an 8-damage critical hit. Nessa
+spent both Second Winds and two potions. The treasury lock stayed shut
+until she searched Grubnak, took the key and unlocked it. Her favourite
+find was the oversized crown lined with scraps of cloak.
+
+She took everything in the treasury and left by the service passage
+with 10/13 HP, 22 gp and 60 gp of valuables. The fights earned 125 XP
+and the victory added 300, enough for level 2. She was 4 gp short of
+the bow bundle. Seeing a shield would raise AC from 15 to 17, she
+bought one for 10 gp and kept the crown. Her sheet showed 12 gp and
+the shield stowed, ready to equip on the next adventure.
+
+### Earlier observations
+
 Two independent agents played the earlier browser build with no solution
 guide. These observations precede the diversions and bowl revision.
-**The owner still needs to play a fresh character.**
 
 - **Seed 0, default Fighter.** Fought for the wages key and risked the
   Spider for its visible shortsword. Took the flue, freed Borin, used his

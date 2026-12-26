@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { acquireFileLock } from "../dist/file-lock.js";
 import {
   actionButton,
+  castAt,
   clickAction,
+  createFighter,
   fight,
   settled,
   startAdventure,
@@ -721,19 +724,7 @@ test(
     await openDoors(page);
     await clickAction(page, "move", "throne");
     await fight(page);
-    await inspect(page, "throne-back");
-    await clickAction(page, "take", "crown");
-    await enterTreasury(page);
-    for (const [feature, item] of [
-      ["chest", "caravan-gold"],
-      ["gem-case", "turquoise"],
-      ["drinking-stand", "horn"],
-      ["wrapped-prize", "wrapped-potion"],
-    ]) {
-      assert.equal(await actionButton(page, "take", item).count(), 0);
-      await inspect(page, feature);
-      await clickAction(page, "take", item);
-    }
+    await takeHoard(page);
     await restart();
     await clickAction(page, "move", "service-exit");
     await page.locator("#leave-controls button").click();
@@ -751,6 +742,22 @@ test(
     }
   },
 );
+
+async function takeHoard(page) {
+  await inspect(page, "throne-back");
+  await clickAction(page, "take", "crown");
+  await enterTreasury(page);
+  for (const [feature, item] of [
+    ["chest", "caravan-gold"],
+    ["gem-case", "turquoise"],
+    ["drinking-stand", "horn"],
+    ["wrapped-prize", "wrapped-potion"],
+  ]) {
+    assert.equal(await actionButton(page, "take", item).count(), 0);
+    await inspect(page, feature);
+    await clickAction(page, "take", item);
+  }
+}
 
 test(
   "the king keeps the lock through flight and the loose rug stays spent on return",
@@ -780,11 +787,14 @@ test(
   },
 );
 
-async function defeatKing(page) {
+async function defeatKing(page, spell) {
   await reachGallery(page);
   await takeStair(page);
   await openDoors(page);
   await clickAction(page, "move", "throne");
+  if (spell) {
+    await castAt(page, spell, "grubnak");
+  }
   await fight(page);
   assert.equal(await page.locator("#ending").isVisible(), false);
 }
@@ -963,3 +973,220 @@ test(
     assert.match(await page.locator("#sheet").innerText(), /\b0 XP\b/u);
   },
 );
+
+async function bringHoardToExit(page, spell) {
+  await defeatKing(page, spell);
+  await takeHoard(page);
+  await clickAction(page, "move", "service-exit");
+  await page.locator("#leave-controls button").click();
+  assert.equal(await page.locator("#leave-warning").isVisible(), false);
+}
+
+test(
+  "a Fighter keeps the crown after an interrupted victory and equips a town shield in the Delve",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, restart, libraryPath } = await startGold(
+      t,
+      await launch(),
+      0,
+    );
+    const library = page.locator('#breadcrumb a[data-view="library"]');
+    await library.click();
+    await createFighter(page, "Bea");
+    const bea = await page.locator("#sheet-body").innerText();
+    await library.click();
+    await page.locator(".continue-adventure").click();
+    await page.locator("#log li").first().waitFor();
+    await bringHoardToExit(page);
+    // Leave saves the adventure first. Block just the library write.
+    const release = await acquireFileLock(libraryPath);
+    try {
+      await page.locator("#confirm-leave").click();
+      await page.getByText(/storage is busy/iu).waitFor();
+    } finally {
+      await release();
+    }
+    await restart();
+    await page.locator("#ending").waitFor();
+    assert.match(
+      await page.locator("#ending-xp").innerText(),
+      /\+50 XP.*\+300 XP/su,
+    );
+    await page.reload();
+    await page.locator("#ending-next").click();
+    await page.locator("#visit-town").waitFor();
+    assert.match(
+      await page.locator("#sheet").innerText(),
+      /Level 2 Fighter.*350 XP/u,
+    );
+    assert.equal(await page.locator("#sheet-purse").innerText(), "15 gp");
+    await market(page, "buy:shield", "Buy for 10 gp");
+    await page.reload();
+    await page.locator("#visit-town").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    const treasure = await page.locator("#treasure strong").allInnerTexts();
+    assert.deepEqual(treasure.map((name) => name.trim()).sort(), [
+      "Drinking horn (25 gp).",
+      "Grubnak's crown (25 gp).",
+      "Turquoise (10 gp).",
+    ]);
+    await startAdventure(page, "abandoned-delve");
+    await clickAction(page, "equip", "shield");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
+    await library.click();
+    await page.locator(".open-character").filter({ hasText: "Bea" }).click();
+    await page.locator("#sheet-name").filter({ hasText: "Bea" }).waitFor();
+    assert.equal(await page.locator("#sheet-body").innerText(), bea);
+  },
+);
+
+async function market(page, offer, price) {
+  await page.locator("#visit-town").click();
+  const offers = page.getByLabel("Market offers");
+  await offers.selectOption(offer);
+  const confirm = page.locator("#market-confirm");
+  assert.equal(await confirm.innerText(), price);
+  await confirm.click();
+  await offers.waitFor({ state: "hidden" });
+}
+
+test(
+  "a Rogue sells the crown and equips a shortbow with twenty arrows in the Delve",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 0, "rogue");
+    await bringHoardToExit(page);
+    await settle(page);
+    assert.match(
+      await page.locator("#sheet").innerText(),
+      /Level 2 Rogue.*350 XP/u,
+    );
+    await market(page, "trade:goblin-kings-gold/crown", "Sell for 25 gp");
+    await market(page, "buy:shortbow+arrows", "Buy for 26 gp");
+    await page.reload();
+    await page.locator("#visit-town").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "14 gp");
+    assert.doesNotMatch(
+      await page.locator("#sheet-body").innerText(),
+      /Grubnak's crown/u,
+    );
+    await startAdventure(page, "abandoned-delve");
+    await clickAction(page, "swap", "shortbow");
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /Shortbow.*20 arrows/u,
+    );
+  },
+);
+
+test(
+  "a Cleric prepares another spell and spends a Cure Wounds scroll in the Delve",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 1, "cleric");
+    await bringHoardToExit(page, "guiding-bolt");
+    await settle(page);
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Level 2 Cleric.*350 XP/u,
+    );
+    await page.locator("#prepared-shield-of-faith").check();
+    await page.locator("#save-prepared").click();
+    await buyScroll(page, "cure-wounds");
+    assert.ok(await page.locator("#prepared-shield-of-faith").isChecked());
+    await startAdventure(page, "abandoned-delve");
+    await clickAction(page, "move", "gate-hall");
+    await clickAction(page, "move", "guard-post");
+    await fight(page);
+    await clickAction(page, "read");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /regain [1-9]/u,
+    );
+    await clickAction(page, "move", "gate-hall");
+    await returnWithoutScroll(page);
+  },
+);
+
+async function buyScroll(page, spell) {
+  await page
+    .locator('.start-adventure[data-adventure="abandoned-delve"]')
+    .waitFor();
+  await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
+  await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
+  assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
+  await market(page, "buy:scroll-" + spell, "Buy for 50 gp");
+  await page.reload();
+  await page.locator("#visit-town").waitFor();
+  assert.match(await page.locator("#sheet-purse").innerText(), /No coin/u);
+  assert.match(
+    await page.locator("#sheet-body").innerText(),
+    /Grubnak's crown/u,
+  );
+  assert.equal(await page.locator("#magic-items li").count(), 1);
+}
+
+test(
+  "a Wizard writes two spells, gains Expertise and spends a Magic Missile scroll in the Delve",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 1, "wizard");
+    await bringHoardToExit(page, "magic-missile");
+    await settle(page);
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Level 2 Wizard.*350 XP/u,
+    );
+    await page.locator("#expertise-arcana").check();
+    await page.locator("#save-expertise").click();
+    await page.locator("#expertise-card").waitFor({ state: "detached" });
+    await page.getByRole("checkbox", { name: /^Ray of Sickness/u }).check();
+    await page.getByRole("checkbox", { name: /^Ice Knife/u }).check();
+    await page.locator("#save-spellbook").click();
+    await page.locator("#spellbook-card").waitFor({ state: "detached" });
+    await page.locator("#prepared-ice-knife").check();
+    await page.locator("#save-prepared").click();
+    await buyScroll(page, "magic-missile");
+    assert.ok(await page.locator("#prepared-ice-knife").isChecked());
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Arcana \+\d+ \(Expertise\)/u,
+    );
+    await startAdventure(page, "abandoned-delve");
+    const scroll = page
+      .locator("#inventory li[data-id]")
+      .filter({ hasText: "Magic Missile" });
+    const item = await scroll.getAttribute("data-id");
+    await clickAction(page, "move", "gate-hall");
+    await clickAction(page, "move", "guard-post");
+    await castAt(page, "magic-missile", "zombie", { item });
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /Magic Missile.*Spell Scroll.*used up.*force/su,
+    );
+    await page.reload();
+    await page.locator("#log li").first().waitFor();
+    assert.equal(await scroll.count(), 0);
+    await settled(page, () =>
+      page.getByRole("button", { name: "Take the hit" }).click(),
+    );
+    assert.match(await page.locator("#chooser-chips").innerText(), /3 left/u);
+    await castAt(page, "magic-missile", "zombie");
+    assert.equal(
+      await page.locator("#turn").textContent(),
+      "The fight is over.",
+    );
+    await clickAction(page, "move", "gate-hall");
+    await returnWithoutScroll(page);
+  },
+);
+
+async function returnWithoutScroll(page) {
+  await clickAction(page, "move", "broken-gate");
+  await page.locator("#leave-controls button").click();
+  await settle(page);
+  await page.reload();
+  await page.locator("#visit-town").waitFor();
+  assert.equal(await page.locator("#magic-items li").count(), 0);
+}

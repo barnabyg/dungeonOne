@@ -5,19 +5,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   clickAction,
-  createFighter,
+  openCreation,
+  saveFighter as saveCharacter,
   startAdventure,
   settled,
 } from "./browser-journey.mjs";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
-/** Start a new default Fighter. A restart reopens the adventure on disk. */
-export async function startGold(t, browser, seed) {
+/** Start a new character with the class defaults. A restart reopens the adventure on disk. */
+export async function startGold(t, browser, seed, classId = "fighter") {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
+  const libraryPath = join(directory, "characters.json");
   let server;
   async function start() {
     server = await startFifthBrowserServer({
-      libraryPath: join(directory, "characters.json"),
+      libraryPath,
       seed,
     });
   }
@@ -32,7 +34,17 @@ export async function startGold(t, browser, seed) {
   });
   page.setDefaultTimeout(15000);
   await page.goto(server.url);
-  await createFighter(page);
+  await openCreation(page);
+  if (classId !== "fighter") {
+    await page.locator("#class-" + classId).check();
+    await page
+      .locator("#preview-body")
+      .filter({
+        hasText: classId === "rogue" ? "Sneak Attack" : "Spell save DC",
+      })
+      .waitFor();
+  }
+  await saveCharacter(page);
   assert.deepEqual(
     await page
       .locator(".start-adventure:enabled")
@@ -44,6 +56,7 @@ export async function startGold(t, browser, seed) {
   await startAdventure(page, "goblin-kings-gold");
   return {
     page,
+    libraryPath,
     async restart() {
       const hash = new URL(page.url()).hash;
       await server.close();
