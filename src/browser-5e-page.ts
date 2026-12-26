@@ -463,6 +463,15 @@ ${SETTINGS_SOUND(sound)}
 <h2 id="end-turn-title">End your turn?</h2><p id="end-turn-question"></p>
 <div class="controls"><button id="keep-turn" type="button" class="secondary" autofocus>Keep playing</button><button id="confirm-end-turn" type="button" class="primary">End turn</button></div>
 </dialog>
+<dialog id="handout-dialog" aria-labelledby="handout-title">
+<h3 id="handout-title"></h3>
+<img id="handout-picture" alt="">
+<p id="handout-description" hidden></p>
+<form method="dialog" class="controls">
+<button type="button" id="handout-read" class="secondary">Read description</button>
+<button class="primary" autofocus>Close</button>
+</form>
+</dialog>
 <dialog id="journal-dialog" aria-labelledby="journal-title">
 <h3 id="journal-title">Adventure journal</h3>
 <div id="journal-entries"></div>
@@ -573,6 +582,12 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .log .roll{color:var(--color-text-muted);font-size:var(--text-xs);margin-top:2px}.compact .who{font-weight:600}.compact .tag,.compact .roll-die{display:inline}.compact *{line-height:1}.card.has-more{position:relative;margin-top:10px}.card-more::before{content:"▸ "/""}.card-more[aria-expanded=true]::before{content:"▾ "/""}.card.has-more>.card-more{position:absolute;top:0;right:var(--space-2);transform:translateY(-50%);padding:0 4px;font-size:var(--text-xs);line-height:1.3;color:var(--color-text-label);background:inherit}.full-text{white-space:pre-line;margin-top:var(--space-1);font-size:var(--text-sm)}.initiative-how,.items-found{font:var(--text-xs) var(--font-sans);color:var(--color-text-muted);margin-top:2px}.initiative-how summary,.items-found summary{cursor:pointer;width:max-content;color:var(--color-text-label)}.initiative-how p,.items-found p{margin-top:2px}.roll-label{font-weight:600;color:var(--color-text-label)}.roll-die{display:inline-block;padding:0 4px;border:1px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-paper);color:var(--color-text);font-variant-numeric:tabular-nums;white-space:nowrap}.roll-die.dropped{border-style:dashed;color:var(--color-text-muted);text-decoration:line-through}.roll strong{color:var(--color-text);font-size:var(--text-sm)}.tag.hit,.tag.critical,.tag.success{color:var(--color-success)}.tag.miss{color:var(--color-text-muted)}.tag.failure{color:var(--color-danger)}.roll-die.counted{font-weight:700}.tag.applies{color:var(--color-success)}.tag.no-effect{color:var(--color-text-muted)}.style-use-line{font:var(--text-sm) var(--font-sans)}
 h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:var(--color-text-label)}.things{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-family:var(--font-sans);font-size:var(--text-sm)}.things li{border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:6px 10px;background:var(--color-surface)}.things li.none{border:0;background:none;padding:0;color:var(--color-text-muted)}.things p{margin:0}.things .discovery{color:var(--color-discovery);margin-top:var(--space-1)}.way-mark{display:inline-block;min-width:1.1em;margin-right:4px;font-weight:600;cursor:help}.way-mark[data-mark="came-from"]{color:var(--color-text-muted)}.way-mark[data-mark="unvisited"]{color:var(--color-gold-text)}.things .controls{margin-top:6px}#sale-confirm,#sell-all-confirm{margin:var(--space-2) 0 0}#objectives{background:var(--color-surface);border:1px solid var(--color-line);border-left:3px solid var(--color-gold-text);border-radius:var(--radius-md);padding:6px 10px;margin:0 0 var(--space-2);font:var(--text-sm)/1.4 var(--font-sans);overflow-wrap:anywhere}
 #history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+#handout-dialog{width:min(1200px,calc(100vw - 24px));height:min(920px,calc(100dvh - 24px));max-height:none;padding:var(--space-3)}
+#handout-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--space-2)}
+#handout-title{margin:0;overflow-wrap:anywhere}
+#handout-picture{width:100%;height:100%;object-fit:contain;min-width:0;background:var(--color-night)}
+#handout-description{margin:auto;max-width:64ch;max-height:100%;overflow:auto;overflow-wrap:anywhere}
+#handout-dialog .controls{justify-content:center}
 #open-journal{padding:2px 10px;font-size:var(--text-sm)}
 #revelation:not(:empty){background:var(--color-surface);border-left:3px solid var(--color-gold-text);padding:5px 8px;margin-bottom:6px;max-height:35%;overflow:auto;font:600 var(--text-sm)/1.4 var(--font-sans)}
 #journal-entries{font:var(--text-sm)/1.5 var(--font-sans)}
@@ -931,6 +946,7 @@ function route(focus) {
     restoreFocusOnClose = false;
     element("delete-dialog").close();
   }
+  if (element("handout-dialog").open) element("handout-dialog").close();
   if (element("journal-dialog").open) element("journal-dialog").close();
   if (element("map-dialog").open) closeMap(false);
   if (element("end-turn-dialog").open) element("end-turn-dialog").close();
@@ -3146,6 +3162,31 @@ function carriedEntry(entry) {
   return item;
 }
 
+function showHandout(handout) {
+  element("handout-title").textContent = handout.name + " — " + handout.room;
+  const picture = element("handout-picture");
+  picture.alt = handout.label;
+  picture.src = handout.url;
+  element("handout-description").textContent = handout.discovery;
+  readHandout(false);
+  element("handout-dialog").showModal();
+}
+
+function readHandout(reading) {
+  element("handout-picture").hidden = reading;
+  element("handout-description").hidden = !reading;
+  element("handout-read").textContent = reading ? "Show picture" : "Read description";
+}
+element("handout-read").addEventListener("click", () => readHandout(element("handout-description").hidden));
+element("handout-dialog").addEventListener("close", () => {
+  if (element("handout-dialog").open) return;
+  element("handout-picture").removeAttribute("src");
+  element("handout-picture").alt = "";
+  element("handout-title").textContent = "";
+  element("handout-description").textContent = "";
+  element("log").setAttribute("aria-live", "polite");
+});
+
 element("open-journal").addEventListener("click", () => {
   element("journal-entries").replaceChildren(...session.journal.map(({conclusion,evidence}) => {
     const entry = make("section");
@@ -3458,6 +3499,7 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   const button = document.querySelector(control);
   if (button) setBusy(button, busyLabel);
   let answered = false;
+  let handout;
   // What the answer changes, for its sounds: the history it adds, the fight
   // and the ending, which sounds only when this answer brings it (#483).
   const { history: earlier, encounter: before, ending: ended } = session;
@@ -3466,6 +3508,9 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     library = result.library;
     const known = new Set(session.journal.map(entry => entry.id));
     session = result.session;
+    if (result.presentHandouts?.length && !element("adventure").hidden) {
+      handout = session.handouts.find(({id}) => id === result.presentHandouts[0]);
+    }
     const learned = session.journal.filter(entry => !known.has(entry.id));
     element("revelation").textContent = learned.length
       ? "New in journal: " + learned.map(entry => entry.conclusion).join(" ")
@@ -3479,7 +3524,12 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   } finally {
     if (button) clearBusy(button);
     acting = false;
+    if (handout) element("log").setAttribute("aria-live", "off");
     renderAdventure();
+    if (handout) {
+      keepFocus(body.action, body.target);
+      showHandout(handout);
+    }
     if (answered) {
       if (session.pendingArrival !== undefined) void refreshArrival(session.id, session.pendingArrival, routeTicket);
       const cards = session.history.slice(earlier.length).flatMap(({ cards }) => cards);

@@ -154,6 +154,12 @@ import {
   readMechanism,
   type Mechanism,
 } from "./mechanism-5e.js";
+import {
+  handoutDigest,
+  readHandout,
+  loadHandouts,
+  type Handout,
+} from "./handouts-5e.js";
 import { type Backdrop, readBackdrop } from "./backdrops-5e.js";
 import {
   type GameIconId,
@@ -276,7 +282,7 @@ import {
 
 export type { StatBlock, StatBlockAttack } from "./bestiary-5e.js";
 
-export const FIFTH_ADVENTURE_FORMAT = 53;
+export const FIFTH_ADVENTURE_FORMAT = 54;
 /** The `kind` every adventure module file declares. */
 export const FIFTH_ADVENTURE_KIND = "dungeon-one-5e-adventure";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -562,6 +568,7 @@ export type FifthFeature = Readonly<{
   name: string;
   description: string;
   discovery?: string;
+  handout?: Handout;
   check?: AuthoredCheck;
   /** The flag examining it sets (#397), whatever its check's band. */
   sets?: string;
@@ -2844,6 +2851,7 @@ function validateModule(
           ["id", "name", "description"],
           [
             "discovery",
+            "handout",
             "check",
             "sets",
             "changed",
@@ -2853,6 +2861,10 @@ function validateModule(
           ],
           at,
         );
+        const site =
+          feature.handout === undefined
+            ? at
+            : `${moduleId} feature ${String(feature.id)}`;
         const uses =
           feature.uses === undefined
             ? undefined
@@ -2929,7 +2941,12 @@ function validateModule(
           description: text(feature.description, `${at} description`),
           ...(feature.discovery === undefined
             ? {}
-            : { discovery: text(feature.discovery, `${at} discovery`) }),
+            : { discovery: text(feature.discovery, `${site} discovery`) }),
+          ...(feature.handout === undefined
+            ? {}
+            : {
+                handout: readHandout(feature.handout, feature.discovery, site),
+              }),
           ...(feature.check === undefined
             ? {}
             : { check: check(feature.check, `${at} check`) }),
@@ -5064,7 +5081,7 @@ function wanderer(
 
 /** A digest of the validated module, so a session can tell if it changed. */
 export function adventureDigest(adventure: FifthAdventure): string {
-  return `sha256:${createHash("sha256").update(JSON.stringify(adventure)).digest("hex")}`;
+  return `sha256:${createHash("sha256").update(JSON.stringify(adventure)).update(handoutDigest(adventure)).digest("hex")}`;
 }
 
 /** An ability score's modifier; a monster's score may be 1–30. */
@@ -5211,7 +5228,9 @@ export async function loadFifthAdventure(
   }
   const monsters = bestiary ?? (await loadBuiltInFifthBestiary());
   try {
-    return validateFifthAdventure(decoded, monsters);
+    const adventure = validateFifthAdventure(decoded, monsters);
+    await loadHandouts(adventure, path);
+    return adventure;
   } catch (error) {
     throw new Error(`${path}: ${(error as Error).message}`);
   }

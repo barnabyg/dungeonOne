@@ -50,6 +50,10 @@ _Avoid_: Journal, Log, Clue
 The authored fact a character learns by first examining a feature, which may reveal a hidden item. The AI DM cannot invent one.
 _Avoid_: Clue, Journal entry
 
+**Handout**:
+A prepared illustration of a feature's discovery that the player can inspect and recall during the adventure session.
+_Avoid_: Item, Mechanism
+
 **Topic**:
 Something a creature can be asked about, with its authored answer. The AI DM offers only these.
 _Avoid_: Subject, Question

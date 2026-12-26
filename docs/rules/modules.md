@@ -35,7 +35,7 @@ file. The shape, in short:
   `features` and 12 `items`, and up to 6 `creatures`. The map's layout rules are
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
-- **Feature:** optional [mechanism](#mechanisms), `discovery`, `check`, `sets` (a flag), `changed`
+- **Feature:** optional [mechanism](#mechanisms), [handout](#handouts), `discovery`, `check`, `sets` (a flag), `changed`
   (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
@@ -94,6 +94,68 @@ file. The shape, in short:
   `won`, `bypassed`, `peaceful` and `fled`). A stationary encounter can
   appear on `presentWhile` and withdraw on a different `presentUntil` flag.
   A moving encounter uses `movesTo` (`{ roomId, when }`).
+
+## Handouts
+
+In adventure format 54 a room feature with a `discovery` may have one handout.
+The feature supplies its module-wide id, name and room. Give the picture a
+short accessible label (1–160 characters). Put the exact inscription, positions,
+counts and other evidence in the discovery so a player can work from the words
+alone. Show evidence that stays true on a return visit.
+
+```json
+{
+  "id": "plaque",
+  "name": "Wall plaque",
+  "description": "A bronze plaque hangs beside the arch.",
+  "discovery": "A star hangs above the inscription “KEEP THE WATCH”. A tiny crescent is stamped at the lower right edge.",
+  "handout": {
+    "file": "watch.png",
+    "label": "Bronze watch plaque with a star and an inscription"
+  }
+}
+```
+
+Place the PNG in a directory named for the module id beside the JSON. For
+example, `tests/fixtures/plaque-hall.json` uses
+`tests/fixtures/plaque-hall/watch.png`. Use a lowercase ASCII filename starting
+with a letter, with digits and single hyphens between words allowed, at most
+48 characters before `.png`. Use a regular file and directory. Windows device
+names, links, paths and URLs are refused.
+
+Export a stripped static 8-bit RGB or RGBA PNG, non-interlaced, with just
+IHDR, IDAT and IEND chunks. Allow 256–4096 pixels per side, at most 8,388,608
+pixels and 12 MiB per picture, 72 MiB of distinct files per module. For an
+opaque original using ImageMagick 7, run
+`magick original.png -alpha off -depth 8 -strip -interlace none PNG24:watch.png`.
+Inspect the exported picture at the size a player sees. The module loader
+checks references and decodes each file before launch. Changes to the
+module or artwork change the session digest. Start a fresh adventure after
+changes and move older files aside if prompted.
+
+Examine reveals the picture only once the discovery is made. For a checked
+feature this requires the discovery effect. A failed attempt can mark
+a feature Examined without earning anything. Viewing does not trigger another
+action. An explicit repeat examination can show the picture again.
+
+### Try the fixture
+
+From the repository root in PowerShell 7 with Node 24 and npm dependencies
+installed, run this command. The button journey needs no API key.
+
+```powershell
+npm.cmd run build && node tests/fixtures/play-mechanism.mjs tests/fixtures/plaque-hall.json ./.scratch/plaque-729/characters.json 0
+```
+
+Open the printed URL, create a Fighter with the defaults and start The Plaque
+Hall. Examine the Carved procession for a text result. Examine the Wall plaque
+to see the picture. Choose **Read description**, **Show picture**, then **Close**.
+Check the inscription and the found Potion of Healing in history. Examine the
+potion for an ordinary result and the plaque again for the picture. Reload
+or go to Royal Doors and return. The viewer should stay closed. To test
+continuation, wait for input to be enabled, press Ctrl+C, run the same command
+and continue the adventure. The record remains and Examine opens the picture
+again.
 
 ## Mechanisms
 

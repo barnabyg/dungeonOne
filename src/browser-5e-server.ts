@@ -26,8 +26,10 @@ import { signature, reliefOffer, MINT, RELIEF_COST } from "./cinder-mint-5e.js";
  * the choice; until then the character starts no adventure.
  * A library in another format is refused before the server listens.
  */
+import { handoutPicture } from "./handouts-5e.js";
 import { journalView } from "./journal-5e.js";
 import { objectiveView } from "./objectives-5e.js";
+import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import {
   BELL_TWICE,
@@ -283,6 +285,17 @@ function treasureView({ name, description, value }: TreasureRecord) {
   return { name, description, value: formatCoins(value) };
 }
 
+/** Only earned features have a player-facing description, label or URL. */
+function earnedHandouts({ adventure, runtime, state }: FifthSession) {
+  return adventure.rooms.flatMap((room) =>
+    room.features.flatMap(({ id, name, handout, discovery }) =>
+      handout && discovery && runtime.discoveryMade(state, id)
+        ? [{ id, name, room: room.name, handout, discovery }]
+        : [],
+    ),
+  );
+}
+
 function sessionView(session: FifthSession) {
   const { state, runtime, adventure } = session;
   const ending = adventure.endings.find(({ id }) => id === state.endingId);
@@ -294,6 +307,11 @@ function sessionView(session: FifthSession) {
     adventure: adventureView(adventure, session.character.finds),
     room: runtime.projectRoom(state),
     journal: journalView(session),
+    handouts: earnedHandouts(session).map(({ handout, ...entry }) => ({
+      ...entry,
+      label: handout.label,
+      url: `/api/5e/handouts/${session.id}/${entry.id}`,
+    })),
     relief: reliefOffer(session),
     objectiveProgress: objectiveView(session),
     // The known rooms (#405), by region, each visited one with its record.
@@ -1147,7 +1165,23 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
         reply: "",
         cards: [session.card(result, rolls)],
       });
-      return save(session, previouslyVisited);
+      const response = await save(session, previouslyVisited);
+      if (action.type !== "examine") {
+        return response;
+      }
+      const presented = result.events.flatMap((event) =>
+        event.type === "discovered"
+          ? [event.featureId]
+          : event.type === "examined" && event.discovery !== undefined
+            ? [event.targetId]
+            : [],
+      );
+      return {
+        ...response,
+        presentHandouts: response.session.handouts
+          .filter(({ id }) => presented.includes(id))
+          .map(({ id }) => id),
+      };
     });
 
   let url = "";
@@ -1903,6 +1937,15 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
     }
   };
 
+  // A copied URL must stop working when this browser switches characters.
+  // Bind images to the session just opened, even if another character also
+  // has an adventure in progress. Keep the session id out of localhost cookies.
+  const key = randomBytes(32);
+  const handoutCookie = (id: string) =>
+    "handout-" +
+    new URL(url).port +
+    "=" +
+    createHmac("sha256", key).update(id).digest("hex");
   const server = createServer((request, response) => {
     void (async () => {
       if (rejectForeignRequest(request, response, url)) {
@@ -1931,6 +1974,13 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           if (result === undefined) {
             json(response, 404, { error: "Unknown endpoint." });
           } else {
+            if ("session" in result) {
+              response.setHeader(
+                "Set-Cookie",
+                handoutCookie(result.session.id) +
+                  "; HttpOnly; SameSite=Strict; Path=/api/5e/handouts/",
+              );
+            }
             json(response, 200, result);
           }
         } catch (error) {
@@ -1945,6 +1995,33 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
       }
       if (request.method !== "GET") {
         json(response, 405, { error: "Method not allowed." });
+        return;
+      }
+      const asset =
+        /^\/api\/5e\/handouts\/([a-f0-9]{32})\/([a-z][a-z0-9-]{0,47})$/u.exec(
+          request.url ?? "",
+        );
+      if (asset) {
+        const [, sessionId, featureId] = asset;
+        const picture = await serialized(async () => {
+          if (
+            !request.headers.cookie
+              ?.split("; ")
+              .includes(handoutCookie(sessionId!))
+          ) {
+            return undefined;
+          }
+          const session = await openSession(sessionId);
+          const earned = earnedHandouts(session).find(
+            ({ id }) => id === featureId,
+          );
+          return earned && handoutPicture(earned.handout);
+        }).catch(() => undefined);
+        if (picture) {
+          respond(response, 200, "image/png", picture);
+        } else {
+          json(response, 404, { error: "Unknown handout." });
+        }
         return;
       }
       const playable = sound ? soundAt(request.url ?? "") : undefined;
