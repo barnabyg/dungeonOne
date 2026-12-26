@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 
 /** Wait for the local illustration even when it loads on demand. */
 export async function picture(image, key) {
-  assert.equal(await image.count(), 1, key);
+  // The quote may still be loading. Let scrolling wait for the image before counting.
   await image.scrollIntoViewIfNeeded();
+  assert.equal(await image.count(), 1, key);
   await image.evaluate((img) => img.decode());
   assert.equal(await image.getAttribute("src"), "/market/" + key + ".webp");
 }
