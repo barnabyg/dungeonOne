@@ -4,15 +4,23 @@
 // roll group in the history, and every die matches an engine run on the seed.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { playPlaque } from "./fixtures/plaque-journey.mjs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
+import { libraryAt } from "../dist/test-fighter-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
 import { sealedCrypt } from "./fixtures/modules.mjs";
-import { createAndStart, settled } from "./fixtures/browser-journey.mjs";
+import { validateModule } from "./fixtures/bestiary.mjs";
+import {
+  actionButton,
+  clickAction,
+  createAndStart,
+  settled,
+} from "./fixtures/browser-journey.mjs";
 import { firstFighter, launch } from "./fixtures/session-layout.mjs";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { recordingRandom } from "./fixtures/seed-search.mjs";
@@ -306,3 +314,256 @@ test(
     });
   },
 );
+
+// #732. Reuse the test-owned plaque and its image. The alarm flag is
+// deliberately unrelated to learning what the plaque says.
+async function checkedPlaque(t, { failureReveals = false } = {}) {
+  const module = JSON.parse(
+    await readFile("tests/fixtures/plaque-hall.json", "utf8"),
+  );
+  module.flags.push("alerted");
+  module.alarm = { flag: "alerted", text: "Boots sound in the passage." };
+  const plaque = module.rooms[0].features.find(({ id }) => id === "plaque");
+  plaque.changed = [
+    { when: "alerted", description: "The plaque rattles in its frame." },
+  ];
+  plaque.check = {
+    skill: "perception",
+    dc: 12,
+    retry: {
+      cost: {
+        type: "damage",
+        dice: 1,
+        sides: 4,
+        modifier: 0,
+        damageType: "piercing",
+        defeatEndingId: "fallen",
+      },
+    },
+    noRollWhen: {
+      type: "discovered",
+      feature: "procession",
+      name: "the procession",
+    },
+    bands: {
+      failure: { text: "The cover clangs shut.", noisy: true },
+      success: {
+        text: "The cover slides aside.",
+        effects: [
+          { type: "discovery", feature: "plaque" },
+          { type: "item", item: "flask" },
+        ],
+      },
+    },
+  };
+  if (failureReveals) {
+    const { failure, success } = plaque.check.bands;
+    failure.effects = [success.effects.shift()];
+  }
+  // Perception 3 on the die, then 4 damage and a 20 on a paid retry.
+  const game = await playPlaque(t, { module, seed: 4 });
+  delete plaque.handout;
+  return {
+    ...game,
+    examine: game.opener,
+    retry: game.page.getByRole("button", {
+      name: /Try again: Examine Wall plaque/i,
+    }),
+    textOnly: validateModule(module),
+  };
+}
+
+// Replay the same actions without the illustration, on the starting seed.
+function compareTextPlay(textOnly, resumed, actions) {
+  const runtime = createFifthRuntime(textOnly, firstFighter(4));
+  const drawn = [];
+  const random = recordingRandom(createSeededRandom(sessionSeed(4, 1)), drawn);
+  let state = runtime.createSession();
+  for (const action of actions) {
+    drawn.push([]);
+    const result = runtime.handleAction(state, action, random);
+    assert.equal(result.rejection, undefined);
+    state = result.state;
+  }
+  assert.deepEqual(
+    resumed.transitions.map(({ action }) => action),
+    actions,
+  );
+  assert.deepEqual(
+    resumed.transitions.map(({ rolls }) => rolls),
+    drawn,
+  );
+  assert.deepEqual(resumed.state, state);
+}
+
+for (const paid of [true, false]) {
+  const route = paid
+    ? "paying for a retry"
+    : "finding a clue that waives the roll";
+  test(
+    "the failed check hides the plaque until " + route,
+    { timeout: 120000 },
+    async (t) => {
+      const {
+        viewer,
+        picture,
+        saved,
+        status,
+        retry,
+        hidden,
+        page,
+        examine,
+        restart,
+        textOnly,
+      } = await checkedPlaque(t);
+      const failure = page.waitForResponse((r) =>
+        r.url().endsWith("/api/5e/session/explore"),
+      );
+      await settled(page, () => examine.click());
+      await hidden(await (await failure).json());
+      assert.match(await examine.innerText(), /Examined/);
+      assert.match(await lastEntry(page).innerText(), /The cover clangs shut./);
+      assert.match(
+        await lastEntry(page).innerText(),
+        /Boots sound in the passage./,
+      );
+      assert.ok(await retry.isVisible());
+      const failed = await saved();
+      assert.ok(failed.state.flags.includes("alerted"));
+      assert.doesNotMatch(
+        JSON.stringify(failed),
+        /KEEP THE WATCH|watch\.png|Bronze watch plaque/,
+      );
+      const look = { type: "examine", targetId: "plaque" };
+      const actions = [{ type: "begin" }, look];
+
+      if (paid) {
+        await settled(page, () => retry.click());
+        actions.push({ ...look, retry: true });
+      } else {
+        await clickAction(page, "examine", "procession");
+        assert.equal(await status(), 404);
+        assert.equal(await retry.count(), 0);
+        await settled(page, () => examine.click());
+        actions.push({ type: "examine", targetId: "procession" }, look);
+      }
+
+      assert.ok(await viewer.isVisible());
+      await picture.evaluate((img) => img.decode());
+      assert.equal(await status(), 200);
+      const earned = await saved();
+      assert.equal(
+        earned.state.character.hp,
+        failed.state.character.hp - (paid ? 4 : 0),
+      );
+      await viewer.getByRole("button", { name: "Read description" }).click();
+      await viewer.getByText(/KEEP THE WATCH/).waitFor();
+      await viewer.getByRole("button", { name: "Close" }).click();
+      assert.deepEqual(await saved(), earned);
+      assert.equal(await retry.count(), 0);
+      const entry = await lastEntry(page).innerText();
+      assert.match(entry, /The cover slides aside.*Potion of Healing/s);
+      assert.match(entry, paid ? /4 piercing/ : /No roll needed/);
+      assert.ok(await actionButton(page, "take", "flask").isVisible());
+
+      await restart();
+      assert.equal(await viewer.count(), 0);
+      assert.equal(await status(), 200);
+      await settled(page, () => examine.click());
+      await picture.evaluate((img) => img.decode());
+      await page.keyboard.press("Escape");
+      const resumed = await saved();
+      assert.deepEqual(resumed.random, earned.random);
+      assert.deepEqual(resumed.state, earned.state);
+      compareTextPlay(textOnly, resumed, [...actions, look]);
+    },
+  );
+}
+
+test(
+  "a failure that reveals the plaque earns it even if a later success reveals only an item",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, viewer, picture, status, retry, examine } =
+      await checkedPlaque(t, {
+        failureReveals: true,
+      });
+    await settled(page, () => examine.click());
+
+    assert.ok(await viewer.isVisible());
+    await picture.evaluate((img) => img.decode());
+    await page.keyboard.press("Escape");
+    assert.match(await lastEntry(page).innerText(), /Failure/);
+    await settled(page, () => retry.click());
+    assert.match(
+      await lastEntry(page).innerText(),
+      /Success.*Potion of Healing/s,
+    );
+    assert.equal(await viewer.count(), 0);
+    assert.equal(await status(), 200);
+    await settled(page, () => examine.click());
+    await picture.evaluate((img) => img.decode());
+  },
+);
+
+for (const typed of [false, true]) {
+  test(
+    "Tactical Mind reveals the illustrated discovery on a regraded examination by " +
+      (typed ? "DM request" : "button"),
+    { timeout: 120000 },
+    async (t) => {
+      const module = JSON.parse(
+        await readFile("tests/fixtures/plaque-hall.json", "utf8"),
+      );
+      const plaque = module.rooms[0].features.find(({ id }) => id === "plaque");
+      plaque.check = {
+        skill: "perception",
+        dc: 12,
+        bands: {
+          failure: { text: "The cover stays shut." },
+          success: { effects: [{ type: "item", item: "flask" }] },
+          "success-by-5": {
+            effects: [
+              { type: "item", item: "flask" },
+              { type: "discovery", feature: "plaque" },
+            ],
+          },
+        },
+      };
+      const { page, viewer, picture, saved, opener } = await playPlaque(t, {
+        module,
+        library: libraryAt(2),
+        seed: 15, // Perception 9 becomes 19 with Tactical Mind.
+        dmModel: {
+          async respond() {
+            return {
+              toolCalls: [
+                { id: "mind", name: "tactical_mind", argumentsJson: "{}" },
+              ],
+            };
+          },
+        },
+      });
+      await settled(page, () => opener.click());
+      assert.match(await lastEntry(page).innerText(), /The cover stays shut/);
+      assert.equal(await viewer.count(), 0);
+      if (typed) {
+        await page.locator("#message").fill("Use Tactical Mind");
+        await settled(page, () => page.locator("#send-message").click());
+      } else {
+        await clickAction(page, "tactical-mind");
+      }
+      assert.ok(await viewer.isVisible(), await lastEntry(page).innerText());
+      await picture.evaluate((image) => image.decode());
+      await page.keyboard.press("Escape");
+      assert.match(
+        await lastEntry(page).innerText(),
+        /Tactical Mind.*Second Wind.*Potion of Healing.*KEEP THE WATCH/s,
+      );
+      const file = await saved();
+      assert.deepEqual(file.state.checks, [
+        { id: "examine:plaque", band: "success-by-5", tacticalMind: true },
+      ]);
+    },
+  );
+}

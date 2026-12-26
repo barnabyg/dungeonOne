@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 53,
+  "formatVersion": 54,
   "id": "goblin-kings-gold",
   "title": "The Goblin King's Gold",
   "objective": "Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
@@ -470,7 +470,11 @@
           "id": "winch",
           "name": "Drawbridge winch",
           "description": "A sentry has scratched, “A loose clapper on the turning drum calls the footbridge watch.”",
-          "discovery": "A carving shows two level leaves and a bound bell.",
+          "discovery": "On the left of the carving, the two leaves of a drawbridge meet level over the chasm. Their lifting ropes hang slack. On the right, below the lip of a bell, a thick rope coils tightly round the clapper and ends in a knot just above the ball.",
+          "handout": {
+            "file": "drawbridge-winch.png",
+            "label": "Stone carving of a drawbridge beside a bell"
+          },
           "changed": [
             {
               "when": "watch-called",
@@ -730,7 +734,11 @@
           "id": "bowls",
           "name": "Stained bowls",
           "description": "Pictures on the bowls show the same goblin twice, once upright and once doubled over.",
-          "discovery": "The first goblin drinks medicine made from the dried crop on the rack. The second bites a raw cap and clutches his belly. A skull marks the dark gills underneath. On the underside of the bowl, the brewer peels the gills off before tasting the white centre.",
+          "discovery": "Inside the upper bowl, a goblin with a topknot drinks steaming medicine brewed from the dried caps on the rack beside him. A white cross marks the cup. On the right the same goblin has taken a bite from a raw cap. He doubles over, clutching his belly. On the underside of the lower bowl, a skull marks the dark gills under a cap. Two arrows lead right. A brewer in a stained apron peels the gills away, then tastes a piece of the white centre.",
+          "handout": {
+            "file": "stained-bowls.png",
+            "label": "Painted clay bowls showing a goblin at a drying rack and a brewer at work"
+          },
           "sets": "gills-known"
         },
         {
@@ -868,13 +876,21 @@
           "id": "procession",
           "name": "Carved procession",
           "description": "A royal seal heads the inscription beneath three figures carved in relief.",
-          "discovery": "“At the royal seal, give each figure its emblem.” A smith strikes an anvil with a hammer, a miner cuts stone with a pick and a ruler on a throne wears a crown of beaten gold."
+          "discovery": "Beneath the three dwarves, a gold ring encloses three mountain peaks beside the words “At the royal seal, give each figure its emblem.” On the left, a smith with hair tied back strikes an anvil with a square-headed hammer. In the centre, a hooded miner cuts stone with a curved pick. On the right, a ruler with a braided beard sits on a throne, wearing a crown of beaten gold.",
+          "handout": {
+            "file": "carved-procession.png",
+            "label": "Stone relief of three dwarves above a gilded inscription"
+          }
         },
         {
           "id": "hollow-plinth",
           "name": "Hollow plinth",
           "description": "One statue stands on a plinth that rings hollow underfoot.",
-          "discovery": "A dusty handprint inside the plinth points to the brass head of the third pin. Below it a mason has drawn a stair that skirts the Hall of Pillars."
+          "discovery": "Five round pin heads stand out in a row inside the plinth. A dusty handprint points straight down at the bright brass head of the third pin, with two dark iron heads on either side. Below the row, a mason has sketched a stair in chalk. It climbs round the outside of the Hall of Pillars.",
+          "handout": {
+            "file": "hollow-plinth.png",
+            "label": "Dusty handprint, row of pins and a mason’s sketch inside the plinth"
+          }
         },
         {
           "id": "stair-pin",
@@ -998,7 +1014,11 @@
           "id": "seal",
           "name": "Royal seal",
           "description": "Three figures stand out in relief. Above the left disc a smith strikes an anvil. Above the centre disc a miner cuts into stone, and above the right disc a ruler sits on a throne. The seal reads, “Give each figure its emblem.”",
-          "discovery": "Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "discovery": "A gold ring encloses three mountain peaks beside the words “Give each figure its emblem.” Beneath them, three dwarves stand out in bronze above the riveted disc housings. Over the left disc, a smith with hair tied back strikes an anvil with a square-headed hammer. Over the centre disc, a hooded miner cuts stone with a curved pick. Over the right disc, a ruler with a braided beard sits on a throne, wearing a crown of beaten gold. Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "handout": {
+            "file": "royal-seal.png",
+            "label": "Bronze relief of three dwarves above the disc housings on the doors"
+          },
           "mechanism": {
             "controls": [
               {
@@ -1236,7 +1256,11 @@
           "id": "effigy",
           "name": "Knight's effigy",
           "description": "A stone knight holds a little casket carved with the royal seal.",
-          "discovery": "The dedication reads “For a lifetime in the service of the throne, an agate to carry into the dark.” The casket in the tomb bears the same seal."
+          "discovery": "The stone dwarf points west with one gauntlet. The other cradles a closed casket against his mail. On its lid a gold ring encloses three mountain peaks, the middle one tallest. Gold letters below the knight read “For a lifetime in the service of the throne, an agate to carry into the dark.”",
+          "handout": {
+            "file": "knights-effigy.png",
+            "label": "A stone knight holding a sealed casket above a dedication in gold"
+          }
         }
       ],
       "items": []
@@ -1255,7 +1279,7 @@
         {
           "id": "casket",
           "name": "Burial casket",
-          "description": "The royal seal is cut into the lid.",
+          "description": "The lid bears the royal seal. A gold ring encloses three mountain peaks, the middle one tallest.",
           "discovery": "The lid slides aside and a curl of silver leaf peels away from a round hollow."
         }
       ],

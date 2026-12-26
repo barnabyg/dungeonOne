@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 53,
+  "formatVersion": 54,
   "id": "bell-twice",
   "title": "The Bell That Rang Twice",
   "startRoomId": "ferry-landing",

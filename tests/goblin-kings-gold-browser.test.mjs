@@ -284,11 +284,12 @@ test(
     await clickAction(page, "move", "chasm");
     assert.match(await room.innerText(), /crown.*bronze/iu);
     assert.match(await room.innerText(), /calls the footbridge watch/iu);
-    await inspect(page, "winch");
-    assert.match(await latest.innerText(), /level leaves and a bound bell/iu);
+    await studyWinch(page);
     await operate(page, "Lower left lever");
     await operate(page, "Lower right lever");
     await operate(page, "Try the winch");
+    assert.match(await latest.innerText(), /drawbridge locks level/iu);
+    assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await clickAction(page, "move", "gate");
     assert.match(await latest.innerText(), /defaced/iu);
     await clickAction(page, "move", "chasm");
@@ -298,6 +299,16 @@ test(
     await clickAction(page, "move", "loading-bay");
   },
 );
+
+async function studyWinch(page) {
+  await inspect(page, "winch");
+  await readHandout(
+    page,
+    /Drawbridge winch.*Great Chasm/u,
+    /carving/iu,
+    /two.*leaves.*level.*slack.*bell.*rope.*tight.*clapper.*knot/isu,
+  );
+}
 
 test(
   "the loose clapper calls one warrior to the rope bridge and leaves the winch safe",
@@ -317,7 +328,12 @@ test(
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "chasm");
     await restart();
-    assert.match(await room.innerText(), /Middle lever down/iu);
+    await studyWinch(page);
+    assert.match(
+      await room.innerText(),
+      /calls the footbridge watch.*Middle lever down.*clapper hangs loose/isu,
+    );
+    assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await operate(page, "Try the winch");
     assert.match(await latest.innerText(), /Footsteps answer/iu);
     assert.match(await room.innerText(), /footfalls/iu);
@@ -431,6 +447,16 @@ test(
   },
 );
 
+async function studyBowls(page) {
+  await inspect(page, "bowls");
+  await readHandout(
+    page,
+    /Stained bowls.*Mushroom Farm/u,
+    /painted.*goblin/iu,
+    /medicine.*dried.*same goblin.*raw.*belly.*underside.*skull.*dark gills.*brewer.*peel.*taste.*white centre/isu,
+  );
+}
+
 test(
   "the bowls show which part to taste safely, even after returning to the farm",
   { timeout: 120000 },
@@ -442,7 +468,7 @@ test(
     assert.match(await page.locator("#room").innerText(), /stained bowls/iu);
     await clickAction(page, "move", "farm");
     assert.match(await page.locator("#room").innerText(), /taste.*poison/iu);
-    await inspect(page, "bowls");
+    await studyBowls(page);
     assert.match(await latest.innerText(), /dried.*raw/iu);
     await inspect(page, "drying-rack");
     await clickAction(page, "take", "rack-potion");
@@ -511,12 +537,23 @@ test(
     assert.equal(await potion.count(), 0);
     const hp = page.locator("#character-hp");
     const hurt = await hp.textContent();
-    await inspect(page, "bowls");
+    await studyBowls(page);
     const cap = actionButton(page, "examine", "bitter-cap");
     assert.equal(await cap.innerText(), "Examine");
     await inspect(page, "bitter-cap");
     assert.match(await latest.innerText(), /No roll needed/iu);
     await clickAction(page, "take", "cap-potion");
+    const turns = page.locator("#log li");
+    const count = await turns.count();
+    await page.getByRole("button", { name: "Journal", exact: true }).click();
+    await page
+      .getByRole("button", { name: /Stained bowls.*Mushroom Farm/u })
+      .click();
+    await page.getByRole("dialog", { name: /Stained bowls/u }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Close journal" }).click();
+    assert.equal(await turns.count(), count);
+    assert.equal(await potion.count(), 0);
     await inspect(page, "bitter-cap");
     assert.doesNotMatch(await latest.innerText(), /No roll needed/iu);
     assert.equal(await potion.count(), 0);
@@ -620,25 +657,63 @@ async function reachGallery(page) {
 
 async function takeStair(page) {
   await inspect(page, "hollow-plinth");
+  await readHandout(
+    page,
+    /Hollow plinth.*Hall of Kings/u,
+    /handprint/iu,
+    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
+  );
   await inspect(page, "stair-pin");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /No roll needed/iu,
+  );
   await clickAction(page, "move", "royal-doors");
+}
+
+async function readHandout(page, title, label, evidence) {
+  const viewer = page.getByRole("dialog", { name: title });
+  const image = viewer.getByRole("img", { name: label });
+  await image.waitFor();
+  await image.evaluate((picture) => picture.decode());
+  await viewer.getByRole("button", { name: "Read description" }).click();
+  assert.match(await viewer.innerText(), evidence);
+  await viewer.getByRole("button", { name: "Close", exact: true }).click();
+}
+
+const procession = /Carved procession.*Hall of Kings/u;
+const wrongSeal =
+  /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
+
+async function readProcession(page) {
+  await readHandout(
+    page,
+    procession,
+    /stone relief/iu,
+    /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
+  );
 }
 
 async function openDoors(page) {
   await operate(page, "Turn left disc back to hammer");
+  await correctSeal(page);
+}
+
+async function correctSeal(page) {
   await operate(page, "Turn centre disc back to pick");
   await operate(page, "Turn right disc back to crown");
   await operate(page, "Press the seal");
 }
 
 test(
-  "a Fighter can bypass every watch, beat Grubnak with a mace and win without taking treasure",
+  "a Fighter can recall the procession at the doors, correct a wrong seal after restart and win without taking treasure",
   { timeout: 180000 },
   async (t) => {
     const { page, restart } = await startGold(t, await launch(), 0);
     const progress = () => page.locator("#objectives").innerText();
     await reachGallery(page);
     await inspect(page, "procession");
+    await readProcession(page);
     assert.match(
       await page.locator("#log li").last().innerText(),
       /royal seal.*smith.*hammer.*miner.*pick.*ruler.*crown/isu,
@@ -652,7 +727,29 @@ test(
         .count(),
       0,
     );
-    await openDoors(page);
+    await operate(page, "Turn left disc back to hammer");
+    const partialSeal =
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u;
+    assert.match(await room.innerText(), partialSeal);
+    const turns = page.locator("#log li");
+    const count = await turns.count();
+    await page
+      .getByRole("button", { name: "Journal", exact: true })
+      .press("Enter");
+    const entry = page.getByRole("button", { name: procession });
+    await entry.press("Enter");
+    await readProcession(page);
+    assert.ok(
+      await entry.evaluate((button) => document.activeElement === button),
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(await turns.count(), count);
+    assert.match(await room.innerText(), partialSeal);
+    await operate(page, "Press the seal");
+    assert.match(await turns.last().innerText(), wrongSeal);
+    await restart();
+    assert.match(await room.innerText(), wrongSeal);
+    await correctSeal(page);
     assert.match(
       await room.innerText(),
       /oversized crown.*fine blade.*loose rug.*Grubnak/su,
@@ -734,11 +831,24 @@ test(
     await clickAction(page, "move", "crypt");
     assert.match(await room.innerText(), /rattle/iu);
     await inspect(page, "effigy");
-    assert.match(await latest.innerText(), /agate/iu);
+    await readHandout(
+      page,
+      /Knight.s effigy.*Barricaded Crypt/u,
+      /stone knight.*casket/iu,
+      /points.*west.*closed casket.*three mountain peaks.*“For a lifetime in the service of the throne, an agate to carry into the dark\.”/isu,
+    );
+    const inventory = page.locator("#inventory");
+    assert.doesNotMatch(await inventory.innerText(), /agate/iu);
+    assert.match(await room.innerText(), /rattle/iu);
     await clickAction(page, "move", "tomb");
+    assert.match(await page.locator("#foe-cards").innerText(), /Skeleton/iu);
     await fight(page);
+    assert.match(await room.innerText(), /three mountain peaks/iu);
+    assert.equal(await actionButton(page, "take", "agate").count(), 0);
     await inspect(page, "casket");
+    assert.match(await latest.innerText(), /lid slides aside/iu);
     await clickAction(page, "take", "agate");
+    assert.match(await inventory.innerText(), /agate/iu);
     await clickAction(page, "move", "crypt");
     assert.doesNotMatch(await room.innerText(), /rattle/iu);
     await clickAction(page, "move", "pillars");
@@ -916,10 +1026,8 @@ test(
     const latest = page.locator("#log li").last();
     await inspect(page, "stair-pin", "investigation");
     assert.equal(await actionButton(page, "move", "royal-doors").count(), 0);
-    await inspect(page, "hollow-plinth");
-    await inspect(page, "stair-pin");
-    assert.match(await latest.innerText(), /No roll needed/iu);
-    await clickAction(page, "move", "royal-doors");
+    assert.match(await latest.innerText(), /none of them gives/iu);
+    await takeStair(page);
     // The procession was never examined. The doors must stand on their own.
     const seal = page.locator("#room li").filter({ hasText: "Press the seal" });
     async function readSeal() {
@@ -935,19 +1043,36 @@ test(
       /Left disc: pick. Centre disc: crown. Right disc: hammer./u,
     );
     await operate(page, "Turn left disc back to hammer");
+    async function studySeal() {
+      await inspect(page, "seal");
+      await readHandout(
+        page,
+        /Royal seal.*Royal Doors/u,
+        /bronze relief/iu,
+        /Give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
+      );
+    }
+    await studySeal();
+    assert.match(
+      await readSeal(),
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u,
+    );
     await settled(page, () =>
       page.getByRole("button", { name: "Press the seal" }).click(),
     );
-    const retry =
-      /bolt scrapes.*doors stay shut.*each disc.*figure above.*Left disc: hammer. Centre disc: crown. Right disc: hammer./su;
-    assert.match(await latest.innerText(), retry);
-    assert.match(await readSeal(), retry);
+    assert.match(await latest.innerText(), wrongSeal);
+    assert.match(await readSeal(), wrongSeal);
     await clickAction(page, "move", "gallery");
     await clickAction(page, "move", "royal-doors");
-    assert.match(await readSeal(), retry);
+    assert.match(await readSeal(), wrongSeal);
     await restart();
-    assert.match(await readSeal(), retry);
+    assert.match(await readSeal(), wrongSeal);
     await operate(page, "Turn centre disc back to pick");
+    await studySeal();
+    assert.match(
+      await readSeal(),
+      /Left disc: hammer\. Centre disc: pick\. Right disc: hammer\./u,
+    );
     await operate(page, "Turn right disc back to crown");
     await operate(page, "Press the seal");
     await clickAction(page, "sneak", "throne");

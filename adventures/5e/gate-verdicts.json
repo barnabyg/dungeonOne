@@ -2,35 +2,35 @@
   "format": 1,
   "verdicts": {
     "abandoned-delve": {
-      "hash": "043cc17f030337132351fd072a5ca76214da76b069f066fa3d0bae1d697d9f59",
+      "hash": "9e8672214b81c76c3bb77c5b6f28830b7f85df50e8d345200e30057b2b232b9f",
       "qualified": true
     },
     "bell-twice": {
-      "hash": "c000756fdcc1a4ea8888424483c0540e1b50344279d78c2d3d645f65eb574eee",
+      "hash": "6d0eb2c360786c6ae7a9df171571ca7cbcd2fdc29dfe9817bc3db271a72a58e3",
       "qualified": true
     },
     "bramblecote-cider-house": {
-      "hash": "f3d267f145d7643e71cad0f06546f79b8213c4599e34e2f1e3df692bb550fa54",
+      "hash": "6e228cc8dd51a2d1aa7aff6a581af089fa7654074a8ec773777706cf09700481",
       "qualified": true
     },
     "coldwater-weirgate": {
-      "hash": "b290efdc73b65795de6e6fb72be1719c2df71593be2d3841baec3a42ed56ad44",
+      "hash": "8cf932d9d875270f77887fb0082ec3c9e0b8db49da2e482fca44b1e058dc7ba0",
       "qualified": true
     },
     "goblin-kings-gold": {
-      "hash": "53144bed9a0be1a8cd91df870d5f6e62b4a8aa34b69291ee13eafa5cd52ed1fa",
+      "hash": "d29cb20bb4d0d195acbc8b7eee1a93c23a7d3aa93de3a9144f720912cb096ef7",
       "qualified": true
     },
     "last-shift-at-cinder-mint": {
-      "hash": "79c33ebb4972d5341f11196bfe4ef338d07beb9ed69694cdc18bb964a028b414",
+      "hash": "34bda400bbe77b688a79f0f1fff84c5b7e3bc20757c60800f93dfcfc5d8b7315",
       "qualified": true
     },
     "thornwood-lodge": {
-      "hash": "be0e5d32d605cc9958b60551996d7b4fcfb493f8da8bd8efcb2e27622b6ced22",
+      "hash": "d808468971103c83356ded9e0e5de43515796b45618aa8476e79edb99aecf3a6",
       "qualified": true
     },
     "well-of-the-hollow-moon": {
-      "hash": "eb21c7c25fc067417b6bbef8818c18061b12e2075d12b4f6ac18ca1bd3d1ec2d",
+      "hash": "ea4027fcde009e6924b58bc5bcac7fd58c41e592590a4f71374a7f39025780e2",
       "qualified": true
     }
   }

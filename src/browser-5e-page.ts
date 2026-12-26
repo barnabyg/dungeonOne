@@ -157,7 +157,7 @@
 //   level-up card, #133, #208)
 //   and #ending-next back to the character sheet. Focus moves to
 //   #ending-title when the ending appears or is opened again.
-// - #open-journal opens earned conclusions and supporting observations.
+// - #open-journal opens earned handouts, conclusions and supporting observations.
 //   #revelation announces only additions in the current action.
 // - #session-history: the conversation history, #log, a live region in its own
 //   scroll area, newest at the bottom; each turn shows from its top (#529),
@@ -463,6 +463,25 @@ ${SETTINGS_SOUND(sound)}
 <h2 id="end-turn-title">End your turn?</h2><p id="end-turn-question"></p>
 <div class="controls"><button id="keep-turn" type="button" class="secondary" autofocus>Keep playing</button><button id="confirm-end-turn" type="button" class="primary">End turn</button></div>
 </dialog>
+<dialog id="handout-dialog" aria-labelledby="handout-title">
+<header>
+<h3 id="handout-title"><span id="handout-name"></span> <span id="handout-room"></span></h3>
+<form method="dialog"><button id="handout-close" class="primary" autofocus>Close</button></form>
+</header>
+<div id="handout-stage" tabindex="0" role="region" aria-label="Picture" aria-describedby="handout-picture handout-hint">
+<img id="handout-picture" alt="" draggable="false">
+</div>
+<div id="handout-description" tabindex="0" hidden role="region" aria-label="Description" aria-describedby="handout-text"><span id="handout-text"></span></div>
+<div id="handout-actions" role="group" aria-label="Handout controls">
+<div id="handout-tools">
+<button type="button" class="secondary" id="handout-out" aria-label="Zoom out" aria-keyshortcuts="-" title="Zoom out (−)">−</button>
+<button type="button" class="secondary" id="handout-fit" aria-keyshortcuts="0" title="Fit to window (0)">Fit</button>
+<button type="button" class="secondary" id="handout-in" aria-label="Zoom in" aria-keyshortcuts="plus" title="Zoom in (+)">+</button>
+<span id="handout-hint" class="hint">Drag or use arrow keys to pan</span>
+</div>
+<button type="button" id="handout-read" class="secondary">Read description</button>
+</div>
+</dialog>
 <dialog id="journal-dialog" aria-labelledby="journal-title">
 <h3 id="journal-title">Adventure journal</h3>
 <div id="journal-entries"></div>
@@ -573,11 +592,32 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .log .roll{color:var(--color-text-muted);font-size:var(--text-xs);margin-top:2px}.compact .who{font-weight:600}.compact .tag,.compact .roll-die{display:inline}.compact *{line-height:1}.card.has-more{position:relative;margin-top:10px}.card-more::before{content:"▸ "/""}.card-more[aria-expanded=true]::before{content:"▾ "/""}.card.has-more>.card-more{position:absolute;top:0;right:var(--space-2);transform:translateY(-50%);padding:0 4px;font-size:var(--text-xs);line-height:1.3;color:var(--color-text-label);background:inherit}.full-text{white-space:pre-line;margin-top:var(--space-1);font-size:var(--text-sm)}.initiative-how,.items-found{font:var(--text-xs) var(--font-sans);color:var(--color-text-muted);margin-top:2px}.initiative-how summary,.items-found summary{cursor:pointer;width:max-content;color:var(--color-text-label)}.initiative-how p,.items-found p{margin-top:2px}.roll-label{font-weight:600;color:var(--color-text-label)}.roll-die{display:inline-block;padding:0 4px;border:1px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-paper);color:var(--color-text);font-variant-numeric:tabular-nums;white-space:nowrap}.roll-die.dropped{border-style:dashed;color:var(--color-text-muted);text-decoration:line-through}.roll strong{color:var(--color-text);font-size:var(--text-sm)}.tag.hit,.tag.critical,.tag.success{color:var(--color-success)}.tag.miss{color:var(--color-text-muted)}.tag.failure{color:var(--color-danger)}.roll-die.counted{font-weight:700}.tag.applies{color:var(--color-success)}.tag.no-effect{color:var(--color-text-muted)}.style-use-line{font:var(--text-sm) var(--font-sans)}
 h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:var(--color-text-label)}.things{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-family:var(--font-sans);font-size:var(--text-sm)}.things li{border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:6px 10px;background:var(--color-surface)}.things li.none{border:0;background:none;padding:0;color:var(--color-text-muted)}.things p{margin:0}.things .discovery{color:var(--color-discovery);margin-top:var(--space-1)}.way-mark{display:inline-block;min-width:1.1em;margin-right:4px;font-weight:600;cursor:help}.way-mark[data-mark="came-from"]{color:var(--color-text-muted)}.way-mark[data-mark="unvisited"]{color:var(--color-gold-text)}.things .controls{margin-top:6px}#sale-confirm,#sell-all-confirm{margin:var(--space-2) 0 0}#objectives{background:var(--color-surface);border:1px solid var(--color-line);border-left:3px solid var(--color-gold-text);border-radius:var(--radius-md);padding:6px 10px;margin:0 0 var(--space-2);font:var(--text-sm)/1.4 var(--font-sans);overflow-wrap:anywhere}
 #history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+#handout-dialog{width:min(1400px,calc(100vw - 24px));height:min(1080px,calc(100dvh - 24px));max-height:none;padding:0;overflow:hidden}
+#handout-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+#handout-dialog header,#handout-actions,#handout-tools{display:flex;align-items:center;gap:var(--space-2)}
+#handout-dialog header,#handout-actions{justify-content:space-between;padding:var(--space-2) var(--space-4)}
+#handout-title{margin:0;overflow-wrap:anywhere;line-height:1.3;color:var(--color-ink)}
+#handout-room{display:block;font:var(--text-sm)/1.4 var(--font-sans);color:var(--color-text-muted)}
+#handout-stage{display:flex;container-type:size;overflow:auto;overscroll-behavior:contain;background:var(--color-night)}
+#handout-stage:focus-visible{outline:3px solid var(--color-gold);outline-offset:-3px}
+#handout-picture{flex:none;margin:auto;width:calc(min(100cqw,100cqh * var(--ratio,1)) * var(--zoom,1));height:auto;align-self:start}
+#handout-picture.enlarged{cursor:grab}#handout-picture.enlarged:active{cursor:grabbing}
+#handout-description{margin:auto;max-width:64ch;max-height:100%;padding:var(--space-4);overflow:auto;overflow-wrap:anywhere;white-space:pre-line}
+#handout-tools button{min-width:44px;min-height:44px}
+#handout-hint{margin:0 var(--space-2)}
+@media(pointer:coarse),(max-width:650px){
+  #handout-dialog{zoom:var(--handout-scale,1);width:calc(100vw / var(--handout-scale,1));height:calc(100dvh / var(--handout-scale,1));border:0;border-radius:0}
+  #handout-dialog header,#handout-actions{padding:var(--space-2)}
+  #handout-actions{flex-wrap:wrap;justify-content:space-evenly}
+  #handout-dialog button{padding-inline:var(--space-2);min-height:44px}
+  #handout-hint{display:none}
+}
 #open-journal{padding:2px 10px;font-size:var(--text-sm)}
 #revelation:not(:empty){background:var(--color-surface);border-left:3px solid var(--color-gold-text);padding:5px 8px;margin-bottom:6px;max-height:35%;overflow:auto;font:600 var(--text-sm)/1.4 var(--font-sans)}
 #journal-entries{font:var(--text-sm)/1.5 var(--font-sans)}
 #journal-entries section{border-top:1px solid var(--color-line)}
 #journal-entries ul{padding-left:1.2em}
+#journal-entries button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:var(--space-2)}
 #objectives.ready{border-left-color:var(--color-success)}
 #objectives{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #relief-dialog{max-width:min(30rem,90vw);color:var(--color-ink);background:var(--color-surface)}#relief-dialog::backdrop{background:#0008}#room-alarm{color:var(--color-danger);font-weight:600}#room-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#room .controls:empty{display:none}#room #leave-controls,#room-actions{margin:0}#room #room-history-link{display:inline-block;padding:1px 6px;font-size:var(--text-xs)}#room-actions{margin-bottom:var(--space-2)}#leave-controls button{padding:1px 10px;border-radius:999px;border-color:var(--color-gold);color:var(--color-gold-text);font-size:var(--text-xs);font-weight:600}#room #leave-confirm{margin:0 0 var(--space-2)}.thing-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-3)}.thing-text{flex:1 1 14em;min-width:0;overflow-wrap:anywhere;padding-top:3px}.things .thing-controls{flex:0 1 auto;justify-content:flex-end;gap:var(--space-1) var(--space-2);margin:0 0 0 auto;min-width:0}#exits{--go-width:3.5em}#exits button[data-action=move]{min-width:var(--go-width)}#exits .shut-door{align-items:center;margin-top:var(--space-1)}#exits .shut-door .thing-controls{padding-inline-end:calc(var(--go-width) + var(--space-2))}.thing-controls .action{align-items:flex-end;max-width:16em}.ask-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-2);margin-top:6px}.ask-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-label);padding-top:7px}#purse,#carrying{font:var(--text-sm) var(--font-sans);margin:6px 0 0}.things button{padding:6px 10px}.things li.opponents-card{display:grid;gap:var(--space-2);border:2px solid var(--color-danger);border-left-width:6px;background:linear-gradient(var(--color-danger-soft),var(--color-surface));padding:var(--space-2) var(--space-3)}.opponents-state{justify-self:start;margin:0;color:var(--color-on-ink);background:var(--color-danger);border-color:var(--color-danger)}.opponent{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);overflow-wrap:anywhere}.opponent-name{font:700 var(--text-lg)/1.3 var(--font-sans);color:var(--color-danger)}.things .opponent>.icon{width:1.9em;height:1.9em;margin:0;align-self:center;color:var(--color-danger)}.opponent-text{flex:1 1 14em;min-width:0}.things .opponents-controls{justify-content:flex-start;margin:0}.opponents-controls .action{align-items:flex-start}#character-hp{font-weight:600}
@@ -931,6 +971,7 @@ function route(focus) {
     restoreFocusOnClose = false;
     element("delete-dialog").close();
   }
+  if (element("handout-dialog").open) element("handout-dialog").close();
   if (element("journal-dialog").open) element("journal-dialog").close();
   if (element("map-dialog").open) closeMap(false);
   if (element("end-turn-dialog").open) element("end-turn-dialog").close();
@@ -1938,8 +1979,8 @@ function renderAdventure() {
   renderRoom(session.room);
   renderObjectives();
   const journal = element("open-journal");
-  journal.hidden = !session.journal.length;
-  journal.textContent = "Journal (" + session.journal.length + ")";
+  journal.hidden = !session.journal.length && !session.handouts.length;
+  journal.textContent = session.journal.length ? "Journal (" + session.journal.length + ")" : "Journal";
   // A new room, or a fight beginning or ending, shows the centre column from
   // its top, where a fight's panel is (#523, #525); the room folds again.
   const place = session.room.id + (fighting ? " fighting" : "");
@@ -3146,8 +3187,128 @@ function carriedEntry(entry) {
   return item;
 }
 
+const handoutStage = element("handout-stage");
+const handoutPicture = element("handout-picture");
+let handoutZoom = 1;
+let handoutDecode;
+function zoomHandout(factor) {
+  const next = Math.min(8, Math.max(1, factor));
+  const centreX = (handoutStage.scrollLeft + handoutStage.clientWidth / 2) / handoutStage.scrollWidth;
+  const centreY = (handoutStage.scrollTop + handoutStage.clientHeight / 2) / handoutStage.scrollHeight;
+  handoutZoom = next;
+  handoutPicture.classList.toggle("enlarged", next > 1);
+  handoutPicture.style.setProperty("--zoom", next);
+  handoutStage.scrollLeft = centreX * handoutStage.scrollWidth - handoutStage.clientWidth / 2;
+  handoutStage.scrollTop = centreY * handoutStage.scrollHeight - handoutStage.clientHeight / 2;
+}
+// Touch and wheel use the native scroll area. A mouse can also grab
+// the enlarged picture, including when the scrollbars are hidden.
+handoutPicture.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "mouse" || event.button !== 0 || handoutZoom === 1) return;
+  handoutPicture.setPointerCapture(event.pointerId);
+  const x = handoutStage.scrollLeft + event.clientX;
+  const y = handoutStage.scrollTop + event.clientY;
+  const drag = (move) => handoutStage.scrollTo(x - move.clientX, y - move.clientY);
+  handoutPicture.addEventListener("pointermove", drag);
+  handoutPicture.addEventListener("lostpointercapture", () => handoutPicture.removeEventListener("pointermove", drag), { once: true });
+});
+element("handout-in").addEventListener("click", () => zoomHandout(handoutZoom * 1.5));
+element("handout-out").addEventListener("click", () => zoomHandout(handoutZoom / 1.5));
+element("handout-fit").addEventListener("click", () => zoomHandout(1));
+element("handout-dialog").addEventListener("keydown", (event) => {
+  event.stopPropagation();
+  if (event.key === "Tab") {
+    // Native modality makes the page inert. Keep Tab in the viewer, too.
+    const first = element("handout-close");
+    const last = element("handout-read").hidden ? element("handout-description") : element("handout-read");
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+    return;
+  }
+  if (handoutStage.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  switch (event.key) {
+    case "+":
+    case "=": zoomHandout(handoutZoom * 1.5); break;
+    case "-": zoomHandout(handoutZoom / 1.5); break;
+    case "0": zoomHandout(1); break;
+    case "ArrowUp": handoutStage.scrollTop -= handoutStage.clientHeight / 3; break;
+    case "ArrowDown": handoutStage.scrollTop += handoutStage.clientHeight / 3; break;
+    case "ArrowLeft": handoutStage.scrollLeft -= handoutStage.clientWidth / 3; break;
+    case "ArrowRight": handoutStage.scrollLeft += handoutStage.clientWidth / 3; break;
+    default: return;
+  }
+  event.preventDefault();
+});
+
+function showHandout(handout) {
+  element("handout-name").textContent = handout.name;
+  element("handout-room").textContent = handout.room;
+  handoutPicture.alt = handout.label;
+  handoutPicture.src = handout.url;
+  element("handout-text").textContent = handout.discovery;
+  readHandout(false);
+  // The main game has a desktop layout. Counter the phone's initial
+  // downscaling here so the viewer's touch targets stay full-size.
+  element("handout-dialog").style.setProperty("--handout-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
+  element("handout-read").hidden = false;
+  element("handout-dialog").showModal();
+  zoomHandout(1);
+
+  // A late decode must not replace a newly opened handout with prose.
+  const pending = handoutPicture.decode();
+  handoutDecode = pending;
+  pending.then(() => {
+    if (pending === handoutDecode) handoutPicture.style.setProperty("--ratio", handoutPicture.naturalWidth / handoutPicture.naturalHeight);
+  }, () => {
+    if (pending !== handoutDecode || !element("handout-dialog").open) return;
+    readHandout(true);
+    element("handout-read").hidden = true;
+    element("handout-description").focus();
+  });
+}
+
+function readHandout(reading) {
+  handoutStage.hidden = reading;
+  element("handout-tools").hidden = reading;
+  element("handout-description").hidden = !reading;
+  element("handout-read").textContent = reading ? "Show picture" : "Read description";
+}
+element("handout-read").addEventListener("click", () => {
+  readHandout(!handoutStage.hidden);
+  (handoutStage.hidden ? element("handout-description") : handoutStage).focus();
+});
+element("handout-dialog").addEventListener("close", () => {
+  if (element("handout-dialog").open) return;
+  handoutDecode = undefined;
+  element("handout-picture").removeAttribute("src");
+  element("handout-picture").alt = "";
+  element("handout-name").textContent = "";
+  element("handout-room").textContent = "";
+  element("handout-text").textContent = "";
+  element("log").setAttribute("aria-live", "polite");
+});
+
 element("open-journal").addEventListener("click", () => {
-  element("journal-entries").replaceChildren(...session.journal.map(({conclusion,evidence}) => {
+  const entries = element("journal-entries");
+  entries.replaceChildren();
+  if (session.handouts.length) {
+    const section = make("section");
+    section.append(make("h4", "Handouts"));
+    for (const handout of session.handouts) {
+      const recall = make("button", handout.name + " — " + handout.room, "secondary");
+      recall.type = "button";
+      recall.setAttribute("aria-haspopup", "dialog");
+      recall.addEventListener("click", () => {
+        recall.focus({ preventScroll: true });
+        showHandout(handout);
+      });
+      section.append(recall);
+    }
+    entries.append(section);
+  }
+  entries.append(...session.journal.map(({conclusion,evidence}) => {
     const entry = make("section");
     const clues = make("ul");
     clues.append(...evidence.map(text => make("li", text)));
@@ -3458,6 +3619,7 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   const button = document.querySelector(control);
   if (button) setBusy(button, busyLabel);
   let answered = false;
+  let handout;
   // What the answer changes, for its sounds: the history it adds, the fight
   // and the ending, which sounds only when this answer brings it (#483).
   const { history: earlier, encounter: before, ending: ended } = session;
@@ -3466,6 +3628,9 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     library = result.library;
     const known = new Set(session.journal.map(entry => entry.id));
     session = result.session;
+    if (result.presentHandouts?.length && !element("adventure").hidden) {
+      handout = session.handouts.find(({id}) => id === result.presentHandouts[0]);
+    }
     const learned = session.journal.filter(entry => !known.has(entry.id));
     element("revelation").textContent = learned.length
       ? "New in journal: " + learned.map(entry => entry.conclusion).join(" ")
@@ -3479,7 +3644,13 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   } finally {
     if (button) clearBusy(button);
     acting = false;
+    if (handout) element("log").setAttribute("aria-live", "off");
     renderAdventure();
+    if (handout) {
+      if (body.message !== undefined) element("message").focus();
+      else keepFocus(body.action, body.target);
+      showHandout(handout);
+    }
     if (answered) {
       if (session.pendingArrival !== undefined) void refreshArrival(session.id, session.pendingArrival, routeTicket);
       const cards = session.history.slice(earlier.length).flatMap(({ cards }) => cards);

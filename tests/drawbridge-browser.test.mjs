@@ -11,7 +11,7 @@ for (const typed of [false, true]) {
     { timeout: 120000 },
     async (t) => {
       const { page, requests, button, press, restart, room, log } =
-        await playMechanism(t, await launch(), "drawbridge", typed);
+        await playMechanism(t, await launch(), "drawbridge", { typed });
       await clickAction(page, "move", "chasm");
       assert.match(
         await room(),

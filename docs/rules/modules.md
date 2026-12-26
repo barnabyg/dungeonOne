@@ -35,7 +35,7 @@ file. The shape, in short:
   `features` and 12 `items`, and up to 6 `creatures`. The map's layout rules are
   in [exploring.md](exploring.md) and
   [the authoring guide](../module-authoring.md).
-- **Feature:** optional [mechanism](#mechanisms), `discovery`, `check`, `sets` (a flag), `changed`
+- **Feature:** optional [mechanism](#mechanisms), [handout](#handouts), `discovery`, `check`, `sets` (a flag), `changed`
   (1–4 `{ when, description }`, the first whose flag is set winning; format 52), `uses` (up to four `{ item, text, effects }`,
   optionally `consumes: true`, `coins` (a price paid from the purse) and
   `offeredWhile` or `offeredUntil` (a flag)) and `fightAction` (`{ once, check, bands }`,
@@ -94,6 +94,146 @@ file. The shape, in short:
   `won`, `bypassed`, `peaceful` and `fled`). A stationary encounter can
   appear on `presentWhile` and withdraw on a different `presentUntil` flag.
   A moving encounter uses `movesTo` (`{ roomId, when }`).
+
+## Handouts
+
+In adventure format 54 a room feature with a `discovery` may have one
+[handout](../module-authoring.md#designing-handouts). The feature supplies its
+module-wide id, name and room. Use `description` for what is visible on arrival.
+Give the picture a short accessible `label` (1–160 characters). **Read
+description**, the record of the discovery and the DM all use the same
+`discovery` (1–2,000 characters). Include exact inscriptions, positions,
+counts and other evidence so a player can work from the words alone.
+Both fields need single-line text without leading or trailing whitespace.
+
+```json
+{
+  "id": "plaque",
+  "name": "Wall plaque",
+  "description": "A bronze plaque hangs beside the arch.",
+  "discovery": "A star hangs above the inscription “KEEP THE WATCH”. A tiny crescent is stamped at the lower right edge.",
+  "handout": {
+    "file": "watch.png",
+    "label": "Bronze watch plaque with a star and an inscription"
+  }
+}
+```
+
+Examine reveals an unchecked discovery. For a checked feature follow the
+outcome's `discovery` effect, including retries and checks settled without
+a roll. An Examined mark, visit, unrelated flag or DM narration cannot grant
+access. The browser requests the validated picture from the local server
+only for a discovery in the active session. When an examination reveals
+several, the first opens and all are in the journal. Examining again can
+reopen a picture. Viewing or recalling it never rolls, retries, operates
+a mechanism or earns a conclusion.
+
+### Export and package
+
+Place the PNG in a directory named for the module id beside the JSON. For
+example, `tests/fixtures/plaque-hall.json` uses
+`tests/fixtures/plaque-hall/watch.png`. Use a lowercase ASCII filename starting
+with a letter, with digits and single hyphens between words allowed, at most
+48 characters before `.png`. Use a regular file and directory. Windows device
+names, links, paths and URLs are refused.
+
+Export original art as a stripped, static, non-interlaced 8-bit RGB or RGBA
+PNG with only IHDR, IDAT and IEND chunks. Allow 256–4096 pixels per side,
+at most 8,388,608 pixels and 12 MiB per picture, 72 MiB of distinct files
+per module. The loader checks every reference and decodes every PNG before
+launch. A request for a complete IDAT or IEND chunk can mean extra metadata.
+Re-export without profiles, timestamps or other ancillary chunks.
+
+For a shipped adventure commit the JSON and final PNGs together. In
+`.npmignore` allow the folder and each referenced file individually.
+For example, `adventures/5e/goblin-kings-gold.json` gives feature
+`procession` the file `carved-procession.png`, so its entries include
+
+```text
+!adventures/5e/goblin-kings-gold/
+!adventures/5e/goblin-kings-gold/carved-procession.png
+```
+
+Run `npm.cmd run check:package` to check that the package contains exactly
+the referenced pictures and that the extracted server starts. Run
+`npm.cmd test -- --modules goblin-kings-gold` with your own module id and
+[refresh recorded verdicts](balance-gate.md) if stale.
+
+Start a fresh adventure after editing content. Changing the loaded module or
+even replacing a PNG at the same path changes the continuation digest.
+Restart the launcher to load the new bytes. Saves and traces recover access
+from discoveries without storing copies of the pictures or zoom settings.
+The module version applies even to adventures without art. Move older files
+aside when named by the loader. Handouts leave save, library and trace
+formats unchanged.
+
+### Try the fixture
+
+From the repository root in PowerShell 7 with Node 24 and dependencies
+installed, run the ready-made example. No API key is needed.
+
+```powershell
+npm.cmd run build && node tests/fixtures/play-mechanism.mjs tests/fixtures/plaque-hall.json .scratch/plaque-ready/characters.json 0
+```
+
+[Try the browser steps](#inspect-the-plaque) or reproduce the same handout
+in a fresh scratch folder. To see how the loader identifies a broken
+reference, start with just the JSON and an empty picture directory.
+
+```powershell
+New-Item -ItemType Directory .scratch/plaque-guide/plaque-hall
+Copy-Item tests/fixtures/plaque-hall.json .scratch/plaque-guide/
+npm.cmd run build && node tests/fixtures/play-mechanism.mjs .scratch/plaque-guide/plaque-hall.json .scratch/plaque-guide/characters.json 0
+```
+
+The launcher stops before printing a URL. Check the module id, feature id
+and filename in the error.
+
+```text
+Error: .scratch/plaque-guide/plaque-hall.json: plaque-hall feature plaque handout watch.png is missing or is not a regular file.
+```
+
+Supply the picture. To use the ready-made export, run
+`Copy-Item tests/fixtures/plaque-hall/watch.png .scratch/plaque-guide/plaque-hall/`.
+
+Alternatively, export a stripped RGBA PNG with this optional converter
+installed only in the scratch folder. Replace the input with your own PNG
+when preparing new art. Check the final lettering and colours in play.
+
+```powershell
+npm.cmd install --prefix .scratch/plaque-guide --ignore-scripts --no-save pngjs@7.0.0
+node -e "
+  const fs = require('node:fs')
+  const { PNG } = require('./.scratch/plaque-guide/node_modules/pngjs')
+  const image = PNG.sync.read(fs.readFileSync(process.argv[1]))
+  fs.writeFileSync(process.argv[2], PNG.sync.write(image))
+" tests/fixtures/plaque-hall/watch.png .scratch/plaque-guide/plaque-hall/watch.png
+```
+
+Launch the repaired copy with this command.
+
+```powershell
+npm.cmd run build && node tests/fixtures/play-mechanism.mjs .scratch/plaque-guide/plaque-hall.json .scratch/plaque-guide/characters.json 0
+```
+
+### Inspect the plaque
+
+Both successful launches print `Open http://127.0.0.1:…` with a local port
+and the library path. Use the URL printed for this run.
+
+1. Open the URL, create a Fighter with the defaults and
+   start **The Plaque Hall**. Examine the Carved procession for text alone.
+2. Examine the Wall plaque. Enlarge it with **+**, find the crescent and
+   choose **Read description**. Check “KEEP THE WATCH” and the crescent at
+   the lower right. Choose **Show picture**, then **Close**. Expand
+   **Items found** in **What happened** to see the Potion of Healing.
+3. Examine the potion for text and the plaque again for the picture.
+   Close it, go to Royal Doors and reload. The viewer stays closed.
+   Under **Journal → Handouts**, open **Wall plaque — Gallery of Deeds**.
+   It should appear once. Escape returns to its entry.
+4. Close the journal, wait for the controls to be enabled, press Ctrl+C,
+   rerun the launch command and continue the adventure. The same handout
+   remains available. Use a new library path for a fresh run.
 
 ## Mechanisms
 

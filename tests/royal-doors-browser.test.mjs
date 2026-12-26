@@ -47,7 +47,10 @@ for (const typed of [false, true]) {
     { timeout: 120000 },
     async (t) => {
       const { page, requests, button, press, restart, room } =
-        await playMechanism(t, await launch(), "royal-doors", typed, discDm);
+        await playMechanism(t, await launch(), "royal-doors", {
+          typed,
+          makeDm: discDm,
+        });
       await clickAction(page, "examine", "procession");
       assert.match(
         await page.locator("#log li").last().innerText(),

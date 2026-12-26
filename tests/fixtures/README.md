@@ -33,6 +33,8 @@ Each fixture file's header comment, and each export's doc comment, says what it 
 
 ## JSON fixtures no JS fixture loads
 
+- `plaque-hall.json` and `plaque-hall/watch.png` exercise illustrated discoveries, hidden items and journal recall at a mechanism. The exploration checks browser tests add a Perception check to a temporary copy for retries and clues that waive the roll.
+
 - `gate-goblin-pair.json` and `gate-minion-yard.json`: gate fixtures for `tests/balance-5e.test.mjs`. The pair is too deadly for medium and passes as hard; the yard fails as too easy at every difficulty.
 - `estimate-wolf-pair.json`: two renamed Wolves, for `tests/estimate-5e.test.mjs`, which checks the encounter estimate against the gate and harness.
 - `bestiary-lairs.json`: a lair off a crossroads for each of several bestiary monsters (kobolds, hobgoblin, bugbear, gnoll, ogre), for `tests/issue-235.test.mjs`.

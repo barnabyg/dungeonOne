@@ -28,9 +28,15 @@ and the names of completed objectives. In Bramblecote, one family treasure
 is enough to meet the goal. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
-In Bramblecote and Cinder Mint, **Journal** appears beside **What happened** when clues
-first fit together. Open it to review the conclusions and their evidence,
-even after reloading. You decide how to act on each discovery.
+In **The Goblin King's Gold**, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
+
+- Use **+** or **−** to zoom. Drag, swipe or use the arrow keys to move around. **Fit** or **0** restores the whole picture.
+- **Read description** gives the full account, including any inscription. Choose **Show picture** to go back. If the picture fails to load, the description opens automatically.
+- Choose **Close** or press Escape to return. Check **What happened** for the result, including any cost or **Items found**.
+
+Open **Journal** beside **What happened** and choose a feature and room under **Handouts**. You can look again from another room without taking a turn or changing any controls. Each discovery appears once, even if you examine it again. Continuing the adventure keeps your handouts. A new adventure starts empty.
+
+In Bramblecote and Cinder Mint, the journal also records conclusions and their evidence as clues fit together. The number beside **Journal** counts conclusions only.
 
 By default, **Key rolls** animates only your first check, attack or saving throw per action. Advantage and disadvantage dice appear together, and an attack shows its damage alongside the result. Click the dice or press Space to skip. The full record stays in **What happened**.
 

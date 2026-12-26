@@ -5,5 +5,12 @@
 !adventures/
 !adventures/5e/
 !adventures/5e/*.json
+!adventures/5e/goblin-kings-gold/
+!adventures/5e/goblin-kings-gold/carved-procession.png
+!adventures/5e/goblin-kings-gold/drawbridge-winch.png
+!adventures/5e/goblin-kings-gold/hollow-plinth.png
+!adventures/5e/goblin-kings-gold/knights-effigy.png
+!adventures/5e/goblin-kings-gold/royal-seal.png
+!adventures/5e/goblin-kings-gold/stained-bowls.png
 !sounds/
 !sounds/*.wav

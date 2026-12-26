@@ -5,7 +5,7 @@ Start in the repository root with PowerShell 7, Node 24 and dependencies
 installed. No AI key is needed. Use a fresh library path for each scenario.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-seal-727/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-halls-736/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start **The
@@ -27,11 +27,14 @@ with the mace and end the turn after each attack unless directed otherwise.
 
 ## Beat Grubnak and leave empty-handed
 
-1. Examine the hollow plinth, then the stair pin. Take the masons' stair
-   straight to the Royal Doors. Before examining the seal or turning a
-   disc, read the inscription beside the controls. Choose an emblem for
-   each carving and explain why. Match the discs to the figures and press
-   the seal. The bolt should draw back on the first try.
+1. Examine the Hollow plinth. Count the row, note what the print singles
+   out and trace the route in the sketch. Compare **Read description**
+   with the picture and close it. Examine the Stair pin. Expect **No roll
+   needed** and a new route to the Royal Doors. Take the masons' stair.
+   Before examining the seal or turning a disc, read the inscription
+   beside the controls. Choose an emblem for each carving and explain
+   why. Match the discs to the figures and press the seal. The bolt
+   should draw back on the first try.
 2. Enter the Throne Room and defeat Grubnak. The adventure continues
    with the treasury lock still shut. Examine his body, take the treasury key and unlock the door. The
    objective is still in progress.
@@ -47,20 +50,29 @@ library path and the final seed in the launch command. To restart, wait
 for the reply to finish and the controls to become available. Press Ctrl+C,
 rerun the same command and continue the adventure at the new URL.
 
-- **Seed 0, read the procession.** Examine the Carved procession. The
-  inscription names the royal seal. The smith holds a hammer, the miner
-  wields a pick and the ruler wears a crown. Find them over the left,
-  centre and right discs respectively. Turn each disc back once and
-  press the seal. The doors open.
+- **Seed 0, compare the reliefs.** Examine the Carved procession. Study
+  the stone carving first. Record the inscription and what distinguishes
+  each figure from left to right. Choose **Read description** to compare,
+  then **Close**. Examine the plinth, close it, inspect the pin and take the
+  masons' stair. Turn one disc, note all three settings and examine the
+  Royal seal. Match each figure to its counterpart in the gallery. Which
+  emblem would you try under each one, and why? Check the description
+  and close. Your settings should be unchanged. Set all three discs,
+  press the seal and finish as above.
 - **Seed 0, sneak and retreat.** Skip the procession again. Try Investigation
   on the stair pin before examining the plinth. After the miss, examine
-  the plinth and pin in order to open the stair without another roll.
-  Turn only the left disc back and click **Press the seal**. The bolt
-  scrapes, the doors stay shut and gold lines link the discs to the
-  carvings. Return to the gallery, revisit the doors and restart.
+  the plinth, close its picture and try the pin again. The stair opens
+  without another roll.
+  Turn only the left disc back. Examine the Royal seal. Look for the
+  top of a riveted housing beneath each figure. Close and check that
+  the discs still show hammer, crown and hammer. Click **Press the seal**.
+  The bolt scrapes, the doors stay shut and gold lines link the discs
+  to the carvings. Return to the gallery, revisit the doors and restart.
   The relief and gold lines are still visible and the left disc still
-  shows the hammer. Use Tab and Enter to turn the centre and right discs
-  back and press the seal. Sneak into the Throne Room.
+  shows the hammer. Turn the centre disc back, then examine the seal
+  again. The picture should match the first visit. Close to see hammer,
+  pick and hammer. Use Tab and Enter to turn the right disc back and
+  press the seal. Sneak into the Throne Room.
   You can see the king but cannot take the crown or open the treasury.
   Return by the stair and leave at the gallery for 0 XP.
 - **Seed 7, use the room.** Open the doors as on the direct route. Enter
@@ -73,10 +85,14 @@ rerun the same command and continue the adventure at the new URL.
   lets you in without a roll. Take the chain shirt from the armour stand
   and return without equipping it. Fight in the Hall of Pillars, examine
   the barricade and enter the crypt. Hear the bones rattle and inspect
-  the effigy before entering the tomb. Defeat the Skeleton and take the
-  agate from the casket. Return to the gallery for a long rest. Go through
-  the quiet pillars to the Royal Doors, take the potion from the tin,
-  open the doors and defeat Grubnak. Examine the throne back for the
+  the effigy. Record the dedication, any marks you recognise and where
+  you would look next. Compare with **Read description** and close.
+  Nothing has been added to your pack. The bones still rattle. Enter
+  the tomb and defeat the Skeleton. Compare the lid of the burial casket
+  with the knight's casket in **Journal**. Examine the burial casket.
+  Only now can you take the agate. Return to the gallery for a long rest.
+  Go through the quiet pillars to the Royal Doors, take the potion from
+  the tin, open the doors and defeat Grubnak. Examine the throne back for the
   crown. Take it, search the king, take the key and unlock the treasury.
   Inside, examine the chest, gem case, drinking stand and wrapped prize
   separately. Take the gold, turquoise, drinking horn and potion. Restart
@@ -92,6 +108,44 @@ rerun the same command and continue the adventure at the new URL.
   stair and leave at the gallery. This time there is no warning. The sheet
   shows 350 XP and 40 gp. Repeat once more. The gold and crown stay gone,
   the horn is still available and leaving without it adds no XP or coin.
+
+## Checking the knight's dedication
+
+On seed 8 the left-pointing gauntlet, closed casket and both lines of
+the dedication fit the 1100 × 850 browser window. The gold lettering
+read “For a lifetime in the service of the throne, an agate to carry
+into the dark.” The description matched, including the comma and full
+stop. Zooming in on the lid showed three peaks in a ring, tallest in
+the middle, as on the burial casket. The lid concealed the contents.
+Examining the effigy gave no treasure. On a second seed 8 run we
+walked straight past it. Both times the Skeleton rose and we had to
+search the burial casket before taking the 10 gp agate.
+
+## Checking the plinth and the royal reliefs
+
+The seed 0 Fighter saw all five pins at once inside the plinth at
+1100 × 850. Counting from either end, the dusty fingertip picked out
+the third pin even without its brass colour. After zooming, panning down
+and right showed the stair turning round the outside of the pillars.
+The description gave the same count, position and route. Trying the pin
+first with Investigation failed, then the handprint allowed a retry
+without a roll.
+
+### Comparing the two reliefs
+
+On a seed 0 Fighter run, both pictures fit the 1100 × 850 browser window.
+At that size and at the full 1536 × 1024 export, the gold lettering stood
+out against the dark recesses. The gallery inscription beneath the figures
+read “At the royal seal, give each figure its emblem.” The bronze doors
+read “Give each figure its emblem.” Both carry three mountain peaks in a
+ring. **Read description** gave the same inscriptions and order.
+
+The smith's square hammer, the miner's curved pick and the seated ruler's
+crown have distinct outlines even without the gilding. On the doors they
+line up with the left, centre and right housings. Only the upper rims show.
+The controls still showed the player's settings after a wrong press and
+restart. This was a check against the design. The owner's fresh playthrough
+of the illustrations is still pending.
 
 The [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
 also cover Borin's directions, abandonment and defeat. The

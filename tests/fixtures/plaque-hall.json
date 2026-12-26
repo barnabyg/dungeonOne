@@ -1,0 +1,229 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "plaque-hall",
+  "title": "The Plaque Hall",
+  "objective": "Find the throne and return to the gallery.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "medium",
+  "routes": [
+    {
+      "id": "royal",
+      "name": "By the royal doors",
+      "rooms": ["doors", "throne"]
+    }
+  ],
+  "startRoomId": "gallery",
+  "rooms": [
+    {
+      "id": "gallery",
+      "name": "Gallery of Deeds",
+      "at": [0, 0],
+      "description": "A carved procession runs east to a pair of bronze doors.",
+      "exit": true,
+      "features": [
+        {
+          "id": "procession",
+          "name": "Carved procession",
+          "description": "There is an inscription under the figures.",
+          "discovery": "“From forge to throne, the work of our hands.” At the forge a smith strikes a pick blank with a hammer. A miner drives the pick into a seam and hands the ore to a crowned monarch on the throne."
+        },
+        {
+          "id": "plaque",
+          "name": "Wall plaque",
+          "description": "A bronze plaque hangs beside the arch.",
+          "discovery": "A star hangs above the inscription “KEEP THE WATCH”. A tiny crescent is stamped at the lower right edge.",
+          "handout": {
+            "file": "watch.png",
+            "label": "Bronze watch plaque with a star and an inscription"
+          }
+        },
+        {
+          "id": "twin",
+          "name": "Dusty plaque",
+          "description": "A second plaque sits behind a loose stone.",
+          "discovery": "It is a copy of the wall plaque. A star hangs above “KEEP THE WATCH”, with a tiny crescent at the lower right.",
+          "handout": {
+            "file": "watch.png",
+            "label": "A matching watch plaque"
+          },
+          "check": {
+            "skill": "perception",
+            "dc": 12,
+            "retry": {
+              "cost": {
+                "type": "damage",
+                "dice": 1,
+                "sides": 4,
+                "modifier": 0,
+                "damageType": "bludgeoning",
+                "defeatEndingId": "fallen"
+              }
+            },
+            "bands": {
+              "failure": { "text": "Dust obscures the marks." },
+              "success": {
+                "effects": [
+                  { "type": "discovery", "feature": "twin" },
+                  { "type": "discovery", "feature": "plaque" }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "flask",
+          "name": "Potion of Healing",
+          "description": "A small vial with a wax seal.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "plaque"
+        }
+      ]
+    },
+    {
+      "id": "doors",
+      "name": "Royal Doors",
+      "at": [1, 0],
+      "description": "The carvings end at a pair of bronze doors.",
+      "features": [
+        {
+          "id": "seal",
+          "name": "Royal seal",
+          "description": "Above the seal, three discs sit between a forge on the left and a throne on the right.",
+          "discovery": "Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "mechanism": {
+            "controls": [
+              {
+                "id": "left",
+                "disc": "left disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 1,
+                "solution": 0
+              },
+              {
+                "id": "centre",
+                "disc": "centre disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 2,
+                "solution": 1
+              },
+              {
+                "id": "right",
+                "disc": "right disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 0,
+                "solution": 2
+              }
+            ],
+            "attempt": "Press the seal",
+            "failure": "The bolt scrapes in its socket.",
+            "success": "The bolt draws back and the doors swing open.",
+            "sets": "doors-open"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "throne",
+      "name": "Throne Room",
+      "description": "An empty throne rises above the floor.",
+      "at": [2, 0],
+      "sets": "arrived",
+      "features": [
+        {
+          "id": "steps",
+          "name": "Throne steps",
+          "description": "Broad stone steps lead up to the throne.",
+          "discovery": "A few coins lie scattered on the steps."
+        }
+      ],
+      "items": [
+        {
+          "id": "silver",
+          "name": "Silver",
+          "description": "Loose silver.",
+          "kind": "coin",
+          "coins": {
+            "sp": 15
+          },
+          "hiddenIn": "steps"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "name": "Rat Tunnel",
+      "description": "Fresh gnaw marks scar the props.",
+      "at": [3, 0],
+      "encounterId": "rats",
+      "features": [],
+      "items": []
+    }
+  ],
+  "passages": [
+    {
+      "id": "processional",
+      "between": ["gallery", "doors"],
+      "description": "A line of carvings runs along the wall."
+    },
+    {
+      "id": "threshold",
+      "between": ["doors", "throne"],
+      "description": "A bronze threshold.",
+      "openWhen": "doors-open"
+    },
+    {
+      "id": "tunnel-mouth",
+      "between": ["throne", "tunnel"],
+      "description": "A dark burrow lined with props."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "rats",
+      "opponents": [
+        {
+          "id": "rat",
+          "monster": "giant-rat"
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "flags": ["doors-open", "arrived"],
+  "endings": [
+    {
+      "id": "home",
+      "kind": "victory",
+      "onEscapeWhen": "arrived",
+      "objective": true,
+      "title": "Home",
+      "text": "You have seen the throne.",
+      "xp": 300
+    },
+    {
+      "id": "escape",
+      "kind": "escape-without-loot",
+      "title": "Escape",
+      "text": "You return empty handed."
+    },
+    {
+      "id": "silver-out",
+      "kind": "escape-with-loot",
+      "title": "Silver",
+      "text": "You return with silver."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "Fallen",
+      "text": "You fall in the tunnel."
+    }
+  ]
+}

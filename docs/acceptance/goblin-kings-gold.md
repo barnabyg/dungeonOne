@@ -12,14 +12,31 @@ installed. The buttons work without an API key. Set `OPENAI_API_KEY`
 only for an AI Dungeon Master. Start with a fresh library.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --seed 0 --characters ./.scratch/gold-726-town/characters.json
+npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-738-review/characters.json
 ```
 
 Open the local URL and create a Fighter with the defaults. The first two
 choices should be **The Bramblecote Cider House** and **The Goblin King's
-Gold**. Pick Gold. To try it blind, stop reading here. Before looking up
-solutions, record which risks you took, what the controls did, how you
-beat the king and what you would buy for the next expedition.
+Gold**. Pick Gold. Use a different unused directory for each independent
+run. Keep the same path to continue. Changes to the adventure or its
+pictures require a fresh start.
+
+### Before showing anyone the answers
+
+Give each reader only these instructions and the launch steps above.
+Ask one to explore freely and another to skip the Carved procession.
+Have a third use **Read description** with the pictures covered.
+Keep their notes separate.
+
+- On each discovery, what do you see? What would you try, and why?
+  Record the words and any relationship between objects. Picture readers
+  should do this before opening the description or reading the log.
+- Before touching the winch, record which parts matter and what you
+  expect to happen. At the doors, record the emblem you would choose
+  for each figure **before turning or pressing anything**.
+- When something goes wrong, what changed? What evidence remains?
+  Record any guess, missing detail or point where you needed a hint.
+  Stop here until everyone has finished.
 
 ### A direct win with buttons
 
@@ -33,12 +50,13 @@ beat the king and what you would buy for the next expedition.
    see the fires.
 3. In the [Warrens](goblin-kings-warrens.md), examine the smoky draught
    cloth and flue catch. Follow the flue and the painted crowns to the
-   Great Chasm. Lower both outer levers, leave the middle up and try the
-   winch. Cross the drawbridge to the Dwarven Gate and go down.
-4. In the [Halls](goblin-kings-halls.md), inspect the hollow plinth and
-   stair pin. Take the masons' stair. Read the seal and choose an emblem
-   for each figure above the discs before turning any of them. Press the
-   seal once they match. The doors should swing open.
+   Great Chasm. Examine the winch. Lower the outer levers, leave the
+   middle up and try the winch. Cross to the Dwarven Gate and go down.
+4. In the [Halls](goblin-kings-halls.md), skip the procession. Inspect
+   the hollow plinth and stair pin. Take the masons' stair. Examine the
+   seal and choose an emblem for each figure before turning any discs.
+   Turn each disc back once for hammer, pick, crown from left to right.
+   Press the seal. The doors should swing open.
 5. Enter the Throne Room directly. Attack with the mace and end the turn
    between attacks. The treasury lock should still say **shut** after the
    fight. The objectives now read **1 of 2 (Grubnak defeated)**.
@@ -53,7 +71,42 @@ beat the king and what you would buy for the next expedition.
 7. Return to the same sheet and **Visit town**. Preview a shield for 10 gp,
    cancel and check that the purse still holds 15 gp. Confirm the purchase
    and reload. Expect 5 gp and the shield. Start **The Abandoned Delve**,
-   equip the shield alongside the mace and check that AC rises from 13 to 15.
+   equip the shield alongside the mace and check that AC rises from 14 to 16.
+
+### Optional route through all six handouts
+
+Use the same fresh setup on seed 8. Follow the direct route with these
+changes. At the lift go straight to three baskets. In each fight use
+the mace and end turns between attacks.
+
+1. From the Warrens visit the Mushroom Farm. Examine **Stained bowls**,
+   then read the changed **Bitter cap** prompt. Examine the cap and take
+   the dose without a roll. Return to the Warrens. At the Great Chasm
+   examine **Drawbridge winch**. After closing, check the warning before
+   lowering the outer levers. The middle lever already binds the clapper.
+2. In the Hall of Kings examine **Carved procession**. Try Investigation
+   on the wall panel. After the miss, examine the floor scratches and
+   then the panel. Take the chain shirt from the armour stand and leave
+   it unequipped. Return and fight the guard in the Hall of Pillars.
+3. In the Barricaded Crypt examine **Knight's effigy**. Expect no agate.
+   Defeat the Skeleton in the Knight's Tomb. Examine the matching burial
+   casket and take the agate. Return to the gallery for a long rest.
+   Examine **Hollow plinth** and the stair pin. No roll is needed.
+4. Take the stair and examine **Royal seal**. Turn the left disc back
+   to hammer. Open **Journal → Handouts → Carved procession** and compare
+   the figures. Close should return focus to the entry. Escape should
+   reveal the same hammer, crown, hammer and no extra turn.
+5. Deliberately press early. The doors stay shut and a gold line links
+   each disc to its figure. Wait for input, press Ctrl+C and run the
+   original command again. Select **Continue** at the new URL. Check
+   the feedback and settings before touching anything. Turn the centre
+   back to pick and the right back to crown. Press once. Finish as in
+   steps 5–6 above. With the two extra fights and the agate expect
+   **450 XP, 15 gp, valuables worth 70 gp and the chain shirt**.
+
+For the noisy branch, follow the [watch check](goblin-kings-warrens.md).
+Lowering the middle lever alone is safe. Trying the winch then calls one
+warrior to the rope bridge. A second attempt calls no more.
 
 ### What reaches town
 
@@ -239,6 +292,61 @@ node tests/fixtures/measure-gold.mjs
 ```
 
 ## Uncoached play and remaining review
+
+### Illustrated discoveries
+
+Three independent agents recorded first choices without a solution.
+One saw fitted browser pictures before prose, one saw only the doors
+picture, and one read just the room, feature and discovery text. These
+were first readings. The owner’s illustrated playthrough, a human blind
+test and a check with a desktop screen reader remain pending.
+
+| Feature and room | What the picture reader proposed | Text reader and in-game check |
+| --- | --- | --- |
+| Drawbridge winch, Great Chasm | Lower both leaves. Keep the clapper tied for silence. The knot was clear, its anchor unseen. | Bind the clapper before lowering both leaves. The live middle lever already held it and the warning remained visible. |
+| Stained bowls, Mushroom Farm | Dried medicine, illness from raw flesh, remove dark gills to taste the pale centre. | Same sequence. Both wondered about brewing. The changed cap prompt explicitly permits tasting after peeling. There is no brewing action. |
+| Carved procession, Hall of Kings | Recalled hammer, pick, crown and the three peaks. | Matched the tools and crown in order, with the same inscription beneath. |
+| Hollow plinth, Hall of Kings | Press the middle of five pins to find stairs. Destination uncertain. | Third pin to bypass the Hall of Pillars. The sketch curves outside the columns and the pin reveals the destination. |
+| Royal seal, Royal Doors | Hammer under the smith, pick under the miner, crown under the ruler. The independent doors-only reader chose all three on sight too. | Same first choice. Only the upper rims appear in the picture. The controls alone give the live positions. |
+| Knight’s effigy, Barricaded Crypt | Follow the pointing hand left for a tomb or cache. A closed royal casket and a burial agate. | West to the tomb. The matching three peaks identify the casket. Its contents stayed hidden. |
+
+From a clean checkout the [launcher](../../tests/fixtures/default-launch.mjs)
+ran with just desktop auto-opening suppressed. All six pictures fit
+Edge at 1280 × 900 and in touch emulation at 360 × 640. At phone width
+the gallery line was the smallest lettering but still readable. All
+three inscriptions matched the descriptions, including punctuation.
+The knot, pin count and tools remained distinct. Zoom made the gills
+easier to follow. The bowls’ painted figures stood apart from the
+stepped frames and gold reliefs. We checked keyboard and touch zoom,
+Fit, the accessible dialog names and descriptions, Close or Escape and
+focus back on Examine.
+
+On the test plaque, the Guidepup virtual screen reader in Edge first
+announced only “paragraph” on opening the description. Giving the text
+a named region let the reader announce the full inscription and the
+position of the crescent on focus. The browser tests check that history
+stays quiet during inspection and that the find is accessible after
+dismissal. They also check the full description on request and when a
+picture fails to load or decode.
+
+Seed 8 gave the direct victory without the procession on the first
+press. The optional run worked on both layouts and with every image
+request blocked. In the last run the descriptions opened immediately.
+Without zoom or journal use it still matched the illustrated runs
+through 74 saved transitions to the exit, including the failed panel
+check, safe taste, stair, mechanism settings, fights, finds, history
+and dice position 25. Replaying the actions without a browser and
+adding Leave reproduced victory and the same awards. The
+[nine-fight trace](../../tests/goblin-kings-gold.test.mjs) also checks
+all six discoveries after replay.
+
+The [browser tests](../../tests/handouts-browser.test.mjs) compare
+typed examination through a scripted DM with the button and exercise
+a failed download and decode. The Gold journeys continue into the
+text-only Abandoned Delve. The package preview initially omitted the
+bowls and effigy. After allowing both files individually, all six
+1536 × 1024 PNGs were present, 20,260,270 bytes together and at most
+3,668,678 each, within the [module limits](../rules/modules.md).
 
 ### Owner playtest of the royal seal
 

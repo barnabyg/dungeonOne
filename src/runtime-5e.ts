@@ -5709,6 +5709,7 @@ export type FifthRuntime = Omit<
     projectRests(state: FifthState, kind: RestKind): RestsView;
     /** The player-safe room for the browser's room panel. */
     projectRoom(state: FifthState): RoomView;
+    discoveryMade(state: FifthState, featureId: string): boolean;
     /** Progress at any location, independent of awards and exit availability. */
     projectObjective(
       state: FifthState,
@@ -15181,6 +15182,7 @@ export function createFifthRuntime(
     projectKnownRooms,
     projectMap,
     projectRoom,
+    discoveryMade,
     lineLookup,
     projectActions,
     actionOf: (view) => projectedActions.get(view),

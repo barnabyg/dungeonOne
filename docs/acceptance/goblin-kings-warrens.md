@@ -6,7 +6,7 @@ repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-warrens-725/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-warrens-736/characters.json --seed 0
 ```
 
 Open the printed URL, create a default Fighter and start **The Goblin King's
@@ -26,10 +26,15 @@ walk to the Loading Bay. Add two baskets, try the brake and descend.
    Great Chasm. You can skip the pens and farm. Look for the last crown
    pointing at the bronze gate. Find a Potion of Healing in the first-aid
    tin or leave it for later.
-3. Read the warning and examine the winch. Lower the left and right levers,
-   leaving the middle up. Try the winch. Cross to the defaced Dwarven Gate
-   and return without resetting the bridge. From the Warrens take the flue
-   back to the landing for rest, departure or a lift back up to the mine.
+3. Read the sentry's warning and examine the Drawbridge winch. Before
+   testing it, record what each part of the carving shows and which
+   settings you would try. Zoom in, then choose **Read description**.
+   Compare the two accounts and close the picture.
+4. Lower the left and right levers, leaving the middle up. Try the winch.
+   The bridge locks level without a sound from the watch. Cross to the
+   defaced Dwarven Gate and descend to the [Hall of Kings](goblin-kings-halls.md#beat-grubnak-and-leave-empty-handed)
+   to study the Hollow plinth. Alternatively, return without resetting
+   the bridge and take the flue back to the landing.
 
 ## Call the watch
 
@@ -37,13 +42,15 @@ On a fresh run, follow steps 1–2. Lower only the middle lever. You can still
 reach the rope bridge quietly. Return to the Warrens and come back. Wait for
 the reply to finish and input to be enabled, press Ctrl+C in PowerShell, rerun
 the same command and reopen the adventure at the printed URL. The middle
-lever is still down.
+lever is still down. Examine the Drawbridge winch and check the rope on
+the bell. Close the picture. The live clapper still hangs loose, the
+warning is visible and the watch has yet to stir.
 
 Try the winch. Footsteps answer on the rope bridge. Restart as above and
 try again. The clapper still strikes, but no second sentry comes. Either
 avoid the bridge or go there to fight a Goblin Warrior. After a win the
 footfalls stop and another wrong test cannot bring the warrior back.
-Raise the middle lever and follow step 3. Restart after success to check
+Raise the middle lever and follow step 4. Restart after success to check
 that the crossing stays open.
 
 ## Choose a detour
@@ -66,11 +73,17 @@ each turn after attacking.
   Borin away, descend through the Dwarven Gate and inspect the gallery
   wall panel. His directions open the armoury without a roll.
 - **Mushroom Farm** — take the flue and follow the stained bowls.
-  Examine them before touching the crop. The drying rack gives one safe
-  potion. Reading the bowls first shows how to peel the cap and taste it
-  safely for another dose without rolling. On a fresh seed 4 run, skip the
-  bowls and try Nature on the cap first for 4 poison damage instead.
-  Retrace the flue and take a long rest at the landing to recover.
+  Examine them before touching the crop. Study both surfaces. What has
+  happened to the goblin? What would you do with the cap? Record your
+  reasons, then choose **Read description**, compare and close. Take
+  the potion from the drying rack. Return to the Warrens and re-enter
+  the farm. Examine the bitter cap. Expect **No roll needed** and a
+  second potion to take.
+  On a fresh seed 4 run, skip the bowls and try Nature on the cap first.
+  Expect 4 poison damage and no potion. Study the bowls, close and try
+  the cap again. Take the potion. Reopen the bowls from **Journal**
+  and close both views. Your health should be unchanged and there
+  should be no extra potion. Return by the flue to rest at the landing.
 - **Shrine** — take the flue and the path east. Cross the rope bridge
   without disturbing the watch. You can see a guard and the promise of
   silver before entering the Shrine. Beat the Warrior, examine the bowl
@@ -78,6 +91,24 @@ each turn after attacking.
   at the landing earns 50 XP and 5 gp.
 
 ## Author checks
+
+On seed 0 both bowls fit the 1100 × 850 browser window. The topknot
+identified the same goblin on both sides of the rack. The cup's cross,
+the bite out of the cap and the hand clutching the belly distinguished
+the scenes without relying on red paint. Below, two arrows led from
+the skull on the dark gills to the brewer peeling them off and tasting
+a white piece. Zooming in showed the ribs lifting away from the pale
+centre. **Read description** gave the same order and preparation.
+The seed 4 check confirmed that reopening the bowls after taking the
+dose neither healed the poison damage nor supplied a second dose.
+
+In a 1100 × 850 browser on seed 0 the carving showed two leaves meeting
+level, with the lifting ropes slack. Zooming and panning down and right
+showed a separate rope knotted round the clapper below the bell's rim.
+**Read description** distinguished all three ropes. The carving showed
+no lever settings. The sentry's warning was still visible after closing,
+even with the middle lever down. This was a design check. The owner's
+first playthrough of the picture is pending.
 
 The [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
 use the real server and an isolated library. The [design](../goblin-kings-gold.md)
