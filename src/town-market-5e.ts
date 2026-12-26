@@ -1,6 +1,8 @@
 import {
   attunement,
   characterCarrying,
+  CLASSES,
+  OFFERED_CLASS_IDS,
   classOf,
   isRetiredQuestItem,
   packWeight,
@@ -31,6 +33,7 @@ import {
   resalePrice,
   tooHeavyReason,
   type CatalogueId,
+  type ToolId,
 } from "./equipment-5e.js";
 import { POTIONS } from "./treasure-5e.js";
 import { marketArt } from "./market-art-5e.js";
@@ -39,12 +42,14 @@ import {
   heldItemName,
   type HeldMagicItem,
   heldItemText,
+  MAX_TOWN_ITEMS,
   nextTownItemId,
+  scrollCasting,
   scrollValue,
   TOWN_POTIONS,
   TOWN_SCROLLS,
 } from "./magic-items-5e.js";
-import { SPELLS } from "./spells-5e.js";
+import { SPELLS, usableWhileExploring } from "./spells-5e.js";
 import { itemStats, marketComparison } from "./item-stats-5e.js";
 import { townGearActions } from "./town-gear-5e.js";
 import type { GameSettings } from "./settings-5e.js";
@@ -95,28 +100,56 @@ export type Market = Readonly<{
 
 const supplyStock = [...TOWN_POTIONS, ...TOWN_SCROLLS];
 
-function supplyNote(sheet: CharacterSheet, item: HeldMagicItem, price: number) {
-  const note = heldItemText(item);
+function supplyNote(
+  sheet: CharacterSheet,
+  item: HeldMagicItem,
+  price?: number,
+) {
+  const { scroll } = item;
+  if (!scroll) {
+    return (
+      "Any class can use this potion on an adventure. " + heldItemText(item)
+    );
+  }
+  const readers = OFFERED_CLASS_IDS.map((id) => CLASSES[id]).filter((reader) =>
+    reader.spellcasting?.list.includes(scroll),
+  );
+  const spell = SPELLS[scroll];
+  const when = usableWhileExploring(spell.effect)
+    ? "while exploring or in a fight"
+    : "in a fight only";
+  const attack =
+    spell.effect.kind === "attack"
+      ? " Spell attack +" + scrollCasting(scroll).attackBonus + "."
+      : "";
+  const note =
+    readers.map((reader) => reader.name).join(" or ") +
+    " · Level " +
+    spell.level +
+    " spell. Read once " +
+    when +
+    ". Takes an " +
+    spell.castingTime +
+    " with no slot or preparation." +
+    attack;
   const book = spellbookOf(sheet);
-  if (
-    !item.scroll ||
-    !book ||
-    !classOf(sheet).spellcasting?.list.includes(item.scroll)
-  ) {
+  if (!book || !readers.includes(classOf(sheet))) {
     return note;
   }
-  if (book.includes(item.scroll)) {
+  if (book.includes(scroll)) {
     return note + " This spell is already in your spellbook.";
   }
-  const cost = copyCost(item.scroll);
-  const total = price + cost;
+  const cost = copyCost(scroll);
+  const total = (price ?? 0) + cost;
   const shortfall =
     sheet.purse < total
-      ? ` You need ${formatCoins(total - sheet.purse)} more to do both.`
+      ? ` You need ${formatCoins(total - sheet.purse)} more ${price === undefined ? "to copy it" : "to do both"}.`
       : "";
+  const budget =
+    price === undefined ? "" : " more (" + formatCoins(total) + " total)";
   return (
     note +
-    ` You can instead copy it into your spellbook between adventures for ${formatCoins(cost)} more (${formatCoins(total)} total). Copying uses up the scroll. Prepare the spell separately.` +
+    ` You can copy it into your spellbook for ${formatCoins(cost)}${budget}. Copy and prepare separately on your sheet. Copying uses up the scroll.` +
     shortfall
   );
 }
@@ -132,6 +165,10 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   };
   const locked = (level: number) =>
     sheet.level < level ? "Available from level " + level + "." : undefined;
+  const shortfall = (price: number) =>
+    sheet.purse < price
+      ? "You need " + formatCoins(price - sheet.purse) + " more."
+      : undefined;
   const offers = purchases.map(({ group, ids, level }) => {
     const price = ids.reduce(
       (sum, id) => sum + merchantPrice(id, merchantPrices),
@@ -147,15 +184,9 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       ids,
       weight: ids.reduce((sum, id) => sum + itemWeight(id), 0),
     };
-    const reason = locked(level);
+    const reason = [locked(level), shortfall(price)].filter(Boolean).join(" ");
     if (reason) {
       return { ...offer, reason };
-    }
-    if (sheet.purse < price) {
-      return {
-        ...offer,
-        reason: "You need " + formatCoins(price - sheet.purse) + " more.",
-      };
     }
     let after = sheet;
     for (const id of ids) {
@@ -236,32 +267,24 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       note: supplyNote(sheet, item, price),
       scroll: "scroll" in supply ? supply.scroll : undefined,
     };
-    const reason = locked(level);
-    if (reason) {
-      return { ...offer, reason };
-    }
     const reader = classOf(sheet);
-    if (
-      "scroll" in supply &&
-      !reader.spellcasting?.list.includes(supply.scroll)
-    ) {
-      return {
-        ...offer,
-        reason:
-          SPELLS[supply.scroll].name +
+    const restrictions = [
+      locked(level),
+      "scroll" in supply && !reader.spellcasting?.list.includes(supply.scroll)
+        ? SPELLS[supply.scroll].name +
           " is not on the " +
           reader.name +
-          " spell list.",
-      };
-    }
-    if (sheet.purse < price) {
-      return {
-        ...offer,
-        reason: "You need " + formatCoins(price - sheet.purse) + " more.",
-      };
-    }
-    if (!itemId) {
-      return { ...offer, reason: "Use a town supply before buying another." };
+          " spell list."
+        : undefined,
+      shortfall(price),
+    ].filter(Boolean);
+    if (!itemId || restrictions.length) {
+      if (!itemId) {
+        restrictions.push(
+          `You hold the maximum of ${MAX_TOWN_ITEMS.toLocaleString("en-US")} town supplies. Use a town supply before buying another.`,
+        );
+      }
+      return { ...offer, reason: restrictions.join(" ") };
     }
     const after = {
       ...sheet,
@@ -285,13 +308,21 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   return [...offers, ...supplies, ...goods, ...gear];
 }
 
+function toolNote(sheet: CharacterSheet, id: ToolId) {
+  const bonus = toolProficiency(sheet, id);
+  const training = bonus
+    ? `You are proficient. Add +${bonus} to tool checks.`
+    : "You are not proficient. You can still attempt tool checks without a proficiency bonus.";
+  return (
+    "Use outside fights to pick locks or disarm traps where offered. " +
+    training
+  );
+}
+
 function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
   const id = ids[0];
   if (isToolId(id)) {
-    const bonus = toolProficiency(sheet, id);
-    return bonus
-      ? `You are proficient. Add +${bonus} to tool checks.`
-      : "You are not proficient. You can still attempt tool checks without a proficiency bonus.";
+    return toolNote(sheet, id);
   }
   const ammo = isWeaponId(id)
     ? WEAPONS[id].ammunition
@@ -381,9 +412,11 @@ export function marketHoldings(
       group,
       name: ammo ? ammunitionCount(item, count) : itemName(item),
       quantity: ammo ? AMMUNITION_BUNDLE : 1,
-      note: ammo
-        ? itemWeight(item) + " lb per bundle of " + AMMUNITION_BUNDLE + "."
-        : "",
+      note: isToolId(item)
+        ? toolNote(sheet, item)
+        : ammo
+          ? itemWeight(item) + " lb per bundle of " + AMMUNITION_BUNDLE + "."
+          : "",
       stats: itemStats(item, sheet, { compare: false }),
       gear: townGearActions(sheet, item, equipped),
       reason: sale
@@ -440,7 +473,9 @@ export function marketHoldings(
       scroll: item.scroll,
       art: marketArt(item.potion ?? "scroll-" + item.scroll),
       note:
-        heldItemText(item, attuned.get(item.id)) +
+        (item.id.startsWith("town:")
+          ? supplyNote(sheet, item)
+          : heldItemText(item, attuned.get(item.id))) +
         " " +
         (item.potion ? POTION_WEIGHT : 0) +
         " lb.",

@@ -125,6 +125,11 @@ test("weightless town scrolls leave room for finds and are readable only once by
     () => makeMarketTrade(buyer, town, "buy:scroll-cure-wounds", "50 gp"),
     /Use a town supply/,
   );
+  const full = marketOffers(buyer, town).find(
+    (o) => o.id === "buy:scroll-cure-wounds",
+  );
+  assert.match(full.reason, /1,000 town supplies/);
+  assert.equal(full.weight, 0);
   const last = buyer.magicItems.at(-1);
   const read = {
     type: "cast",

@@ -166,7 +166,9 @@ function marketRow(offer) {
 
 function marketGroups(offers) {
   const groups = [];
-  for (const [label, items] of Map.groupBy(offers, offer => offer.group)) {
+  const level = findEntry(town.characterId).sheet.level;
+  const group = offer => offer.level > level ? "Level " + offer.level + " · " + offer.group : offer.group;
+  for (const [label, items] of Map.groupBy(offers, group)) {
     const list = make("ul", undefined, "shop-list");
     list.setAttribute("aria-label", label);
     list.append(...items.map(marketRow));
@@ -176,7 +178,10 @@ function marketGroups(offers) {
 }
 
 function marketStock() {
-  return town.quote.offers.filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value));
+  const level = findEntry(town.characterId).sheet.level;
+  return town.quote.offers
+    .filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value))
+    .sort((a, b) => Math.max(a.level, level) - Math.max(b.level, level));
 }
 
 function renderMarketHoldings() {

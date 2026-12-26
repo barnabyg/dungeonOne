@@ -21,7 +21,7 @@ import {
 } from "./fixtures/browser-journey.mjs";
 
 /** Start with the first character and reopen the same library after a server restart. */
-async function openTown(t, libraryPath) {
+async function openTown(t, libraryPath, adventure = potionCellar) {
   const browser = await launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -29,7 +29,7 @@ async function openTown(t, libraryPath) {
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
-      adventures: [potionCellar],
+      adventures: [adventure],
       qualifies: () => true,
     });
     let closing;
@@ -308,18 +308,7 @@ test(
     );
     Object.assign(data.characters[0].sheet, { hp: 1, purse: 60000 });
     await writeFile(libraryPath, JSON.stringify(data));
-    const server = await startFifthBrowserServer({
-      libraryPath,
-      seed: 0,
-      adventures: [packedBarrow],
-      qualifies: () => true,
-    });
-    t.after(() => server.close());
-    const browser = await launch();
-    t.after(() => browser.close());
-    const page = await browser.newPage();
-    await page.goto(server.url);
-    await page.locator(".open-character").click();
+    const { page, restart } = await openTown(t, libraryPath, packedBarrow);
     const visit = page.locator("#visit-town");
     await visit.click();
     const potion = "buy:potion-of-greater-healing";
@@ -331,9 +320,19 @@ test(
           ? /0\.5 lb.*4d4 \+ 4/
           : /\+5 maximum and current hit points/,
       );
+      assert.match(
+        await page.getByRole("region", { name: "Item details" }).innerText(),
+        id === potion
+          ? /Any class.*adventure.*bonus action/s
+          : /Cleric.*exploring.*in a fight/s,
+      );
       await tradeInTown(page, "Buy for 200 gp");
     }
+    const supplies = page.getByRole("list", { name: "Town supplies" });
+    assert.match(await supplies.innerText(), /Greater Healing × 2/);
+    assert.match(await supplies.innerText(), /Aid\) × 1/);
     await leaveTown(page);
+    await restart();
     assert.equal(
       await page.locator("#magic-items button[data-scroll]").count(),
       0,
@@ -473,7 +472,9 @@ test(
     const data = JSON.parse(
       await readFile("tests/fixtures/libraries/level-3-vela.json", "utf8"),
     );
-    data.characters[0].sheet.purse = 50000;
+    const wizard = data.characters[0].sheet;
+    wizard.purse = 50000;
+    wizard.spellbook.splice(-2); // Still owes two spells from reaching level 3.
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     const choose = async () => {
@@ -483,19 +484,38 @@ test(
     await page.locator("#visit-town").click();
     for (let i = 0; i < 2; i++) {
       const preview = await choose();
-      assert.match(preview, /no slot/);
+      assert.match(preview, /in a fight only.*no slot/);
       assert.match(preview, /copy.*100 gp.*300 gp total/i);
       await tradeInTown(page, "Buy for 200 gp");
     }
+    const stock = await choose();
+    assert.match(stock, /need 200 gp more to do both/);
+    await page
+      .getByRole("list", { name: "Town supplies" })
+      .getByRole("button", { name: /Mirror Image.*× 2/ })
+      .click();
+    const held = await page
+      .getByRole("region", { name: "Item details" })
+      .innerText();
+    assert.match(held, /copy.*100 gp.*sheet/i);
+    assert.doesNotMatch(held, /300 gp total/);
     const restarted = await restart();
     const copy = page.getByRole("button", {
       name: /Copy .*Mirror Image.*100 gp/,
     });
     assert.equal(await copy.count(), 2);
+    const choices = page.locator("#adventure-choices");
+    assert.match(await choices.innerText(), /Write 2 more spells/);
+    const saved = JSON.parse(await readFile(libraryPath, "utf8")).characters[0]
+      .sheet;
+    assert.deepEqual(saved.spells, wizard.spells);
+    assert.deepEqual(saved.spellbook, wizard.spellbook);
+    assert.equal(saved.copiedSpells, undefined);
     assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
     await copy.first().click();
     await page.locator("#prepared-mirror-image").waitFor();
     assert.ok(await copy.isDisabled());
+    assert.match(await choices.innerText(), /Write 2 more spells/);
     const current = JSON.parse(await readFile(libraryPath, "utf8"));
     for (const [scrollId, reason] of [
       ["town:1", /no such spell scroll/],
@@ -524,6 +544,10 @@ test(
     assert.match(known, /already in your spellbook/i);
     assert.doesNotMatch(known, /300 gp total/);
     await page.keyboard.press("Escape");
+    await page.locator("#spellbook-scorching-ray").check();
+    await page.locator("#spellbook-shatter").check();
+    await page.locator("#save-spellbook").click();
+    await page.locator("#spellbook-card").waitFor({ state: "detached" });
     await page.locator("#prepared-shield").uncheck();
     await page.locator("#prepared-mirror-image").check();
     await page.locator("#save-prepared").click();
@@ -999,6 +1023,17 @@ test(
       await offers.waitFor();
     };
     await open("Bea");
+    const stock = page.getByRole("region", { name: "Stock", exact: true });
+    assert.match(
+      await stock.innerText(),
+      /Cure Wounds.*Longbow.*level 2.*Greater Healing.*level 3/s,
+    );
+    await inspectOffer(page, "buy:scroll-mirror-image");
+    assert.match(
+      await preview.innerText(),
+      /level 3.*Fighter spell list.*need 150 gp more/s,
+    );
+    assert.ok(await confirm.isDisabled());
     assert.match(
       await offers.locator('[data-offer="buy:longbow+arrows"]').textContent(),
       /Longbow.*level 2.*51 gp/,
@@ -1229,13 +1264,28 @@ test(
       await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
     );
     const vex = data.characters[0].sheet;
-    Object.assign(vex, { equipment: ["leather", "dagger"], purse: 1000 });
+    Object.assign(vex, { equipment: ["leather", "dagger"], purse: 3500 });
     vex.abilityRolls.dexterity = [4, 3, 3, 1];
     vex.abilities.dexterity = 12;
     await writeFile(libraryPath, JSON.stringify(data));
     const { page } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
+    await inspectOffer(page, "buy:thieves-tools");
+    assert.match(
+      await preview.innerText(),
+      /pick locks.*disarm traps.*proficient.*\+2/s,
+    );
+    await tradeInTown(page, "Buy for 25 gp");
+    await inspectOffer(page, "sell:thieves-tools");
+    assert.match(
+      await preview.innerText(),
+      /tools × 2.*Stowed.*proficient.*\+2/s,
+    );
+    assert.equal(
+      await preview.getByRole("button", { name: /Equip|Wield/ }).count(),
+      0,
+    );
     await inspectOffer(page, "buy:longbow");
     assert.match(
       await preview.innerText(),
