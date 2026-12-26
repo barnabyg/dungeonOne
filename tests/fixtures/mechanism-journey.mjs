@@ -34,9 +34,7 @@ export async function playMechanism(
   t,
   browser,
   id,
-  typed,
-  makeDm = labelDm,
-  seed = 0,
+  { typed = false, makeDm = labelDm, seed = 0 } = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), id + "-"));
   const requests = [];

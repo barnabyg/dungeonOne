@@ -32,18 +32,15 @@ test(
   "asking the DM to examine shows the same find as the button, even on a repeat",
   { timeout: 120000 },
   async (t) => {
-    const typed = await playMechanism(
-      t,
-      await launch(),
-      "plaque-hall",
-      true,
-      (requests) => ({
+    const typed = await playMechanism(t, await launch(), "plaque-hall", {
+      typed: true,
+      makeDm: (requests) => ({
         async respond(request) {
           requests.push(request);
           return examine("plaque");
         },
       }),
-    );
+    });
     const { page, directory, press, requests } = typed;
     const direct = await plaque(t);
     await clickAction(direct.page, "examine", "plaque");
@@ -92,27 +89,29 @@ test(
       t,
       await launch(),
       "plaque-hall",
-      true,
-      (requests) => ({
-        async respond(request) {
-          requests.push(request);
-          switch (request.playerInput) {
-            case "Read a plaque":
-              return { text: "Which plaque?" };
-            case "Read the ceiling":
-              return examine("ceiling");
-            case "Is it illustrated?":
-              return { text: "You see a picture." };
-            case "Read the dusty plaque":
-              return examine("twin");
-            case "Try again":
-              return examine("twin", true);
-            default:
-              return { text: "You remember the gallery." };
-          }
-        },
-      }),
-      4, // d20 of 3, 4 damage for another try, d20 of 20
+      {
+        typed: true,
+        makeDm: (requests) => ({
+          async respond(request) {
+            requests.push(request);
+            switch (request.playerInput) {
+              case "Read a plaque":
+                return { text: "Which plaque?" };
+              case "Read the ceiling":
+                return examine("ceiling");
+              case "Is it illustrated?":
+                return { text: "You see a picture." };
+              case "Read the dusty plaque":
+                return examine("twin");
+              case "Try again":
+                return examine("twin", true);
+              default:
+                return { text: "You remember the gallery." };
+            }
+          },
+        }),
+        seed: 4, // d20 of 3, 4 damage for another try, d20 of 20
+      },
     );
     const journal = page.getByRole("button", { name: "Journal", exact: true });
     const dialogs = page.getByRole("dialog");
@@ -516,7 +515,6 @@ test(
       t,
       await launch(),
       "plaque-hall",
-      false,
     );
     const journal = page.getByRole("button", { name: "Journal", exact: true });
     const entries = page.getByRole("dialog", { name: "Adventure journal" });
@@ -578,7 +576,6 @@ test(
       t,
       await launch(),
       "plaque-hall",
-      false,
     );
     const viewer = page.getByRole("dialog", {
       name: /Wall plaque.*Gallery of Deeds/,

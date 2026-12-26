@@ -14,7 +14,7 @@ for (const typed of [false, true]) {
         t,
         await launch(),
         "freight-lift",
-        typed,
+        { typed },
       );
       const panel = page.locator("#adventure");
       await clickAction(page, "move", "loading");
