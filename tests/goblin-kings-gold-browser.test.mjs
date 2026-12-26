@@ -284,11 +284,12 @@ test(
     await clickAction(page, "move", "chasm");
     assert.match(await room.innerText(), /crown.*bronze/iu);
     assert.match(await room.innerText(), /calls the footbridge watch/iu);
-    await inspect(page, "winch");
-    assert.match(await latest.innerText(), /level leaves and a bound bell/iu);
+    await studyWinch(page);
     await operate(page, "Lower left lever");
     await operate(page, "Lower right lever");
     await operate(page, "Try the winch");
+    assert.match(await latest.innerText(), /drawbridge locks level/iu);
+    assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await clickAction(page, "move", "gate");
     assert.match(await latest.innerText(), /defaced/iu);
     await clickAction(page, "move", "chasm");
@@ -298,6 +299,16 @@ test(
     await clickAction(page, "move", "loading-bay");
   },
 );
+
+async function studyWinch(page) {
+  await inspect(page, "winch");
+  await readHandout(
+    page,
+    /Drawbridge winch.*Great Chasm/u,
+    /carving/iu,
+    /two.*leaves.*level.*slack.*bell.*rope.*tight.*clapper.*knot/isu,
+  );
+}
 
 test(
   "the loose clapper calls one warrior to the rope bridge and leaves the winch safe",
@@ -317,7 +328,12 @@ test(
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "chasm");
     await restart();
-    assert.match(await room.innerText(), /Middle lever down/iu);
+    await studyWinch(page);
+    assert.match(
+      await room.innerText(),
+      /calls the footbridge watch.*Middle lever down.*clapper hangs loose/isu,
+    );
+    assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await operate(page, "Try the winch");
     assert.match(await latest.innerText(), /Footsteps answer/iu);
     assert.match(await room.innerText(), /footfalls/iu);
@@ -620,7 +636,17 @@ async function reachGallery(page) {
 
 async function takeStair(page) {
   await inspect(page, "hollow-plinth");
+  await readHandout(
+    page,
+    /Hollow plinth.*Hall of Kings/u,
+    /handprint/iu,
+    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
+  );
   await inspect(page, "stair-pin");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /No roll needed/iu,
+  );
   await clickAction(page, "move", "royal-doors");
 }
 
@@ -932,10 +958,8 @@ test(
     const latest = page.locator("#log li").last();
     await inspect(page, "stair-pin", "investigation");
     assert.equal(await actionButton(page, "move", "royal-doors").count(), 0);
-    await inspect(page, "hollow-plinth");
-    await inspect(page, "stair-pin");
-    assert.match(await latest.innerText(), /No roll needed/iu);
-    await clickAction(page, "move", "royal-doors");
+    assert.match(await latest.innerText(), /none of them gives/iu);
+    await takeStair(page);
     // The procession was never examined. The doors must stand on their own.
     const seal = page.locator("#room li").filter({ hasText: "Press the seal" });
     async function readSeal() {
