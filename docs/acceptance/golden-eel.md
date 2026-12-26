@@ -78,7 +78,7 @@ cabin chest cabin hammocks port
    quiver. You can flee to either end or leave the quiver alone.
 5. Rest at Hammocks. The porthole offers an early escape. Follow wet paw
    prints to the dry cabin. Attack the Wolf with the mace, end turn and
-   repeat. You can retreat to Hammocks, rest and return. Sneaking and
+   repeat. You can flee to Hammocks, rest and return. Sneaking and
    flight leave the chart room locked. A win opens it but leaving at
    this point still means escape.
 6. Enter Chart Chest. Search the pay tube for 50 gp and the painted
@@ -134,11 +134,11 @@ side rooms and its short path uses the canvas. Test the marked descent
 separately. After building, reproduce with
 `node tests/fixtures/measure-golden-eel.mjs`. Each cell counts departure
 victories per 200 fifth-percentile starters with default kit, cautious
-play and early casting. All other outcomes were defeats. The alarm
+play and early casting. All other outcomes were defeats. The disturbance
 column presses an upper stud before visiting the casks. Spent removes
 all remaining spell slots on entering the dry cabin on the direct walk.
 
-| Hero | Direct | Scarce direct | Casks | Stores | Both | Alarm and casks | Spent |
+| Hero | Direct | Scarce direct | Casks | Stores | Both | Disturbance and casks | Spent |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Fighter | 197 | 197 | 195 | 188 | 177 | 183 | — |
 | Rogue | 183 | 183 | 188 | 190 | 181 | 179 | — |
@@ -146,7 +146,7 @@ all remaining spell slots on entering the dry cabin on the direct walk.
 | Wizard | 164 | 164 | 164 | 127 | 128 | 120 | 107 |
 
 Both detours cost 7 Fighters, 5 Rogues, 21 Clerics and 9 Wizards
-before reaching the Wolf. The alarm and casks cost 1, 1, 4 and 23
+before reaching the Wolf. The disturbance and casks cost 1, 1, 4 and 23
 respectively before the Wolf. On the ordinary cask route the skid
 hurt 127, 102, 125 and 103. Extra actions change the random sequence,
 so a few more Rogue wins on a detour do not establish a benefit.
@@ -156,7 +156,7 @@ so a few more Rogue wins on a detour do not establish a benefit.
 Two independent delegated readers started at the bank without the
 earlier stamp. The picture reader saw the dotted contact and inverted
 gull. The description reader explained the beak, feet and wing nick.
-Both identified the alarm wire and chose lower right before trying it.
+Both identified the gong wire and chose lower right before trying it.
 These were agent readings, not a personal playthrough by the owner.
 
 Browser tests exercise every plate fitted and enlarged at 1280 and

@@ -20,7 +20,7 @@ const detours = {
   casks: ["net", "casks", ...direct],
   stores: ["lockers", "hold", "stores", "hammocks", "cabin"],
   both: ["net", "casks", "lockers", "hold", "stores", "hammocks", "cabin"],
-  alarm: ["lockers", "net", "casks", "hold", "run", "hammocks", "cabin"],
+  disturbance: ["lockers", "net", "casks", "hold", "run", "hammocks", "cabin"],
 };
 function trial(runtime, seed, route, spent) {
   let rang = false;
@@ -41,7 +41,7 @@ function trial(runtime, seed, route, spent) {
   };
   const preparation = {
     priority(state) {
-      if (route.id !== "alarm" || rang || state.roomId !== "lockers") {
+      if (route.id !== "disturbance" || rang || state.roomId !== "lockers") {
         return;
       }
       const press = runtime
@@ -71,7 +71,7 @@ function trial(runtime, seed, route, spent) {
         result.roomIds.includes("run"),
     );
   }
-  if (route.id === "alarm") {
+  if (route.id === "disturbance") {
     assert.ok(
       rang &&
         result.roomIds.includes("casks") &&

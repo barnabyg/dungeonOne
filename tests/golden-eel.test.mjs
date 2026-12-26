@@ -195,7 +195,7 @@ test("all three misses leave the probe usable and summon only one Bandit even af
   move("rib", "net");
   assert.doesNotMatch(warning(), /Boots/u);
 });
-test("a retreat from the Wolf gives no access, and returning to win still requires reaching the chest", () => {
+test("fleeing the Wolf gives no access, and returning to win still requires reaching the chest", () => {
   const game = play();
   const { move, click, blocked, fight, run } = game;
   descend(game);
@@ -214,7 +214,7 @@ test("a retreat from the Wolf gives no access, and returning to win still requir
     [50],
   );
 });
-test("the canvas needs the deckhand, and both ends of the stores warn of steel and allow retreat", () => {
+test("the canvas needs the deckhand, and both ends of the stores warn of steel and allow flight", () => {
   const game = play();
   const { move, blocked, click } = game;
   move("keel", "rib", "lockers");

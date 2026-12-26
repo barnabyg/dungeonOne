@@ -334,7 +334,7 @@ test("uncovering the blade before a rescue lets the Fighter equip it for Honeyja
   assert.equal(hp(), start);
 });
 
-test("sneaking past the bear cannot unlock the salt or turn a retreat into victory", () => {
+test("sneaking past the bear cannot unlock the salt or turn an escape into victory", () => {
   const game = play();
   const { move, click, actions, run, blocked } = game;
   toLift(game);
