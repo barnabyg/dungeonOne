@@ -9,6 +9,7 @@ import {
 } from "../../dist/balance-5e.js";
 import { simulateCareer } from "../../dist/career-5e.js";
 import { withOwedChoices } from "../../dist/character-5e.js";
+import { combatant } from "../../dist/encounter-5e.js";
 import {
   playProfileAdventure,
   prepareForAdventure,
@@ -143,12 +144,26 @@ function alternative(
     route,
     casting,
     preparation: {
-      accepts: () => true,
+      // Reserve these scrolls for the policy, including on hurt turns.
+      accepts: (view) =>
+        !["wounded", "low-slots"].includes(policy) ||
+        view.spell?.item?.kind !== "scroll",
       record(_, outcomes) {
         events.push(...outcomes);
       },
       priority(state) {
         const { equipment, stowed, magicItems } = state.possessions;
+        if (magicItems.length && state.encounter?.outcome === "ongoing") {
+          const hero = combatant(state.encounter, "pc");
+          const ready =
+            (policy === "wounded" && hero.hp < sheet.hp) ||
+            (policy === "low-slots" && hero.spellcasting.slots[0].uses <= 1);
+          if (ready) {
+            return runtime
+              .projectActions(state, new Set(["cast"]))
+              .find((v) => v.available && v.spell?.item?.kind === "scroll");
+          }
+        }
         if (policy === "bolt" && magicItems.length) {
           return runtime
             .projectActions(state, new Set(["cast"]), new Set(["guiding-bolt"]))
@@ -184,7 +199,7 @@ function alternative(
       (e.type === "gear" && e.item === "dagger" && e.change === "equip") ||
       (e.type === "potion" && e.itemId.startsWith("town:")),
   );
-  return { run, used, shots: events.filter(shot).length };
+  return { run, used, shots: events.filter(shot).length, events };
 }
 
 for (const [classId, kit, origin, purchase, policy] of [
@@ -212,5 +227,88 @@ for (const [classId, kit, origin, purchase, policy] of [
         return { seed, a, b, used, shots };
       }),
     );
+  }
+}
+
+// Replay the same direct Maw for each Gold survivor. Count use from events.
+for (const [classId, policy, purchase] of [
+  ["wizard", "low-slots", "buy:scroll-magic-missile"],
+  ["rogue", "opening", "buy:shortbow+arrows"],
+  ["cleric", "wounded", "buy:scroll-cure-wounds"],
+]) {
+  const [{ dice }] = percentileCharacters({ classId, percentiles: [5] });
+  const fresh = characterAtLevel(dice, 1, undefined, false, undefined, classId);
+  for (const profile of ["B", "C"]) {
+    const pairs = [];
+    for (let seed = 0; seed < DEFAULT_SEED_COUNT; seed++) {
+      const { settled } = playProfileAdventure(gold, fresh, seed, profile);
+      if (!settled) {
+        continue;
+      }
+      const { sheet, trades } = prepareForAdventure(settled, profile);
+      assert.ok(trades.some((t) => t.offer === purchase));
+      const { run: base } = playProfileAdventure(maw, settled, seed, "B");
+      const { run: a, events: prior } = playProfileAdventure(
+        maw,
+        sheet,
+        seed,
+        "B",
+      );
+      const {
+        run: b,
+        events,
+        shots,
+      } = alternative(sheet, seed, "conserve", policy);
+      const attacks = events.filter(
+        (e) => e.type === "attack" && e.actorId === "pc",
+      );
+      const used = (e) =>
+        policy === "opening"
+          ? e.type === "attack" && e.actorId === "pc" && e.ammunition
+          : e.type === "cast" && e.item?.kind === "scroll";
+      if (policy === "opening") {
+        assert.ok(!attacks.length || used(attacks[0]));
+        assert.ok(
+          attacks
+            .slice(1)
+            .every((e) => ["Shortsword", "Dagger"].includes(e.weapon)),
+        );
+      }
+      if (policy === "low-slots" && events.some(used)) {
+        const last = events
+          .slice(0, events.findIndex(used))
+          .findLast((e) => e.slot);
+        assert.ok(last?.slot.left <= 1, `early scroll on ${profile} ${seed}`);
+      }
+      pairs.push({
+        base,
+        a,
+        b,
+        shots,
+        prior: prior.filter(used).length,
+        used: events.some(used),
+        melee: policy === "opening" && attacks.length > 1,
+        dagger: attacks.some((e) => e.weapon === "Dagger"),
+        equipped: events.some(
+          (e) =>
+            e.type === "gear" && e.item === "dagger" && e.change === "equip",
+        ),
+      });
+    }
+    assert.ok(
+      pairs.some((p) => p.used),
+      policy,
+    );
+    console.log(profile, policy, {
+      priorUses: pairs.reduce((n, p) => n + p.prior, 0),
+      melee: pairs.filter((p) => p.melee).length,
+      dagger: pairs.filter((p) => p.dagger).length,
+      equipped: pairs.filter((p) => p.equipped).length,
+      unusedWins: pairs.filter((p) => !p.used && p.b.outcome === "victory")
+        .length,
+    });
+    report(pairs);
+    console.log("Against no purchase");
+    report(pairs.map((p) => ({ ...p, a: p.base })));
   }
 }

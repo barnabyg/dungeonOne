@@ -245,6 +245,42 @@ for protection or carry the reserve. Buy the dagger if missing. The
 first test here. The historical #757 defaults remain available for
 comparison, including the sustained bow and immediate Magic Missile.
 
+**Timing the approved purchases.** In the [design](../iron-maw.md#three-arrivals-from-gold),
+Rogues switch back to melee and casters save their scrolls for a particular need.
+Replay every default-kit Gold survivor from each profile’s 200 starts
+(seeds 0–199) on its own seed. Run the direct Maw three times per
+arrival with the same level choices, new finds, seeded checks and
+conserve policy. First skip town. Then shop as in that profile and
+compare #757 with the timing below on that same purchased load.
+Even C takes the trough here, so its results differ from the full careers.
+The Fighter already equips the shield under #757.
+
+Wins and uses are counts. Each gain / reversal pair compares the new
+timing with the named baseline on the same arrivals. Uses count arrows
+fired or scrolls read. Unused items earn no credit.
+
+| Class and profile | Arrivals | Wins skipping town / #757 / new timing | Gains / reversals vs skipping town | Gains / reversals vs #757 | Uses #757 → new timing | Wins with new purchase unused |
+| --- | ---: | --- | --- | --- | --- | ---: |
+| Rogue B | 193 | 162 / 114 / 141 | 18 / 39 | 33 / 6 | 693 → 193 | 0 |
+| Rogue C | 103 | 86 / 62 / 75 | 11 / 22 | 17 / 4 | 384 → 103 | 0 |
+| Cleric B | 177 | 92 / 90 / 90 | 35 / 37 | 16 / 16 | 154 → 172 | 4 |
+| Cleric C | 4 | 3 / 1 / 2 | 1 / 2 | 1 / 0 | 3 → 4 | 0 |
+| Wizard B | 175 | 82 / 139 / 117 | 46 / 11 | 13 / 35 | 173 → 135 | 7 |
+| Wizard C | 10 | 1 / 7 / 5 | 4 / 0 | 1 / 3 | 9 → 6 | 0 |
+
+- **Rogue.** Shoot once, swap the two-handed bow for the shortsword,
+  then equip the dagger at the next legal interaction. In B / C order,
+  168 / 90 made a melee attack, 155 / 85 equipped the dagger and
+  93 / 54 attacked with it. Switching reduced the loss from sustained
+  archery. Keeping both blades from the start still won more often.
+- **Cleric.** Read Cure Wounds at the first legal opportunity below
+  full HP instead of waiting for half HP or less. B spent more scrolls
+  for the same number of wins, with 32 outcomes changing direction.
+- **Wizard.** Reserve Magic Missile until at most one first-level slot
+  remains, then read it at the first legal opportunity. The delay
+  improved on skipping town but lost wins against immediate use.
+  The C caster samples are too small to generalise.
+
 **Level only.** Same starters, legal level-specific choices, starting
 kit, direct B tactics and finds, no shopping. Play each level on every
 trial seed. Class resources and HP change together. Changes in resources
