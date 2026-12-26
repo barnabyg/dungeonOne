@@ -1,0 +1,760 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "starless-menagerie",
+  "title": "The Starless Menagerie",
+  "startRoomId": "turnstile",
+  "regions": [
+    {
+      "id": "dome",
+      "name": "Star Dome",
+      "backdrop": "ruin"
+    },
+    {
+      "id": "dens",
+      "name": "Night Pens",
+      "backdrop": "forest"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "turnstile",
+      "name": "Turnstile",
+      "at": [3, 1],
+      "region": "dome",
+      "exit": true,
+      "description": "A Dire Wolf and her cub chase a blue star round the brass turnstile. Beyond it a silver rail vanishes south into the darkness of the dome. Behind you the road rolls down to town.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "canopy",
+      "name": "Pinprick Sky",
+      "at": [3, 2],
+      "region": "dome",
+      "description": "Through pinholes in the black dome a hundred points of light fall on white sand. The rail runs south past a bench deep enough to sleep on.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "rail",
+      "name": "Silver Rail",
+      "at": [3, 3],
+      "region": "dome",
+      "description": "The rail dips south to the sand, where two trails cross. A length of chain snakes west under the door of a ticket booth.",
+      "features": [
+        {
+          "id": "cage",
+          "name": "Cage plate",
+          "description": "Two tracks are stamped on a plate by the rail.",
+          "discovery": "Seen from above, two openings are labelled “REED” on the left and “THORN” on the right. The broad print below them has three talons and reads “OWLBEAR”. Under it a narrow four-toed pad reads “WOLF”. In both samples the claw points lead and the heel trails.",
+          "handout": {
+            "file": "plate.png",
+            "label": "Two openings and samples of animal prints"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "boot",
+      "name": "Chain Booth",
+      "at": [2, 3],
+      "region": "dome",
+      "description": "The booth smells of boot polish. One end of a chain winds round a drum over a ladder shaft. The keeper’s torn coat lies on the sand.",
+      "features": [
+        {
+          "id": "coat",
+          "name": "Torn coat",
+          "description": "A ragged strip of blue cloth trails gold thread.",
+          "discovery": "On the torn blue hem a gold chain runs from under a boot on the left to a spindle with a square end in the middle. Above it the embroidery reads “LODGE”. To the right a ladder is folded in two on its hinges. Gold stars edge the hem.",
+          "handout": {
+            "file": "coat.png",
+            "label": "Embroidery on the keeper’s coat"
+          }
+        },
+        {
+          "id": "catch",
+          "name": "Chain catch",
+          "description": "The keeper’s boot is caught under a loop of chain. You could lift the catch to pay out a little slack.",
+          "sets": "keeper-free",
+          "discovery": "You lift the catch and the keeper tears her boot free. She twists a square crank out of the drum and sets it down for you. “You can let down the ladder from the lodge.” Then she limps off towards daylight.",
+          "changed": [
+            {
+              "when": "keeper-free",
+              "description": "The slack chain hangs clear of the shaft. One brass bootlace hook is still caught in a link."
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "crank",
+          "name": "Square crank",
+          "kind": "tool",
+          "description": "The crank slips over a square spindle.",
+          "hiddenIn": "catch"
+        }
+      ],
+      "creatures": [
+        {
+          "id": "keeper",
+          "name": "The keeper",
+          "description": "A woman with a coil of gold thread at her waist tugs at a trapped boot.",
+          "presentUntil": "keeper-free",
+          "topics": [
+            {
+              "id": "square",
+              "name": "the square crank",
+              "reply": "“The same crank turns both drums. Lift that catch for me and you can take it down the stair. The one in the lodge works the ladder.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cast",
+      "name": "Sand Cast",
+      "at": [3, 4],
+      "region": "dome",
+      "description": "The sand here is hard as stone. A strip of silver leads west to a crossing where iron bars close off the stair. To the east the tip of a shed antler hooks over a spring bow.",
+      "features": [
+        {
+          "id": "trails",
+          "name": "Sand cast",
+          "description": "A pair of trails cross in a square of sand framed in bronze.",
+          "discovery": "From the bottom left a line of four-toed paw prints heads for the upper right. Three-pronged talons lead from the bottom right to the upper left. At the crossing the rim of a paw breaks off where a talon has cut a continuous groove. Loose grains of sand spill from the groove into the pad.",
+          "handout": {
+            "file": "cast.png",
+            "label": "Crossing trails in a bed of sand"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "antler",
+      "name": "Shed Antler",
+      "at": [4, 4],
+      "region": "dome",
+      "description": "A shed antler lies twisted between the arms of a spring bow. The bow points across the way to a silver coat stand. A sign above it promises enchanted leather to the keeper who dares enter.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "rack",
+      "name": "Armoury",
+      "at": [5, 4],
+      "region": "dome",
+      "description": "Dozens of hooks line the wall. A single coat stand takes pride of place on a dais.",
+      "features": [
+        {
+          "id": "stand",
+          "name": "Armour rack",
+          "description": "Silver nails in the dark wood pick out the stars of the Hunter.",
+          "discovery": "As you turn the stand the Hunter’s belt winks in the light. Each stud holds a sliver of the night sky."
+        }
+      ],
+      "items": [
+        {
+          "id": "armour",
+          "name": "+1 Studded leather armour",
+          "kind": "gear",
+          "gear": "studded-leather-plus-1",
+          "description": "A night-blue leather coat reinforced with silver studs.",
+          "hiddenIn": "stand"
+        }
+      ],
+      "encounterId": "hunter"
+    },
+    {
+      "id": "tracks",
+      "name": "Track Crossing",
+      "at": [2, 4],
+      "region": "dome",
+      "description": "Two runs lead back into the pens, Reed on the left and Thorn on the right. Above them you read “SCREEN THE LAST RETURN.” The four-toed wolf tracks point from lower left to upper right and the Owlbear’s three broad talons from lower right to upper left. An unbroken talon groove cuts the rim of a paw, pushing sand into the pad.",
+      "features": [
+        {
+          "id": "plan",
+          "name": "Gate plan",
+          "description": "A diagram shows the runs above the stair.",
+          "discovery": "The overhead plan reads “SCREEN THE LAST RETURN.” At the top two runs enter the pens, “REED” on the left and “THORN” on the right. Below the tracks a broad three-pronged talon print is labelled “OWLBEAR” and a narrow four-toed paw print “WOLF”. Both trails start at the bottom, claw points leading and heels trailing. Paws head from lower left to upper right. Talons head from lower right to upper left. At the crossing, the rim of a paw breaks off against an unbroken talon groove. Loose sand spills into the pad. An enlarged side view beside Reed shows a “HEAD” socket split open above an unbroken “FOOT” channel. A wire crosses the mouth of Thorn and runs to a gong.",
+          "handout": {
+            "file": "plan.png",
+            "label": "Crossing tracks, two runs and a detail of the sockets"
+          }
+        },
+        {
+          "id": "screen",
+          "name": "Spare screen",
+          "description": "Screen one run and brace it to release the stair. Reed has a split head socket above an unbroken foot channel. Testing at Thorn will trip the wire across the run and ring the feeding gong, calling a hunter to the armoury.",
+          "changed": [
+            {
+              "when": "isolated",
+              "description": "The brace sits snug in the lower channel. The screen cuts off the Reed run above the stair, leaving the service doors below clear."
+            },
+            {
+              "when": "gong",
+              "description": "The cracked feeding gong hangs by its wire at Thorn. Screen one run and brace it to release the stair. At Reed the head socket is split open above a continuous foot channel."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "slide",
+                "positions": ["Screen at Thorn.", "Screen at Reed."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Slide to Reed",
+                "backward": "Slide to Thorn"
+              },
+              {
+                "id": "brace",
+                "positions": ["Brace at Head.", "Brace at Foot."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower to Foot",
+                "backward": "Raise to Head"
+              }
+            ],
+            "attempt": "Test the screen",
+            "failure": "The brace slips through the split socket. As the screen tips, the foot of the brace scrapes along an unbroken channel.",
+            "success": "The brace slides along the unbroken channel. The screen catches and the latch drops, releasing the stair.",
+            "sets": "isolated",
+            "disturbance": {
+              "control": "slide",
+              "position": 0,
+              "sets": "gong",
+              "failure": "The wire hums before the brace can seat.",
+              "text": "The gong splits with a great clang and a hunter answers from the armoury."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "stair",
+      "name": "Keeper’s Stair",
+      "at": [1, 4],
+      "region": "dome",
+      "description": "The silver rail ends at a pulley where a chain drops down the spiral stair. The links are polished bright on one side.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "landing",
+      "name": "Chain Landing",
+      "at": [1, 4],
+      "floor": -1,
+      "region": "dens",
+      "description": "The chain dips into a tunnel of straw to the south. An open service door to the east leads under the Reed run.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "reed",
+      "name": "Reed Pen",
+      "at": [2, 4],
+      "floor": -1,
+      "region": "dens",
+      "description": "A circle of tall reeds rustles under a patch of artificial sky. Strips of straw cover the lid of an iron chest.",
+      "features": [
+        {
+          "id": "chest",
+          "name": "Pay chest",
+          "description": "The iron bar across the lid has split in the middle.",
+          "discovery": "You slide the broken bar aside and lift the lid. Neat packets are tied with golden straw and stamped with a keeper’s boot."
+        }
+      ],
+      "items": [
+        {
+          "id": "wages",
+          "name": "Keepers’ wages",
+          "kind": "coin",
+          "coins": {
+            "gp": 300
+          },
+          "description": "Three hundred gold pieces in packets of ten.",
+          "hiddenIn": "chest"
+        }
+      ],
+      "avoidable": true,
+      "encounterId": "ravager"
+    },
+    {
+      "id": "straw",
+      "name": "Straw Tunnel",
+      "at": [1, 5],
+      "floor": -1,
+      "region": "dens",
+      "description": "Every step stirs the smell of summer hay. The silver chain rattles east along a low trough.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "bed",
+      "name": "Bedding Sluice",
+      "at": [2, 5],
+      "floor": -1,
+      "region": "dens",
+      "description": "Dry straw fills a sluice that once washed the bedding away. The chain runs east over the lip, where two sizes of paw print show in the mud.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "door",
+      "name": "Thorn Door",
+      "at": [3, 5],
+      "floor": -1,
+      "region": "dens",
+      "description": "A bramble pattern is cut so deep into the door that the thorns catch at your sleeves. Both sets of paws turn north along the chain to a low lodge.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "lodge",
+      "name": "Keeper’s Lodge",
+      "at": [3, 4],
+      "floor": -1,
+      "region": "dens",
+      "description": "The stove still holds a little heat, enough to make the bunk inviting. A chain runs north towards the den and daylight spills in from a drain to the east.",
+      "features": [
+        {
+          "id": "drum",
+          "name": "Crank drum",
+          "description": "A square spindle sticks out of a drum under the ladder shaft. A boot and chain mark the ticket booth above.",
+          "uses": [
+            {
+              "item": "crank",
+              "consumes": true,
+              "offeredUntil": "lowered",
+              "text": "The keeper’s crank fits the square spindle. The ladder unfolds and locks against the lip of the booth above.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "lowered"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "lowered",
+              "description": "The square crank holds the ladder steady all the way up to the chain booth."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "restSite": true,
+      "backdrop": "hall"
+    },
+    {
+      "id": "drain",
+      "name": "Drain",
+      "at": [4, 4],
+      "floor": -1,
+      "region": "dens",
+      "exit": true,
+      "description": "A breath of pine comes down the dry drain. You can see the road through a break in the grille.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "arc",
+      "name": "Scored Arc",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "dens",
+      "description": "Two deep arcs score the stone at ankle height. In the den a catch on the chain can set a polished weight swinging along either arc. There’s no winch to raise it for a second try.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "den",
+      "name": "Training Den",
+      "at": [3, 2],
+      "floor": -1,
+      "region": "dens",
+      "description": "The silver chain passes over a beam above a ring of worn stone. At the far end two paw plates sit side by side on the door of a nest.",
+      "features": [
+        {
+          "id": "star",
+          "name": "Practice star",
+          "description": "Force the catch or trace the swing to strike either hunter. Even the rebound could hurt. Once released, the weight will never swing again.",
+          "fightAction": {
+            "once": "adventure",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 12
+                },
+                {
+                  "skill": "investigation",
+                  "dc": 12
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The chain snags and the weight clips your foe on the rebound.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              "success": {
+                "text": "With a hiss like a shooting star the weight whips across the ring and strikes your foe squarely.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 4,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "encounterId": "pack"
+    },
+    {
+      "id": "nest",
+      "name": "Star Nest",
+      "at": [3, 1],
+      "floor": -1,
+      "region": "dens",
+      "description": "Under the false sky a nest of torn programmes spills over the keeper’s desk. A strand of wolf hair trembles in a shaft of daylight.",
+      "features": [
+        {
+          "id": "setting",
+          "name": "Sapphire setting",
+          "description": "A chain as fine as hair hangs from the ceiling.",
+          "discovery": "Beneath a painted constellation a velvet-lined brass socket hangs from a fine chain. Two rows of tooth grooves score its rim, one high on the left and one low on the right. A scroll below reads “THEY BOTH CAUGHT IT.”",
+          "handout": {
+            "file": "setting.png",
+            "label": "Tooth marks in a brass socket under the stars"
+          }
+        },
+        {
+          "id": "till",
+          "name": "Ticket till",
+          "description": "A row of brass handles sticks out of the desk.",
+          "discovery": "The littlest handle pulls out the deepest drawer. A ticket pinned to the lining reads “LAST SHOW SOLD OUT”."
+        },
+        {
+          "id": "left-eye",
+          "name": "Left eye",
+          "description": "A wolf mask on the desk has a little latch behind the left eye.",
+          "discovery": "You work the latch free and a cup lined with silk tips back into your hand."
+        },
+        {
+          "id": "right-eye",
+          "name": "Right eye",
+          "description": "A loop of wire sticks out of the mask’s right eye.",
+          "discovery": "The wire uncoils into a spring. A small cup turns out of the mask on a hinge."
+        }
+      ],
+      "items": [
+        {
+          "id": "sapphire",
+          "kind": "treasure",
+          "treasure": "art-250gp",
+          "name": "Star sapphire",
+          "description": "A six-rayed star slips across the blue stone as you turn its gold mounting in your hand.",
+          "hiddenIn": "setting"
+        },
+        {
+          "id": "receipts",
+          "name": "Ticket receipts",
+          "kind": "coin",
+          "coins": {
+            "gp": 450
+          },
+          "description": "Gold from the last night under the dome.",
+          "hiddenIn": "till"
+        },
+        {
+          "id": "amber-eye",
+          "name": "Amber eye",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "description": "A fern frond floats in a round drop of honey-coloured amber.",
+          "hiddenIn": "left-eye"
+        },
+        {
+          "id": "garnet-eye",
+          "name": "Garnet eye",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "description": "The facets of the red garnet catch the light like fire.",
+          "hiddenIn": "right-eye"
+        }
+      ],
+      "sets": "nest-reached"
+    }
+  ],
+  "passages": [
+    {
+      "id": "pinholes",
+      "between": ["turnstile", "canopy"],
+      "description": "The rail runs between a brass turnstile and a bench under the stars."
+    },
+    {
+      "id": "glint",
+      "between": ["canopy", "rail"],
+      "description": "Silver glints through the dust near a cage plate."
+    },
+    {
+      "id": "boot",
+      "between": ["rail", "boot"],
+      "description": "A chain runs west to the shaft in the keeper’s booth. A brass boot marks the shortcut to the lodge."
+    },
+    {
+      "id": "sand",
+      "between": ["rail", "cast"],
+      "description": "The rail dips to a patch of hard sand."
+    },
+    {
+      "id": "prints",
+      "between": ["cast", "antler"],
+      "description": "Beyond a shed antler and a spring bow the silver studs of an armour rack shine like stars."
+    },
+    {
+      "id": "spring",
+      "between": ["antler", "rack"],
+      "trap": {
+        "id": "bow",
+        "name": "Spring bow",
+        "description": "A catch under the antler releases the bowstring.",
+        "find": {
+          "dc": 13
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 13
+        },
+        "trigger": "A barbed dart flashes past the antler as the bowstring snaps forward.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 13
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 4,
+          "modifier": 0,
+          "type": "piercing"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "A warning beside the spring bow shows a barbed dart flying across the way to the armour rack.",
+      "presence": {
+        "encounter": "hunter",
+        "text": "A bugbear hunter taps the head of a light hammer against the rack."
+      }
+    },
+    {
+      "id": "overlap",
+      "between": ["cast", "tracks"],
+      "description": "Two sets of tracks cross under the silver rail."
+    },
+    {
+      "id": "screen",
+      "between": ["tracks", "stair"],
+      "openWhen": "isolated",
+      "description": "An iron grille separates the crossing from the stair."
+    },
+    {
+      "id": "stair",
+      "between": ["stair", "landing"],
+      "vertical": "stairs",
+      "description": "A hanging chain runs down the spiral stair."
+    },
+    {
+      "id": "talon",
+      "between": ["landing", "reed"],
+      "description": "A split bar lies across the pay chest in the Reed Pen. The straw tunnel bypasses the pen and leads safely between the landing and lodge.",
+      "presence": {
+        "encounter": "ravager",
+        "text": "An Owlbear shreds a straw dummy in two blows before it hits the ground. This is the expedition’s deadliest fight, likely to kill even a seasoned adventurer."
+      }
+    },
+    {
+      "id": "wages",
+      "between": ["reed", "lodge"],
+      "description": "A split bar lies across the pay chest in the Reed Pen. The straw tunnel bypasses the pen and leads safely between the landing and lodge.",
+      "presence": {
+        "encounter": "ravager",
+        "text": "An Owlbear shreds a straw dummy in two blows before it hits the ground. This is the expedition’s deadliest fight, likely to kill even a seasoned adventurer."
+      }
+    },
+    {
+      "id": "straw",
+      "between": ["landing", "straw"],
+      "description": "The chain runs through dry straw to the lodge, clear of the pens."
+    },
+    {
+      "id": "sluice",
+      "between": ["straw", "bed"],
+      "description": "A trough opens into a dry sluice."
+    },
+    {
+      "id": "chain",
+      "between": ["bed", "door"],
+      "description": "The chain rattles against a door carved with thorns."
+    },
+    {
+      "id": "thorn",
+      "between": ["door", "lodge"],
+      "description": "Paw prints cover the threshold of the lodge."
+    },
+    {
+      "id": "drain",
+      "between": ["lodge", "drain"],
+      "description": "Daylight streams through the drain to the road."
+    },
+    {
+      "id": "ladder",
+      "between": ["boot", "lodge"],
+      "vertical": "ladder",
+      "openWhen": "lowered",
+      "description": "A folding ladder joins the lodge to the chain booth."
+    },
+    {
+      "id": "arc",
+      "between": ["lodge", "arc"],
+      "description": "The silver chain leads to a pair of grooves at the entrance to the den."
+    },
+    {
+      "id": "weight",
+      "between": ["arc", "den"],
+      "description": "The practice weight hangs over a pair of arcs.",
+      "presence": {
+        "encounter": "pack",
+        "text": "Two growls sound a note apart. A Dire Wolf skirts the wall while a smaller Wolf takes the inside line. They hunt better together."
+      }
+    },
+    {
+      "id": "chain-end",
+      "between": ["den", "nest"],
+      "openWhen": "den-won",
+      "description": "Beyond the paw plates the fine links of a chain sparkle under a painted sky."
+    }
+  ],
+  "objective": "They taught the beasts to hunt a moving star. The dome is black now, but something bright still swings below the keeper’s stair. Follow the silver rail and screen off the last animal to return. Defeat the Dire Wolf and its companion in the den, reach the nest of the star sapphire and get out alive.",
+  "recommendedLevels": {
+    "min": 5,
+    "max": 5
+  },
+  "difficulty": "medium",
+  "long": true,
+  "flags": [
+    "isolated",
+    "den-won",
+    "nest-reached",
+    "keeper-free",
+    "lowered",
+    "gong"
+  ],
+  "routes": [
+    {
+      "id": "straw",
+      "name": "Through the straw",
+      "rooms": ["tracks", "landing", "straw", "lodge", "den"]
+    },
+    {
+      "id": "keeper",
+      "name": "By the chain booth",
+      "rooms": ["boot", "tracks", "landing", "straw", "lodge", "den"]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "pack",
+      "sets": {
+        "won": "den-won"
+      },
+      "opponents": [
+        {
+          "id": "dire",
+          "monster": "dire-wolf",
+          "boss": true,
+          "name": "Comet",
+          "description": "A silver collar trails a streamer of torn silk behind the Dire Wolf. She circles wide while your eyes follow the silk."
+        },
+        {
+          "id": "cub",
+          "monster": "wolf",
+          "name": "Spark",
+          "description": "This Wolf has a white star between his eyes. He keeps low and goes straight for your legs."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "hunter",
+      "presentWhile": "gong",
+      "opponents": [
+        {
+          "id": "bugbear",
+          "monster": "bugbear-warrior",
+          "description": "A Bugbear Warrior with a necklace of brass tickets takes aim with a light hammer."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "ravager",
+      "opponents": [
+        {
+          "id": "owlbear",
+          "monster": "owlbear",
+          "description": "The Owlbear rears to its full height and spreads its great hooked talons. Bits of straw scatter from the tips."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "nest-reached",
+      "objective": true,
+      "title": "A second sky",
+      "text": "That night, walking home under a thousand stars, you catch yourself looking for the wire. One bright point breaks free and streaks across the sky."
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "The way back",
+      "text": "By morning your tracks on the road are the only sign of your visit. Two strands of silver fur cling to your boot."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "A smaller prize",
+      "text": "Your pack bumps against your back on the long walk home. You still wonder how they ever got a star to run on a wire."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "The last show",
+      "text": "As you fall you see a hundred pinpricks of light. One by one they wink out."
+    }
+  ]
+}

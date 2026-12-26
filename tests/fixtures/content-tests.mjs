@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/starless-menagerie.test.mjs",
+    "Menagerie routes, guardian, departure and replay",
+    "starless-menagerie",
+  ],
+  [
+    "tests/starless-menagerie-browser.test.mjs",
+    "Menagerie handouts, restart, settlement and second visit",
+    "starless-menagerie",
+  ],
+  [
+    "tests/fixtures/measure-starless-menagerie.mjs",
+    "compares practice star targets and counts armoury and Owlbear casualties",
+    "starless-menagerie",
+  ],
+  [
     "tests/golden-eel.test.mjs",
     "Island routes, flight, rewards and replay",
     "golden-eel",
