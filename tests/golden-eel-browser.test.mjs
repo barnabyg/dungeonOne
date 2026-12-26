@@ -221,8 +221,6 @@ test(
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 1,
-      adventures: [wreck],
-      qualifies: () => true,
     });
     const browser = await launch();
     t.after(async () => {

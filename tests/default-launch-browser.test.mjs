@@ -79,6 +79,7 @@ test(
           "drowned-cathedral",
           "giants-banquet",
           "last-furnace",
+          "starless-menagerie",
         ],
       );
       assert.ok(

@@ -88,6 +88,7 @@ export async function startGold(
           "drowned-cathedral",
           "giants-banquet",
           "last-furnace",
+          "starless-menagerie",
         ],
   );
   await startAdventure(page, "goblin-kings-gold");

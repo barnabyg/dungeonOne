@@ -28,6 +28,9 @@ const treasures = new Map([
   ["smugglers-lantern/lantern-turquoise", "lantern-turquoise"],
   ["golden-eel/compass", "compass"],
   ["golden-eel/pearl-brooch", "pearl-brooch"],
+  ["starless-menagerie/amber-eye", "amber-eye"],
+  ["starless-menagerie/garnet-eye", "garnet-eye"],
+  ["starless-menagerie/sapphire", "sapphire"],
 ]);
 
 export const MARKET_ART = [

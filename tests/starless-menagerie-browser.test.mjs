@@ -68,8 +68,6 @@ async function journey(t, mode) {
     server = await startFifthBrowserServer({
       libraryPath,
       seed: 1,
-      adventures: [menagerie],
-      qualifies: () => true,
     });
     await page.goto(server.url);
     if (resume) {
@@ -77,6 +75,14 @@ async function journey(t, mode) {
       await room.waitFor();
     } else {
       await page.locator("#characters .open-character").click();
+      assert.deepEqual(
+        await page
+          .locator("#sheet-adventures .recommended .start-adventure")
+          .evaluateAll((buttons) =>
+            buttons.map((button) => button.dataset.adventure),
+          ),
+        ["last-furnace", "starless-menagerie"],
+      );
       await startAdventure(page, menagerie.id);
     }
   }
@@ -121,6 +127,10 @@ async function journey(t, mode) {
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
     assert.match(await page.locator("#ending").innerText(), /A second sky/u);
+    assert.match(
+      await page.locator("#ending").innerText(),
+      /The Last Furnace \(Medium\) or The Starless Menagerie \(Medium\).*either order/su,
+    );
     await page.locator("#ending-next").click();
     await page.locator("#sheet-name").waitFor();
     return JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;

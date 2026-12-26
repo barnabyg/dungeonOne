@@ -28,6 +28,10 @@
     "smugglers-lantern": {
       "hash": "549fbe5b3ba7304e981b8c6324ccabdeed5331927d658991a04b936ab6a0a7cd",
       "qualified": true
+    },
+    "starless-menagerie": {
+      "hash": "e6a526909c2ce4a656557848a368691cb5926f74b66c3488e184e0ece63277d2",
+      "qualified": true
     }
   }
 }

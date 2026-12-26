@@ -95,6 +95,7 @@ const handouts = {
   ],
   "smugglers-lantern": ["ruby", "sample", "study", "tracks"],
   "golden-eel": ["bank", "case", "stamp"],
+  "starless-menagerie": ["cast", "coat", "plan", "plate", "setting"],
 };
 const expected = Object.keys(handouts);
 const pictures = expected.flatMap((id) =>
@@ -279,6 +280,7 @@ async function checkGold(url) {
       "drowned-cathedral",
       "giants-banquet",
       "last-furnace",
+      "starless-menagerie",
     ],
   );
   assert.deepEqual(library.ferry, {

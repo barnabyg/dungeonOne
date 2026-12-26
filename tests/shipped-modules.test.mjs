@@ -80,6 +80,7 @@ test("The release dungeons ship with recorded gate verdicts", () => {
     "last-furnace",
     "smugglers-lantern",
     "golden-eel",
+    "starless-menagerie",
   ];
   assert.deepEqual(
     shipped.map(({ id }) => id),
@@ -120,6 +121,9 @@ test("leaving any shipped module at its start warns of the unmet objective and a
     ],
     "golden-eel": [
       "Objective not met: The Eel lies belly up on the cliff, her anchor higher than her mast. Enter through the keel and read the lockers upside down. Defeat the Wolf in the dry cabin, reach the chart chest and get out alive. The captain swore his gold compass pointed home. Bring it back to see.",
+    ],
+    "starless-menagerie": [
+      "Objective not met: They taught the beasts to hunt a moving star. The dome is black now, but something bright still swings below the keeper’s stair. Follow the silver rail and screen off the last animal to return. Defeat the Dire Wolf and its companion in the den, reach the nest of the star sapphire and get out alive.",
     ],
   };
   for (const module of shipped) {
@@ -247,6 +251,22 @@ test("a new character's career through the shipped modules reaches the required 
       module.id,
     );
   }
+  for (const finale of ["last-furnace", "starless-menagerie"]) {
+    assert.deepEqual(
+      earlierModules(
+        shipped.find(({ id }) => id === finale),
+        shipped,
+      ).map(({ id }) => id),
+      career.map(({ id }) => id),
+    );
+  }
+  assert.deepEqual(
+    earlierModules(
+      shipped.find(({ id }) => id === "smugglers-lantern"),
+      shipped,
+    ),
+    [],
+  );
   for (const classId of GATE_CLASSES) {
     const report = simulateCareer(career, { classId });
     assert.equal(report.classId, classId);
@@ -578,18 +598,18 @@ const QUOTED_FIGURES = {
       ],
     },
     rogue: {
-      survival: [5, "shortsword", 1],
+      survival: [5, "shortsword-and-dagger", 1],
       alwaysFail: [5, 1],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "shortsword", 1],
-        ["rescue", 5, "shortsword", 1],
+        ["cool", 5, "shortsword-and-dagger", 1],
+        ["rescue", 5, "shortsword-and-dagger", 1],
       ],
       sweeps: [
-        ["forge", 5, "shortsword", 1],
-        ["watch", 5, "shortsword", 1],
+        ["forge", 5, "shortsword-and-dagger", 1],
+        ["watch", 5, "shortsword-and-dagger", 1],
       ],
     },
     cleric: {
@@ -735,6 +755,69 @@ const QUOTED_FIGURES = {
         ["rescue", 2, "quarterstaff-and-dagger", 0.845],
       ],
       sweeps: [],
+    },
+  },
+  // The Starless Menagerie · docs/acceptance/starless-menagerie.md
+  "starless-menagerie": {
+    fighter: {
+      survival: [5, "mace", 1],
+      alwaysFail: [5, 1],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "mace", 1],
+        ["keeper", 5, "mace", 1],
+      ],
+      sweeps: [
+        ["dome", 5, "mace", 1],
+        ["dens", 5, "mace", 1],
+      ],
+    },
+    rogue: {
+      survival: [5, "shortsword", 0.955],
+      alwaysFail: [5, 0.93],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "shortsword", 0.955],
+        ["keeper", 5, "shortsword", 0.955],
+      ],
+      sweeps: [
+        ["dome", 5, "shortsword", 0.955],
+        ["dens", 5, "shortsword", 0.955],
+      ],
+    },
+    cleric: {
+      survival: [5, "mace-and-shield", 0.975],
+      alwaysFail: [5, 0.95],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "mace-and-shield", 0.975],
+        ["keeper", 5, "mace-and-shield", 0.975],
+      ],
+      sweeps: [
+        ["dome", 5, "mace-and-shield", 0.975],
+        ["dens", 5, "mace-and-shield", 0.975],
+      ],
+    },
+    wizard: {
+      survival: [5, "quarterstaff-and-dagger", 0.955],
+      alwaysFail: [5, 0.965],
+      xp: 1150,
+      overCap: ["cub"],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "quarterstaff-and-dagger", 0.955],
+        ["keeper", 5, "quarterstaff-and-dagger", 0.955],
+      ],
+      sweeps: [
+        ["dome", 5, "quarterstaff-and-dagger", 0.955],
+        ["dens", 5, "quarterstaff-and-dagger", 0.955],
+      ],
     },
   },
 };
@@ -977,6 +1060,7 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
       ["drowned-cathedral", "3–4", "hard"],
       ["giants-banquet", "4–5", "medium"],
       ["last-furnace", "5–5", "medium"],
+      ["starless-menagerie", "5–5", "medium"],
     ],
   );
 });

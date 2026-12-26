@@ -4579,12 +4579,16 @@ export type SureHeldItem = Readonly<{
 
 /**
  * The modules of `all` a career plays before `adventure` (#539): those
- * ahead of it in the browser's order, excluding optional charter trips.
+ * ahead of it in the browser's order, excluding optional expeditions.
  */
 export function earlierModules(
   adventure: FifthAdventure,
   all: readonly FifthAdventure[],
 ): readonly FifthAdventure[] {
+  // An alternate opener starts a fresh character, even if listed after Gold.
+  if (!inDefaultCareer(adventure) && adventure.recommendedLevels.min === 1) {
+    return [];
+  }
   const ordered = orderFifthAdventures(
     [
       ...all.filter(

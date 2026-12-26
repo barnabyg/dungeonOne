@@ -5264,7 +5264,10 @@ const GOBLIN_KINGS_GOLD = "goblin-kings-gold";
 /** Optional expeditions never count toward a career or its guaranteed finds. */
 export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
   return (
-    id !== FERRY_ISLAND && id !== "last-furnace" && id !== "smugglers-lantern"
+    id !== FERRY_ISLAND &&
+    id !== "last-furnace" &&
+    id !== "smugglers-lantern" &&
+    id !== "starless-menagerie"
   );
 }
 
@@ -5280,6 +5283,7 @@ export const FIFTH_ADVENTURE_FILES = {
   "last-furnace": "last-furnace.json",
   "smugglers-lantern": "smugglers-lantern.json",
   [FERRY_ISLAND]: "golden-eel.json",
+  "starless-menagerie": "starless-menagerie.json",
 } as const;
 export type FifthAdventureId = keyof typeof FIFTH_ADVENTURE_FILES;
 

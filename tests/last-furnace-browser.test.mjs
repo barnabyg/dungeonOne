@@ -176,6 +176,10 @@ async function journey(t, mode) {
     /Objective credited|Recommended next/u,
   );
   assert.equal(first.xp, 6975);
+  assert.match(
+    await page.locator("#sheet-adventures").innerText(),
+    /Level 5 finale.*The Starless Menagerie/su,
+  );
   if (mode === "visible") {
     await startAdventure(page, furnace.id);
     await walk("ash", "runner", "pour");
