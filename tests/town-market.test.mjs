@@ -23,6 +23,36 @@ const town = {
   questItems: new Set(["yard/relic"]),
 };
 
+test("the market recognises carried magic gear and uses family art for other finds", () => {
+  const hero = {
+    ...sheet,
+    stowed: ["shield-plus-1", "plate-plus-1"],
+    treasure: [
+      { id: "yard/crown", name: "Crown", description: "Tin.", value: 100 },
+    ],
+    magicItems: [
+      { id: "yard/spell", scroll: "bless" },
+      { id: "yard/wand", wand: "wand-of-magic-missiles", charges: 2 },
+      { id: "yard/pearl", casterItem: "pearl-of-power" },
+    ],
+  };
+  const held = marketHoldings(hero, marketOffers(hero, town));
+  for (const [id, expected] of [
+    ["sell:shield-plus-1", "shield"],
+    ["sell:plate-plus-1", "plate"],
+    ["trade:yard/crown", "valuables"],
+    ["magic:yard/spell", "scroll"],
+    ["magic:yard/wand", "wand"],
+    ["magic:yard/pearl", "pearl-of-power"],
+  ]) {
+    assert.deepEqual(
+      held.find((item) => item.id === id)?.art,
+      ["/market/" + expected + ".webp"],
+      id,
+    );
+  }
+});
+
 test("town sells only readable scrolls, even for a forged request", async () => {
   const wizard = JSON.parse(
     await readFile("tests/fixtures/libraries/level-3-vela.json", "utf8"),
@@ -126,6 +156,11 @@ test("weightless town scrolls leave room for finds and are readable only once by
     () => makeMarketTrade(buyer, town, "buy:scroll-cure-wounds", "50 gp"),
     /Use a town supply/,
   );
+  const full = marketOffers(buyer, town).find(
+    (o) => o.id === "buy:scroll-cure-wounds",
+  );
+  assert.match(full.reason, /1,000 town supplies/);
+  assert.equal(full.weight, 0);
   const last = buyer.magicItems.at(-1);
   const read = {
     type: "cast",

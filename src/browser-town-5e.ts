@@ -72,6 +72,8 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
 .market-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:var(--space-2)}
 .market-kit{border-top:2px solid var(--color-panel-border);padding-top:var(--space-1)}
 .market-kit+.market-kit{border-color:var(--color-gold)}
+.market-kit .market-art{display:inline-flex;gap:2px;vertical-align:middle;width:auto;aspect-ratio:auto;margin-right:var(--space-1)}
+.market-kit .market-art img{position:static;width:26px;height:26px}
 .market-warning{color:var(--color-warning);font-weight:600}
 #market-views button[aria-pressed=true]{color:var(--color-on-ink);background:var(--color-ink)}
 @media(max-width:960px){
@@ -166,7 +168,9 @@ function marketRow(offer) {
 
 function marketGroups(offers) {
   const groups = [];
-  for (const [label, items] of Map.groupBy(offers, offer => offer.group)) {
+  const level = findEntry(town.characterId).sheet.level;
+  const group = offer => offer.level > level ? "Level " + offer.level + " · " + offer.group : offer.group;
+  for (const [label, items] of Map.groupBy(offers, group)) {
     const list = make("ul", undefined, "shop-list");
     list.setAttribute("aria-label", label);
     list.append(...items.map(marketRow));
@@ -176,7 +180,10 @@ function marketGroups(offers) {
 }
 
 function marketStock() {
-  return town.quote.offers.filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value));
+  const level = findEntry(town.characterId).sheet.level;
+  return town.quote.offers
+    .filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value))
+    .sort((a, b) => Math.max(a.level, level) - Math.max(b.level, level));
 }
 
 function renderMarketHoldings() {

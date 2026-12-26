@@ -1552,7 +1552,9 @@ function marketKits({ current, proposed, equipped, action, advice }) {
   const comparison = make("div", undefined, "market-comparison");
   function column(title, kit) {
     const panel = make("div", undefined, "market-kit");
-    panel.append(make("strong", title + ": " + kit.attack), make("small", kit.details.join(" · ")));
+    const attack = make("strong", title + ": " + kit.attack);
+    illustrateMarketItem(attack, kit);
+    panel.append(attack, make("small", kit.details.join(" · ")));
     comparison.append(panel);
   }
   column("Now", current);
