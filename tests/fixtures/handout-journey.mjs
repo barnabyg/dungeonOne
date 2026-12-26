@@ -62,11 +62,11 @@ export async function handoutJourney(
   const room = page.locator("#room");
 
   async function open() {
-    await server?.close();
     server = await startFifthBrowserServer({ libraryPath, seed });
     await page.goto(server.url);
   }
   async function resume() {
+    await server.close();
     await open();
     await page.locator("#characters .continue-adventure").click();
     await room.waitFor();
