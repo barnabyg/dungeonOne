@@ -1753,6 +1753,8 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           const current = await readSettings();
           const market = { settings: current, questItems };
           const quote = JSON.stringify([
+            characterId,
+            revision,
             current.carryingCapacity,
             current.merchantPrices,
             current.merchantBuyBack,

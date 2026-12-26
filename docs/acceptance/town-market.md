@@ -44,6 +44,25 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
    and 20 bolts still held.
 
+## Armourer
+
+For an independent check, rerun the block for a fresh library.
+
+1. Open Ada and **Visit town**. Compare the longsword (15 gp, Sap) with
+   the greatsword (50 gp, two hands). The crossbow shows one shot per
+   action despite Extra Attack. The longbow with 20 arrows costs 51 gp
+   and allows both shots. Select it, check for 49 gp remaining and cancel.
+2. Reopen town. Ada still has 100 gp. Buy the longbow bundle. Refresh and
+   expect one stowed longbow, 20 arrows and 49 gp. Start Gold and wield
+   the longbow. Expect a two-handed attack for 1d8 + 2 piercing damage.
+3. Open Mira. The greatsword would cost her shield and 2 AC. Buy
+   **Spell Scroll (Guiding Bolt)** instead and refresh. Expect a scroll
+   and 100 gp. Ada can't buy that scroll because of her class.
+4. Create a fresh level-one hero. The same weapons and scroll appear
+   with their prices and **Level 2**. Select one. Buying is disabled.
+
+Rerun the block to restore the original test balances.
+
 ## Potions and scrolls
 
 1. Open Mira. In **Visit town**, select **Spell Scroll (Magic Missile)**.

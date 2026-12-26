@@ -11,6 +11,7 @@ import {
 import {
   AMMUNITION_BUNDLE,
   adjustedPrice,
+  ammunitionCount,
   isAmmunitionId,
   isToolId,
   isWeaponId,
@@ -34,32 +35,44 @@ import {
   TOWN_SCROLLS,
 } from "./magic-items-5e.js";
 import { SPELLS } from "./spells-5e.js";
-import { itemStats } from "./item-stats-5e.js";
+import { itemStats, marketComparison } from "./item-stats-5e.js";
 import type { GameSettings } from "./settings-5e.js";
 
 type Bundle = readonly [CatalogueId, ...CatalogueId[]];
-const stock: Readonly<Record<string, readonly Bundle[]>> = {
-  "Ranged weapons": [
-    ["shortbow", "arrows"],
-    ["shortbow"],
-    ["light-crossbow", "bolts"],
-    ["light-crossbow"],
-  ],
-  "Melee weapons": [
-    ["club"],
-    ["dagger"],
-    ["mace"],
-    ["quarterstaff"],
-    ["shortsword"],
-  ],
-  Ammunition: [["arrows"], ["bolts"]],
-  "Armour and shields": [["shield"], ["chain-shirt"], ["leather"]],
-  Tools: [["thieves-tools"]],
-};
+// Town has its own unlocks, independent of adventure and starting kit tiers.
+function stock(
+  level: number,
+  groups: Readonly<Record<string, readonly Bundle[]>>,
+) {
+  return Object.entries(groups).flatMap(([group, items]) =>
+    items.map((ids) => ({ group, ids, level })),
+  );
+}
 
-const purchases = Object.entries(stock).flatMap(([group, items]) =>
-  items.map((ids) => ({ group, ids })),
-);
+const purchases = [
+  ...stock(1, {
+    "Ranged weapons": [
+      ["shortbow", "arrows"],
+      ["shortbow"],
+      ["light-crossbow", "bolts"],
+      ["light-crossbow"],
+    ],
+    "Melee weapons": [
+      ["club"],
+      ["dagger"],
+      ["mace"],
+      ["quarterstaff"],
+      ["shortsword"],
+    ],
+    Ammunition: [["arrows"], ["bolts"]],
+    "Armour and shields": [["shield"], ["chain-shirt"], ["leather"]],
+    Tools: [["thieves-tools"]],
+  }),
+  ...stock(2, {
+    "Ranged weapons": [["longbow", "arrows"], ["longbow"]],
+    "Melee weapons": [["longsword"], ["greatsword"]],
+  }),
+];
 
 export type Market = Readonly<{
   settings: GameSettings;
@@ -75,7 +88,9 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     capacity: carried.capacity ?? Infinity,
     other: packWeight(sheet),
   };
-  const offers = purchases.map(({ group, ids }) => {
+  const locked = (level: number) =>
+    sheet.level < level ? "Available from level " + level + "." : undefined;
+  const offers = purchases.map(({ group, ids, level }) => {
     const price = ids.reduce(
       (sum, id) => sum + merchantPrice(id, merchantPrices),
       0,
@@ -84,11 +99,16 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     const offer = {
       id: "buy:" + ids.join("+"),
       group,
+      level,
       name,
       price,
       ids,
       weight: ids.reduce((sum, id) => sum + itemWeight(id), 0),
     };
+    const reason = locked(level);
+    if (reason) {
+      return { ...offer, reason };
+    }
     if (sheet.purse < price) {
       return {
         ...offer,
@@ -152,9 +172,9 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     }));
   const itemId = nextTownItemId(sheet.magicItems);
   const supplies = [
-    { potion: "potion-of-healing" } as const,
-    ...TOWN_SCROLLS.map((scroll) => ({ scroll })),
-  ].map((supply) => {
+    { potion: "potion-of-healing", level: 1 } as const,
+    ...TOWN_SCROLLS,
+  ].map(({ level, ...supply }) => {
     const item = { id: itemId ?? "", ...supply };
     const potion = "potion" in supply ? POTIONS[supply.potion] : undefined;
     const value =
@@ -167,11 +187,17 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
         "buy:" +
         ("scroll" in supply ? "scroll-" + supply.scroll : supply.potion),
       group: potion ? "Healing supplies" : "Spell scrolls",
+      level,
       name: heldItemName(item),
       price,
       weight: potion?.weight ?? 0,
       note: heldItemText(item),
+      scroll: "scroll" in supply ? supply.scroll : undefined,
     };
+    const reason = locked(level);
+    if (reason) {
+      return { ...offer, reason };
+    }
     const reader = classOf(sheet);
     if (
       "scroll" in supply &&
@@ -225,13 +251,31 @@ function purchaseNote(ids: Bundle, sheet: CharacterSheet) {
       ? `You are proficient. Add +${bonus} to tool checks.`
       : "You are not proficient. You can still attempt tool checks without a proficiency bonus.";
   }
-  const ammo = isWeaponId(id) ? WEAPONS[id].ammunition : undefined;
+  const ammo = isWeaponId(id)
+    ? WEAPONS[id].ammunition
+    : isAmmunitionId(id)
+      ? id
+      : undefined;
   if (ammo && !ids.includes(ammo) && sheet.ammunition[ammo] === 0) {
     return `Stowed on purchase. You have no ${ammo} to fire it. Choose the bundle or buy ammunition separately.`;
   }
-  return isAmmunitionId(id)
+  const note = isAmmunitionId(id)
     ? "Ammunition goes into your pack."
     : "Gear is stowed until equipped.";
+  if (!ammo) {
+    return note;
+  }
+  const held = sheet.ammunition[ammo];
+  return (
+    note +
+    " " +
+    ammunitionCount(ammo, held) +
+    (ids.includes(ammo)
+      ? " now, " +
+        ammunitionCount(ammo, held + AMMUNITION_BUNDLE) +
+        " after purchase."
+      : " on hand.")
+  );
 }
 
 export function marketOffers(sheet: CharacterSheet, market: Market) {
@@ -242,14 +286,18 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
       group: offer.group,
       name: offer.name,
       price: formatCoins(offer.price),
+      ...("level" in offer ? { level: offer.level } : {}),
       ...("ids" in offer
         ? {
-            stats: itemStats(offer.ids[0], sheet),
+            stats: itemStats(offer.ids[0], sheet, { compare: false }),
+            comparison: marketComparison(offer.ids[0], sheet),
             weight: offer.weight,
             note: purchaseNote(offer.ids, sheet),
           }
         : {}),
-      ...("note" in offer ? { note: offer.note, weight: offer.weight } : {}),
+      ...("note" in offer
+        ? { note: offer.note, weight: offer.weight, scroll: offer.scroll }
+        : {}),
       ...("reason" in offer ? { reason: offer.reason } : {}),
       ...(after
         ? {

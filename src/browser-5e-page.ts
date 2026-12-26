@@ -544,7 +544,9 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .masthead #open-settings{order:2;display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}#open-settings svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.masthead #open-settings:hover{background:var(--color-night-light)}.masthead:not(:has(#sound-controls)) #open-settings{margin-left:auto}#settings-list{display:grid;gap:var(--space-3);margin-bottom:var(--space-3)}.setting{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-2) var(--space-3);margin:0}.setting legend{font:600 var(--text-md) var(--font-sans);padding:0 var(--space-1)}.setting .hint{margin:0 0 var(--space-2)}.setting-choices{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font:var(--text-sm) var(--font-sans)}.setting-choices label{display:flex;align-items:center;gap:6px}.setting-choices input{width:auto;margin:0;accent-color:var(--color-ink)}.setting-choices .tag{color:var(--color-text-muted)}.setting-choices select{width:auto;min-width:14rem}#settings-sound-volume{width:10rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-ink);vertical-align:middle}#settings-sound-volume-value{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}#settings-in-progress{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-sm) var(--font-sans)}
 .masthead #open-map{margin-left:var(--space-2);padding:2px 14px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #open-map:hover{background:var(--color-night-light)}
 #sound-controls{order:1;display:flex;align-items:center;gap:var(--space-2);margin-left:auto}.masthead:has(#adventure-meta:not([hidden])) #sound-controls{margin-left:0}.masthead #sound-mute{display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #sound-mute:hover{background:var(--color-night-light)}#sound-mute svg{width:20px;height:20px;fill:currentColor}#sound-mute :is(.waves,.cross){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound-mute .cross,#sound-mute[aria-pressed=true] .waves{display:none}#sound-mute[aria-pressed=true] .cross{display:inline}#sound-volume{width:4rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-gold)}
-#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market h2{margin-top:0}
+#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market{width:min(650px,calc(100vw - 24px));padding:clamp(var(--space-3),3vw,var(--space-5))}#town-market h2{margin:0}#town-market p{margin:var(--space-1) 0 var(--space-2)}#town-market .controls{margin:var(--space-3) 0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#market-preview{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-3);font:var(--text-sm)/1.45 var(--font-sans)}#market-preview h3{font:600 var(--text-lg) var(--font-serif);margin:0 0 var(--space-1)}#market-preview .item-stats{margin:var(--space-2) 0 0;line-height:1.45}
+.market-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--space-2);margin:var(--space-2) 0}.market-kit{border-top:2px solid var(--color-panel-border);padding-top:var(--space-1)}.market-kit+.market-kit{border-color:var(--color-gold)}.market-kit small{display:block;font-size:var(--text-xs);color:var(--color-text-muted)}.market-warning{color:var(--color-warning);font-weight:600}
 #map-dialog{width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-height:none;padding:var(--space-4)}#map-dialog[open]{display:flex;flex-direction:column}
 #inline-map{flex:1;min-height:0;padding-top:var(--space-2)}
 #map-panel{height:100%;min-height:0;display:flex;flex-direction:column}
@@ -1528,6 +1530,18 @@ function openFerry(entry) {
   ferryDialog.showModal();
 }
 
+function marketKits({ current, proposed, action, advice }) {
+  const comparison = make("div", undefined, "market-comparison");
+  function column(title, kit) {
+    const panel = make("div", undefined, "market-kit");
+    panel.append(make("strong", title + ": " + kit.attack), make("small", kit.details.join(" · ")));
+    comparison.append(panel);
+  }
+  column("Now", current);
+  if (proposed) column(action, proposed);
+  return [comparison, ...(advice ? [make("p", advice, "market-warning")] : [])];
+}
+
 visitTown.addEventListener("click", async () => {
   const characterId = shownSheetId;
   const ticket = routeTicket;
@@ -1543,7 +1557,7 @@ visitTown.addEventListener("click", async () => {
       const group = make("optgroup");
       group.label = label;
       for (const offer of items) {
-        const action = offer.id.startsWith("buy:") ? "Buy" : "Sell";
+        const action = offer.level > entry.sheet.level ? "Level " + offer.level : offer.id.startsWith("buy:") ? "Buy" : "Sell";
         const option = make("option", action + " · " + offer.name + " · " + offer.price);
         option.value = offer.id;
         group.append(option);
@@ -1562,7 +1576,7 @@ visitTown.addEventListener("click", async () => {
     const label = make("label", "Market offers");
     label.htmlFor = chooser.id;
     const kit = entry.profile.equipment.map(item => item.name).concat(entry.stowed, entry.ammunition);
-    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · " + entry.purse),
+    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · Level " + entry.sheet.level + " · " + entry.purse),
       make("p", carryingText(carrying) + " Kit: " + kit.join(", "), "hint"), label, chooser, preview, controls,
       make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
     if (library.ferry) {
@@ -1585,9 +1599,12 @@ visitTown.addEventListener("click", async () => {
       confirm.textContent = (buying ? "Buy for " : "Sell for ") + offer.price;
       confirm.disabled = Boolean(offer.reason);
       preview.replaceChildren(
-        ...(offer.stats ? statsNodes(offer.stats) : []),
+        make("h3", offer.name + " · " + offer.price),
+        offer.reason ? make("p", offer.reason, offer.level > entry.sheet.level ? "market-warning" : "error") : make("strong", "After trade: " + offer.purse + " · " + carryingText(offer.carrying)),
+        ...(offer.comparison ? marketKits(offer.comparison) : []),
+        ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
         make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
-        offer.reason ? make("p", offer.reason, "error") : make("p", "After trade: " + offer.purse + " · " + carryingText(offer.carrying))
+        ...(offer.stats ? statsNodes(offer.stats) : [])
       );
     }
     chooser.addEventListener("change", showOffer);
