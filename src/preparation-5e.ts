@@ -25,6 +25,7 @@ import {
   weaponKind,
   magicOf,
   WEAPONS,
+  type ArmourId,
   type Gear,
 } from "./equipment-5e.js";
 import {
@@ -44,7 +45,9 @@ export type Profile = "A" | "B" | "C";
 export type Receipt = Readonly<{ offer: string; price: string; purse: number }>;
 
 type ClassPreparation = {
+  armour?: readonly ArmourId[];
   purchase?: string | undefined;
+  afterPurchases?(gear: Gear): { reserve: boolean; goal?: string };
   scrolls?: readonly SpellId[];
   priority(state: FifthState, runtime: FifthRuntime): ActionView | undefined;
 };
@@ -163,16 +166,21 @@ function classPreparation(
   sheet: CharacterSheet,
   rogueReserve = false,
 ): ClassPreparation | undefined {
-  if (
-    sheet.level >= 3 &&
-    (sheet.class === "fighter" || sheet.class === "rogue")
-  ) {
-    return meleePreparation(sheet);
-  }
   const owns = (id: "shield" | "shortbow") =>
     sheet.equipment.includes(id) || sheet.stowed.includes(id);
   switch (sheet.class) {
     case "fighter": {
+      if (sheet.level >= 3) {
+        return {
+          ...meleePreparation(sheet),
+          armour: ["plate", "chain-mail"],
+          afterPurchases({ equipment, stowed }) {
+            return equipment.includes("plate") || stowed.includes("plate")
+              ? { reserve: false }
+              : { reserve: sheet.level === 5, goal: "buy:plate" };
+          },
+        };
+      }
       const { offHand, twoHanded } = readLoadout(sheet.equipment);
       return {
         purchase:
@@ -193,6 +201,13 @@ function classPreparation(
       };
     }
     case "rogue":
+      if (sheet.level >= 3) {
+        return {
+          ...meleePreparation(sheet),
+          armour: ["studded-leather"],
+          afterPurchases: () => ({ reserve: sheet.level >= 4 }),
+        };
+      }
       return {
         purchase:
           rogueReserve && sheet.level === 2
@@ -249,6 +264,10 @@ function classPreparation(
       }
       const maxHp = characterProfile(sheet).maxHp;
       return {
+        armour:
+          sheet.class === "cleric" && sheet.level >= 3
+            ? ["chain-mail", "breastplate"]
+            : [],
         scrolls,
         priority(state, runtime) {
           const player = fightingPlayer(state);
@@ -343,26 +362,18 @@ export function prepareForAdventure(
       trade("trade:" + key);
     }
   }
-  const fighter = sheet.class === "fighter" && sheet.level >= 3;
-  if (sheet.level >= 3) {
-    const armour = fighter
-      ? ["plate", "chain-mail"]
-      : sheet.class === "rogue"
-        ? ["studded-leather"]
-        : sheet.class === "cleric"
-          ? ["chain-mail", "breastplate"]
-          : [];
-    for (const id of armour) {
-      if (
-        bestArmour(sheet, sheet, [id]) === id &&
-        !sheet.stowed.includes(id) &&
-        trade("buy:" + id)
-      ) {
-        break;
-      }
+  const { armour, purchase, scrolls, afterPurchases } =
+    classPreparation(sheet, rogueReserve) ?? {};
+  for (const id of armour ?? []) {
+    if (
+      bestArmour(sheet, sheet, [id]) === id &&
+      !sheet.stowed.includes(id) &&
+      trade("buy:" + id)
+    ) {
+      break;
     }
   }
-  const { purchase, scrolls } = classPreparation(sheet, rogueReserve) ?? {};
+
   for (const spell of scrolls ?? []) {
     if (
       sheet.magicItems.some((i) => i.scroll === spell) ||
@@ -375,13 +386,9 @@ export function prepareForAdventure(
   if (purchase && purchase !== "buy:potion-of-healing") {
     trade(purchase);
   }
-  const ownsPlate =
-    sheet.equipment.includes("plate") || sheet.stowed.includes("plate");
-  const reserve =
-    (fighter && sheet.level === 5 && !ownsPlate) ||
-    (sheet.class === "rogue" && sheet.level >= 4);
+  const plan = afterPurchases?.(sheet);
   const needReserve =
-    reserve &&
+    plan?.reserve &&
     !stockpile &&
     !sheet.magicItems.some((i) => i.potion === "potion-of-greater-healing");
   const fallback = needReserve && !trade("buy:potion-of-greater-healing");
@@ -399,13 +406,12 @@ export function prepareForAdventure(
     } while (stockpile);
   }
   const goal =
-    fighter && !ownsPlate
-      ? "buy:plate"
-      : sheet.level >= 3
-        ? scrolls
-          ? "buy:scroll-" + scrolls[0]
-          : "buy:potion-of-greater-healing"
-        : "buy:potion-of-healing";
+    plan?.goal ??
+    (sheet.level >= 3
+      ? scrolls
+        ? "buy:scroll-" + scrolls[0]
+        : "buy:potion-of-greater-healing"
+      : "buy:potion-of-healing");
   const quote = marketOffers(sheet, market).find((o) => o.id === goal);
   return {
     sheet,
