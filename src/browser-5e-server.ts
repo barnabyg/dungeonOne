@@ -989,12 +989,12 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   // Loaded sessions, by id. A session whose save fails is dropped, so the
   // next request reloads it from its file.
   const sessions = new Map<string, FifthSession>();
-  const openSession = async (sessionId: unknown): Promise<FifthSession> => {
+  const activeSession = async (sessionId: unknown) => {
     const record = (await library.read()).characters.find(
       ({ session }) => session !== undefined && session.id === sessionId,
     );
     if (record === undefined || typeof sessionId !== "string") {
-      throw new Error("There is no such adventure in progress.");
+      return undefined;
     }
     let session = sessions.get(sessionId);
     if (session === undefined) {
@@ -1006,6 +1006,13 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
         throw new Error("There is no such adventure in progress.");
       }
       sessions.set(sessionId, session);
+    }
+    return session;
+  };
+  const openSession = async (sessionId: unknown): Promise<FifthSession> => {
+    const session = await activeSession(sessionId);
+    if (!session) {
+      throw new Error("There is no such adventure in progress.");
     }
     return session;
   };
@@ -1290,13 +1297,10 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           throw new Error("Invalid adventure request.");
         }
         return serialized(async () => {
-          const inProgress = (await library.read()).characters.some(
-            ({ session }) => session?.id === body.sessionId,
-          );
-          if (!inProgress) {
+          const session = await activeSession(body.sessionId);
+          if (!session) {
             return respondWith(await openEnded(body.sessionId));
           }
-          const session = await openSession(body.sessionId);
           // A session that ended before its character was settled (a crash
           // between the two saves) is settled now.
           if (session.state.status !== "playing") {
@@ -2011,7 +2015,8 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           ) {
             return undefined;
           }
-          const session = await openSession(sessionId);
+          const session =
+            (await activeSession(sessionId)) ?? (await openEnded(sessionId));
           const earned = earnedHandouts(session).find(
             ({ id }) => id === featureId,
           );

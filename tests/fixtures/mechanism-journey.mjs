@@ -55,6 +55,7 @@ export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   return {
     page,
+    directory,
     requests,
     button,
     room: () => page.locator("#room").innerText(),

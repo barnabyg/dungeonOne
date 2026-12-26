@@ -157,7 +157,7 @@
 //   level-up card, #133, #208)
 //   and #ending-next back to the character sheet. Focus moves to
 //   #ending-title when the ending appears or is opened again.
-// - #open-journal opens earned conclusions and supporting observations.
+// - #open-journal opens earned handouts, conclusions and supporting observations.
 //   #revelation announces only additions in the current action.
 // - #session-history: the conversation history, #log, a live region in its own
 //   scroll area, newest at the bottom; each turn shows from its top (#529),
@@ -617,6 +617,7 @@ h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:va
 #journal-entries{font:var(--text-sm)/1.5 var(--font-sans)}
 #journal-entries section{border-top:1px solid var(--color-line)}
 #journal-entries ul{padding-left:1.2em}
+#journal-entries button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:var(--space-2)}
 #objectives.ready{border-left-color:var(--color-success)}
 #objectives{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #relief-dialog{max-width:min(30rem,90vw);color:var(--color-ink);background:var(--color-surface)}#relief-dialog::backdrop{background:#0008}#room-alarm{color:var(--color-danger);font-weight:600}#room-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#room .controls:empty{display:none}#room #leave-controls,#room-actions{margin:0}#room #room-history-link{display:inline-block;padding:1px 6px;font-size:var(--text-xs)}#room-actions{margin-bottom:var(--space-2)}#leave-controls button{padding:1px 10px;border-radius:999px;border-color:var(--color-gold);color:var(--color-gold-text);font-size:var(--text-xs);font-weight:600}#room #leave-confirm{margin:0 0 var(--space-2)}.thing-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-3)}.thing-text{flex:1 1 14em;min-width:0;overflow-wrap:anywhere;padding-top:3px}.things .thing-controls{flex:0 1 auto;justify-content:flex-end;gap:var(--space-1) var(--space-2);margin:0 0 0 auto;min-width:0}#exits{--go-width:3.5em}#exits button[data-action=move]{min-width:var(--go-width)}#exits .shut-door{align-items:center;margin-top:var(--space-1)}#exits .shut-door .thing-controls{padding-inline-end:calc(var(--go-width) + var(--space-2))}.thing-controls .action{align-items:flex-end;max-width:16em}.ask-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-2);margin-top:6px}.ask-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-label);padding-top:7px}#purse,#carrying{font:var(--text-sm) var(--font-sans);margin:6px 0 0}.things button{padding:6px 10px}.things li.opponents-card{display:grid;gap:var(--space-2);border:2px solid var(--color-danger);border-left-width:6px;background:linear-gradient(var(--color-danger-soft),var(--color-surface));padding:var(--space-2) var(--space-3)}.opponents-state{justify-self:start;margin:0;color:var(--color-on-ink);background:var(--color-danger);border-color:var(--color-danger)}.opponent{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);overflow-wrap:anywhere}.opponent-name{font:700 var(--text-lg)/1.3 var(--font-sans);color:var(--color-danger)}.things .opponent>.icon{width:1.9em;height:1.9em;margin:0;align-self:center;color:var(--color-danger)}.opponent-text{flex:1 1 14em;min-width:0}.things .opponents-controls{justify-content:flex-start;margin:0}.opponents-controls .action{align-items:flex-start}#character-hp{font-weight:600}
@@ -1978,8 +1979,8 @@ function renderAdventure() {
   renderRoom(session.room);
   renderObjectives();
   const journal = element("open-journal");
-  journal.hidden = !session.journal.length;
-  journal.textContent = "Journal (" + session.journal.length + ")";
+  journal.hidden = !session.journal.length && !session.handouts.length;
+  journal.textContent = session.journal.length ? "Journal (" + session.journal.length + ")" : "Journal";
   // A new room, or a fight beginning or ending, shows the centre column from
   // its top, where a fight's panel is (#523, #525); the room folds again.
   const place = session.room.id + (fighting ? " fighting" : "");
@@ -3290,7 +3291,24 @@ element("handout-dialog").addEventListener("close", () => {
 });
 
 element("open-journal").addEventListener("click", () => {
-  element("journal-entries").replaceChildren(...session.journal.map(({conclusion,evidence}) => {
+  const entries = element("journal-entries");
+  entries.replaceChildren();
+  if (session.handouts.length) {
+    const section = make("section");
+    section.append(make("h4", "Handouts"));
+    for (const handout of session.handouts) {
+      const recall = make("button", handout.name + " — " + handout.room, "secondary");
+      recall.type = "button";
+      recall.setAttribute("aria-haspopup", "dialog");
+      recall.addEventListener("click", () => {
+        recall.focus({ preventScroll: true });
+        showHandout(handout);
+      });
+      section.append(recall);
+    }
+    entries.append(section);
+  }
+  entries.append(...session.journal.map(({conclusion,evidence}) => {
     const entry = make("section");
     const clues = make("ul");
     clues.append(...evidence.map(text => make("li", text)));

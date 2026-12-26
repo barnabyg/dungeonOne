@@ -9,7 +9,9 @@ import {
   actionButton,
   clickAction,
   createAndStart,
+  startAdventure,
 } from "./fixtures/browser-journey.mjs";
+import { playMechanism } from "./fixtures/mechanism-journey.mjs";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 
@@ -343,10 +345,113 @@ test(
       const original = await picture.evaluate((image) => image.src);
       await createAndStart(page, server.url, adventure.id);
       assert.equal(await status(original), 404);
+      assert.equal(await page.locator("#open-journal").isVisible(), false);
     } finally {
       await browser.close();
       await server.close();
       await rm(directory, { recursive: true, force: true });
     }
+  },
+);
+
+test(
+  "the journal recalls a single plaque at the partly set seal, even after restart",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, directory, press, restart, room } = await playMechanism(
+      t,
+      await launch(),
+      "plaque-hall",
+      false,
+    );
+    const journal = page.getByRole("button", { name: "Journal", exact: true });
+    const entries = page.getByRole("dialog", { name: "Adventure journal" });
+    const plaque = /Wall plaque.*Gallery of Deeds/;
+    const recall = entries.getByRole("button", { name: plaque });
+    const viewer = page.getByRole("dialog", { name: plaque });
+    const picture = viewer.getByRole("img", { name: /Bronze watch plaque/ });
+    assert.equal(await journal.isVisible(), false);
+    for (let i = 0; i < 2; i++) {
+      await clickAction(page, "examine", "plaque");
+      await viewer.waitFor();
+      await page.keyboard.press("Escape");
+      await viewer.waitFor({ state: "hidden" });
+      assert.equal(await journal.isVisible(), true);
+      assert.equal(await page.locator("#revelation").innerText(), "");
+    }
+    await clickAction(page, "move", "doors");
+    await clickAction(page, "examine", "seal");
+    await press("Turn left disc back to hammer");
+    const saved = await sessionFile(directory);
+    const partial =
+      /Left disc: hammer. Centre disc: crown. Right disc: hammer./;
+    assert.match(await room(), partial);
+    for (const stage of ["play", "reload", "restart"]) {
+      if (stage === "reload") {
+        await page.reload();
+        await journal.waitFor();
+      } else if (stage === "restart") {
+        await restart();
+      }
+      assert.equal(await viewer.isVisible(), false);
+      await journal.press("Enter");
+      await entries
+        .getByRole("heading", { name: "Handouts", exact: true })
+        .waitFor();
+      assert.equal(await recall.count(), 1);
+      assert.doesNotMatch(
+        await entries.innerText(),
+        /KEEP THE WATCH|Royal seal|Carved procession/,
+      );
+      await recall.press("Enter");
+      await picture.evaluate((image) => image.decode());
+      await page.keyboard.press("Escape");
+      await entries.waitFor();
+      assert.ok(await recall.evaluate((button) => button.matches(":focus")));
+      await page.keyboard.press("Escape");
+      await journal.waitFor();
+      assert.match(await room(), partial);
+      assert.deepEqual(await sessionFile(directory), saved);
+    }
+  },
+);
+
+test(
+  "a finished adventure keeps its handout, but the same character's fresh adventure has no access",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, restart } = await playMechanism(
+      t,
+      await launch(),
+      "plaque-hall",
+      false,
+    );
+    const viewer = page.getByRole("dialog", {
+      name: /Wall plaque.*Gallery of Deeds/,
+    });
+    await clickAction(page, "examine", "plaque");
+    await viewer.getByRole("button", { name: "Close", exact: true }).click();
+    await page.locator("#leave-controls button").click();
+    await page.locator("#confirm-leave").click();
+    await page.locator("#ending").waitFor();
+    await restart();
+    await page.locator("#ending").waitFor();
+    assert.equal(await viewer.isVisible(), false);
+    await page.getByRole("button", { name: "Journal", exact: true }).click();
+    const entries = page.getByRole("dialog", { name: "Adventure journal" });
+    await entries
+      .getByRole("button", { name: /Wall plaque.*Gallery of Deeds/ })
+      .click();
+    const image = viewer.getByRole("img", { name: /Bronze watch plaque/ });
+    const url = await image.evaluate(async (element) => {
+      await element.decode();
+      return element.src;
+    });
+    await viewer.getByRole("button", { name: "Close", exact: true }).click();
+    await entries.getByRole("button", { name: "Close journal" }).click();
+    await page.locator("#ending-next").click();
+    await startAdventure(page, "plaque-hall");
+    assert.equal(await page.locator("#open-journal").isVisible(), false);
+    assert.equal((await page.request.get(url)).status(), 404);
   },
 );
