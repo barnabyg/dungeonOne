@@ -262,8 +262,8 @@ function marketFerry(entry) {
   } else {
     const ferry = make("button", "Guild ferry", "secondary");
     ferry.addEventListener("click", () => {
+      town.ferry = true;
       leaveTown();
-      openFerry(entry);
     });
     area.append(ferry);
   }
@@ -330,11 +330,9 @@ async function submitMarketTrade(offer, action, gear) {
 }
 
 function leaveTown() {
-  const { characterId } = town;
-  town = undefined;
-  feedback("");
-  openSheet(characterId);
-  visitTown.focus();
+  marketPanel.inert = true;
+  if (history.state?.fromSheet) history.back();
+  else go("#character-" + town.characterId, true);
 }
 
 element("leave-town").addEventListener("click", leaveTown);
@@ -360,11 +358,29 @@ marketCategory.addEventListener("change", () => {
   showMarketOffer(offers[0]);
 });
 
-visitTown.addEventListener("click", async () => {
-  const characterId = shownSheetId;
-  const ticket = routeTicket;
+visitTown.addEventListener("click", () => {
   setBusy(visitTown, "Opening…");
+  go("#town-" + shownSheetId, false, { fromSheet: true });
+});
+
+function townUnavailable(characterId) {
+  const entry = findEntry(characterId);
+  if (entry && !entry.defeated && !entry.session) return false;
+  go(entry ? "#character-" + characterId : "", true);
+  const reason = !entry ? "That character no longer exists." : entry.defeated ? entry.sheet.name + " was defeated." : entry.sheet.name + " is on an adventure.";
+  feedback("Town unavailable. " + reason);
+  return true;
+}
+
+async function openTown(characterId, ticket, refresh) {
   try {
+    // The initial page load just read the library. Forward and later visits may follow other tabs' writes.
+    if (refresh) {
+      const current = await request("/api/5e/library");
+      if (ticket !== routeTicket) return;
+      library = current;
+    }
+    if (townUnavailable(characterId)) return;
     const quote = await request(marketPath, { characterId, revision: library.revision });
     if (ticket !== routeTicket) return;
     const entry = findEntry(characterId);
@@ -380,10 +396,9 @@ visitTown.addEventListener("click", async () => {
     for (const id of ["stock-items", "market-pack", "market-preview"]) element(id).scrollTop = 0;
     element("market-title").focus();
   } catch (error) {
-    if (ticket === routeTicket) feedback(error.message);
-  } finally {
-    clearBusy(visitTown);
-    visitTown.disabled = false;
+    if (ticket !== routeTicket) return;
+    go("#character-" + characterId, true);
+    feedback(error.message);
   }
-});
+}
 `;

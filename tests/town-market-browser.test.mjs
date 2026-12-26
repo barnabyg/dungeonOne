@@ -51,6 +51,58 @@ async function openTown(t, libraryPath) {
 }
 
 test(
+  "an old town visit redirects to the character who is now adventuring or defeated",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-history-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+    );
+    const ada = data.characters[0].sheet;
+    const bea = { ...ada, name: "Bea", id: "b".repeat(32), hp: 0 };
+    data.characters.push({ sheet: bea, revision: 1, defeated: true });
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page } = await openTown(t, libraryPath);
+    const sheetUrl = page.url();
+    const visit = page.getByRole("button", { name: "Visit town" });
+    await visit.click();
+    await page.getByRole("heading", { name: "Town market" }).waitFor();
+    const townUrl = page.url();
+    await page.goBack();
+    const other = await page.context().browser().newPage();
+    await other.goto(sheetUrl);
+    await startAdventure(other, potionCellar.id);
+    await page.goForward();
+    const notice = page.locator("#feedback");
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /town unavailable.*adventure/i);
+    assert.ok(await visit.isHidden());
+    assert.ok(await page.locator("#abandon-adventure").isVisible());
+    await page.goto(townUrl.replace(ada.id, bea.id));
+    await notice.filter({ hasText: /town unavailable.*defeated/i }).waitFor();
+    assert.equal(await page.locator("#sheet-name").innerText(), "Bea");
+    assert.ok(await visit.isHidden());
+    const origin = new URL(sheetUrl).origin;
+    const { revision } = JSON.parse(await readFile(libraryPath, "utf8"));
+    for (const characterId of [ada.id, bea.id]) {
+      const response = await page.request.post(
+        origin + "/api/5e/characters/market",
+        {
+          headers: { Origin: origin },
+          data: { characterId, revision },
+        },
+      );
+      assert.match((await response.json()).error, /Town unavailable/);
+    }
+    await page.goto(townUrl.replace(ada.id, "c".repeat(32)));
+    await notice.filter({ hasText: /no longer exists/ }).waitFor();
+    assert.ok(await page.locator("#library").isVisible());
+  },
+);
+
+test(
   "Ada buys a bundle, sells a find and trades a dagger in one visit",
   { timeout: 180000 },
   async (t) => {
@@ -718,7 +770,22 @@ test(
     assert.equal(bought.purse, 1150);
     assert.equal(bought.ammunition.arrows, 20);
     assert.deepEqual(bought.stowed, ["shortbow"]);
-    await leaveTown(page);
+    await page.goBack();
+    await page.locator("#visit-town:focus").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "11 gp 5 sp");
+    await page.goForward();
+    const market = page.getByRole("region", { name: "Town market" });
+    await market.waitFor();
+    assert.match(await market.innerText(), /Purse 11 gp 5 sp/);
+    await page.reload();
+    await market.waitFor();
+    assert.match(await market.innerText(), /Purse 11 gp 5 sp/);
+    await inspectOffer(page, "sell:shortbow");
+    await page.keyboard.press("Escape");
+    assert.ok(await market.isVisible());
+    assert.ok(await preview.isHidden());
+    await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
     await page.reload();
     await visit.waitFor();
     await startAdventure(page, findsYard.id);
