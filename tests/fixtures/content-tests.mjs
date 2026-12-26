@@ -9,6 +9,12 @@
  */
 const entries = [
   [
+    "tests/fixtures/handout-journey.mjs",
+    "starts illustrated journeys against the built-in catalogue",
+    "last-furnace",
+    "starless-menagerie",
+  ],
+  [
     "tests/starless-menagerie.test.mjs",
     "Menagerie routes, guardian, departure and replay",
     "starless-menagerie",
