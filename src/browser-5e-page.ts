@@ -1647,14 +1647,27 @@ function levelSteps(entry) {
   const steps = [];
   if (entry.levelChoice) {
     const up = entry.levelChoice.levelUp;
-    steps.push(["asi", "Level " + up.to + " · " + choiceWords(up)]);
+    const choice = choiceWords(up);
+    steps.push({
+      id: "asi",
+      label: "Level " + up.to + " · " + choice,
+      instruction: "choose " + entry.sheet.name + "'s level " + up.to + " " + choice,
+    });
   }
-  if (entry.expertise) steps.push(["expertise-choices", "Scholar's Expertise"]);
+  if (entry.expertise) steps.push({ id: "expertise-choices", label: "Scholar's Expertise", instruction: "choose Scholar's Expertise" });
   const { spellbookOwed, cantripsOwed, owed } = entry.spells || {};
-  const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
-  if (spellbookOwed) steps.push(["spellbook-choices", "Write " + count(spellbookOwed, "spell")]);
-  if (cantripsOwed) steps.push(["learn-cantrips", "Learn " + count(cantripsOwed, "cantrip")]);
-  if (owed) steps.push(["prepare-spells", "Prepare " + count(owed, "spell")]);
+  function spellStep(id, verb, count, noun, suffix = "") {
+    if (!count) return;
+    const what = noun + (count === 1 ? "" : "s");
+    steps.push({
+      id,
+      label: verb + " " + count + " " + what,
+      instruction: verb.toLowerCase() + " " + count + " more " + what + suffix,
+    });
+  }
+  spellStep("spellbook-choices", "Write", spellbookOwed, "spell", " into the spellbook");
+  spellStep("learn-cantrips", "Learn", cantripsOwed, "cantrip");
+  spellStep("prepare-spells", "Prepare", owed, "spell");
   return steps;
 }
 
@@ -1669,7 +1682,7 @@ function renderChoiceLinks(entry) {
   const steps = levelSteps(entry);
   const links = element("choice-links");
   links.hidden = !steps.length;
-  links.replaceChildren(make("strong", "Before setting out"), ...steps.map(([id, label]) => {
+  links.replaceChildren(make("strong", "Before setting out"), ...steps.map(({id, label}) => {
     const button = make("button", label, "secondary");
     button.type = "button";
     button.addEventListener("click", () => focusChoice(id));
@@ -1811,21 +1824,13 @@ function renderAdventureChoices(entry) {
     choices.replaceChildren(make("p", entry.sheet.name + " was defeated and cannot start another adventure.", "defeat-notice"));
     return;
   }
-  if (entry.levelChoice) {
-    choices.replaceChildren(make("p", "Choose " + entry.sheet.name + "'s level " + entry.levelChoice.levelUp.to + " " + choiceWords(entry.levelChoice.levelUp) + " above before starting another adventure.", "level-choice-notice"), ...nextAdventureNodes(entry));
-    return;
-  }
-  // A new level's Expertise (#343), cantrips (#342), spellbook spells
-  // (#343) and spells (#341) are chosen first.
-  const spells = entry.spells || {};
-  if ((entry.expertise || spells.owed || spells.cantripsOwed || spells.spellbookOwed) && !entry.session) {
-    const expertise = entry.expertise ? ["choose Scholar's Expertise"] : [];
-    const learn = spells.cantripsOwed ? ["learn " + spells.cantripsOwed + " more " + (spells.cantripsOwed === 1 ? "cantrip" : "cantrips")] : [];
-    const write = spells.spellbookOwed ? ["write " + spells.spellbookOwed + " more " + (spells.spellbookOwed === 1 ? "spell" : "spells") + " into the spellbook"] : [];
-    const prepare = spells.owed ? ["prepare " + spells.owed + " more " + (spells.owed === 1 ? "spell" : "spells")] : [];
-    const owed = [...expertise, ...learn, ...write, ...prepare];
+  // Resolve a level-up first. Its result determines the remaining choices.
+  const steps = levelSteps(entry);
+  const owed = (entry.levelChoice ? steps.slice(0, 1) : steps).map(step => step.instruction);
+  if (owed.length) {
+    const where = entry.levelChoice ? "above" : "below";
     const words = owed.length === 1 ? owed[0] : owed.slice(0, -1).join(", ") + " and " + owed.at(-1);
-    choices.replaceChildren(make("p", words[0].toUpperCase() + words.slice(1) + " below before starting another adventure.", "level-choice-notice"), ...nextAdventureNodes(entry));
+    choices.replaceChildren(make("p", words[0].toUpperCase() + words.slice(1) + " " + where + " before starting another adventure.", "level-choice-notice"), ...nextAdventureNodes(entry));
     return;
   }
   if (entry.session) {
@@ -2152,7 +2157,7 @@ function renderEnding() {
   finish.hidden = !step;
   if (step) finish.onclick = () => {
     go("#character-" + entry.sheet.id);
-    focusChoice(step[0]);
+    focusChoice(step.id);
   };
   const review = element("ending-review");
   review.hidden = !idle || Boolean(step) || !entry.recommendedAdventure;
