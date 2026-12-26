@@ -38,13 +38,45 @@ includes outcomes and spoilers.
 
 ## Answers and evidence
 
-These are scripted player intentions and results from headless Edge with
-offline buttons. No human or live AI session supplied these observations.
+### An independent shopping choice
+
+A fresh agent read only the player-facing account of Ada’s direct Gold
+run and ending, before seeing the market. It remembered slipping past
+the guards by the flue and two mace hits on Grubnak. Sap discarded a
+9 that would have met AC 13 with the +4 bonus. It expected to keep the
+found potion and sell valuables for armour and a shield.
+
+The sheet corrected the potion assumption. Given the offers, the agent
+chose to sell the crown, turquoise and horn for a total purse of 75 gp.
+It preferred protection against every attack from the gaoler and Wolf
+to a single heal. It planned to wear a chain shirt and shield with the
+mace, spend Action Surge on the Wolf and hold Second Wind in reserve.
+
+A separate offline Edge run at `441de97` applied that choice. Use the
+default Fighter and seed 0, follow step 1 below and go straight from
+town into the Maw. The shirt cost 50 gp and the shield 10 gp, leaving
+15 gp and a load of 40.3 lb. Equipping them in that order raised AC
+from 13 to 15 to 17 and stowed the leather. Follow step 4 without a
+potion. Ada won initiative 18 to 15 and 10. Both mace attacks totalled
+22 and dealt 8 and 6 damage. The Wolf fell and the gaoler fled on a
+morale roll of 6 against 8. **No enemy attacked**, so there was no
+observed benefit from the higher AC and no need for Second Wind.
+
+Collect the belt silver, ransom and cap and leave as in step 5.
+The Wolf earned 50 XP and victory 600. After reload Ada had level 3,
+1,000 XP, 31/31 HP, AC 17, 90 gp and the 25 gp cap. She carried
+42.8 lb including the stowed leather. This was an agent decision
+and a separate replay. The owner waived a personal playthrough.
+
+### Scripted browser comparisons
+
+These journeys used headless Edge with offline buttons. No human
+or live DM session supplied the observations.
 Each class started from a separate empty library. The four shop visits
 extend the existing [Gold journeys](../../tests/campaign-handoff-browser.test.mjs).
 The gate and statistical comparisons run separately.
 
-### Direct route
+#### Direct route
 
 Use seed 0 for Fighter and Rogue, seed 1 for Cleric and Wizard.
 Use default choices. Each additional visit changes later dice.
@@ -92,7 +124,7 @@ two objective credits. All four could see a Potion of Greater Healing for
 leather or keep saving. Each caster could replace the 50 gp scroll or
 save for the stronger healing reserve.
 
-### Recovery and alternatives
+#### Recovery and alternatives
 
 The Fighter test held the library lock just long enough for Gold’s ending
 to save and the library write to fail. After releasing it and restarting the
