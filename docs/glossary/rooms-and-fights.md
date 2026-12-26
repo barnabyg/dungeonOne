@@ -58,6 +58,14 @@ _Avoid_: Subject, Question
 A named fact a module declares about a session, such as "the portcullis is raised", that only ever turns on. The engine sets it from what the character does; the AI DM cannot.
 _Avoid_: Switch, Variable, Trigger, Quest state
 
+**Mechanism**:
+A room feature with reversible controls and a separate attempt to test their positions. Solving it opens a passage permanently.
+_Avoid_: Check, Fight action
+
+**Disturbance**:
+The one-time consequence of trying a mechanism with a specified control in a particular wrong position. It sets a flag that calls an encounter to another room. Adjusting the control alone is safe.
+_Avoid_: Alarm, Noise
+
 **Alarm**:
 A module's flag that only noise sets. What it changes is authored with flag conditions, and the AI DM cannot raise or lower it.
 _Avoid_: Alert, Alarm level, Awareness
