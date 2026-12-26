@@ -323,7 +323,7 @@ export function readSettings(
   return { ...DEFAULT_SETTINGS, ...value } as GameSettings;
 }
 
-/** Prices may be fractional in settings and their session and trace snapshots.
+/** Prices and XP rates may be fractional in settings and their session and trace snapshots.
  * All other numbers retain the bounded reader's safe-integer check. */
 export function parseWithSettings(
   bytes: Uint8Array,
@@ -336,8 +336,9 @@ export function parseWithSettings(
     depth,
     true,
     (path, value) =>
-      path === "/settings/merchantPrices" &&
-      isSettingValue("merchantPrices", value),
+      (path === "/settings/merchantPrices" &&
+        isSettingValue("merchantPrices", value)) ||
+      (path === "/settings/xpRate" && isSettingValue("xpRate", value)),
   );
 }
 

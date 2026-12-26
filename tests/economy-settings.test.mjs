@@ -37,6 +37,7 @@ import {
 import { FifthSession } from "../dist/session-5e.js";
 import {
   DEFAULT_SETTINGS,
+  FifthSettingsStore,
   SETTING_IDS,
   SETTINGS,
 } from "../dist/settings-5e.js";
@@ -642,13 +643,21 @@ test("an older character library is refused with the move-aside message", async 
   }
 });
 
-test("fractional merchant prices survive an adventure restart and file replay", async (t) => {
+test("fractional XP rates and merchant prices survive settings reload, restart and replay", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "armourer-prices-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const path = join(dir, "session.json");
   const trace = join(dir, "trace.json");
-  for (const merchantPrices of [0.5, 0.75, 1.5]) {
-    const settings = withSettings({ merchantPrices });
+  const store = new FifthSettingsStore(join(dir, "settings.json"));
+  for (const [merchantPrices, xpRate] of [
+    [0.5, 1.5],
+    [0.75, 0.5],
+    [1.5, 0.5],
+  ]) {
+    await store.change("merchantPrices", merchantPrices);
+    await store.change("xpRate", xpRate);
+    const settings = await store.read();
+    assert.deepEqual(settings, withSettings({ merchantPrices, xpRate }));
     const session = await FifthSession.create(
       path,
       "e".repeat(32),
