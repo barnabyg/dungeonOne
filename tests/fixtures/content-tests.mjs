@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/golden-eel.test.mjs",
+    "Island routes, flight, rewards and replay",
+    "golden-eel",
+  ],
+  [
+    "tests/golden-eel-browser.test.mjs",
+    "Island boarding, illustrations, restart and repeat visit",
+    "golden-eel",
+  ],
+  [
+    "tests/fixtures/measure-golden-eel.mjs",
+    "Island detours, depleted slots and gong trials",
+    "golden-eel",
+  ],
+  [
     "tests/last-furnace.test.mjs",
     "Furnace detours, preparation, departure and replay",
     "last-furnace",

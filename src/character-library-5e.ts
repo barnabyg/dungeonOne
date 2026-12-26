@@ -31,7 +31,7 @@
  * A character between adventures can be saved to a character file and loaded
  * back as a copy; the file carries the library's format version.
  */
-import { BELL_TWICE } from "./adventure-5e.js";
+import { FERRY_ISLAND } from "./adventure-5e.js";
 import { makeMarketTrade, type Market } from "./town-market-5e.js";
 import { changeTownGear } from "./town-gear-5e.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -582,7 +582,7 @@ export class FifthCharacterLibrary {
     if (record.session !== undefined) {
       throw new Error(`${record.sheet.name} is already on an adventure.`);
     }
-    if (adventureId === BELL_TWICE) {
+    if (adventureId === FERRY_ISLAND) {
       if (!record.ferryCharter) {
         throw new Error(
           "Visit town for a guild ferry charter before crossing.",

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile, writeFile } from "node:fs/promises";
-import { BELL_TWICE } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import {
   buildCharacter,
@@ -666,7 +665,7 @@ test("a smaller roster keeps veterans' property and charters without offering th
         (
           await send("adventures/start", {
             ...key(ada),
-            adventureId: BELL_TWICE,
+            adventureId: "bell-twice",
           })
         ).body.error,
         /no such adventure/,

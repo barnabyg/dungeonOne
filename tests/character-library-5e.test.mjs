@@ -7,7 +7,7 @@ import {
   FIFTH_LIBRARY_FORMAT,
   FifthCharacterLibrary,
 } from "../dist/character-library-5e.js";
-import { BELL_TWICE } from "../dist/adventure-5e.js";
+import { FERRY_ISLAND } from "../dist/adventure-5e.js";
 import { buildCharacter, keptTotal } from "../dist/character-5e.js";
 import { PRE_5E_LIBRARY } from "./fixtures/pre-5e-library.mjs";
 
@@ -443,7 +443,7 @@ test("a charter does not bypass levels or defeat and travels with a saved charac
       ),
       /not a Dungeon One/,
     );
-    const session = { adventureId: BELL_TWICE, id: "c".repeat(32) };
+    const session = { adventureId: FERRY_ISLAND, id: "c".repeat(32) };
     await assert.rejects(
       library.attachSession(characterId, session, 1, granted.revision),
       /requires level 2/,

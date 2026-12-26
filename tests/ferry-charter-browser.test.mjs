@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BELL_TWICE } from "../dist/adventure-5e.js";
+import { FERRY_ISLAND } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { launch } from "./fixtures/session-layout.mjs";
 import { lintelBarrow, ratlessTunnels } from "./fixtures/modules.mjs";
@@ -24,17 +24,14 @@ test(
     paid.purse = 10000;
     poor.sheet.id = "b".repeat(32);
     poor.sheet.name = "Bea";
-    poor.sheet.finds = [
-      BELL_TWICE + "/silver-torc",
-      BELL_TWICE + "/coin-pouch",
-    ];
-    poor.sheet.xpAwards = [BELL_TWICE + "/encounter/barrow-goblin"];
+    poor.sheet.finds = ["bell-twice/silver-torc", "bell-twice/coin-pouch"];
+    poor.sheet.xpAwards = ["bell-twice/encounter/barrow-goblin"];
     data.characters.push(poor);
     await writeFile(libraryPath, JSON.stringify(data));
     const read = async () => JSON.parse(await readFile(libraryPath, "utf8"));
     const island = {
       ...lintelBarrow,
-      id: BELL_TWICE,
+      id: FERRY_ISLAND,
       recommendedLevels: { min: 2, max: 2 },
     };
     const server = await startFifthBrowserServer({
@@ -74,7 +71,7 @@ test(
     const locked = await post("adventures/start", {
       characterId: paid.id,
       revision: data.revision,
-      adventureId: BELL_TWICE,
+      adventureId: FERRY_ISLAND,
     });
     assert.match(locked.error, /ferry charter/);
     const market = page.getByRole("region", { name: "Town market" });
