@@ -2538,7 +2538,9 @@ function compactLine(line) {
     const watch = line.rolls[0];
     node.append(make("span", watch.label, "roll-label"), " ", make("span", watch.outcome === "success" ? "Comes" : "Stays away", "tag " + watch.outcome), " ", compactRoll(watch));
   } else if (line.rolls[0].purpose === "damage") {
-    node.append(who(line.rolls[0].roller, line.rolls[0].target), " ", compactRoll(line.rolls[0]));
+    // Area effects roll once, before the individual saves. No single target owns that roll.
+    const damage = line.rolls[0];
+    node.append(damage.target === undefined ? who(damage.roller) : who(damage.roller, damage.target), " ", compactRoll(damage));
   } else {
     node.append(make("span", "Initiative: ", "roll-label"));
     line.rolls.forEach((group, index) => node.append(...(index > 0 ? [" · "] : []), compactRoll(group)));
