@@ -305,8 +305,8 @@ around, such as a strongroom or a vault.
   one whose effects make the noise cost something. The quiet ways then stay worth finding.
 - **A hidden best ending has a way that isn't might too.** Where it takes a fight,
   give every class a way to affect the fight by using what they learned.
-- **The gate doesn't check this.** It never talks, and its objective is the
-  nearest loot, not the main prize. The design ticket lists the ways instead.
+- **The gate doesn't check these alternatives.** It never talks and may
+  find just one sure path to the objective. List the ways in the design ticket.
 
 ## The clicker test
 
@@ -422,8 +422,20 @@ explains its output and the sketch format.
   hidden. Keep every clue in the world, including enough evidence at
   a puzzle for a player who missed an earlier hint. Test each clue alone,
   repeated actions, restart, departure and a fresh session.
-- **No loot in the start or exit room.** The gate's cautious run takes it and
-  leaves, which flatters the module. Put the first loot behind a fight.
+- **No loot in the start or exit room.** For escape with loot, put the first
+  loot behind a fight. The cautious run can take it and leave. The same
+  rule applies if the [balance gate](rules/balance-gate.md) falls back
+  to carrying loot out because it cannot plan a victory on departure.
+- **Optional treasure before a guardian.** When victory on departure
+  requires beating a guardian, confirm the gate's **Objective** line
+  finds a sure plan and test that its required path still wins that fight.
+  An earlier detour may pay for taking a different risk. Warn the player,
+  allow a way back and measure the danger separately. For example, the
+  [Lantern](acceptance/smugglers-lantern.md) offers turquoise and quartz,
+  and a disturbance can put a foe between the player and the
+  [Eel’s brooch](acceptance/golden-eel.md) or the
+  [Furnace gold spill](acceptance/last-furnace.md). Leaving with just
+  these finds must still count as escape.
 - **Treasure.** Low levels are mostly copper and silver; from level 3, give a
   mixed hoard with at least two kinds of gem or art object. The budget, the share
   of it to hold, the gem and art limits and tiers are in
