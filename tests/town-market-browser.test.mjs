@@ -15,6 +15,30 @@ import {
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 
+/** Start with a single character and reopen the same library after a server restart. */
+async function openTown(t, libraryPath) {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  let server;
+  t.after(() => server?.close());
+  const restart = async () => {
+    await server?.close();
+    server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [potionCellar],
+      qualifies: () => true,
+    });
+    await page.goto(server.url);
+    await page.locator(".open-character").click();
+    await page.locator("#visit-town").waitFor();
+    return server;
+  };
+  await restart();
+  return { page, restart };
+}
+
 test(
   "Mira takes Greater Healing and Aid into play and keeps only the unused town potion",
   { timeout: 180000 },
@@ -196,21 +220,7 @@ test(
     );
     data.characters[0].sheet.purse = 50000;
     await writeFile(libraryPath, JSON.stringify(data));
-    const start = () =>
-      startFifthBrowserServer({
-        libraryPath,
-        seed: 0,
-        adventures: [potionCellar],
-        qualifies: () => true,
-      });
-    const browser = await launch();
-    t.after(() => browser.close());
-    const page = await browser.newPage();
-    const open = async (url) => {
-      await page.goto(url);
-      await page.locator(".open-character").click();
-      await page.locator("#visit-town").waitFor();
-    };
+    const { page, restart } = await openTown(t, libraryPath);
     const choose = async () => {
       await page.locator("#visit-town").click();
       await page
@@ -218,22 +228,14 @@ test(
         .selectOption("buy:scroll-mirror-image");
       return page.locator("#market-preview").innerText();
     };
-    const server = await start();
-    try {
-      await open(server.url);
-      for (let i = 0; i < 2; i++) {
-        const preview = await choose();
-        assert.match(preview, /no slot/);
-        assert.match(preview, /copy.*100 gp.*300 gp total/i);
-        await page.getByRole("button", { name: "Buy for 200 gp" }).click();
-        await page.locator("#market-offers").waitFor({ state: "hidden" });
-      }
-    } finally {
-      await server.close();
+    for (let i = 0; i < 2; i++) {
+      const preview = await choose();
+      assert.match(preview, /no slot/);
+      assert.match(preview, /copy.*100 gp.*300 gp total/i);
+      await page.getByRole("button", { name: "Buy for 200 gp" }).click();
+      await page.locator("#market-offers").waitFor({ state: "hidden" });
     }
-    const restarted = await start();
-    t.after(() => restarted.close());
-    await open(restarted.url);
+    const restarted = await restart();
     const copy = page.getByRole("button", {
       name: /Copy .*Mirror Image.*100 gp/,
     });
@@ -828,42 +830,20 @@ test(
       "shield-of-faith",
     ];
     await writeFile(libraryPath, JSON.stringify(data));
-    const start = () =>
-      startFifthBrowserServer({
-        libraryPath,
-        seed: 0,
-        adventures: [potionCellar],
-        qualifies: () => true,
-      });
-    const browser = await launch();
-    t.after(() => browser.close());
-    const page = await browser.newPage();
-    const open = async (url) => {
-      await page.goto(url);
-      await page.locator(".open-character").click();
-      await page.locator("#visit-town").waitFor();
-    };
-    const server = await start();
-    try {
-      await open(server.url);
-      await page.locator("#visit-town").click();
-      await page
-        .getByLabel("Market offers")
-        .selectOption("buy:scroll-guiding-bolt");
-      const preview = await page.locator("#market-preview").innerText();
-      assert.match(preview, /4d6 radiant/);
-      assert.match(preview, /no slot/);
-      await page.getByRole("button", { name: "Buy for 50 gp" }).click();
-      await page
-        .locator("#feedback")
-        .filter({ hasText: "Bought Spell Scroll (Guiding Bolt)" })
-        .waitFor();
-    } finally {
-      await server.close();
-    }
-    const restarted = await start();
-    t.after(() => restarted.close());
-    await open(restarted.url);
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.locator("#visit-town").click();
+    await page
+      .getByLabel("Market offers")
+      .selectOption("buy:scroll-guiding-bolt");
+    const preview = await page.locator("#market-preview").innerText();
+    assert.match(preview, /4d6 radiant/);
+    assert.match(preview, /no slot/);
+    await page.getByRole("button", { name: "Buy for 50 gp" }).click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "Bought Spell Scroll (Guiding Bolt)" })
+      .waitFor();
+    await restart();
     assert.match(
       await page.locator("#magic-items").innerText(),
       /Guiding Bolt/,
@@ -900,18 +880,7 @@ test(
     vex.abilityRolls.dexterity = [4, 3, 3, 1];
     vex.abilities.dexterity = 12;
     await writeFile(libraryPath, JSON.stringify(data));
-    const server = await startFifthBrowserServer({
-      libraryPath,
-      seed: 0,
-      adventures: [potionCellar],
-      qualifies: () => true,
-    });
-    t.after(() => server.close());
-    const browser = await launch();
-    t.after(() => browser.close());
-    const page = await browser.newPage();
-    await page.goto(server.url);
-    await page.locator(".open-character").click();
+    const { page } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
     const offers = page.getByLabel("Market offers");
