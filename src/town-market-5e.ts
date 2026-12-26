@@ -9,6 +9,7 @@ import {
   spellbookOf,
   MAX_AMMUNITION,
   toolProficiency,
+  trainingOf,
   validateCharacter,
   type CharacterSheet,
 } from "./character-5e.js";
@@ -32,6 +33,7 @@ import {
   merchantPrice,
   resalePrice,
   tooHeavyReason,
+  untrainedArmour,
   type AmmunitionId,
   type CatalogueId,
   type ToolId,
@@ -128,6 +130,13 @@ function supplyNote(
     spell.effect.kind === "attack"
       ? " Spell attack +" + scrollCasting(scroll).attackBonus + "."
       : "";
+  const armour = untrainedArmour(
+    sheet.equipment,
+    trainingOf(classOf(sheet), sheet.divineOrder).armourTraining,
+  );
+  const warning = armour
+    ? ` You can't cast spells from scrolls until you remove your ${armour.toLowerCase()} (untrained).`
+    : "";
   const note =
     readers.map((reader) => reader.name).join(" or ") +
     " · Level " +
@@ -137,7 +146,8 @@ function supplyNote(
     ". Takes an " +
     spell.castingTime +
     " with no slot or preparation." +
-    attack;
+    attack +
+    warning;
   const book = spellbookOf(sheet);
   if (!book || !readers.includes(classOf(sheet))) {
     return note;

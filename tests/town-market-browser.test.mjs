@@ -1368,6 +1368,7 @@ test(
     Object.assign(ivy.sheet, {
       id: "d".repeat(32),
       name: "Ivy",
+      purse: 12500,
       divineOrder: "thaumaturge",
     });
     ivy.sheet.spells.cantrips.push("thaumaturgy");
@@ -1431,6 +1432,11 @@ test(
       /If worn:[\s\S]*AC 18.*can't cast spells.*Shield \+ Mace/,
     );
     await wearMail();
+    const blocked = /can't cast spells.*chain mail/i;
+    assert.match(await compare("scroll-cure-wounds"), blocked);
+    await tradeInTown(page, "Buy for 50 gp");
+    await inspectOffer(page, "magic:town:scroll-cure-wounds");
+    assert.match(await preview.innerText(), blocked);
     assert.match(await enterInMail(), /can't cast spells/);
     assert.ok(await cast.isDisabled());
     assert.match(
@@ -1451,6 +1457,9 @@ test(
       .getByRole("status")
       .filter({ hasText: "Unequipped Chain mail. AC 13" })
       .waitFor();
+    assert.doesNotMatch(await compare("scroll-cure-wounds"), blocked);
+    await inspectOffer(page, "magic:town:scroll-cure-wounds");
+    assert.doesNotMatch(await preview.innerText(), blocked);
     await leaveTown(page);
     await startAdventure(page, packedBarrow.id);
     const recovered = await page.locator("#gear-numbers").innerText();
