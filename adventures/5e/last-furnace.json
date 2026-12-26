@@ -485,7 +485,7 @@
       "at": [1, 2],
       "floor": -1,
       "region": "watch",
-      "description": "Something the size of a gauntlet has beaten a hollow in the brass drum. Beyond it, a heavy moulding ram rides in an oak frame with a single release pin.",
+      "description": "Something the size of a gauntlet has beaten a hollow in the brass drum. Beyond it, an oak frame guides a heavy moulding ram. While the ram is raised, a single pin holds it in place.",
       "features": [],
       "items": []
     },
@@ -500,7 +500,7 @@
         {
           "id": "ram",
           "name": "Moulding ram",
-          "description": "A single pin holds the ram before it drops. You can force it or work out which way it slides. Even a glancing blow will hurt one foe, but there is no way to raise the ram again.",
+          "description": "While the ram is raised, you can force its pin or work out which way it slides. Even a glancing blow will hurt one foe, but there is no way to raise the ram again.",
           "fightAction": {
             "once": "adventure",
             "check": {

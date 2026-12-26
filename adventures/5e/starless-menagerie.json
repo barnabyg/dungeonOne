@@ -370,7 +370,7 @@
       "at": [3, 3],
       "floor": -1,
       "region": "dens",
-      "description": "Two deep arcs score the stone at ankle height. In the den a catch on the chain can set a polished weight swinging along either arc. There’s no winch to raise it for a second try.",
+      "description": "Two deep arcs score the stone at ankle height. They trace the swing of a polished weight on a chain in the den. A single catch holds it until it falls. There’s no winch to raise it for a second try.",
       "features": [],
       "items": []
     },
@@ -385,7 +385,7 @@
         {
           "id": "star",
           "name": "Practice star",
-          "description": "Force the catch or trace the swing to strike either hunter. Even the rebound could hurt. Once released, the weight will never swing again.",
+          "description": "While the weight hangs high, you can force the catch or trace its swing to strike either hunter. Even the rebound could hurt. Once released, the weight will never swing again.",
           "fightAction": {
             "once": "adventure",
             "check": {
