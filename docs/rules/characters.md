@@ -87,23 +87,25 @@ with each discarded die struck through.
   or surrendered, and any XP its module awards for sparing one; see
   [talk-and-stealth.md](talk-and-stealth.md)) and from the ending's XP. A defeat
   or an abandoned adventure credits nothing.
-- **Naming opponents.** XP lines, cards and refusals name creatures with no
-  article ("Defeated Kennel Mastiff; drove off Hesk's Hound"). Doors, traps,
+- **Naming opponents.** XP lines, cards and refusals name creatures without
+  an article ("Defeated King Grubnak the Magnificent"). Doors, traps,
   features and rooms keep "the".
 - **Treasure.** Treasure is an item found by examining a feature, by searching
   an opponent's body once its fight is won, or offered by a surrendered
   opponent, and carried out alive. A fled opponent leaves no body, and what it
   carried leaves with it. A surrendered one keeps what it carried unless its
-  module has it hand something over.
+  module has it hand something over. Retiring an adventure leaves the
+  character's possessions and ledger intact. The Pell Christening Cup
+  and Hollow moon remain protected from sale in town and on adventures.
 - **The ledger.** Each XP award and each find (treasure, coin or gear) is earned
   once per character. The sheet's ledger records them apart from what the
   character holds, and a find in the ledger is not there to find on a later
   visit, even once the character no longer holds it. A feature's words may
   still describe it, so examining the feature that hid it says the find is gone
-  and why ("The Lost Purse is gone: you carried it off on an earlier visit."),
+  and why ("The Drinking horn is gone: you carried it off on an earlier visit."),
   as does a check's band that would have revealed it. A body says nothing of it.
 - **Taken on this visit.** Once every find a feature's words revealed has been
-  taken, its words are followed by "You have taken the Garrison Badge." in the
+  taken, its words are followed by "You have taken the Drinking horn." in the
   examine result, on its card and in the line on coming back. A feature with a
   find still there says nothing of the sort.
 - **XP rate.** Every award credited when the adventure settles (encounters,

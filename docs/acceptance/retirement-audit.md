@@ -90,17 +90,19 @@ The `item-uses-browser` test reuses the Delve deal's two local IDs. The visible 
 
 Use Git history for the 4,100 XP test character, map exports, plot studies and career comparisons. The [current market walkthrough](town-market.md) uses Gold. Retired IDs still identify refused starts and veteran property, including the protected Christening Cup. The Hesk in `issue-428` is a renamed test hermit for checking articles before proper names.
 
-## Continuity and property
+## Continuity and property (#750)
 
-| Outgoing ID and retiring evidence | Shared evidence and remaining work |
+The outgoing tours and exports are in the reference revision. These checks run against the shorter roster or small fixtures.
+
+| Retired adventure | Current evidence |
 | --- | --- |
-| `last-shift-at-cinder-mint` · `cinder-mint-browser` personal relief restart, leave and abandon | Drop the signature, 150 gp debit, mirrored payment, display and editorial export. Preserve settled balances. `rewards-5e` interrupts between session and library writes. Keep Gold's browser lock/restart below and test abandonment. Retarget the failed-restart redaction check, `fixtures/cinder-restart.mjs` and CI artifact glob together. |
-| `bell-twice` · island tour | `ferry-charter-browser` uses a small substitute island for paid and free passage. `character-library-5e` checks export, defeat and level limits. Without an island, retain both entitlements and refuse sale, repair and boarding even by direct request. |
-| `well-of-the-hollow-moon` · empty cup and no second fee in `hollow-moon-browser` | Keep prior visits and both the moon and Harcourt find IDs. `earlier-finds` remembers single finds and `leave-warning` suppresses repeat ending awards. Test taking only one of two finds from a cache, returning for the other and receiving one award. Drop the repair prompts, fee and ending aliases. |
+| Last Shift at Cinder Mint | The signature, 150 gp debit, payment warning and editorial export are gone. In `rewards-5e-browser` even a current session receives HTTP 404 for the former signing request. The Third Bell wand still appears on the veteran's sheet. The Fighter in `goblin-kings-gold-browser` restarts after a blocked library write and settles one victory. |
+| The Bell That Rang Twice | `ferry-charter-browser` uses a small substitute island for paid and free passage. `character-library-5e` checks export, defeat and level limits. With no island, `rewards-5e` keeps both types of charter and rejects payment, repair and boarding by direct request. |
+| The Well of the Hollow Moon | The repair prompt, return notice, fee and ending aliases are gone. `rewards-5e` preserves the moon and Harcourt find IDs and the earlier award. A second visit retrieves the other find in a cache without duplicating the award. `earlier-finds` and `leave-warning` check the messages on return. |
 
-**Sale risk.** `browser-5e-server.ts` derives protected treasure from loaded items with `sets`. The complete outgoing list is `bramblecote-cider-house/christening-cup` and `well-of-the-hollow-moon/hollow-moon`. Preserve both exclusions in town offers and confirmation. Confirm ordinary valuables still sell.
+**Sales and abandonment.** The protected IDs in `character-5e.ts` keep the Christening Cup and Hollow moon off both markets. `rewards-5e` checks direct sale attempts. In `rewards-5e-browser` Ada sells only Blue gem, abandons an expedition and restarts with 100 gp, both keepsakes, the wand and her paid charter. The sheet matches the one saved after the sale. The recovery checks below cover unreadable and unsettled saves.
 
-**Recovery risk.** Check a fresh library, an idle veteran, defeat, unchanged active Gold, missing adventure, changed digest and a completed but unsettled session. Name the affected adventure and file, leave it untouched and keep other characters playable. Make a copy of the entire stopped library directory before moving anything aside. Finish and settle on the matching build with matching adventure data first. Explicit abandonment forfeits pending rewards. Never retry settlement against substitute content.
+**Restart diagnostics.** Gold uses `tests/fixtures/restart-diagnostics.mjs`. The `restart-diagnostics-browser` test checks that a failed restart retains the original error and redacted evidence. CI collects `.verify-artifacts/restart-*/**`.
 
 ## Gold
 
@@ -139,9 +141,10 @@ Copy-Item tests/fixtures/libraries/retired-veteran.json $p
 npm.cmd run build && npm.cmd run browser -- --seed 7 --characters $p
 ```
 
-1. Open Ada. Expect level 5, 6,500 XP, 75 gp and three valuables. With Gold alone, there is no ferry.
+1. Open Ada. Expect level 5, 6,500 XP, 75 gp, Third Bell and three valuables. With Gold alone, there is no ferry.
 2. Visit town. Of the three valuables, only Blue gem can be sold. Confirm for 25 gp. Expect 100 gp, Pell Christening Cup and Hollow moon.
-3. Once the sheet responds, stop with Ctrl+C. Run only the final line again with the same `$p` and check the same holdings.
+3. Start Gold and go back to the sheet. Choose Abandon. Check that the warning explains the loss of pending rewards. Confirm on this disposable copy.
+4. Once the sheet responds, stop with Ctrl+C. Run only the final line again with the same `$p` and check that the purse, wand and both keepsakes remain.
 
 ## Launch replacements (#747)
 
@@ -167,7 +170,7 @@ errors or warnings. The README picture shows seed 8 in the Sorting Shed.
 - **Plot code.** Check `runtime-5e.ts`, journal, objectives, adventure endings, Leave previews, browser views, session and library settlement. Remove the Delve, Coldwater, Thornwood, Mint and Hollow Moon story helpers. Retire module-specific tours, `issue-557`'s placements, Bramble study and Mint review scripts, maps, exports and old release walks under `docs/acceptance`. Review rules references and Gold's own handoff.
 - **Verification.** Reconcile `fixtures/content-tests.mjs`, fixture separation, test tiers, worker shares and `verify.yml` together. Two shares leave one empty with Gold. Require one nonempty class-parallel job, both browser parts and aggregate success. `.npmignore` admits every top-level adventure JSON. `scripts/package-checks.mjs` already checks required files, exact handout folders, extracted sounds and CLI replay. Add exact launch offers, JSON roster and served pictures.
 
-## Disposable rehearsal
+## Historical rehearsal on the eight-adventure build
 
 At the reference revision with Node 24 and `npm.cmd ci` complete, run this once from the root in PowerShell 7. Buttons work offline. Live DM play requires `OPENAI_API_KEY`. Use only the fixture, never a player's files.
 

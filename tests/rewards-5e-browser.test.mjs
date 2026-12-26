@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, readFile, rename, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -29,6 +29,104 @@ import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 import { formatCoins } from "../dist/equipment-5e.js";
 import { rolledBarrow } from "./fixtures/rolled-barrow.mjs";
+
+test(
+  "a charter holder keeps protected property and the proceeds of a town sale through abandonment and restart (#750)",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "veteran-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    await copyFile(
+      "tests/fixtures/libraries/retired-veteran.json",
+      libraryPath,
+    );
+    const launchServer = () =>
+      startFifthBrowserServer({
+        libraryPath,
+        seed: 7,
+        adventures: [barrow],
+        qualifies: () => true,
+      });
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const openSheet = async (url) => {
+      await page.goto(url);
+      await page.locator(".open-character").click();
+      await page.locator("#visit-town").waitFor();
+      assert.doesNotMatch(
+        await page.locator("#sheet").innerText(),
+        /ferry|cross free/i,
+      );
+    };
+    const purse = page.locator("#sheet-purse");
+    const initial = await readAda(libraryPath);
+    const server = await launchServer();
+    try {
+      await openSheet(server.url);
+      assert.equal(await purse.innerText(), "75 gp");
+      assert.match(await page.locator("#sheet-body").innerText(), /Third Bell/);
+      await page.locator("#visit-town").click();
+      const offers = page.locator("#market-offers");
+      await offers.waitFor();
+      assert.doesNotMatch(
+        await page.locator("#town-market").innerText(),
+        /ferry/i,
+      );
+      assert.deepEqual(
+        await offers.getByRole("option", { name: /^Sell/ }).allTextContents(),
+        ["Sell · Blue gem · 25 gp"],
+      );
+      await offers.selectOption("trade:old-cache/gem");
+      await page.locator("#market-confirm").click();
+      await purse.filter({ hasText: "100 gp" }).waitFor();
+      const starting = page.waitForResponse((res) =>
+        res.url().endsWith("/adventures/start"),
+      );
+      await startAdventure(page, barrow.id);
+      const { session } = await (await starting).json();
+      const obsolete = await page.request.post(
+        server.url + "/api/5e/session/sign-relief",
+        {
+          headers: { Origin: server.url },
+          data: {
+            sessionId: session.id,
+            sequence: session.sequence,
+            confirm: true,
+          },
+        },
+      );
+      assert.equal(obsolete.status(), 404);
+      await page.goBack();
+      await page.locator("#abandon-adventure").click();
+      assert.doesNotMatch(
+        await page.locator("#abandon-question").innerText(),
+        /signed payments/i,
+      );
+      await page.locator("#confirm-abandon").click();
+      await page.locator("#visit-town").waitFor();
+    } finally {
+      await server.close();
+    }
+
+    const restarted = await launchServer();
+    t.after(() => restarted.close());
+    await openSheet(restarted.url);
+    assert.equal(await purse.innerText(), "100 gp");
+    const held = await page.locator("#treasure").innerText();
+    assert.match(held, /Pell Christening Cup/);
+    assert.match(held, /Hollow moon/);
+    assert.doesNotMatch(held, /Blue gem/);
+    const after = await readAda(libraryPath);
+    assert.equal(after.ferryCharter, "paid");
+    assert.deepEqual(after.sheet, {
+      ...initial.sheet,
+      treasure: initial.sheet.treasure.slice(0, 2),
+      purse: 10000,
+    });
+  },
+);
 
 test(
   "Continue names the missing save and the recorded adventure without replacing either (#746)",

@@ -69,8 +69,15 @@
           }
         ],
         "purse": 7500,
-        "magicItems": [],
+        "magicItems": [
+          {
+            "id": "last-shift-at-cinder-mint/foremans-wand",
+            "wand": "third-bell",
+            "charges": 7
+          }
+        ],
         "finds": [
+          "last-shift-at-cinder-mint/foremans-wand",
           "bramblecote-cider-house/christening-cup",
           "well-of-the-hollow-moon/hollow-moon",
           "well-of-the-hollow-moon/harcourt",
