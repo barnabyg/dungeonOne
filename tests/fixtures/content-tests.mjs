@@ -39,16 +39,6 @@ const entries = [
     "bell-twice",
   ],
   [
-    "tests/journal-browser.test.mjs",
-    "Bramblecote revelations, progress and reload",
-    "bramblecote-cider-house",
-  ],
-  [
-    "tests/objectives-browser.test.mjs",
-    "Bramblecote family recovery checklist on a compact test map",
-    "bramblecote-cider-house",
-  ],
-  [
     "tests/hollow-moon-browser.test.mjs",
     "plays the Hollow Moon expedition through the browser, both victories, and checks the carried-out treasure",
     "well-of-the-hollow-moon",
@@ -95,7 +85,7 @@ const entries = [
   ],
   [
     "tests/abandoned-delve.test.mjs",
-    "the Abandoned Delve's content, gate verdict, scripted runs, DM evaluation cases and live qualification",
+    "the Abandoned Delve's content, gate verdict and scripted runs",
     "abandoned-delve",
   ],
   [
@@ -105,13 +95,18 @@ const entries = [
   ],
   [
     "tests/default-launch-browser.test.mjs",
-    "the default launch's handoff run of the Abandoned Delve, which only the shipped modules reach",
-    "abandoned-delve",
+    "Gold in the real launcher from creation through restart and victory",
+    "goblin-kings-gold",
   ],
   [
-    "tests/issue-140.test.mjs",
-    "the #140 release run of the Abandoned Delve",
-    "abandoned-delve",
+    "tests/gold-dm.test.mjs",
+    "Gold DM evaluation and qualification",
+    "goblin-kings-gold",
+  ],
+  [
+    "tests/release-run.test.mjs",
+    "Gold CLI and release route",
+    "goblin-kings-gold",
   ],
   [
     "tests/scarce-items-content.test.mjs",
@@ -137,7 +132,7 @@ const entries = [
   ],
   [
     "tests/coldwater-weirgate.test.mjs",
-    "the Coldwater Weirgate's content, routes, flags, alarm, bargain, lure, both drains, clicker test, journeys, generated release run (#409) and AI DM evaluation cases (#413)",
+    "the Coldwater Weirgate's content, routes, flags, alarm, bargain, lure, both drains, clicker test, journeys, generated release run (#409)",
     "coldwater-weirgate",
   ],
   [

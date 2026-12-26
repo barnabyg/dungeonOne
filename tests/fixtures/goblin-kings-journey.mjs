@@ -104,3 +104,55 @@ export async function followFlue(page) {
   await inspect(page, "flue-catch");
   await clickAction(page, "move", "warrens-crossing");
 }
+
+export async function crossChasm(page) {
+  await clickAction(page, "move", "chasm");
+  await operate(page, "Lower left lever");
+  await operate(page, "Lower right lever");
+  await operate(page, "Try the winch");
+  await clickAction(page, "move", "gate");
+  await clickAction(page, "move", "gallery");
+}
+
+export async function reachGallery(page) {
+  await descendMine(page);
+  await followFlue(page);
+  await crossChasm(page);
+}
+
+export async function takeStair(page) {
+  await inspect(page, "hollow-plinth");
+  await readHandout(
+    page,
+    /Hollow plinth.*Hall of Kings/u,
+    /handprint/iu,
+    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
+  );
+  await inspect(page, "stair-pin");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /No roll needed/iu,
+  );
+  await clickAction(page, "move", "royal-doors");
+}
+
+export async function readHandout(page, title, label, evidence) {
+  const viewer = page.getByRole("dialog", { name: title });
+  const image = viewer.getByRole("img", { name: label });
+  await image.waitFor();
+  await image.evaluate((picture) => picture.decode());
+  await viewer.getByRole("button", { name: "Read description" }).click();
+  assert.match(await viewer.innerText(), evidence);
+  await viewer.getByRole("button", { name: "Close", exact: true }).click();
+}
+
+export async function openDoors(page) {
+  await operate(page, "Turn left disc back to hammer");
+  await correctSeal(page);
+}
+
+export async function correctSeal(page) {
+  await operate(page, "Turn centre disc back to pick");
+  await operate(page, "Turn right disc back to crown");
+  await operate(page, "Press the seal");
+}

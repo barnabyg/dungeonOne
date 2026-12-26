@@ -1,14 +1,5 @@
-// Opt-in live release run: a module played from start to an ending through
-// the 5e browser server, its API and its saves (The Abandoned Delve for #140
-// by default, on a generated route since its expansion (#442), played by a
-// saved level-2 Ada, or The Thornwood Lodge for #291 with --adventure
-// thornwood-lodge, on a generated route since its expansion (#445), played by
-// a saved level-4 Ada with 4,100 XP), or, with --generated, any built-in
-// module on a route generated from the harness's cautious run on the seed
-// (#409), played by the run's saved character or else a saved Ada at the
-// module's lowest recommended level (level 3 for the Coldwater Weirgate,
-// level 1 for the Bramblecote Cider House, #440),
-// every step typed to the configured OpenAI provider (src/release-run-5e.ts). A
+// Gold by default, or another built-in module with --generated. Follow the
+// harness's cautious route with Ada at the lowest recommended level. Each
 // step the AI DM's turn leaves undone is taken with its button and flagged,
 // so the run always reaches an ending. Each turn records the message, what
 // the DM did, the engine's cards and the reply; a reply to a turn that
@@ -40,30 +31,16 @@ import {
   OPENAI_DM_DEFAULT_MODEL,
 } from "../dist/openai-dm-model.js";
 import { generateReleaseRun, playReleaseRun } from "../dist/release-run-5e.js";
-import { levelFourCareerLibrary, libraryAt } from "../dist/test-fighter-5e.js";
+import { libraryAt } from "../dist/test-fighter-5e.js";
 
 const USAGE =
   "Usage: node scripts/qualify-release-live.mjs --live|--dry-run [--adventure <id>] [--output <report.json>] [--max-calls <count>] [--seed <seed>] [--generated]";
 
-// Each module's own release run: its issue and default seed, on which its
-// character walks out with loot, and the saved character it starts from when
-// that isn't Ada at the module's lowest recommended level. Every run plays the
-// route generated on its seed (#409); the hand-written routes retired with
-// their modules (#446). --generated plays a module with no run of its own,
-// under #409.
-const RUNS = {
-  "abandoned-delve": { issue: 140, seed: "13" },
-  "thornwood-lodge": {
-    issue: 291,
-    seed: "1",
-    character: levelFourCareerLibrary,
-  },
-};
 const usage = () => {
   process.stderr.write(`${USAGE}\n`);
   process.exit(2);
 };
-const options = { adventure: "abandoned-delve", maxCalls: "160" };
+const options = { adventure: "goblin-kings-gold", maxCalls: "160" };
 const VALUED = {
   "--adventure": "adventure",
   "--output": "output",
@@ -92,29 +69,18 @@ for (let index = 0; index < args.length; index += 1) {
     usage();
   }
 }
-const own = RUNS[options.adventure];
+const gold = options.adventure === "goblin-kings-gold";
 const adventure = (await loadBuiltInFifthAdventures()).find(
   ({ id }) => id === options.adventure,
 );
-if (
-  mode === undefined ||
-  adventure === undefined ||
-  (own === undefined && !generated)
-) {
+if (mode === undefined || adventure === undefined || (!gold && !generated)) {
   usage();
 }
-// A generated route (#409) is the harness's run with a saved character's
-// sheet: the run's own, or else Ada at the module's lowest recommended level.
-const run = {
-  seed: "0",
-  issue: 409,
-  ...own,
-  character:
-    own?.character ?? (() => libraryAt(adventure.recommendedLevels.min)),
-};
+const issue = gold ? 747 : 409;
+const library = libraryAt(adventure.recommendedLevels.min);
 const dryRun = mode === "--dry-run";
-options.output ??= `.verify-artifacts/issue-${run.issue}-${dryRun ? "dry-run" : "live"}.json`;
-options.seed ??= run.seed;
+options.output ??= `.verify-artifacts/issue-${issue}-${dryRun ? "dry-run" : "live"}.json`;
+options.seed ??= "0";
 if (!dryRun && !process.env.OPENAI_API_KEY?.trim()) {
   process.stderr.write("OPENAI_API_KEY is required for --live.\n");
   process.exit(2);
@@ -131,14 +97,14 @@ const seed = Number(options.seed);
 const root = dryRun ? tmpdir() : resolve(".verify-artifacts");
 await mkdir(root, { recursive: true });
 const directory = await mkdtemp(
-  join(root, `issue-${run.issue}-${dryRun ? "dry-run" : "live"}-`),
+  join(root, `issue-${issue}-${dryRun ? "dry-run" : "live"}-`),
 );
 const provider = dryRun
   ? {
       identity: { provider: "scripted-dry-run", model: "overclaimer" },
       async respond() {
         return {
-          text: "You hit the zombie for 12 damage and find the vault key.",
+          text: "You hit the goblin for 12 damage and find the royal key.",
         };
       },
     }
@@ -147,7 +113,7 @@ const provider = dryRun
       model: OPENAI_DM_DEFAULT_MODEL,
     });
 const report = {
-  issue: run.issue,
+  issue,
   mode: dryRun ? "dry-run" : "live",
   adventureId: options.adventure,
   generated: true,
@@ -190,7 +156,7 @@ const model = {
 };
 
 const libraryPath = join(directory, "characters.json");
-await writeFile(libraryPath, JSON.stringify(run.character()));
+await writeFile(libraryPath, JSON.stringify(library));
 const server = await startFifthBrowserServer({
   libraryPath,
   seed,
@@ -203,7 +169,7 @@ try {
   const { session } = await playReleaseRun({
     url: server.url,
     session: await startSavedAdventureOverHttp(server.url, options.adventure),
-    ...generateReleaseRun(adventure, run.character().characters[0].sheet, {
+    ...generateReleaseRun(adventure, library.characters[0].sheet, {
       seed,
     }),
     onTurn(turn) {

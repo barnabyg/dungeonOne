@@ -1,11 +1,11 @@
 // The King's Witness (#684). Keep tests of the existing obstacles alongside the new case.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { spawnSync } from "node:child_process";
+
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+
 import {
   encounterInRoom,
   encounterPlacements,
@@ -899,41 +899,6 @@ test("the release run plays the lodge's generated route from the saved 4,100 XP 
     );
   } finally {
     await server.close();
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("the live release script plays the lodge's generated route with --adventure thornwood-lodge", async () => {
-  const script = fileURLToPath(
-    new URL("../scripts/qualify-release-live.mjs", import.meta.url),
-  );
-  const env = { ...process.env, OPENAI_API_KEY: "" };
-  const directory = await mkdtemp(join(tmpdir(), "issue-291-script-"));
-  try {
-    const output = join(directory, "report.json");
-    const result = spawnSync(
-      process.execPath,
-      [
-        script,
-        "--dry-run",
-        "--adventure",
-        "thornwood-lodge",
-        "--output",
-        output,
-        "--max-calls",
-        "10",
-      ],
-      { encoding: "utf8", env, timeout: 60000 },
-    );
-    assert.equal(result.status, 0, result.stderr);
-    const report = JSON.parse(await readFile(output, "utf8"));
-    assert.equal(report.issue, 291);
-    assert.equal(report.generated, true);
-    assert.equal(report.adventureId, "thornwood-lodge");
-    assert.equal(report.seed, RELEASE_SEED);
-    assert.equal(report.providerCalls, 10);
-    assert.equal(report.ending.kind, "victory");
-  } finally {
     await rm(directory, { recursive: true, force: true });
   }
 });

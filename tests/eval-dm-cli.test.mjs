@@ -35,6 +35,7 @@ test("eval command prints its usage once, one row per line", () => {
     /^Usage: npm run eval:dm -- --model <model-id> --live\n {7}\[--repetitions/u,
   );
   assert.equal(help.stdout.match(/Usage:/gu).length, 1);
+  assert.match(help.stdout, /--suite gold\|approaches/u);
   const refused = run(["--bogus"]);
   assert.equal(refused.status, 2);
   assert.equal(refused.stdout, "");

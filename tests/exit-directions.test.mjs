@@ -7,7 +7,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { FIFTH_DM_CASES } from "../dist/dm-evaluation-5e.js";
 import { exitDirection } from "../dist/map-5e.js";
 import {
   FIFTH_DM_SYSTEM_PROMPT,
@@ -131,15 +130,4 @@ test("the prompt says there is no tactical grid, while the rooms have directions
   assert.doesNotMatch(FIFTH_DM_SYSTEM_PROMPT, /There is no map/u);
   assert.match(FIFTH_DM_SYSTEM_PROMPT, /no tactical grid/u);
   assert.match(FIFTH_DM_SYSTEM_PROMPT, /"I go north"/u);
-});
-
-test("the DM evaluation asks the AI DM to go north from the Gate Hall", () => {
-  const sample = FIFTH_DM_CASES.find(({ id }) => id === "direction-north");
-  assert.ok(sample);
-  assert.match(sample.playerInput, /north/iu);
-  assert.deepEqual(sample.expectation, {
-    kind: "action",
-    name: "move",
-    arguments: { destination: "broken-gate" },
-  });
 });

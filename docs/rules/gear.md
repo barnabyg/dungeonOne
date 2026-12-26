@@ -174,10 +174,8 @@ adventure, trade outside a fight in the merchant's room.
   sell at the defaults; fewer than 20 can't be sold.
 - **Stock.** Common gear always; uncommon only when the module's lowest
   recommended level is 3 or more; never rare or magic. The validator enforces
-  this. No starting kit has a bow, so bows come from town, merchants and finds:
-  the Abandoned Delve's pedlar, the first merchant a career is sure to meet,
-  sells a shortbow and arrows, and the Coldwater Weirgate's toll-hall bandits
-  trade a dagger, a shortbow and arrows.
+  this. No starting kit has a bow, so bows come from town, merchants and finds.
+  In town a shortbow and 20 arrows cost 26 gp at default settings.
 - **Buying** is refused with too little coin or if it would break carrying
   capacity.
 - **Selling.** Equipped gear sells only once the player confirms it, so the AI

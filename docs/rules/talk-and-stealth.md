@@ -100,8 +100,8 @@ cancel).
 ## Reaction rolls
 
 A house rule on top of 5e, which leaves how a creature greets the characters to
-the DM. The Coldwater Weirgate's encounters use reactions, parleys, tolls, a
-trade and peaceful XP.
+the DM. The [bandit toll](../../adventures/eval/bandit-toll.json) evaluation
+scenario exercises reactions, parley and tolls.
 
 **Eligibility.** A module makes an encounter reaction-eligible by giving it a
 `reaction` (default off). It may mark opponents `reacts: true`: then only they

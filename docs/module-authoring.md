@@ -52,9 +52,6 @@ alone. If the ordinary route runs out of opportunities to use what it teaches,
 combine related revelations, move one earlier or leave a subplot optional.
 Check again against the actual paths at map review.
 
-See [Bramblecote's worked design](bramblecote-narrative.md) for an example
-of simplifying a mystery while keeping several ways to solve it.
-
 ### Dungeon-first path
 
 A cast, secret, clue web and alternative endings are optional. A single
@@ -88,8 +85,7 @@ needs to be legible before the player acts.
 #### Worked review of The Goblin King's Gold
 
 [The Goblin King's Gold](https://github.com/barnabyg/dungeonOne/issues/712)
-is an alternative to the existing level-one opener. Its legend is
-settled. Grubnak has hoarded the proceeds of caravan raids in a dwarven mine.
+is the level-one opener. Grubnak has hoarded the proceeds of caravan raids in a dwarven mine.
 Defeat him, plunder his treasury and get out alive. Use the brief to catch
 problems on paper before building.
 
@@ -111,7 +107,7 @@ problems on paper before building.
 - **Follow the winnings home.** For each starting class, list
   what the direct route pays at defaults with the crown kept and sold.
   Compare it with the price, training, spell and load requirements of a
-  purchase useful in the Abandoned Delve. If the Wizard can afford only
+  purchase they can use on a return to the mine. If the Wizard can afford only
   gear they cannot use, revise the stock or the hoard and check again.
   Never count a side-room prize to make the sums work.
 
@@ -139,8 +135,7 @@ The detail is in [rules/flags.md](rules/flags.md),
   none, so a bargain is struck by using an item on a feature.
 - **A mindless opponent obeys and never answers.** A reaction, a parley or a
   toll on an Undead is refused. Give such an actor a behaviour the player can
-  read and a lever that changes it, as the Delve's posts stand aside for a
-  badge.
+  read and a lever that changes it.
 - **Giving something up.** A use may cost coin. Treasure is never used up, and
   no flag removes an item: one leaves play only with the opponent that carries
   it.
@@ -294,9 +289,9 @@ around, such as a strongroom or a vault.
   might:** a mind or voice way, or one open to everyone, such as a key or a tool
   that no fight or check guards, or a puzzle anyone can solve. A key on
   an opponent is a might way, even one who may surrender, since the fight
-  comes first. Judge a second route by its own obstacles. The Weirgate's grate has a
-  key on a bandit, a pick and a break, but the culvert round it opens with a
-  crank lying in the keeper's office. If defeating a dungeon guardian is
+  comes first. Judge a second route by its own obstacles. In Gold, the
+  Sorting Shed hides an inspection walk under the guarded tracks. A player
+  who reads the plate can open the latch even after a failed check. If defeating a dungeon guardian is
   itself the stated job, the guardian may require a win. Show how each class
   can win with what it has on the direct route.
 - **Let the mind win sometimes.** Give mind checks things worth having that
@@ -309,8 +304,7 @@ around, such as a strongroom or a vault.
   success included. A noisy band needs the module to have an alarm, so give it
   one whose effects make the noise cost something. The quiet ways then stay worth finding.
 - **A hidden best ending has a way that isn't might too.** Where it takes a fight,
-  give the fight an action that mind or voice makes, as the Delve's oath
-  (Religion, History or Intimidation) leaves the Castellan paralysed.
+  give every class a way to affect the fight by using what they learned.
 - **The gate doesn't check this.** It never talks, and its objective is the
   nearest loot, not the main prize. The design ticket lists the ways instead.
 
@@ -321,10 +315,8 @@ item a feature accepts and pay for any use they can afford. They are the
 _clicker_: a player who presses every button and chooses nothing.
 
 - **The clicker never reaches a hidden best ending.** If the module has
-  one, test that no judged run ends in it, as
-  `tests/abandoned-delve.test.mjs` does. Build that ending on a choice the
-  clicker makes the other way: it always takes the Castellan's deal, which
-  closes the relief.
+  one, test that no judged run ends in it. A choice to leave an item
+  alone can distinguish that route from an automatic run.
 - **Measure risks the clicker skips.** It rings bells triggered by examination
   and takes every available badge. At a mechanism it uses the solution and
   only then makes an attempt. A disturbance needs a wrong attempt, so test
@@ -389,36 +381,21 @@ explains its output and the sketch format.
   ([ADR 0005](adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)). Name
   opponents by bestiary id. Content is original, and the game is single-player:
   design every module for one character.
-- **The career and its capstone.** Four long modules, one per level band (1, 2, 3–4 and
-  4–5), carry a character from level 1 to level 5. Each has 10–20 rooms and two
-  regions, each region with a rest site and an exit. The optional fifth module,
-  Last Shift at Cinder Mint, starts at level 5 and has 28 rooms. Its two
-  narrative victories award no additional ending XP. The Goblin King's Gold
-  is an alternative level-one opener with 26 rooms over three floors.
-  Its victory pays 300 XP on departure. The Well of the Hollow
-  Moon is a second optional level-5 module, with 28 rooms on four floors and
-  four victories on departure. Recovering the moon pays no ending XP.
-  Three repair outcomes share the original 700 XP credit. See
-  [The Drowned Meadows](acceptance/hollow-moon.md) for the paired holdings,
-  the carrier’s contract and blind observations. The validator allows at
-  most 50 rooms, 100 passages and 30 encounters.
-- **The XP path.** The main endings' awards (escape with loot, or victory where
-  the module has one), taken in level order, add up to SRD 5.2's thresholds for
-  levels 2 to 5 (`LEVEL_XP`), so each award carries the whole step to the next
-  module's level on its own, and fight XP is slack. A module may have several mutually
-  exclusive resolutions worth the same full step. They share a single
-  career award across visits. The Delve shares 600 XP across four outcomes. The bargain needs the wages, while defeating Vale also permits leaving them untouched. See [The Last Payday](acceptance/abandoned-delve.md). Bramblecote pays 300 XP for any one of
-  four victories on departure. Its loose-coin escape pays no ending XP.
-  Mark only the stated job as the objective and test the Leave preview for
-  each outcome. Keep the original award ID when reworking a module. A career plays a module
-  only once it reaches the module's minimum level, so a career that falls
-  short of a level stalls.
+- **The current career.** The Goblin King's Gold has 26 rooms over three
+  floors. Each depth has a rest site and a way out. A victory takes a
+  fresh character to level 2. Character rules still support level 5.
+  The validator allows at most 50 rooms, 100 passages and 30 encounters.
+- **The XP path.** At defaults, a first victory should cover the next
+  SRD 5.2 level step (`LEVEL_XP`) without optional fights. In Gold,
+  defeating Grubnak pays 50 XP. Reaching the treasury and leaving alive
+  adds 300 XP once. Taking every item is optional. Use a fresh stable ID
+  for a new adventure. Preserve the award ID when reworking an existing one.
+  Test the Leave preview and the ledger on a repeat visit.
 - **An objective that leaves secrets to be found.** Mark the ending
   the objective text names with `objective: true`. The Leave warning compares
   only against it, so a victory found in play is never announced. An escape
   with loot that should mean one prize, not any coin, names it with
-  `needsItem`: the Delve's needs the vault's chest, so the easy road still
-  leads to the Castellan and his deal.
+  `needsItem`.
 - **Progress during play.** The browser checks the current departure outcome
   against the objective, independently of prior XP credit. Keep the
   briefing broad enough to leave discoveries to play. In the
@@ -428,24 +405,14 @@ explains its output and the sketch format.
   later uses it. Keep decisions separate from recovery counts. Check a
   fresh start, examination without acquisition, partial and full recovery,
   reload and departure. One recovery can suffice for a successful exit.
-- **Revelations and optional leads.** Write the conclusion, name the facts
-  needed to support it, then list alternative sources for each fact in
-  [the journal projection](../src/journal-5e.ts). Dispatch by adventure ID.
-  Give each conclusion a stable ID. Pass one group per required fact to
-  `infer`. Each group needs at least one observed source. A room visit
-  supports public descriptions only. Require a discovery for hidden text,
-  a successful outcome for a checked clue, or a heard reply for testimony.
-  Use lasting evidence even if the witness leaves or the item is used.
-  Never infer from the author's solution, a nearby room, or AI prose.
-  In Bramblecote the receipt names the buyer, but proving the commission
-  needs the letters or the confession. The short payment needs both an
-  independent count of twelve and the examined seven-barrel receipt.
-  Keep puzzles and decisions with the player. Put leads in the world and
-  explanations in the journal. Only report decisions once made.
-  Check each source alone, both orders, repeated actions, missed witnesses,
-  flight, reload and a fresh session. Compare the same player-visible
-  screen with and without the journal before the choice. Record answers
-  before showing the ending. See [the worked example](bramblecote-narrative.md#journal-playtest).
+- **Revelations and optional leads.** The [journal](../src/journal-5e.ts)
+  links discoveries when a feature check names another discovery in
+  `noRollWhen`. In Gold the plate under the sorting table explains the
+  inspection latch. The journal needs both discoveries, in either order.
+  A failed search can mark a feature examined while leaving its evidence
+  hidden. Keep every clue in the world, including enough evidence at
+  a puzzle for a player who missed an earlier hint. Test each clue alone,
+  repeated actions, restart, departure and a fresh session.
 - **No loot in the start or exit room.** The gate's cautious run takes it and
   leaves, which flatters the module. Put the first loot behind a fight.
 - **Treasure.** Low levels are mostly copper and silver; from level 3, give a
@@ -475,28 +442,10 @@ explains its output and the sketch format.
 
 ## Mechanic coverage
 
-The four modules are the agreed set for exercising the engine's mechanics. A
-module change that drops a mechanic only one or two modules carry should move
-it to another module, or keep a fixture for it in `tests/fixtures/`.
-
-- **One module:** reaction trade (Weirgate); lurking (Weirgate); sneaking past
-  with bypass XP and sneaking again (Weirgate); surrender and `gives` (Cider
-  House); a wandering encounter only on rests (Delve); +1 gear (Lodge); spell
-  scrolls (Delve); wands (Weirgate); retries (Lodge); Remarkable Athlete's
-  lever (Lodge); a fight action that gives a condition lasting more than a
-  turn (Delve); a topic check every band of which sets a flag (Weirgate). A
-  victory ending on a fight is carried by fixtures only since #641
-  (`tests/fixtures/`).
-- **Two modules:** reaction rolls, parley and tolls (Weirgate, Delve); a key
-  carried by an opponent (Cider House, Weirgate; no fixture); a creature
-  present until a flag (Lodge, Weirgate); a use that costs coin (Delve,
-  Lodge); a use of an item an opponent carries (Delve, Lodge); an encounter
-  that moves on a flag (Delve, Lodge); a topic offered while one flag is set
-  and until another is (Delve, Weirgate); region wandering tables
-  (Weirgate, Lodge); talk-only passages (Weirgate, Lodge); alarms (Delve,
-  Weirgate); merchant trade (Delve, Lodge).
-- **Three or four:** a victory on departure (Delve, Lodge, Weirgate); an
-  encounter that withdraws on a flag (Delve, Lodge, Weirgate); undead to turn (Delve, Weirgate, Lodge), morale and fled carriers, monster loot, rest sites,
-  thieves' tools, stuck and locked doors, graded checks, several approaches,
-  circumstances, hidden passages with open and close effects, flags, items used
-  on features, fight actions, and routes with region sweeps.
+Check the [retirement audit](acceptance/retirement-audit.md) before
+removing an example. Exercise shared rules on small adventures in
+`tests/fixtures/`. Use Gold to check the actual player journey, illustrated
+discoveries, two objectives, return to town and a second visit.
+For a new module, include a checked map, class-by-class rewards and
+budget, a direct and an exploratory route, a fresh-character browser
+walkthrough and the owner's uncoached playtest.
