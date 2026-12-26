@@ -6,17 +6,27 @@ import {
 import {
   equipItem,
   isShieldId,
+  isWeaponId,
   itemName,
+  swapWeapon,
   unequipItem,
   type CatalogueId,
 } from "./equipment-5e.js";
-import { loadout, shieldRefusal } from "./item-stats-5e.js";
+import { loadout, marketComparison, shieldRefusal } from "./item-stats-5e.js";
 
 function gearChange(sheet: CharacterSheet, action: string, item: string) {
-  if (!isShieldId(item) || (action !== "equip" && action !== "unequip")) {
-    throw new Error("Invalid town gear request.");
+  if (action === "wield" && isWeaponId(item)) {
+    return swapWeapon(sheet, item);
   }
-  return action === "equip" ? equipItem(sheet, item) : unequipItem(sheet, item);
+  if (isShieldId(item) || isWeaponId(item)) {
+    if (action === "equip") {
+      return equipItem(sheet, item);
+    }
+    if (action === "unequip") {
+      return unequipItem(sheet, item);
+    }
+  }
+  throw new Error("Invalid town gear request.");
 }
 
 /** Resolve the command against the character inside the library write. */
@@ -38,32 +48,45 @@ export function townGearActions(
   item: CatalogueId,
   equipped: boolean,
 ) {
-  if (!isShieldId(item)) {
+  if (!isShieldId(item) && !isWeaponId(item)) {
     return [];
   }
-  const action = equipped ? "unequip" : "equip";
-  const change = gearChange(sheet, action, item);
-  const base = { item, name: itemName(item), action };
   const current = loadout(characterProfile(sheet));
-  if (change.refusal) {
-    return [
-      {
+  function preview(action: "wield" | "equip" | "unequip") {
+    const change = gearChange(sheet, action, item);
+    const base = { item, name: itemName(item), action };
+    if (change.refusal) {
+      return {
         ...base,
-        comparison: { current },
-        reason:
-          shieldRefusal(change.refusal.code, sheet) ?? change.refusal.reason,
-      },
-    ];
-  }
-  return [
-    {
+        comparison:
+          action === "wield" ? marketComparison(item, sheet) : { current },
+        reason: isShieldId(item)
+          ? (shieldRefusal(change.refusal.code, sheet) ?? change.refusal.reason)
+          : change.refusal.reason,
+      };
+    }
+    return {
       ...base,
       stowed: equipped ? [itemName(item)] : change.replaced.map(itemName),
       comparison: {
         current,
         proposed: loadout(characterProfile({ ...sheet, ...change.gear })),
-        action: equipped ? "If unequipped" : "If equipped",
+        action:
+          action === "wield"
+            ? "If wielded"
+            : equipped
+              ? "If unequipped"
+              : "If equipped",
       },
-    },
-  ];
+    };
+  }
+  if (equipped) {
+    return [preview("unequip")];
+  }
+  const equip = preview("equip");
+  if (isShieldId(item)) {
+    return [equip];
+  }
+  const wield = preview("wield");
+  return "reason" in equip ? [wield] : [wield, equip];
 }
