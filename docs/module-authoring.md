@@ -265,9 +265,11 @@ _clicker_: a player who presses every button and chooses nothing.
   `tests/abandoned-delve.test.mjs` does. Build that ending on a choice the
   clicker makes the other way: it always takes the Castellan's deal, which
   closes the relief.
-- **The clicker trips every risk.** It rings the bell and takes every badge, so
-  the gate's figures are the module at its loudest. Measure them at the build
-  before declaring a difficulty.
+- **Measure risks the clicker skips.** It rings bells triggered by examination
+  and takes every available badge. At a mechanism it uses the solution and
+  only then makes an attempt. A disturbance needs a wrong attempt, so test
+  that route separately. Measure its consequences alongside the gate results
+  before declaring a difficulty. See the [rope bridge comparison](acceptance/goblin-kings-gold.md#the-rope-bridge).
 - **Play it through with a fresh character.** A character who has played the
   module holds its loot and awards in the ledger, and finds neither again.
 

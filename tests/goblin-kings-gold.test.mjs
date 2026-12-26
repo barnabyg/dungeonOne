@@ -8,9 +8,9 @@ import {
 } from "../dist/balance-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
-import { FifthSession } from "../dist/session-5e.js";
+import { expedition } from "./fixtures/gold-expedition.mjs";
 import { TEST_FIGHTER } from "../dist/test-fighter-5e.js";
-import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
+import { replayFifthTrace } from "../dist/trace-5e.js";
 
 const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
 
@@ -79,49 +79,6 @@ test("the branch-free victory still pays scaled XP, coin and valuables on Scarce
 
 // The browser takes the shortcuts. These traces follow the marked descent
 // through all three watches, with and without the other guarded prizes.
-function expedition(seed) {
-  const session = FifthSession.begin(seed, gold, TEST_FIGHTER);
-  const run = new FifthTraceRun(session);
-  const actions = () =>
-    session.runtime
-      .projectActions(session.state)
-      .filter((view) => view.available);
-  function click(action) {
-    const { result } = run.click(action);
-    assert.equal(result.rejection, undefined, result.rejection?.reason);
-    assert.notEqual(result.state.status, "defeat");
-  }
-  const move = (destinationId) => click({ type: "move", destinationId });
-  function fight(destinationId) {
-    move(destinationId);
-    for (let turn = 0; turn < 40; turn++) {
-      const available = actions();
-      const next =
-        available.find((view) => view.action === "attack") ??
-        available.find((view) => view.action === "end-turn");
-      if (!next) {
-        return;
-      }
-      click(session.runtime.actionOf(next));
-    }
-    assert.fail("Fight did not finish in " + destinationId);
-  }
-  function operate(name) {
-    const choice = actions().find(
-      (view) => view.action === "operate" && view.target.name === name,
-    );
-    assert.ok(choice, name);
-    click(session.runtime.actionOf(choice));
-  }
-  function recover(targetId, itemId) {
-    click({ type: "examine", targetId });
-    click({ type: "take", itemId });
-  }
-  const blocked = (destinationId) =>
-    assert.ok(run.click({ type: "move", destinationId }).result.rejection);
-  return { run, click, move, fight, operate, recover, blocked };
-}
-
 for (const { route, seed, detours, xp, gp } of [
   { route: "all three watches", seed: 1, detours: false, xp: 450, gp: 75 },
   {
@@ -133,8 +90,10 @@ for (const { route, seed, detours, xp, gp } of [
   },
 ]) {
   test(`replay a win through ${route} for ${xp} XP and ${gp} gp in coin and valuables`, async () => {
-    const { run, click, move, fight, operate, recover, blocked } =
-      expedition(seed);
+    const { run, click, move, fight, operate, recover, blocked } = expedition(
+      gold,
+      seed,
+    );
     move("sorting-shed");
     fight("cart-tracks");
     if (detours) {

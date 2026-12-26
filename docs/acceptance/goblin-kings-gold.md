@@ -163,6 +163,28 @@ three-watch and nine-fight journeys on Scarce with half XP and 150%
 treasure also reproduced both final states. Individual awards round down,
 giving 224 XP and 112.5 gp on seed 1, 329 XP and 150 gp on seed 460.
 
+### The rope bridge
+
+The gate solves the winch before trying it. Even the three watches in
+the comparison below are the track watch, post sentry and royal guard.
+The rope bridge sentry only comes after a mistake.
+
+In a separate [paired run](../../tests/fixtures/measure-gold.mjs), Ada,
+the fixed level-one Fighter with a mace and 12 HP, took the inspection
+walk and flue on seeds 0–199. She solved the winch and went to the rope
+bridge. On the second run she first tried the winch with the middle lever
+down, then raised it and solved the mechanism. She attacked the sentry
+with the mace and used no healing. These counts stop at the rope bridge.
+
+| Attempt | Unhurt | Wounded | Defeated |
+| --- | ---: | ---: | ---: |
+| Quiet | 200 | 0 | 0 |
+| Called the sentry | 33 | 106 | 61 |
+
+The sentry guards a detour. The drawbridge remains safe. In the nine-fight
+replay on seed 460, two noisy attempts brought only one sentry worth
+50 XP. Ada had 12 HP on both sides of that fight and left with 3 HP.
+
 ### Decisions outside the gate
 
 [Paired runs](../../tests/fixtures/measure-gold.mjs) use the kits above
