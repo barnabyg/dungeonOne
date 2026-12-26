@@ -388,8 +388,13 @@ explains its output and the sketch format.
   level 3. [The Drowned Cathedral](drowned-cathedral.md) awards 1,800 XP
   and [The Giant’s Banquet](giants-banquet.md) awards 3,800 XP for the
   first victories, enough to reach levels 4 and 5 respectively.
+  [The Smugglers’ Lantern](smugglers-lantern.md) can replace Gold.
+  [The Wreck of the Golden Eel](golden-eel.md) is a level-two side trip.
+  At level 5 [The Last Furnace](last-furnace.md) and [The Starless Menagerie](starless-menagerie.md)
+  work in either order. The island and finales pay no ending XP. Exclude
+  optional adventures from career checks and guaranteed equipment.
   The validator allows at most 50 rooms, 100 passages and 30 encounters.
-- **The XP path.** At defaults, a first victory should cover the next
+- **The XP path.** At defaults, a first victory on a levelling step should cover the next
   SRD 5.2 level step (`LEVEL_XP`) without optional fights. In Gold,
   defeating Grubnak pays 50 XP. Reaching the treasury and leaving alive
   adds 300 XP once. Taking every item is optional. Use a fresh stable ID

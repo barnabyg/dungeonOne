@@ -5,8 +5,8 @@
 
 ## Uncoached start
 
-In a build that offers the Furnace, use PowerShell 7 at the repository
-root with Node 24 and npm 11. The command creates a fresh copy of
+Use PowerShell 7 at the repository root with Node 24 and npm 11.
+The command creates a fresh copy of
 level-five Ada with 6,500 XP. Buttons work offline after installation.
 Set `OPENAI_API_KEY` for live typed play.
 
@@ -127,8 +127,7 @@ Cathedral Wand of the War Mage +1 and Banquet Pearl of Power and
 again with neither. Each run used seeds 0–199, all nine kits and
 the engine’s check and casting policies. Load each file with
 `loadFifthAdventure`, call `gateAdventure` per class and combine with
-`moduleGateResult`. The browser journey uses the local module directly
-before catalogue registration.
+`moduleGateResult`. The browser journey now starts the Furnace from the full catalogue.
 
 These are raw weakest-kit percentages, seeded checks first, then
 always failed. Both routes (`cool` and `rescue`) and the Forge sweep

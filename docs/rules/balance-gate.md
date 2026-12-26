@@ -112,7 +112,7 @@ line.
 
 **Sure-held items** (#539, D5). A caster item counts for a class at a level when
 it lies in a room on the required path of a module played earlier (ahead in the
-browser's order, excluding charter trips, `earlierModules`) whose lowest
+browser's order, excluding all optional expeditions, `earlierModules`) whose lowest
 recommended level is that level or less, hidden in a feature with no check
 (a failed check may leave it hidden,
 and an opponent may flee or surrender with what it carries), is never missing on
@@ -131,7 +131,9 @@ records every kit and both region sweeps, including the early casters.
 Neither opener nor fortress supplies a sure-held caster item for
 [the Cathedral](../acceptance/drowned-cathedral.md). The Wand of the War
 Mage +1 there counts for both casters in [the Banquet](../acceptance/giants-banquet.md).
-The Pearl of Power at Pepper Mill counts on later expeditions.
+The Pearl of Power at Pepper Mill joins it for both level-five finales.
+Neither finale assumes a find from the other. The alternate opener starts
+without prior finds, and no later gate relies on the Lantern or the island.
 
 **Recorded verdicts.** `npm.cmd test` gates all built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each

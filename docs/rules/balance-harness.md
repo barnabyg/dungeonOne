@@ -293,7 +293,8 @@ healing and supplies are amounts used. Text omits zero use. Career means
 include defeats except for closing purse, which covers only survivors.
 
 **Reproduction and sensitivity.** Omit paths for the default career (Gold
-then The Iron Maw). Supply paths in order to test a candidate before release.
+through the Maw, the Cathedral and the Banquet). Supply paths in order to
+test other itineraries or a candidate before release.
 The default seeds 0, 3, 9 and 12 include the four matches noted above.
 `--seeds` selects starters, `--trials` defaults to the same list.
 `--qualify` fixes both lists to 0–199. Omit `--class` for all offered classes.
@@ -313,7 +314,11 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   `--set treasureFound=50`, `--set merchantPrices=1.5` or `--set xpRate=0.5`.
   Creation stays rolled. `--sell-crown` adds the crown to voluntary sales.
   `--stockpile` has B and C buy healing potions after the class purchase
-  until the real market refuses another. Change one factor at a time.
+  until the real market refuses another. With `--rogue-reserve`, a level-two
+  Rogue skips the bow bundle and tries to buy one ordinary healing potion
+  if missing. Keep the starting blades and resume the usual buying order
+  from three. See the [campaign comparison](../acceptance/campaign-preparation.md)
+  for the cost of each choice. Change one factor at a time.
 - Use `npm.cmd run --silent compare -- --json` with the same arguments for
   the full report. Each stage records policies and `career` runs with the
   actual ending, fights, credited XP, levels, entering load, trades and
@@ -322,7 +327,7 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   Each pair links its `origin` to the career and shows both trial records.
   `level` includes the character’s level-up breakdown.
 
-Run `npm.cmd run compare -- --all-builds --qualify` for the [two-adventure
+Run `npm.cmd run compare -- --all-builds --qualify adventures/5e/goblin-kings-gold.json adventures/5e/iron-maw.json` for the [two-adventure
 baseline](../acceptance/iron-maw-balance.md). It includes the costs of optional
 routes. Compare uses and reserves as well as wins. The Rogue’s bow can
 cost a second attack and unspent money helps only on a later trip.

@@ -6,14 +6,13 @@
 
 In PowerShell 7 from the repository root with Node 24, npm 11 and
 dependencies installed, start the level-two Fighter from a fresh copy.
-This command uses the isolated module launcher. Open the local URL it
-prints. Buttons work offline. Live AI gameplay through the normal
-launcher requires `OPENAI_API_KEY`.
+Open the printed local URL. Buttons work offline. Live AI gameplay
+requires `OPENAI_API_KEY`.
 
 ```powershell
 $p = Join-Path (New-Item -ItemType Directory -Path (Join-Path .scratch ('eel-792-' + [guid]::NewGuid())) -Force).FullName characters.json
 Copy-Item tests/fixtures/libraries/level-2-ada.json $p
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs adventures/5e/golden-eel.json $p 1
+.\run --seed 1 --characters $p
 ```
 
 Open Ada and visit the Guild ferry. She has no cash. Try repairing the
