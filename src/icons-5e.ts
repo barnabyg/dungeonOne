@@ -307,6 +307,7 @@ export const MONSTER_ICONS: Readonly<Record<string, GameIconId>> = {
   "giant-rat": "rat",
   spider: "spider-alt",
   "giant-spider": "spider-alt",
+  "giant-wolf-spider": "spider-alt",
   ghoul: "raise-zombie",
   gnoll: "hyena-head",
   "goblin-boss": "goblin",

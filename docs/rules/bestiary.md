@@ -46,6 +46,7 @@ content.
 | Goblin Boss (`goblin-boss`)             | SRD 5.2              | 1 (200)   | 2–3    | Scimitar, one a turn               | Nimble Escape               |
 | Ghoul (`ghoul`)                         | SRD 5.2              | 1 (200)   | 2–3    | Claw                               |                             |
 | Bugbear Warrior (`bugbear-warrior`)     | SRD 5.2              | 1 (200)   | 2–3    | Light Hammer                       |                             |
+| Giant Wolf Spider (`giant-wolf-spider`) | SRD 5.2              | 1/4 (50)  | 2–3    | Bite                               |                             |
 | Giant Spider (`giant-spider`)           | SRD 5.2, house rider | 1 (200)   | 3–4    | Bite                               |                             |
 | Gnoll Ravager (`gnoll`)                 | House                | 1 (200)   | 3–4    | Multiattack: two of Spear and Bite | Rampage                     |
 | Ogre (`ogre`)                           | SRD 5.2              | 2 (450)   | 4–5    | Greatclub                          |                             |
@@ -62,7 +63,8 @@ zombies).
 
 Left out of the stat blocks, so the engine never meets them:
 
-- the Spider's Spider Climb and Web Walker, since the game tracks neither
+- Spider Climb for both the Spider and the Giant Wolf Spider, and the
+  Spider's Web Walker, since the game tracks neither
   positions nor web contact.
 - the Ghoul's Multiattack and its Bite's necrotic damage; it fights with its
   paralysing Claw;

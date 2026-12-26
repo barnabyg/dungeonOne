@@ -8,6 +8,18 @@
 > nave and defeat the Giant Spider. Reach the fallen bell and get out alive.
 > Its silver clapper would fit in the palm of your hand.
 
+**Build amendment for [#786](https://github.com/barnabyg/dungeonOne/issues/786).**
+The delegated reviewer approved a **Giant Wolf Spider** guarding the bell
+with a Striped Spider and a Russet Spider. The original Giant Spider
+proposal below failed the full Fighter gate. Its house bite gave 70%
+seeded survival on the full map and the SRD bite gave 61.5%. The new
+guardian uses the [SRD 5.2.1 Giant Wolf Spider, p. 355](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=355).
+The same altar, release and bell gate now require the brood to be beaten.
+The fight offers up to 70 XP and all fights together offer 620 XP.
+The hospital chest and waxed pouch hold one Greater Healing potion each.
+See the [qualification](acceptance/drowned-cathedral.md) for trials,
+reader observations and a seed for the revised adventure.
+
 The owner chose this legend’s premise. The delegated reviewer approved
 the rope descent, the obstacles with a second sluice control, the guardian
 and rewards, then this checked plan in order. Approval covers a connected

@@ -36,6 +36,7 @@ test("modules can name every shipped monster by its bestiary id", () => {
       ["skeleton", "Skeleton"],
       ["spider", "Spider"],
       ["giant-spider", "Giant Spider"],
+      ["giant-wolf-spider", "Giant Wolf Spider"],
       ["ghoul", "Ghoul"],
       ["goblin-minion", "Goblin Minion"],
       ["goblin-warrior", "Goblin Warrior"],

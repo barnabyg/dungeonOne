@@ -1,0 +1,906 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "drowned-cathedral",
+  "title": "The Drowned Cathedral",
+  "startRoomId": "causeway",
+  "objective": "A cut bell rope trails over the sill of the empty belfry. Far below, something tugs it in pairs of little jerks. Follow the rope, drain the nave and defeat the Giant Wolf Spider and her brood. Reach the fallen bell and get out alive. Its silver clapper is yours to take or leave.",
+  "recommendedLevels": {
+    "min": 3,
+    "max": 4
+  },
+  "difficulty": "hard",
+  "long": true,
+  "regions": [
+    {
+      "id": "belfry",
+      "name": "The Belfry",
+      "backdrop": "ruin"
+    },
+    {
+      "id": "nave",
+      "name": "The Nave",
+      "backdrop": "crypt"
+    }
+  ],
+  "flags": [
+    "drained",
+    "knock",
+    "spider-beaten",
+    "bell-reached",
+    "loft-won",
+    "hose-free"
+  ],
+  "routes": [
+    {
+      "id": "braid",
+      "name": "Follow the bell rope",
+      "rooms": ["sluice", "choir", "stalls", "vestry", "lights", "altar"]
+    },
+    {
+      "id": "diving",
+      "name": "Stop at the diving stage",
+      "rooms": [
+        "diver",
+        "sluice",
+        "choir",
+        "stalls",
+        "vestry",
+        "lights",
+        "altar"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "causeway",
+      "name": "Tidal Causeway",
+      "at": [0, 1],
+      "region": "belfry",
+      "exit": true,
+      "description": "Beyond the shelter, waves break through the arches of an empty belfry. A cut bell rope trails over the sill, its loose ends dripping into a pool at the foot of the wall.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "shelter",
+      "name": "Ringer’s Shelter",
+      "at": [1, 1],
+      "region": "belfry",
+      "description": "A driftwood bunk stands beside a ladder well. You can sleep here under a roof of upturned boats. A strand of blue wool catches in a crack on the way east to the belfry.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "belfry",
+      "name": "Empty Belfry",
+      "at": [2, 1],
+      "region": "belfry",
+      "description": "The rope is a braid of three strands, blue, green and gold. It runs east to the tide sluice and down towards the bell stair. A diver’s hose runs north towards a pearl cage.",
+      "features": [
+        {
+          "id": "section",
+          "name": "Tide section",
+          "description": "A drawing framed in braided cord hangs in the old bell cradle.",
+          "discovery": "The drawing shows “NAVE” on the left and “SEA” on the right. The high port cuts through the wall above a double tide scar in the nave. The low port leads from a sump below the paving out into daylight above the single scar on the sea side.",
+          "handout": {
+            "file": "section.png",
+            "label": "A section through the cathedral wall showing the two tide levels"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "diver",
+      "name": "Diving Stage",
+      "at": [2, 0],
+      "region": "belfry",
+      "description": "An iron hook knocks against the struts. Beyond them the chain anchor commands the way to a pearl cage over open water.",
+      "features": [
+        {
+          "id": "slate",
+          "name": "Diver’s slate",
+          "description": "White and ochre chalk stand out on a slate roped to the stage.",
+          "discovery": "From the anchor on the left, three whole links run to a cracked fourth in ochre. A lead weight is drawn directly below the crack over open water. The chalk reads “MY LAST LEAD.”",
+          "handout": {
+            "file": "slate.png",
+            "label": "Chalk marks on the diver’s slate showing a chain and weight"
+          }
+        },
+        {
+          "id": "hose",
+          "name": "Pinched hose",
+          "description": "An air hose is caught fast beneath a loose plank. You could lift the plank to free it.",
+          "discovery": "You raise the plank. Before slipping back into the water the diver scratches directions on the boards. “At the pearl cage, press the seam below the bottom hinge.”",
+          "sets": "hose-free",
+          "changed": [
+            {
+              "when": "hose-free",
+              "description": "The hose is free. Beside a wet handprint you read the diver’s directions to the seam below the bottom hinge."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "creatures": [
+        {
+          "id": "pearl-diver",
+          "name": "Diver",
+          "description": "A diver grips the edge of the stage with one hand and tugs at a black hose with the other.",
+          "presentUntil": "hose-free",
+          "topics": [
+            {
+              "id": "weight",
+              "name": "the lost lead",
+              "reply": "“I got three links out from the anchor before the fourth opened under me. My last lead went straight to the bottom. If you see a spare hook there, use it before you cross.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "name": "Chain Anchor",
+      "at": [3, 0],
+      "region": "belfry",
+      "description": "An iron staple as thick as your thigh holds the near end of a chain. A safety line runs out beside it.",
+      "features": [],
+      "items": [],
+      "encounterId": "sentry",
+      "presence": {
+        "encounter": "bones",
+        "text": "A skeleton bends over the cage, its bare skull mirrored in the water."
+      }
+    },
+    {
+      "id": "cache",
+      "name": "Pearl Cage",
+      "at": [4, 0],
+      "region": "belfry",
+      "description": "Open water heaves below a platform of interwoven spars. A mesh cage hangs inside the handrail.",
+      "features": [
+        {
+          "id": "cage",
+          "name": "Pearl cage",
+          "description": "A little hook catches the mesh shut.",
+          "discovery": "You unhook the mesh and lift the lid. A nest of oyster shells lines the cage."
+        },
+        {
+          "id": "seam",
+          "name": "Seam under the cage",
+          "description": "A hairline crack runs around the base of the cage.",
+          "discovery": "The seam below the bottom hinge yields under pressure. A false bottom swings down onto your palm.",
+          "changed": [
+            {
+              "when": "hose-free",
+              "description": "The diver’s directions point to the seam below the bottom hinge."
+            }
+          ],
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "hose",
+              "name": "the diver’s directions"
+            },
+            "bands": {
+              "failure": {
+                "text": "You run your finger along the crack, but can find no catch."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "seam"
+                  },
+                  {
+                    "type": "item",
+                    "item": "badge"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "pearl",
+          "name": "Sea pearl",
+          "description": "The pearl rolls in your palm, shedding pink and blue reflections.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "cage"
+        },
+        {
+          "id": "badge",
+          "name": "Silver diver’s badge",
+          "description": "An anchor with two sharp flukes stands out in relief against a field of tarnished silver.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "seam"
+        }
+      ],
+      "encounterId": "bones"
+    },
+    {
+      "id": "sluice",
+      "name": "Tide Sluice",
+      "at": [3, 1],
+      "region": "belfry",
+      "description": "The braid threads the iron grille of the bell stair. The grille lifts when water drains from the nave.",
+      "features": [
+        {
+          "id": "sluice-plate",
+          "name": "Sluice plate",
+          "description": "A glazed drawing of the two ports includes a study of the flap.",
+          "discovery": "The drawing shows “NAVE” on the left and “SEA” on the right. The high port cuts through the wall above a double tide scar in the nave. The low port leads from a sump below the paving out into daylight above the single scar on the sea side. Below, two drawings show a flap hinged at the top. With a square marked “STOP” on its left, the arrow curves to the right. With “STOP” on the right, the arrow curves to the left.",
+          "handout": {
+            "file": "sluice-plate.png",
+            "label": "The two tide levels above a pair of hinge studies"
+          }
+        },
+        {
+          "id": "controls",
+          "name": "Sluice controls",
+          "description": "Water must run from the nave on the left to the sea on the right. The high port is above the double tide scar inside. The low one runs from below the paving to daylight above the single scar outside. The flap swings away from its stop. You can reverse both settings. If the flap hits the stop, the knock will call a drowned sentry to the chain anchor.",
+          "changed": [
+            {
+              "when": "drained",
+              "description": "The grille has latched open and the controls are locked. A trickle runs out to sea."
+            },
+            {
+              "when": "knock",
+              "description": "Water must run from the nave on the left to the sea on the right. The high port is above the double tide scar inside. The low one runs from below the paving to daylight above the single scar outside. The flap swings away from its stop. You can reverse both settings. A dent marks where the flap knocked against the stop. It has sounded its one summons."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "port",
+                "positions": ["Low port.", "High port."],
+                "initial": 1,
+                "solution": 0,
+                "forward": "Raise the port",
+                "backward": "Lower the port"
+              },
+              {
+                "id": "stop",
+                "positions": [
+                  "Stop on the nave side.",
+                  "Stop on the sea side."
+                ],
+                "initial": 1,
+                "solution": 0,
+                "forward": "Move stop to sea",
+                "backward": "Move stop to nave"
+              }
+            ],
+            "attempt": "Test the sluice",
+            "failure": "The flap swings out to sea, but only air whistles through the port above the tide scar.",
+            "success": "The flap swings out to sea. A whirlpool sucks the last of the water through the sump and the stair grille lifts.",
+            "sets": "drained",
+            "disturbance": {
+              "control": "stop",
+              "position": 1,
+              "sets": "knock",
+              "failure": "The flap hits the stop on the sea side before the port can open.",
+              "text": "The knock dents the stop and calls a drowned sentry to the chain anchor."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "stair",
+      "name": "Bell Stair",
+      "at": [4, 1],
+      "region": "belfry",
+      "description": "The bell rope hangs down the middle of the spiral stair. A crust of salt has flaked off it onto every step, leaving a pale trail down to the choir.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "choir",
+      "name": "Flooded Choir",
+      "at": [4, 1],
+      "floor": -1,
+      "region": "nave",
+      "description": "A tide of broken hymn boards has washed up under the stairs. The braid runs through the dry oak stalls to the southeast. Down the other aisle the last of the floodwater gleams around a silver bowl by the font.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "stalls",
+      "name": "Choir Stalls",
+      "at": [5, 2],
+      "floor": -1,
+      "region": "nave",
+      "description": "Carved fish with open mouths hold the braid clear of the floor all the way to the crossing.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "font",
+      "name": "Baptismal Font",
+      "at": [4, 2],
+      "floor": -1,
+      "region": "nave",
+      "description": "A silver bowl rests on a block of stone. The reflection of a window swims in the water at your feet.",
+      "features": [
+        {
+          "id": "bowl",
+          "name": "Font bowl",
+          "description": "A round bowl of silver is soldered fast to the font.",
+          "discovery": "You fish a wad of sodden linen out of the drain and spread the folds apart."
+        }
+      ],
+      "items": [
+        {
+          "id": "garnet",
+          "name": "Font garnet",
+          "description": "The cut faces of this blood-red stone fit neatly into a square.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "bowl"
+        }
+      ],
+      "encounterId": "raider",
+      "avoidable": true
+    },
+    {
+      "id": "crossing",
+      "name": "Crossing",
+      "at": [4, 3],
+      "floor": -1,
+      "region": "nave",
+      "description": "The bell rope turns southwest at a painted hand pointing to the vestry. Light shines through the organ pipes to the west. North, a silver bowl catches a shaft of light at the font.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "pipes",
+      "name": "Organ Pipes",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "nave",
+      "description": "Through the pipes you see a scabbard glowing on the organ bench beneath a ladder to the shelter. There is room to turn back to the crossing.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "loft",
+      "name": "Organ Loft",
+      "at": [2, 2],
+      "floor": -1,
+      "region": "nave",
+      "description": "Tall windows of amber glass give the organ loft the colour of a lantern. A pedal beneath the bench works the folding ladder at the hatch.",
+      "features": [
+        {
+          "id": "scabbard",
+          "name": "Loft scabbard",
+          "description": "Light spills from a long slot in the scabbard.",
+          "discovery": "You press a small catch and the scabbard opens in two halves. A streak of luminous paint runs down the lining."
+        }
+      ],
+      "items": [
+        {
+          "id": "loft-sword",
+          "name": "+1 Shortsword",
+          "description": "A single silver fish swims along the fuller.",
+          "kind": "gear",
+          "gear": "shortsword-plus-1",
+          "hiddenIn": "scabbard"
+        }
+      ],
+      "encounterId": "guard",
+      "avoidable": true
+    },
+    {
+      "id": "hatch",
+      "name": "Ringer’s Hatch",
+      "at": [1, 2],
+      "floor": -1,
+      "region": "nave",
+      "description": "Sunlight through a hatch above the ladder well falls across the boards in a neat square.",
+      "features": [],
+      "items": [],
+      "avoidable": true
+    },
+    {
+      "id": "vestry",
+      "name": "Dry Vestry",
+      "at": [3, 4],
+      "floor": -1,
+      "region": "nave",
+      "description": "A sailor could sleep soundly here in a hammock above the tide mark. Follow the braid east to the lights or take the jetty west to the boats.",
+      "features": [
+        {
+          "id": "case",
+          "name": "Choirmaster’s case",
+          "description": "A brass latch on a long narrow case bears the mark of a wand.",
+          "discovery": "You lift the lid. The lining has a groove just long enough to take a conductor’s baton."
+        },
+        {
+          "id": "chest",
+          "name": "Hospital chest",
+          "description": "The chest is stamped with a red flask.",
+          "discovery": "Soft wool lines the partitions inside the chest."
+        },
+        {
+          "id": "chandelier",
+          "name": "Webbed chandelier",
+          "description": "An old watercolour shows how the great chandelier was rigged before the water receded.",
+          "discovery": "From the aisle you see a web filling an iron hoop of candles above the altar. Three chains rise from the hoop and meet a single golden cord. The cord runs over two pulleys and down to one red pin in the pillar on the right. Broken candle cups float below.",
+          "handout": {
+            "file": "chandelier.png",
+            "label": "A study of the altar chandelier and its lifting cord"
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "war-wand",
+          "name": "Wand of the War Mage +1",
+          "description": "A little blue crystal catches the light at the tip of this slender wand.",
+          "kind": "caster-item",
+          "casterItem": "wand-of-the-war-mage-plus-1",
+          "hiddenIn": "case"
+        },
+        {
+          "id": "chest-red",
+          "name": "Potion of Greater Healing",
+          "description": "A red thread secures the stopper of this heavy flask.",
+          "kind": "potion-of-greater-healing",
+          "hiddenIn": "chest"
+        }
+      ],
+      "restSite": true
+    },
+    {
+      "id": "boathouse",
+      "name": "Boathouse",
+      "at": [2, 4],
+      "floor": -1,
+      "region": "nave",
+      "exit": true,
+      "description": "Light falls in long bars through the open doors onto a row of little boats. The tide is running out towards the harbour.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "lights",
+      "name": "Aisle of Lights",
+      "at": [4, 4],
+      "floor": -1,
+      "region": "nave",
+      "description": "The braid stretches taut towards the altar. You see paired fang marks in the wax and a trail of broken candle cups. The web on the floor bears the round imprint of the iron chandelier. A single pin on the right wall takes the load when the hoop is raised.",
+      "features": [
+        {
+          "id": "pouch",
+          "name": "Waxed pouch",
+          "description": "A red cross marks a pouch on the back of the last pew.",
+          "discovery": "The wax peels away to reveal a loop of leather the size of a flask."
+        }
+      ],
+      "items": [
+        {
+          "id": "pouch-red",
+          "name": "Potion of Greater Healing",
+          "description": "A red thread secures the stopper of this heavy flask.",
+          "kind": "potion-of-greater-healing",
+          "hiddenIn": "pouch"
+        }
+      ]
+    },
+    {
+      "id": "altar",
+      "name": "Webbed Altar",
+      "at": [5, 4],
+      "floor": -1,
+      "region": "nave",
+      "description": "The bell rope vanishes into a slit between the altar stones. Flakes of wax crunch underfoot.",
+      "features": [
+        {
+          "id": "release",
+          "name": "Chandelier release",
+          "description": "While the iron hoop is overhead, you can work out how to turn the pin or wrench it loose to drop the hoop on a foe. Even a bad drop will clip it. There is no way to lift the hoop again.",
+          "fightAction": {
+            "once": "adventure",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 11
+                },
+                {
+                  "skill": "investigation",
+                  "dc": 11
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The cord snags on a carved wing and the hoop clips your foe.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              "success": {
+                "text": "The pin flies clear and the full weight of the iron hoop lands on your foe.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 3,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "encounterId": "spider"
+    },
+    {
+      "id": "bell",
+      "name": "Fallen Bell",
+      "at": [6, 4],
+      "floor": -1,
+      "region": "nave",
+      "description": "Three strands of dyed wool end in a ragged knot around the crown of the bell. A split in the roof lights the way under its lip. A green scar circles the bronze just like the one on the sluice drawing.",
+      "features": [
+        {
+          "id": "dedication",
+          "name": "Bell dedication",
+          "description": "Two windows full of sunset flank a painted memorial on the wall.",
+          "discovery": "A bronze bell in profile hangs over two hands paying out a rope braided in blue, green and gold. A little rescue boat battles the waves in each window. Below them you read “FOR NELL WHO RANG UNTIL THE BOATS CAME.”",
+          "handout": {
+            "file": "dedication.png",
+            "label": "A bell over a pair of hands between two painted windows"
+          }
+        },
+        {
+          "id": "pin",
+          "name": "Clapper pin",
+          "description": "Two brass ears hold a tapered pin inside the bell.",
+          "discovery": "The pin slides out at a touch. Below it a cradle of webbing cups a hollow just the size of your palm."
+        },
+        {
+          "id": "box",
+          "name": "Offering box",
+          "description": "An iron box lies wedged beneath the lip.",
+          "discovery": "Under the warped lid you find rows of square recesses, each lined with felt."
+        },
+        {
+          "id": "votive",
+          "name": "Votive niche",
+          "description": "A warm glow seeps through a crack in a slab of alabaster.",
+          "discovery": "A little shelf slides out of the niche. Behind it a scrap of gold leaf reflects the daylight."
+        }
+      ],
+      "items": [
+        {
+          "id": "clapper",
+          "name": "Silver clapper",
+          "description": "A ring worn smooth by the pin crowns the silver stem. The ball is flat on one side.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "pin"
+        },
+        {
+          "id": "offerings",
+          "name": "Gold offerings",
+          "description": "Each gold piece bears the image of a little boat.",
+          "kind": "coin",
+          "coins": {
+            "gp": 350
+          },
+          "hiddenIn": "box"
+        },
+        {
+          "id": "amber",
+          "name": "Amber votive stone",
+          "description": "A drop of honey-coloured amber holds a fly with one wing outspread.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "votive"
+        }
+      ],
+      "sets": "bell-reached"
+    }
+  ],
+  "passages": [
+    {
+      "id": "spray",
+      "between": ["causeway", "shelter"],
+      "description": "A line of white stones crosses the spray to shelter."
+    },
+    {
+      "id": "braid",
+      "between": ["shelter", "belfry"],
+      "description": "A braid of blue, green and gold trails over the sill of the empty belfry."
+    },
+    {
+      "id": "airline",
+      "between": ["belfry", "diver"],
+      "description": "A diver’s hose runs north over the boards towards a chain and a pearl cage."
+    },
+    {
+      "id": "struts",
+      "between": ["diver", "chain"],
+      "description": "A narrow ledge runs under the iron struts to the anchor.",
+      "presence": {
+        "encounter": "sentry",
+        "text": "Wet claws scrape the chain anchor. A Ghoul in a rotting coat claws its way onto the ledge."
+      }
+    },
+    {
+      "id": "links",
+      "between": ["chain", "cache"],
+      "trap": {
+        "id": "crack",
+        "name": "Cracked link",
+        "description": "The fourth link from the anchor has cracked right through. A spare hook could bridge the crack.",
+        "find": {
+          "dc": 11
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 11
+        },
+        "trigger": "The fourth link breaks and whips the chain against your shins. The safety line takes your weight and holds the way open.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 11
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 6,
+          "modifier": 0,
+          "type": "bludgeoning"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "A foot chain runs to a pearl cage over open water. Deep rust eats into the fourth link from the anchor. A stout safety line runs alongside.",
+      "presence": {
+        "encounter": "bones",
+        "text": "A bare skull jerks up from the cage and a bony hand draws a shortsword."
+      }
+    },
+    {
+      "id": "valve",
+      "between": ["belfry", "sluice"],
+      "description": "The braid runs through a groove in the floor to the sluice."
+    },
+    {
+      "id": "drain",
+      "between": ["sluice", "stair"],
+      "openWhen": "drained",
+      "description": "The grille guards the bell stair."
+    },
+    {
+      "id": "spiral",
+      "between": ["stair", "choir"],
+      "vertical": "stairs",
+      "description": "The steps spiral round the bell rope to the choir below."
+    },
+    {
+      "id": "oak",
+      "between": ["choir", "stalls"],
+      "description": "The rope leads through the stalls on dry oak boards."
+    },
+    {
+      "id": "carving",
+      "between": ["stalls", "crossing"],
+      "description": "A row of carved fish leads to the crossing."
+    },
+    {
+      "id": "basin",
+      "between": ["choir", "font"],
+      "description": "A shallow puddle fills the aisle leading past the silver bowl.",
+      "presence": {
+        "encounter": "raider",
+        "text": "A Goblin Boss holds a curved scimitar over the bowl, watching both ends of the aisle."
+      }
+    },
+    {
+      "id": "tiles",
+      "between": ["font", "crossing"],
+      "description": "A shallow puddle fills the aisle leading past the silver bowl.",
+      "presence": {
+        "encounter": "raider",
+        "text": "A Goblin Boss holds a curved scimitar over the bowl, watching both ends of the aisle."
+      }
+    },
+    {
+      "id": "keyboard",
+      "between": ["crossing", "pipes"],
+      "description": "A battered keyboard leans against an organ pipe. Beyond it a patch of daylight outlines a ladder well."
+    },
+    {
+      "id": "pipes-up",
+      "between": ["pipes", "loft"],
+      "description": "A stair climbs through the pipes to the bench.",
+      "presence": {
+        "encounter": "guard",
+        "text": "Armoured footsteps ring on the stair. A Hobgoblin Warrior tests the edge of a longsword."
+      }
+    },
+    {
+      "id": "boards",
+      "between": ["loft", "hatch"],
+      "description": "A catwalk joins the organ bench to the ladder well.",
+      "presence": {
+        "encounter": "guard",
+        "text": "A Hobgoblin Warrior guards the ladder pedal with a longsword."
+      }
+    },
+    {
+      "id": "shortcut",
+      "between": ["hatch", "shelter"],
+      "vertical": "ladder",
+      "openWhen": "loft-won",
+      "description": "The folding ladder joins the organ loft to the shelter. A pedal in the loft works the catch."
+    },
+    {
+      "id": "braided-rope",
+      "between": ["crossing", "vestry"],
+      "description": "A painted hand points along the braid towards a dry haven in the vestry."
+    },
+    {
+      "id": "jetty",
+      "between": ["vestry", "boathouse"],
+      "description": "A floating jetty runs out to daylight and a boat home."
+    },
+    {
+      "id": "wax",
+      "between": ["vestry", "lights"],
+      "description": "The aisle beyond the vestry is ankle deep in wax."
+    },
+    {
+      "id": "silk",
+      "between": ["lights", "altar"],
+      "description": "The bell rope runs under a curtain of silk to the altar.",
+      "presence": {
+        "encounter": "spider",
+        "text": "You hear the patter of legs in the Giant Wolf Spider’s nest. Two sets of tiny tracks run through the wax alongside the great ones, and venom beads on the rope."
+      }
+    },
+    {
+      "id": "mouth",
+      "between": ["altar", "bell"],
+      "openWhen": "spider-beaten",
+      "description": "A slit between the altar stones leads into the vault of the fallen bell."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "spider",
+      "sets": {
+        "won": "spider-beaten"
+      },
+      "opponents": [
+        {
+          "id": "spider-foe",
+          "monster": "giant-wolf-spider",
+          "description": "The Giant Wolf Spider crouches on the altar. Her hairy front legs rise like two little oars as she springs.",
+          "boss": true
+        },
+        {
+          "id": "striped",
+          "monster": "spider",
+          "name": "Striped Spider",
+          "description": "A small Spider with a white stripe skitters out across the wax."
+        },
+        {
+          "id": "russet",
+          "monster": "spider",
+          "name": "Russet Spider",
+          "description": "A rust-red Spider drops on a thread beside your ear."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "sentry",
+      "presentWhile": "knock",
+      "opponents": [
+        {
+          "id": "sentry-foe",
+          "monster": "ghoul",
+          "description": "A Ghoul in a drowned sentry’s coat stretches its claws towards your eyes."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "bones",
+      "opponents": [
+        {
+          "id": "bones-foe",
+          "monster": "skeleton",
+          "description": "The Skeleton at the cage raises a shortsword encrusted with barnacles."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "raider",
+      "opponents": [
+        {
+          "id": "raider-foe",
+          "monster": "goblin-boss",
+          "description": "A Goblin Boss sweeps a curved scimitar at your legs."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "guard",
+      "sets": {
+        "won": "loft-won"
+      },
+      "opponents": [
+        {
+          "id": "guard-foe",
+          "monster": "hobgoblin-warrior",
+          "description": "A Hobgoblin Warrior grips a longsword in both hands and steps over the pedal."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "bell-reached",
+      "objective": true,
+      "title": "The last peal",
+      "text": "You have seen where the bell came to rest. When the boatmen hear that the way to it is clear, they set out with a crane and enough rope to ring it again.",
+      "xp": 1800
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "A dry berth",
+      "text": "You reach the harbour alive, with no new loot. The bell lies where it fell."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "Salvage",
+      "text": "You bring your finds safely ashore. The fallen bell is still beyond your reach."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "All hands lost",
+      "text": "You fall in the cathedral. Nobody on the shore can hear you over the waves."
+    }
+  ]
+}

@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/drowned-cathedral.test.mjs",
+    "Cathedral detours, sluice, rewards and replay",
+    "drowned-cathedral",
+  ],
+  [
+    "tests/drowned-cathedral-browser.test.mjs",
+    "Cathedral handouts, restart and departure",
+    "drowned-cathedral",
+  ],
+  [
+    "tests/fixtures/measure-drowned-cathedral.mjs",
+    "compares the chandelier and the cost of disturbing the drowned sentry",
+    "drowned-cathedral",
+  ],
+  [
     "tests/fixtures/campaign-handoff.mjs",
     "the Gold and Iron Maw campaign routes",
     "goblin-kings-gold",
