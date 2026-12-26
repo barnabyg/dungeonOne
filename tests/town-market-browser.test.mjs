@@ -22,10 +22,10 @@ import {
 } from "./fixtures/browser-journey.mjs";
 
 /** Start with the first character and reopen the same library after a server restart. */
-async function openTown(t, libraryPath, adventure = potionCellar) {
+async function openTown(t, libraryPath, adventure = potionCellar, options) {
   const browser = await launch();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await browser.newPage(options);
   const start = async () => {
     const server = await startFifthBrowserServer({
       libraryPath,
@@ -50,6 +50,191 @@ async function openTown(t, libraryPath, adventure = potionCellar) {
     },
   };
 }
+
+test(
+  "narrow touch shopping keeps each list's selection and place through a sale and equipment change",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-touch-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    const hero = data.characters[0].sheet;
+    hero.purse = 10000;
+    hero.finds = ["yard/gem", "yard/horn", "yard/crown"];
+    hero.treasure = hero.finds.map((id, index) => ({
+      id,
+      name: ["Turquoise", "Horn", "Crown" + "stone".repeat(11)][index],
+      description: "A treasure.",
+      value: index === 2 ? 9999999 : 1000,
+    }));
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page } = await openTown(t, libraryPath, potionCellar, {
+      viewport: { width: 320, height: 568 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const button = (name) => page.getByRole("button", { name, exact: true });
+    await button("Visit town").tap();
+    const market = page.getByRole("region", { name: "Town market" });
+    const shield = button(/^Shield .*10 gp/);
+    const gem = button(/^Turquoise .*10 gp/);
+    const stock = button("Stock");
+    const pack = button("Your possessions");
+    await shield.scrollIntoViewIfNeeded();
+    const shieldPosition = await shield.boundingBox();
+    await shield.tap();
+    await pack.tap();
+    const crown = button(/^Crownstone.*99/);
+    await crown.tap();
+    const overflow = () =>
+      market.evaluate((el) =>
+        [...el.querySelectorAll("*"), el, document.documentElement]
+          .filter(
+            (node) =>
+              node.clientWidth && node.scrollWidth > node.clientWidth + 1,
+          )
+          .map((node) => node.innerText),
+      );
+    assert.deepEqual(await overflow(), []);
+    await button(/^Sell for 99999/).tap();
+    assert.deepEqual(await overflow(), []);
+    await button("Cancel").tap();
+    await button("Back to possessions").tap();
+    await gem.scrollIntoViewIfNeeded();
+    const gemPosition = await gem.boundingBox();
+    await gem.tap();
+    await stock.tap();
+    assert.equal(await shield.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await shield.boundingBox(), shieldPosition);
+    await pack.tap();
+    assert.equal(await gem.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await gem.boundingBox(), gemPosition);
+    await gem.tap();
+    await button(/^Sell for 10 gp/).tap();
+    await button(/^Confirm sale/).tap();
+    const receipt = page.getByRole("status");
+    await receipt.filter({ hasText: /Sold Turquoise.*110 gp/ }).waitFor();
+    await stock.tap();
+    assert.equal(await shield.getAttribute("aria-pressed"), "true");
+    await shield.tap();
+    const details = page.getByRole("region", { name: "Item details" });
+    async function visibleInDetails(control) {
+      const area = await details.boundingBox();
+      const box = await control.boundingBox();
+      assert.ok(
+        box && box.y >= area.y && box.y + box.height <= area.y + area.height,
+      );
+    }
+    const actions = button("Actions");
+    assert.ok(
+      await actions.isVisible(),
+      "A shortcut to actions on a small screen",
+    );
+    await visibleInDetails(actions);
+    await actions.tap();
+    const buy = button(/^Buy for 10 gp/);
+    await visibleInDetails(buy);
+    await buy.tap();
+    await receipt.filter({ hasText: /Bought Shield.*100 gp/ }).waitFor();
+    await visibleInDetails(actions);
+    await actions.tap();
+    await visibleInDetails(button("Equip Shield"));
+    await button("Equip Shield").tap();
+    await receipt.filter({ hasText: /Equipped Shield.*AC 16/ }).waitFor();
+    await button("Leave town").tap();
+    await button("Visit town").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
+  },
+);
+
+test(
+  "keyboard shopping without artwork at 200% reflow announces changes and keeps the exit reachable",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-keys-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    const hero = data.characters[0].sheet;
+    hero.purse = 10000;
+    hero.finds = ["yard/gem"];
+    hero.treasure = [
+      {
+        id: "yard/gem",
+        name: "Turquoise",
+        description: "A stone.",
+        value: 1000,
+      },
+    ];
+    await writeFile(libraryPath, JSON.stringify(data));
+    // Same CSS viewport and pixel density as a 1280 × 720 display at 200% zoom.
+    const { page } = await openTown(t, libraryPath, potionCellar, {
+      viewport: { width: 640, height: 360 },
+      deviceScaleFactor: 2,
+    });
+    await page.route("**/market/*.webp", (route) => route.abort());
+    const market = page.getByRole("region", { name: "Town market" });
+    const receipt = market.getByRole("status");
+    const button = (name) => market.getByRole("button", { name, exact: true });
+    const focused = (locator) =>
+      locator.evaluate((el) => el === document.activeElement);
+    const press = async (name) => {
+      const action = button(name);
+      await action.waitFor();
+      for (let tries = 0; tries < 60 && !(await focused(action)); tries++) {
+        await page.keyboard.press("Tab");
+      }
+      assert.ok(await focused(action), "Tab to " + name);
+      assert.ok(
+        await action.evaluate(
+          (el) => getComputedStyle(el).outlineStyle !== "none",
+        ),
+      );
+      await page.keyboard.press("Enter");
+    };
+    await page.getByRole("button", { name: "Visit town" }).press("Enter");
+    await market.waitFor();
+    assert.equal(
+      await receipt.count(),
+      1,
+      "Receipts have a live region before the first trade",
+    );
+    await press("Your possessions");
+    await press(/^Turquoise/);
+    await press(/^Sell for 10 gp/);
+    assert.ok(await focused(button("Cancel")));
+    const confirmation = await button(/^Confirm sale/).boundingBox();
+    assert.ok(
+      confirmation.y + confirmation.height <= 360,
+      "Both choices should be in view",
+    );
+    await page.keyboard.press("Escape");
+    assert.ok(await focused(button(/^Sell for 10 gp/)));
+    await page.keyboard.press("Enter");
+    await press(/^Confirm sale/);
+    await receipt.filter({ hasText: /Sold Turquoise.*110 gp/ }).waitFor();
+    assert.ok(
+      await focused(market.getByRole("heading", { name: "Your possessions" })),
+    );
+    await press("Stock");
+    await press(/^Shield .*10 gp/);
+    await press(/^Buy for 10 gp/);
+    await receipt.filter({ hasText: /Bought Shield.*100 gp/ }).waitFor();
+    await press("Equip Shield");
+    await receipt.filter({ hasText: /Equipped Shield.*AC 16/ }).waitFor();
+    assert.ok((await button("Leave town").boundingBox()).y >= 0);
+    await page.keyboard.press("Escape");
+    assert.ok(await focused(button(/^Shield .*10 gp/)));
+    await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
+  },
+);
 
 test(
   "Ada recognises the same goods in stock and possessions and can also trade with illustrations blocked",

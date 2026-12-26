@@ -36,7 +36,14 @@ body:has(#town-market:not([hidden])){min-width:0;height:100dvh;display:flex;flex
 body:has(#town-market:not([hidden])) :is(main,.masthead){max-width:1540px;width:100%}
 body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;flex:1;min-height:0;margin-bottom:0}
 #town-market{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);font:var(--text-sm)/1.45 var(--font-sans);overflow-wrap:anywhere;overflow:auto}
-#town-market :is(button,select){min-height:44px;min-width:44px}
+body:has(#town-market:not([hidden])) .masthead :is(button,input,a),#town-market :is(button,select){min-height:44px;min-width:44px}
+body:has(#town-market:not([hidden])) .masthead #breadcrumb ol{align-items:center}
+body:has(#town-market:not([hidden])) .masthead a{display:inline-flex;align-items:center;justify-content:center}
+body:has(#town-market:not([hidden])) .masthead :focus-visible,#market-header :focus-visible{outline:3px solid var(--color-gold);outline-offset:2px}
+#market-columns [tabindex="-1"]:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+#town-market button:disabled:not([aria-busy=true]){opacity:1;color:var(--color-text-muted);background:var(--color-paper);border:1px dashed var(--color-control-border)}
+/* Keep both live regions in the accessibility tree before their first update. */
+#market-header #feedback:empty,#market-error:empty{display:block;position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;border:0}
 #town-market :is(p,h2,h3,h4){margin:0}
 #town-market :is(h2,h3){font-family:var(--font-serif)}
 .market-section-head,#market-character,#market-views{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
@@ -50,7 +57,7 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
 #market-character strong{color:var(--color-ink)}
 #market-character .market-purse{color:var(--color-discovery);font-size:var(--text-md)}
 #market-ferry:empty,#market-views{display:none}
-#market-columns{flex:1;min-height:16rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr);gap:var(--space-3)}
+#market-columns{flex:1;min-height:7rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr);gap:var(--space-3)}
 #market-columns>section{min-width:0;overflow:auto;padding:var(--space-2);scroll-padding:var(--space-2)}
 #market-stock{display:flex;flex-direction:column;overflow:hidden}
 #market-category{width:auto;max-width:100%;flex:1;margin:0}
@@ -63,13 +70,19 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
 .market-art{display:block;position:relative;flex:none;width:40px;aspect-ratio:1}
 .market-art img{display:block;width:100%;height:100%}
 .market-art img+img{position:absolute;right:0;bottom:0;width:48%;height:48%}
-#market-item{display:flex;gap:var(--space-3);align-items:center;color:var(--color-ink)}
+.market-summary,#market-item{display:flex;gap:var(--space-2);align-items:center;color:var(--color-ink);min-width:0}
+.market-summary{justify-content:space-between}
+#market-item{flex:1;text-wrap:balance;line-height:1.2}
+.market-shortcut{flex:none;padding:var(--space-1) var(--space-2)}
+.market-shortcut::after{content:" ↓"/""}
 #market-item .market-art{width:min(28%,14dvh,140px);filter:drop-shadow(0 3px 3px #4c34192e)}
 #town-market small{display:block;font-size:var(--text-xs);font-weight:400;color:var(--color-text-muted)}
 #market-preview{background:var(--color-surface);border:1px solid var(--color-panel-border);border-top:4px solid var(--color-gold);border-radius:var(--radius-md);padding:var(--space-3)}
 #market-preview>*+*{margin-top:var(--space-2)}
 #market-preview .item-stats{line-height:1.45}
 .market-trade{display:grid;gap:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--color-line)}
+.market-trade:has(#sale-question){grid-template-columns:repeat(2,minmax(0,1fr))}
+.market-trade>strong{grid-column:1/-1}
 .market-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:var(--space-2)}
 .market-kit{border-top:2px solid var(--color-panel-border);padding-top:var(--space-1)}
 .market-kit+.market-kit{border-color:var(--color-gold)}
@@ -82,17 +95,27 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
   body:has(#town-market:not([hidden])) .masthead{flex-wrap:wrap;gap:var(--space-1);padding:var(--space-1)}
   body:has(#town-market:not([hidden])) #breadcrumb{display:none}
   body:has(#town-market:not([hidden])) .masthead h1{font-size:clamp(1rem,5vw,1.5rem)}
+  body:has(#town-market:not([hidden])) .masthead #sound-volume{width:3rem}
+  body:has(#town-market:not([hidden])) .masthead .brand{gap:var(--space-1)}
   #town-market{padding:var(--space-1);margin-bottom:var(--space-1);gap:var(--space-1)}
-  #market-header{grid-template-columns:1fr min(52%,100% - 180px,54dvh) 1fr}
+  #market-header{grid-template-columns:1fr min(52%,100% - 204px,54dvh) 1fr}
   #market-title{font-size:var(--text-lg)}
   #market-stall{height:clamp(64px,12dvh,124px)}
-  #leave-town{padding:var(--space-1);max-width:calc(100% - 20px)}
+  #leave-town{padding:var(--space-1);max-width:calc(100% - 16px)}
   #market-header #feedback{padding:var(--space-1);font-size:var(--text-xs)}
   #market-character{gap:0 var(--space-2);font-size:var(--text-xs);padding-bottom:var(--space-1)}
   #market-views{display:flex}
-  #market-views button{flex:1 1 auto;padding:var(--space-1)}
+  #market-views button{flex:1 1 auto;padding:var(--space-1);transition:none}
   #market-columns{grid-template-columns:minmax(0,1fr)}
   #market-columns:not([data-view=stock]) #market-stock,#market-columns:not([data-view=pack]) #market-pack,#market-columns:not([data-view=detail]) #market-preview{display:none}
+}
+@media(max-height:480px){
+  body:has(#town-market:not([hidden])) .masthead{padding-block:2px}
+  #market-stall{height:56px}
+  #market-character{font-size:var(--text-xs)}
+  #market-character .market-purse{font-size:var(--text-sm)}
+  #market-columns{min-height:6rem}
+  #market-header #feedback{padding-block:2px}
 }
 `;
 
@@ -144,7 +167,7 @@ function marketRow(offer) {
   const button = make("button", undefined, "shop-item secondary");
   button.type = "button";
   button.dataset.offer = offer.id;
-  button.setAttribute("aria-pressed", String(town.selected === offer.id));
+  button.setAttribute("aria-pressed", String(town.selected[town.list] === offer.id));
   const name = make("span", marketName(offer), "shop-name");
   const source = marketSource(offer);
   if (source) name.append(make("small", source));
@@ -157,7 +180,7 @@ function marketRow(offer) {
   }
   button.addEventListener("click", () => {
     town.list = offer.level ? "stock" : "pack";
-    town.selected = offer.id;
+    town.selected[town.list] = offer.id;
     marketView("detail");
     showMarketOffer(offer);
     element("market-item").focus();
@@ -231,6 +254,11 @@ function confirmMarketSale(offer, action) {
   cancel.focus();
 }
 
+function selectedMarketOffer() {
+  const items = town.list === "stock" ? marketStock() : town.quote.holdings;
+  return items.find(item => item.id === town.selected[town.list]);
+}
+
 function showMarketOffer(offer) {
   for (const button of marketColumns.querySelectorAll("[data-offer]")) {
     button.setAttribute("aria-pressed", String(button.dataset.offer === offer?.id));
@@ -261,13 +289,27 @@ function showMarketOffer(offer) {
     action.addEventListener("click", event => buying ? submitMarketTrade(offer, event) : confirmMarketSale(offer, action));
     trade.append(action);
   }
+  const gear = townGearPanels(offer);
+  const summary = make("div", undefined, "market-summary");
+  summary.append(title);
+  if (offer.price || gear.length) {
+    const jump = make("button", "Actions", "secondary market-shortcut");
+    jump.addEventListener("click", () => {
+      // Review the consequences first. Never arm a trade by jumping to it.
+      const target = gear[0]?.querySelector("[id^=town-gear-]") ?? result;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    });
+    summary.append(jump);
+  }
   marketPreview.replaceChildren(
-    title,
+    summary,
     make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : [offer.group, marketSource(offer), offer.note].filter(Boolean).join(" · "), "hint"),
     ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
     ...(offer.comparison ? marketKits(offer.comparison) : []),
     ...(offer.stats ? statsNodes(offer.stats) : []),
-    ...townGearPanels(offer),
+    ...gear,
     trade, back
   );
 }
@@ -326,7 +368,7 @@ function renderMarket() {
   const stock = marketStock();
   element("stock-items").replaceChildren(...marketGroups(stock));
   renderMarketHoldings();
-  const offer = town.quote.holdings.find(item => item.id === town.selected) ?? town.quote.offers.find(item => item.id === town.selected);
+  const offer = selectedMarketOffer();
   showMarketOffer(offer);
   if (!offer) returnToMarketList();
 }
@@ -349,7 +391,7 @@ async function refreshMarket(visit, result, saved) {
     visit.quote = quote;
     if (gear && visit.list === "pack") {
       const group = gear.action === "unequip" ? "Stowed" : "Equipped";
-      visit.selected = quote.holdings.find(row => row.group === group && row.item === gear.item)?.id;
+      visit.selected.pack = quote.holdings.find(row => row.group === group && row.item === gear.item)?.id;
     }
   } catch {
     if (town !== visit) return;
@@ -432,13 +474,14 @@ for (const button of element("market-views").children) {
   button.addEventListener("click", () => {
     town.list = button.dataset.list;
     marketView(town.list);
+    showMarketOffer(selectedMarketOffer());
   });
 }
 marketCategory.addEventListener("change", () => {
   const offers = marketStock();
   element("stock-items").replaceChildren(...marketGroups(offers));
   town.list = "stock";
-  town.selected = offers[0].id;
+  town.selected.stock = offers[0].id;
   marketView("stock");
   element("stock-items").scrollTop = 0;
   showMarketOffer(offers[0]);
@@ -471,7 +514,7 @@ async function openTown(characterId, ticket, refresh) {
     const quote = await request(marketPath, { characterId, revision: library.revision });
     if (ticket !== routeTicket) return;
     const entry = findEntry(characterId);
-    town = { characterId, quote, list: "stock", selected: quote.offers[0].id };
+    town = { characterId, quote, list: "stock", selected: { stock: quote.offers[0].id } };
     enableMarket();
     element("market-error").textContent = "";
     const groups = new Set(quote.offers.filter(item => item.level).map(item => item.group));

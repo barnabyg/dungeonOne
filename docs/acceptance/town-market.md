@@ -39,6 +39,42 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
 }
 ```
 
+## Keyboard, touch and large print
+
+Start with the first command above and a fresh copy of Ada for each run.
+Use a desktop window, a phone at 320 × 568 CSS pixels and a 1280 × 720
+window at 200% zoom. Try the keyboard run with images blocked. Use Tab
+or Shift+Tab to move, then Enter or Space to choose a button.
+
+1. Open **Visit town**. Inspect **Light crossbow + Bolts (20)** without
+   buying. Check the attack, ammunition and Loading warning. **Actions**
+   jumps to the outcome and price without spending coin. **Back to stock**
+   returns to the same row. On a phone, switch between **Stock** and
+   **Your possessions** and check each list keeps its selection and place.
+2. Select **Turquoise**, then **Sell for 10 gp**. Expect focus on **Cancel**.
+   Press Escape to cancel. Repeat and confirm. Expect 110 gp, a receipt
+   and focus on **Your possessions** after the last copy disappears.
+3. Buy a shield for 10 gp. Check the 100 gp receipt and AC 14. Use
+   **Actions** to reach **Equip Shield**. Expect AC 16. **Leave town**
+   returns focus to **Visit town** on the updated sheet. On a narrow
+   screen Escape closes details before another Escape leaves town.
+4. With a screen reader, check the shopkeeper has a description, decorative
+   pictures do not repeat item names, and each price names its item.
+   Expect a polite receipt for each change and an immediate alert for
+   errors in the recovery exercise.
+
+### Visual review
+
+Desktop captures showed both lists beside the long crossbow comparison.
+At 320 × 568 the shopkeeper's face remained in frame, comparisons stacked,
+and **Actions** brought the price and button into view. At 200% Chromium
+zoom the purse, exit and both sale choices stayed visible together.
+The browser tests also exercise a 60-character treasure name and a
+99,999 gp 9 sp 9 cp price. The selected row's muted text has a 5.0:1
+contrast ratio, price tags 7.2:1 and warnings 5.7:1. The browser accessibility
+tree exposed polite status updates and assertive alerts. Spoken output
+still needs a listening check with a screen reader.
+
 ## Level-three armour
 
 1. Open Vex, the level-3 Rogue with 45 gp. In **Visit town**, compare chain
