@@ -8,11 +8,22 @@ import { lintelBarrow, ratlessTunnels } from "./fixtures/modules.mjs";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   playAdventure,
+  percentileCharacters,
+  characterAtLevel,
   regionSweeps,
   requiredPath,
 } from "../dist/balance-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
+import {
+  CHARACTER_FILE_KIND,
+  FIFTH_LIBRARY_FORMAT,
+} from "../dist/character-library-5e.js";
+import { characterCarrying } from "../dist/character-5e.js";
+import {
+  prepareForAdventure,
+  playProfileAdventure,
+} from "../dist/preparation-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
 import { TEST_FIGHTER, TEST_FIGHTER_CHOICES } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
@@ -322,3 +333,288 @@ for (const { route, seed, detours, xp, gp } of [
     assert.equal(coins + valuables, gp * 100);
   });
 }
+
+function starter(classId) {
+  const [{ dice }] = percentileCharacters({ classId, percentiles: [5] });
+  return characterAtLevel(dice, 1, undefined, false, undefined, classId);
+}
+
+test("Gold pays the direct shopper from actual finds and keeps the crown (#757)", () => {
+  const { run, settled } = playProfileAdventure(
+    gold,
+    starter("fighter"),
+    62,
+    "B",
+  );
+  assert.equal(run.outcome, "victory");
+  assert.equal(settled.level, 2);
+  assert.equal(settled.purse, 1500);
+  const { sheet, trades } = prepareForAdventure(settled, "B");
+  assert.deepEqual(
+    trades.map((t) => t.offer),
+    [
+      "trade:goblin-kings-gold/turquoise",
+      "trade:goblin-kings-gold/horn",
+      "buy:shield",
+    ],
+  );
+  assert.deepEqual(
+    sheet.treasure.map((t) => t.id),
+    ["goblin-kings-gold/crown"],
+  );
+  assert.equal(sheet.purse, 4000);
+  assert.deepEqual(sheet.stowed, ["shield"]);
+});
+
+test("the same Fighter can exhaust Gold's detours, with only the optional finds paying for the potion (#757)", () => {
+  const hero = starter("fighter");
+  const [a, b, c] = ["A", "B", "C"].map((profile) => {
+    const { run, settled, events } = playProfileAdventure(
+      gold,
+      hero,
+      0,
+      profile,
+    );
+    assert.equal(run.outcome, "victory", profile);
+    if (profile === "A") {
+      assert.equal(
+        events.some((e) => e.type === "potion"),
+        false,
+      );
+    }
+    return { ...prepareForAdventure(settled, profile), run };
+  });
+  assert.deepEqual(a.trades, []);
+  assert.deepEqual(a.sheet.equipment, hero.equipment);
+  assert.equal(a.sheet.level, c.sheet.level);
+  assert.deepEqual(a.sheet.abilities, c.sheet.abilities);
+  assert.deepEqual(a.run.roomIds, b.run.roomIds);
+  assert.equal(b.run.roomIds.includes("nest"), false);
+  assert.ok(c.run.roomIds.includes("nest"));
+  assert.equal(c.sheet.purse, 1500);
+  assert.equal(c.trades.at(-1).offer, "buy:potion-of-healing");
+  assert.deepEqual(
+    c.sheet.treasure.map((t) => t.id),
+    ["goblin-kings-gold/crown"],
+  );
+});
+
+test("a town shield stays stowed until the Fighter equips it before the fight (#757)", () => {
+  const { settled } = playProfileAdventure(gold, starter("fighter"), 62, "B");
+  const { sheet } = prepareForAdventure(settled, "B");
+  const { events } = playProfileAdventure(ratlessTunnels, sheet, 0, "B");
+  assert.ok(
+    events.some(
+      (e) => e.type === "gear" && e.change === "equip" && e.item === "shield",
+    ),
+  );
+});
+
+test("the Rogue fires the bow and the casters read their town scrolls, spending no slot (#757)", () => {
+  for (const [classId, seed, offer, price] of [
+    ["rogue", 1, "buy:shortbow+arrows", "26 gp"],
+    ["cleric", 13, "buy:scroll-cure-wounds", "50 gp"],
+    ["wizard", 1, "buy:scroll-magic-missile", "50 gp"],
+  ]) {
+    const { settled } = playProfileAdventure(gold, starter(classId), seed, "B");
+    const { sheet, trades } = prepareForAdventure(settled, "B");
+    assert.equal(trades.at(-1).offer, offer);
+    assert.equal(trades.at(-1).price, price);
+    const { events } = playProfileAdventure(
+      ratlessTunnels,
+      sheet,
+      classId === "cleric" ? 4 : 0,
+      "B",
+    );
+    if (classId === "rogue") {
+      assert.ok(
+        events.some(
+          (e) =>
+            e.type === "gear" && e.change === "swap" && e.item === "shortbow",
+        ),
+      );
+      assert.ok(
+        events.some(
+          (e) =>
+            e.type === "attack" &&
+            e.weapon === "Shortbow" &&
+            e.ammunition.left === 19,
+        ),
+      );
+    } else {
+      const cast = events.find(
+        (e) => e.type === "cast" && e.item?.kind === "scroll",
+      );
+      assert.equal(cast?.item.id, sheet.magicItems[0].id, classId);
+      assert.equal(cast.spellId, sheet.magicItems[0].scroll);
+      assert.equal(cast.slot, undefined);
+    }
+  }
+});
+
+test("Gold never funds unaffordable upgrades or pays for them after a defeat (#757)", () => {
+  const { settled } = playProfileAdventure(gold, starter("rogue"), 1, "B", {
+    settings: { ...DEFAULT_SETTINGS, treasureFound: 50 },
+  });
+  const { sheet, trades } = prepareForAdventure(settled, "B");
+  assert.equal(sheet.purse, 2500);
+  assert.equal(sheet.ammunition.arrows, 0);
+  assert.equal(
+    trades.some((t) => t.offer.startsWith("buy:")),
+    false,
+  );
+  const fallen = playProfileAdventure(gold, starter("fighter"), 0, "A", {
+    allWatches: true,
+    style: "avoid-optional",
+    casting: "conserve",
+  });
+  assert.equal(fallen.settled, undefined);
+  assert.equal(fallen.lastRoom, "guard-post");
+});
+
+test("the browser market confirms each receipt and saves the same arrival on disk (#757)", async () => {
+  await withLibrary(async (library) => {
+    const server = await startFifthBrowserServer({
+      libraryPath: library.path,
+      seed: 7,
+      adventures: [gold],
+    });
+    try {
+      for (const [cls, seed, profile] of [
+        ["fighter", 62, "C"],
+        ["rogue", 1, "B"],
+        ["cleric", 13, "B"],
+        ["wizard", 1, "B"],
+      ]) {
+        const { settled, run } = playProfileAdventure(
+          gold,
+          starter(cls),
+          seed,
+          profile,
+        );
+        assert.equal(run.encounters.filter((e) => e.id === "king").length, 1);
+        assert.ok(
+          run.encounters.every((e) => e.id),
+          cls,
+        );
+        const data = await library.importCharacter(
+          JSON.stringify({
+            kind: CHARACTER_FILE_KIND,
+            formatVersion: FIFTH_LIBRARY_FORMAT,
+            sheet: settled,
+          }),
+          cls + ".json",
+          (await library.read()).revision,
+        );
+        const arrival = data.characters.at(-1).sheet;
+        const { sheet, trades } = prepareForAdventure(arrival, profile);
+        const { weight, capacity } = characterCarrying(sheet);
+        assert.ok(weight <= capacity);
+        for (const { offer, price, purse } of trades) {
+          const revision = (await library.read()).revision;
+          const post = async (order = {}) => {
+            const response = await fetch(
+              server.url + "/api/5e/characters/market",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Origin: server.url,
+                },
+                body: JSON.stringify({
+                  characterId: sheet.id,
+                  revision,
+                  ...order,
+                }),
+              },
+            );
+            const result = await response.json();
+            assert.equal(result.error, undefined);
+            return result;
+          };
+          const { terms } = await post();
+          await post({ terms, offer, price });
+          assert.equal(
+            (await library.read()).characters.at(-1).sheet.purse,
+            purse,
+          );
+        }
+        assert.deepEqual(
+          (await library.exportCharacter(sheet.id)).sheet,
+          sheet,
+        );
+      }
+    } finally {
+      await server.close();
+    }
+  });
+});
+
+test("a shield changes a hit and a potion changes a defeat in the Quiet Tunnels (#757)", () => {
+  const fighter = starter("fighter");
+  const play = ["A", "B", "C"].map((profile) => {
+    const { settled } = playProfileAdventure(gold, fighter, 0, profile);
+    const { sheet } = prepareForAdventure(settled, profile);
+    return (seed) => playProfileAdventure(ratlessTunnels, sheet, seed, profile);
+  });
+  const [a, b, c] = play.map((f) => f(15));
+  const firstHit = ({ events }) => {
+    const { total, armorClass, hit, damage } = events.find(
+      (e) => e.type === "attack" && e.targetId === "pc",
+    );
+    return [total, armorClass, hit, damage];
+  };
+  assert.deepEqual(firstHit(a), [13, 12, true, 5]);
+  assert.deepEqual(firstHit(b), [13, 14, false, 0]);
+  assert.deepEqual(firstHit(c), firstHit(b));
+  assert.equal(
+    c.events.some((e) => e.type === "potion"),
+    false,
+  );
+  assert.equal(c.settled.magicItems.length, 1);
+  const direct = play[1](23);
+  const explorer = play[2](23);
+  assert.equal(direct.run.outcome, "defeat");
+  assert.equal(explorer.run.outcome, "victory");
+  const drank = explorer.events.find((e) => e.type === "potion");
+  assert.equal(drank.itemId, c.settled.magicItems[0].id);
+  assert.equal(drank.lastStand, true);
+  assert.equal(drank.healing, 5);
+  assert.deepEqual(explorer.settled.magicItems, []);
+});
+
+test("a Fighter without a free hand saves for a potion instead of a useless shield (#757)", () => {
+  const [{ dice }] = percentileCharacters({
+    classId: "fighter",
+    percentiles: [5],
+  });
+  const hero = characterAtLevel(dice, 1, "two-daggers");
+  const { settled } = playProfileAdventure(gold, hero, 62, "B");
+  const { trades } = prepareForAdventure(settled, "B");
+  assert.equal(trades.at(-1).offer, "buy:potion-of-healing");
+});
+
+test("the ordinary Gold journey takes the free cuts, with identical opening results on matched finds (#757)", () => {
+  const hero = starter("fighter");
+  const { run } = playProfileAdventure(gold, hero, 0, "A");
+  assert.deepEqual(
+    run.encounters.map((f) => f.id),
+    ["king"],
+  );
+  assert.deepEqual(
+    playProfileAdventure(gold, hero, 0, "B", { useFinds: false }).run,
+    run,
+  );
+  assert.deepEqual(
+    playProfileAdventure(gold, hero, 62, "B").run,
+    playProfileAdventure(gold, hero, 62, "A", { useFinds: true }).run,
+  );
+  const road = playProfileAdventure(gold, hero, 62, "B", {
+    allWatches: true,
+    style: "avoid-optional",
+  });
+  assert.deepEqual(
+    road.run.encounters.map((f) => f.id),
+    ["track-watch", "post-watch", "royal-watch", "king"],
+  );
+});
