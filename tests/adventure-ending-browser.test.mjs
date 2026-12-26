@@ -228,6 +228,8 @@ test(
         rewards: {
           xp: [{ name: "Defeated Goblin Warrior", xp: 50 }],
           treasure: [],
+          purse: "empty",
+          unsold: "none",
           totalXp: 50,
           level: 1,
         },
@@ -322,6 +324,10 @@ test(
 
       const shown = await ending(page);
       assert.equal(shown.kind, "defeat");
+      assert.deepEqual(
+        await page.locator("#ending button:visible").allInnerTexts(),
+        ["Back to Ada's sheet"],
+      );
       assert.equal(shown.kindText, "Defeat");
       assert.equal(shown.title, "Fallen in the cellar");
       assert.equal(

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { goblinBand } from "./fixtures/modules.mjs";
 import { acquireFileLock } from "../dist/file-lock.js";
 import {
   actionButton,
@@ -915,7 +916,9 @@ test(
   "retreat with the crown, sell it and return for the key, a single find and the outstanding victory award",
   { timeout: 240000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 1);
+    const { page, restart } = await startGold(t, await launch(), 1, "fighter", [
+      goblinBand,
+    ]);
     const sheet = page.locator("#sheet");
     await defeatKing(page);
     await inspect(page, "throne-back");
@@ -929,6 +932,20 @@ test(
     );
     await settle(page);
     assert.match(await sheet.innerText(), /\b50 XP\b/u);
+    const offers = page.locator("#adventure-choices");
+    assert.match(
+      await offers.innerText(),
+      /Recommended next.*Goblin King's Gold/su,
+    );
+    assert.doesNotMatch(await offers.innerText(), /Objective credited/u);
+    const next = page.getByRole("button", { name: "Start The Goblin Band" });
+    assert.match(
+      await next.evaluate((button) =>
+        button.ariaDescribedByElements.map((node) => node.innerText).join(" "),
+      ),
+      /below.*level 2/iu,
+    );
+    assert.ok(await next.isEnabled());
     await page.locator("#visit-town").click();
     await page
       .locator("#market-offers")
@@ -963,11 +980,34 @@ test(
       await clickAction(page, "move", "throne");
       await returnToGallery(page);
       assert.equal(await page.locator("#leave-warning").isVisible(), false);
-      await settle(page);
+      await page.locator("#confirm-leave").click();
+      const ending = page.locator("#ending");
+      await ending.waitFor();
+      assert.match(
+        await ending.innerText(),
+        /Recommended next.*The Goblin Band.*Level 2.*Medium.*goblin band.*mill/su,
+      );
+      if (visit === 3) {
+        assert.doesNotMatch(
+          await ending.innerText(),
+          /already has everything/u,
+        );
+      }
+      await ending
+        .getByRole("button", { name: "Review The Goblin Band" })
+        .press("Enter");
+      await page.locator(".start-adventure:focus").waitFor();
+      assert.ok(
+        await next.evaluate((button) => button === document.activeElement),
+      );
       await page.reload();
       await page.locator("#sheet-name").waitFor();
       assert.match(await sheet.innerText(), /350 XP[\s\S]*Purse\s+40 gp/iu);
+      assert.match(await offers.innerText(), /Objective credited/u);
+      assert.doesNotMatch(await offers.innerText(), /below.*level 2/iu);
     }
+    await startAdventure(page, goblinBand.id);
+    assert.match(await page.locator("#room").innerText(), /Mill Storeroom/u);
   },
 );
 
@@ -1143,8 +1183,18 @@ test(
       /\+50 XP.*\+300 XP/su,
     );
     await page.reload();
-    await page.locator("#ending-next").click();
-    await page.locator("#visit-town").waitFor();
+    const ending = page.locator("#ending");
+    await ending.waitFor();
+    const report = await ending.innerText();
+    assert.match(report, /Level 1 → 2/u);
+    assert.match(report, /Tactical Mind/u);
+    assert.match(report, /Purse: 15 gp/u);
+    assert.match(report, /Unsold treasure.*60 gp/u);
+    assert.match(report, /No adventure is recommended for level 2/u);
+    await ending.getByRole("button", { name: "Visit town" }).press("Enter");
+    await page.getByRole("dialog", { name: "Town market" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
     assert.match(
       await page.locator("#sheet").innerText(),
       /Level 2 Fighter.*350 XP/u,

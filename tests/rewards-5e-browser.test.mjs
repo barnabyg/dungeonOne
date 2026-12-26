@@ -15,6 +15,7 @@ import {
 } from "./fixtures/library.mjs";
 import {
   lintelBarrow as barrow,
+  moduleFile,
   ratlessTunnels,
   room,
 } from "./fixtures/modules.mjs";
@@ -28,6 +29,7 @@ import { readAda } from "./fixtures/save-files.mjs";
 import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 import { formatCoins } from "../dist/equipment-5e.js";
+import { validateModule } from "./fixtures/bestiary.mjs";
 import { rolledBarrow } from "./fixtures/rolled-barrow.mjs";
 
 test(
@@ -330,12 +332,16 @@ test(
   { timeout: 180000 },
   async () => {
     const seed = findSeed();
+    // Both before and after are in range. Only the objective credit changes
+    // whether the barrow should be suggested next.
+    const levels = moduleFile("lintel-barrow");
+    levels.recommendedLevels.max = 2;
     const directory = await mkdtemp(join(tmpdir(), "rewards-5e-browser-"));
     const libraryPath = join(directory, "characters.json");
     const server = await startFifthBrowserServer({
       libraryPath,
       seed,
-      adventures: [barrow],
+      adventures: [validateModule(levels)],
       // Fixtures are engine material, not gated content: the gate is
       // tested in balance-5e.test.mjs (#310).
       qualifies: () => true,
@@ -355,6 +361,11 @@ test(
       assert.match(
         await page.locator("#sheet-body").innerText(),
         /Purse\n+No coin yet\./,
+      );
+      const suggestions = page.locator("#adventure-choices");
+      assert.match(
+        await suggestions.innerText(),
+        /Recommended next.*Lintel Barrow/su,
       );
       await startAdventure(page, "lintel-barrow");
 
@@ -505,6 +516,9 @@ test(
       assert.match(sheet, /Treasure\n+Silver Torc \(25 gp\)\. A neck ring/);
       assert.match(sheet, /Purse\n+2 gp 5 sp/);
 
+      assert.match(await suggestions.innerText(), /Objective credited/u);
+      assert.doesNotMatch(await suggestions.innerText(), /Recommended next/u);
+
       // The same adventure again: no torc or coin to find, and nothing earned.
       await startAdventure(page, "lintel-barrow");
       await explore(page, "move", "burial-hall");
@@ -529,7 +543,7 @@ test(
       );
       assert.match(
         await page.locator("#ending").innerText(),
-        /Nothing new earned: Ada already has everything this adventure gives\./,
+        /No new XP, coin or treasure this time\./,
       );
       record = await readAda(libraryPath);
       assert.equal(record.sheet.xp, 300);
@@ -542,6 +556,9 @@ test(
       await startAdventure(page, "lintel-barrow");
       await explore(page, "examine", "scratched-lintel");
       await page.locator('#breadcrumb a[data-view="sheet"]').click();
+      await page.locator("#abandon-adventure").waitFor();
+      assert.equal(await page.locator("#visit-town").isVisible(), false);
+      assert.equal(await page.locator(".start-adventure").count(), 0);
       await page.locator("#abandon-adventure").click();
       assert.equal(await focusedId(page), "confirm-abandon");
       assert.match(
