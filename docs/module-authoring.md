@@ -38,7 +38,8 @@ left to be found (see the objective rule under
 #### Fit the story to the journey
 
 At premise review, write the story someone might retell in two sentences.
-At the clue web, count distinct revelations, principal actors, consequential
+At the clue web ask [what the DM would put on the table](#designing-handouts).
+Count distinct revelations, principal actors, consequential
 decisions and endings. Several clues can support one revelation. Count the
 starting job separately. Use the [Adventure Quality Review handbook](https://github.com/barnabyg/adventure-quality-review)
 for guidance on narrative depth. The ranges are prompts for judgement.
@@ -67,7 +68,8 @@ needs to be legible before the player acts.
    prize, where the player can turn back, what they gain and how they
    rejoin or leave. Cross out every branch at once. Can every class still
    finish without a successful check, special training or a scarce item?
-3. **Obstacles and recovery.** Show what the player can see, try and learn
+3. **Obstacles and recovery.** Ask [what the DM would put on the table](#designing-handouts).
+   Show what the player can see, try and learn
    before and after a mistake. Trace a solution from the start and a way
    back to a solution from every reachable state. For encounters, show
    warnings, ways past and what happens on flight and return. Where can a
@@ -161,6 +163,7 @@ content is written. The proposal on the ticket has:
       and lasting effects. List what still needs simulation.
 - [ ] every feature with its tag and what it carries, and every flag with what
       sets it and what uses it;
+- [ ] for any illustrated discoveries, the [handout list](#designing-handouts);
 - [ ] the rooms, their regions and the routes through them;
 - [ ] **the layout as a sketch file and its rendered map**, passing the layout
       rules (see below): paste the sketch's JSON and the console grid into the
@@ -173,6 +176,63 @@ content is written. The proposal on the ticket has:
 
 Record the owner's approval and any changes on the ticket. Build the module in a
 separate ticket from the approved design.
+
+## Designing handouts
+
+**What would the DM put on the table here?** Pick physical evidence worth
+studying or remembering. A dedication can reward curiosity even if there
+is no puzzle. Leave routine searches in text. There is no quota or separate
+approval stage.
+
+At the clue web or obstacles and recovery stage, say what the character can
+discover, when, what the player should notice and which inference is theirs.
+Where could that change a decision? What other evidence survives a missed
+discovery? A picture and its description count as one source. Cross out all
+detours and skip optional examinations. Check what remains visible before
+each risk and after a mistake. For instance, keep the sentry warning beside
+the winch. Draw the engraved bridge and bell, leaving the current lever
+positions to the controls.
+
+On the design ticket give each handout one row. Include the exact words and
+enough detail to check the finished art against its text equivalent.
+
+| Feature, room and reveal | Composition and intended observation | Literal wording | Equivalent description must convey | Keep hidden |
+| --- | --- | --- | --- | --- |
+| Carved procession, Hall of Kings, Examine without a roll | Three dwarves in stone above the inscription | “At the royal seal, give each figure its emblem.” | Left to right, a smith strikes an anvil with a hammer, a miner cuts stone with a pick and a crowned ruler sits on a throne. A gold ring encloses three peaks. | Disc settings |
+| Royal seal, Royal Doors, Examine without a roll | Repeat the figures in bronze, one above each disc housing | “Give each figure its emblem.” | Give the same actions and tools again, with each figure's position over its own housing and the matching seal. | Live selections and the winning combination |
+
+The player can turn a disc and recall the procession in **Journal** to
+compare the tools. The player who missed it still sees the smith, miner
+and ruler in the door-side description, with their positions and the
+inscription, before touching a control. Either can infer hammer, pick,
+crown. A wrong press draws a gold line from each disc to its figure.
+Keep the housings fixed in the picture so the clue stays true after
+every turn. Neither examination is a prerequisite for pressing the seal.
+
+For atmosphere, the **Knight's effigy** in the Barricaded Crypt shows the
+care taken over one soldier's burial. Show the casket, royal seal and
+dedication, “For a lifetime in the service of the throne, an agate to carry
+into the dark.” Repeat the seal on the casket in the tomb. Keep the lid
+closed. Reading the dedication awards nothing.
+
+### Build and playtest
+
+- [ ] Make original, static art. Draw or typeset critical marks separately
+      where needed. Follow the [export, packaging and fixture instructions](rules/modules.md#handouts).
+- [ ] Examine the final export in the browser, fitted and enlarged on wide
+      and narrow screens. Read every letter, count from a visible edge,
+      check left and right, alignment, contrast and silhouettes without
+      colour. Compare recurring details across rooms. Look for markings
+      that give away a solution or contradict a changed control.
+- [ ] Give a fresh player the game before any prose explanation or guide.
+      Ask “What do you see? What would you try and why?” Record their
+      answers before they act. Repeat with someone who missed the earlier
+      clue. Watch how each recovers after a mistake.
+- [ ] Independently give another player only the descriptions and normal
+      game cues. Compare observations and decisions for every handout.
+      Fix missing evidence, mirrored details or answers found by guessing,
+      then retest. Check keyboard reading and journal recall after a move
+      and restart, with controls, costs and finds intact.
 
 ## Features and words
 
