@@ -2,6 +2,8 @@
  * The between-adventures shop. These fragments join the existing browser page
  * so it shares the sheet, item comparisons and accessible shop controls.
  */
+import { HOLDING_LABELS } from "./town-market-5e.js";
+
 export const TOWN_HTML = `
 <section id="town-market" class="panel" aria-labelledby="market-title" hidden>
 <header id="market-header">
@@ -121,6 +123,7 @@ body:has(#town-market:not([hidden])) .masthead :focus-visible,#market-header :fo
 
 export const TOWN_SCRIPT = String.raw`
 const marketPanel = element("town-market");
+const holdingLabels = ${JSON.stringify(HOLDING_LABELS)};
 const marketColumns = element("market-columns");
 const marketCategory = element("market-category");
 const marketPreview = element("market-preview");
@@ -135,7 +138,7 @@ function marketView(view) {
 }
 
 function marketName(offer) {
-  if (offer.level || offer.group === "Ammunition") return offer.name;
+  if (offer.kind === "stock" || offer.state === "ammunition") return offer.name;
   return offer.name + " × " + offer.count;
 }
 
@@ -175,10 +178,10 @@ function marketRow(offer) {
   illustrateMarketItem(button, offer);
   if (offer.price) {
     const sale = offer.quantity > 1 ? "Sell " + offer.quantity + " · " : "Sell · ";
-    button.append(make("span", (offer.level ? "" : sale) + offer.price, "shop-price"));
+    button.append(make("span", (offer.kind === "stock" ? "" : sale) + offer.price, "shop-price"));
   }
   button.addEventListener("click", () => {
-    town.list = offer.level ? "stock" : "pack";
+    town.list = offer.kind === "stock" ? "stock" : "pack";
     town.selected[town.list] = offer.id;
     marketView("detail");
     showMarketOffer(offer);
@@ -192,7 +195,7 @@ function marketRow(offer) {
 function marketGroups(offers) {
   const groups = [];
   const level = findEntry(town.characterId).sheet.level;
-  const group = offer => offer.level > level ? "Level " + offer.level + " · " + offer.group : offer.group;
+  const group = offer => offer.kind === "stock" && offer.level > level ? "Level " + offer.level + " · " + offer.group : offer.group;
   for (const [label, items] of Map.groupBy(offers, group)) {
     const list = make("ul", undefined, "shop-list");
     list.setAttribute("aria-label", label);
@@ -205,18 +208,18 @@ function marketGroups(offers) {
 function marketStock() {
   const level = findEntry(town.characterId).sheet.level;
   return town.quote.offers
-    .filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value))
+    .filter(offer => offer.kind === "stock" && (!marketCategory.value || offer.group === marketCategory.value))
     .sort((a, b) => Math.max(a.level, level) - Math.max(b.level, level));
 }
 
 function renderMarketHoldings() {
   const pack = element("pack-items");
   pack.replaceChildren();
-  const groups = Map.groupBy(town.quote.holdings, offer => offer.group);
-  for (const label of ["Equipped", "Stowed", "Ammunition", "Treasure", "Town supplies", "Magic items"]) {
-    const items = groups.get(label);
+  const groups = Map.groupBy(town.quote.holdings, offer => offer.state);
+  for (const [state, label] of Object.entries(holdingLabels)) {
+    const items = groups.get(state);
     if (items) pack.append(...marketGroups(items));
-    else if (label !== "Magic items") pack.append(make("h4", label), make("p", "No " + label.toLowerCase() + (label === "Stowed" ? " gear." : "."), "hint"));
+    else if (state !== "magic") pack.append(make("h4", label), make("p", "No " + label.toLowerCase() + (state === "stowed" ? " gear." : "."), "hint"));
   }
   pack.append(make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price.", "hint"));
 }
@@ -268,7 +271,7 @@ function showMarketOffer(offer) {
     marketPreview.replaceChildren(make("p", "Choose an item to see its details.", "hint"));
     return;
   }
-  const buying = Boolean(offer.level);
+  const buying = offer.kind === "stock";
   const price = buying ? " · " + offer.price : offer.price ? " · Sell " + offer.quantity + " for " + offer.price : "";
   const title = make("h3", marketName(offer) + price);
   title.id = "market-item";
@@ -318,16 +321,16 @@ function showMarketOffer(offer) {
 }
 
 function townGearPanels(offer) {
-  if (offer.level && town.purchase !== offer.id) return [];
-  const held = offer.level
-    ? town.quote.holdings.find(row => row.item === offer.item && row.group === "Stowed")
+  if (offer.kind === "stock" && town.purchase !== offer.id) return [];
+  const held = offer.kind === "stock"
+    ? town.quote.holdings.find(row => row.item === offer.item && row.state === "stowed")
     : offer;
   return (held?.gear ?? []).map(change => townGearPanel(offer, change));
 }
 
 function townGearPanel(offer, change) {
   const panel = make("div", undefined, "market-trade");
-  if (!offer.level && change.comparison) panel.append(...marketKits(change.comparison));
+  if (offer.kind === "holding" && change.comparison) panel.append(...marketKits(change.comparison));
   const outcome = change.reason || (change.stowed.length ? "Stows " + change.stowed.join(", ") + "." : "Keeps all current gear equipped.");
   const note = make("p", outcome, change.reason ? "market-warning" : "hint");
   note.id = "town-gear-" + change.action;
@@ -393,8 +396,8 @@ async function refreshMarket(visit, result, saved) {
     if (town !== visit) return;
     visit.quote = quote;
     if (gear && visit.list === "pack") {
-      const group = gear.action === "unequip" ? "Stowed" : "Equipped";
-      visit.selected.pack = quote.holdings.find(row => row.group === group && row.item === gear.item)?.id;
+      const state = gear.action === "unequip" ? "stowed" : "equipped";
+      visit.selected.pack = quote.holdings.find(row => row.state === state && row.item === gear.item)?.id;
     }
   } catch {
     if (town !== visit) return;
@@ -452,10 +455,10 @@ async function submitMarketTrade(offer, event, gear) {
   }
   if (town !== visit) return;
   library = saved;
-  if (!gear) visit.purchase = offer.level ? offer.id : undefined;
+  if (!gear) visit.purchase = offer.kind === "stock" ? offer.id : undefined;
   const receipt = gear
     ? ({ equip: "Equipped ", unequip: "Unequipped ", wield: "Wielded " })[gear.action] + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
-    : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
+    : (offer.kind === "stock" ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
   return refreshMarket(visit, { gear, receipt }, saved);
 }
 
@@ -521,7 +524,7 @@ async function openTown(characterId, ticket, refresh) {
     town = { characterId, quote, list: "stock", selected: { stock: quote.offers[0].id } };
     enableMarket();
     element("market-error").textContent = "";
-    const groups = new Set(quote.offers.filter(item => item.level).map(item => item.group));
+    const groups = new Set(quote.offers.filter(item => item.kind === "stock").map(item => item.group));
     marketCategory.replaceChildren(new Option("All stock", ""), ...Array.from(groups, group => new Option(group, group)));
     feedback("");
     show("town-market", "Town market", [{ label: entry.sheet.name, hash: "#character-" + characterId }, { label: "Town market" }]);

@@ -193,6 +193,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     );
     const name = ids.map(itemName).join(" + ");
     const offer = {
+      kind: "stock" as const,
       id: "buy:" + ids.join("+"),
       group,
       level,
@@ -238,6 +239,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     return trade.holding
       ? [
           {
+            kind: "sale" as const,
             id: "sell:" + id,
             group: "Sell carried gear",
             name: itemName(id),
@@ -250,6 +252,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
   const goods = sheet.treasure
     .filter((t) => !questItems.has(t.id) && !isRetiredQuestItem(t.id))
     .map((t) => ({
+      kind: "sale" as const,
       id: "trade:" + t.id,
       group: "Sell valuables",
       name: t.name,
@@ -271,6 +274,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
     const price = adjustedPrice(value, merchantPrices);
     const key = supplyKey(item);
     const offer = {
+      kind: "stock" as const,
       id: "buy:" + key,
       group: potion ? "Healing supplies" : "Spell scrolls",
       art: marketArt(key),
@@ -375,10 +379,11 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
     const after = "after" in offer ? offer.after : undefined;
     return {
       id: offer.id,
+      kind: offer.kind,
       group: offer.group,
       name: offer.name,
       price: formatCoins(offer.price),
-      ...("level" in offer ? { level: offer.level } : {}),
+      ...(offer.kind === "stock" ? { level: offer.level } : {}),
       ...("ids" in offer
         ? {
             item: offer.ids[0],
@@ -411,14 +416,31 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
   });
 }
 
+export const HOLDING_LABELS = {
+  equipped: "Equipped",
+  stowed: "Stowed",
+  ammunition: "Ammunition",
+  treasure: "Treasure",
+  supplies: "Town supplies",
+  magic: "Magic items",
+};
+
+function holding(state: keyof typeof HOLDING_LABELS) {
+  return { kind: "holding" as const, state, group: HOLDING_LABELS[state] };
+}
+
 /** Quote a possession only when the same exchange is available for settlement. */
 export function marketHoldings(
   sheet: CharacterSheet,
   offers: ReturnType<typeof marketOffers>,
 ) {
   const sales = new Map(offers.map((offer) => [offer.id, offer]));
-  function gear(item: CatalogueId, count: number, group: string) {
-    const equipped = group === "Equipped";
+  function gear(
+    item: CatalogueId,
+    count: number,
+    state: "equipped" | "stowed" | "ammunition",
+  ) {
+    const equipped = state === "equipped";
     const id = (equipped ? "equipped:" : "sell:") + item;
     const ammo = isAmmunitionId(item);
     const required = isWeaponId(item) ? WEAPONS[item].ammunition : undefined;
@@ -429,7 +451,7 @@ export function marketHoldings(
       item,
       art: gearArt(item),
       count,
-      group,
+      ...holding(state),
       name: ammo ? ammunitionCount(item, count) : itemName(item),
       quantity: ammo ? AMMUNITION_BUNDLE : 1,
       note: isToolId(item)
@@ -448,9 +470,12 @@ export function marketHoldings(
           : sellItem(sheet, item).refusal?.reason,
     };
   }
-  function copies(items: CharacterSheet["equipment"], group: string) {
+  function copies(
+    items: CharacterSheet["equipment"],
+    state: "equipped" | "stowed",
+  ) {
     return Array.from(new Set(items), (id) =>
-      gear(id, items.filter((item) => item === id).length, group),
+      gear(id, items.filter((item) => item === id).length, state),
     );
   }
   const attuned = attunement(sheet);
@@ -468,10 +493,10 @@ export function marketHoldings(
     }
   }
   return [
-    ...copies(sheet.equipment, "Equipped"),
-    ...copies(sheet.stowed, "Stowed"),
+    ...copies(sheet.equipment, "equipped"),
+    ...copies(sheet.stowed, "stowed"),
     ...ammunitionHeld(sheet.ammunition).map(({ id, count }) =>
-      gear(id, count, "Ammunition"),
+      gear(id, count, "ammunition"),
     ),
     ...sheet.treasure.map((t) => {
       const id = "trade:" + t.id;
@@ -480,7 +505,7 @@ export function marketHoldings(
         ...sale,
         id,
         name: t.name,
-        group: "Treasure",
+        ...holding("treasure"),
         count: 1,
         quantity: 1,
         source: t.id,
@@ -492,7 +517,7 @@ export function marketHoldings(
     ...Array.from(magic, ([key, { item, count }]) => ({
       id: "magic:" + key,
       count,
-      group: item.id.startsWith("town:") ? "Town supplies" : "Magic items",
+      ...holding(item.id.startsWith("town:") ? "supplies" : "magic"),
       name: heldItemName(item),
       scroll: item.scroll,
       art: magicItemArt(item),
