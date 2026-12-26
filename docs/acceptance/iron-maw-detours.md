@@ -26,7 +26,10 @@ with Ctrl+C and rerun only the last line with the same `$p`.
 ## All four detours on browser seed 3
 
 An automated Edge journey with a persistent library. Attack the first
-offered enemy and end the turn when spent. Skip Search and Disarm.
+offered enemy and end the turn when spent. Skip Search and Disarm. This walk leaves the two
+[optional healing finds added in #764](iron-maw-balance.md) in place.
+Examine the bell pull and filed shackle to reveal them at defaults.
+Neither Examine alone signals nor releases the prisoner.
 
 1. From Iron Band go north, read the warning and cross the scree.
    Ada loses 1 HP on the slide and 5 HP to the Mastiff. Open the

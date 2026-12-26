@@ -7,7 +7,11 @@
 This is a design for one level-two adventurer. The owner approved stages
 1–4 in sequence and then amended the guardian after the isolated trials
 below. At stage 5 the owner approved the checked map and numbers for
-implementation. The connected playtest and full qualification remain ahead.
+implementation. The [qualification report](acceptance/iron-maw-balance.md)
+records the later owner-approved amendment for #764. Keep two Potions of
+Healing on the marked descent and add one each beside the optional bell
+pull and old cuff. The gate now passes Hard. The initial estimates below
+are preserved for comparison.
 
 ## What the owner approved
 
@@ -101,10 +105,10 @@ Use encounter presence for sounds and sights of live opponents.
 | J Chain Trough | Lift the loose cover as part of moving from either end. Crawl to K or H without a roll. | None |
 | K Chain Landing | Both routes meet. The chain turns along the drain to N. | None |
 | L Cracked Gallery | From sound boards see a signal rope and the ladder latch beyond rotten boards. Turn back to H. | None |
-| M Signal Rope | The pull releases the return ladder to B. The boards lead back to L. | Bell pull · lever, diversion and ladder |
+| M Signal Rope | The pull releases the return ladder to B. The boards lead back to L. | Bell pull · lever and reward, diversion, ladder and healing |
 | N Dry Cistern | Long rest. Daylight spills through O. The taut chain leads to Q. A drain carries tapping from P. | Medic’s tin · reward, healing |
 | O Daylight Overflow | Exit or return to N. | None |
-| P Prison Bars | A prisoner taps beside a shield mark. Return to N. | Filed shackle · clue, handout. Spring pin · risk and lever, releases prisoner |
+| P Prison Bars | A prisoner taps beside a shield mark. Return to N. | Filed shackle · clue and reward, handout and healing. Spring pin · risk and lever, releases prisoner |
 | Q Last Bend | Hammer blows and a low growl ahead in S. Steel glints and a scimitar scrapes behind the grille at R. | Guard’s dressing case · reward, healing |
 | R Weapons Rack | A Bandit guards the seized gear. Retreat to Q. | Rack · reward, weapons. Seizure box · reward, valuables. Rim scores · clue and reward, hidden shield |
 | S Gaoler’s Post | The last link disappears into T. Pull back to Q. | Spare chain · lever and risk, combat action. Belt on peg · reward, silver |
@@ -135,7 +139,7 @@ Use encounter presence for sounds and sights of live opponents.
 - **Harness.** Require a sure plan to visit T and leave. Confirm the
   fewest-fights plan uses J. Declare the trough route through F, H,
   J, N, Q and S, and a gallery route through H, L, M, H, J, N and Q.
-  The harness examines the pull automatically. Mark I avoidable in
+  The harness examines the pull and uses the toggle automatically. Mark I avoidable in
   the sweep because a fresh patrol is a serious optional fight.
   Measure I separately before and after the signal, including a
   late signal. Judge the other rooms in their regional sweeps.
@@ -379,7 +383,7 @@ At maximum level 2 a long module has a 200 gp budget. Place **180 gp**
 (90%), including exactly two catalogue art objects, the limit. Hide
 all valuables in the features below, never on an opponent. The first
 cash is behind the dog, watch or gaoler or earned by distracting the
-watch. The two healing finds are supplies, outside the monetary budget.
+watch. The four healing finds are supplies, outside the monetary budget.
 No first-room or exit loot, additional rolled loot or permanent magic.
 
 | Route and feature | Default contents | Value | Outside budget |
@@ -390,6 +394,8 @@ No first-room or exit loot, additional rolled loot or permanent magic.
 | Direct T ransom bags | 340 sp and 40 gp | 74 gp | — |
 | Direct T drawrod | Gold tooth cap, `art-25gp` | 25 gp | — |
 | Optional E pack | 150 sp | 15 gp | 20 arrows |
+| Optional M bell pull | Unchecked, behind the signal notice | — | Potion of Healing |
+| Optional P filed shackle | Unchecked, beside the old cuff | — | Potion of Healing |
 | Optional I pay chest | 350 sp | 35 gp | — |
 | Optional R seizure box | 50 sp and engraved silver bracer, `art-25gp` | 30 gp | — |
 | Optional R rack and rim scores | Unchecked weapons, checked shield | — | Dagger, shortbow, shield |

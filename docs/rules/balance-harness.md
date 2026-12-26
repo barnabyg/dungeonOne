@@ -299,7 +299,10 @@ build or `--all-builds` for every starting kit and both Cleric orders.
 
 - Override the final module’s declared `--route`, `--detour`, `--style`,
   `--checks`, `--casting` or `--guardian` encounter ID. The sole encounter
-  with a boss is the default guardian. Outside Gold, C follows the direct
+  with a boss is the default guardian. In the [Iron Maw comparison](../acceptance/iron-maw-balance.md) C
+  takes the scree, signals before crossing the span, releases the prisoner
+  and fights at the rack. An explicit `--route` without a `--detour` makes
+  C use that route too. Outside Gold and the Maw, C follows the direct
   route unless given a detour. `--all-watches` changes Gold. For separate
   waypoints at each stage use `comparePreparation(steps, options)` in
   `src/compare-preparation-5e.ts`. Only Gold has dedicated sale priorities.

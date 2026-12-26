@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { comparePreparation } from "../dist/compare-preparation-5e.js";
 import { treasureBudget } from "../dist/treasure-5e.js";
 import { findableValue, loadFifthAdventure } from "../dist/adventure-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
@@ -8,6 +9,41 @@ import { expedition } from "./fixtures/gold-expedition.mjs";
 
 const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
 const play = (seed) => expedition(maw, seed, { sheet: testFighterAt(2) });
+
+test("the explorer clears all four detours with the patrol withdrawn, paired trials keep the trough (#764)", async () => {
+  const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
+  const { stages } = comparePreparation(
+    [{ adventure: gold }, { adventure: maw }],
+    {
+      classId: "fighter",
+      seeds: [0],
+    },
+  );
+  const { career, equipment } = stages[1];
+  const [explorer] = career.C.runs;
+  assert.deepEqual(
+    explorer.fights.map((f) => f.id),
+    ["mastiff", "armourer", "gaoler"],
+  );
+  for (const room of ["scree", "rope", "span", "bars", "rack"]) {
+    assert.ok(explorer.rooms.includes(room), room);
+  }
+  assert.equal(explorer.endingPurse, 14500); // 15 saved plus all 130 gp of cash.
+  const [trial] = equipment[0].BC.pairs;
+  for (const run of [
+    career.A.runs[0],
+    career.B.runs[0],
+    trial.before,
+    trial.after,
+  ]) {
+    assert.deepEqual(
+      run.fights.map((f) => f.id),
+      ["gaoler"],
+    );
+    assert.ok(run.rooms.includes("trough"));
+    assert.ok(!run.rooms.includes("bars"));
+  }
+});
 
 test("the stone steps let a scout slip past the mastiff without earning the pack", async () => {
   const { run, move, click, actions } = play(1);
@@ -39,6 +75,24 @@ function reachCistern(game) {
 
 const view = ({ run: { session } }) =>
   session.runtime.projectRoom(session.state);
+
+test("both dangerous detours hide a single healing draught each, even before helping or signalling (#764)", () => {
+  const game = play(4);
+  const { move, recover, actions, click } = game;
+  const offered = (id) =>
+    actions().some((v) => v.action === "take" && v.target?.id === id);
+  reachHead(game);
+  move("gallery", "rope");
+  assert.ok(!offered("rope-potion"));
+  recover("pull", "rope-potion");
+  assert.ok(offered("toggle"));
+  move("gallery", "head", "trough", "landing", "cistern", "bars");
+  assert.ok(!offered("bars-potion"));
+  recover("shackle", "bars-potion");
+  assert.equal(view(game).creatures.length, 1);
+  click({ type: "examine", targetId: "shackle" });
+  assert.ok(!offered("bars-potion"));
+});
 
 test("a spring pin miss still releases the prisoner once and leaves the old shackle to study", async () => {
   const game = play(0);

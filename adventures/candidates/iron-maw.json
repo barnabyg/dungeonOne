@@ -321,6 +321,13 @@
           "name": "Wooden toggle",
           "description": "The worn handle fits the hole in the bell pull.",
           "kind": "tool"
+        },
+        {
+          "id": "rope-potion",
+          "name": "Potion of Healing",
+          "description": "A red glass vial sits in a leather sling behind the signal notice.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "pull"
         }
       ],
       "encounterId": "gallery-guard"
@@ -443,7 +450,15 @@
           }
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "bars-potion",
+          "name": "Potion of Healing",
+          "description": "A linen bandage holds a small corked bottle against the wall beside the old cuff.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "shackle"
+        }
+      ],
       "creatures": [
         {
           "id": "prisoner",

@@ -29,6 +29,16 @@ const entries = [
     "goblin-kings-gold",
   ],
   [
+    "tests/fixtures/measure-maw-purchases.mjs",
+    "paired shopping diagnostics with real arrivals from Gold",
+    "goblin-kings-gold",
+  ],
+  [
+    "tests/iron-maw-detours.test.mjs",
+    "the explorer’s detours after returning from Gold",
+    "goblin-kings-gold",
+  ],
+  [
     "tests/goblin-kings-gold.test.mjs",
     "Gold routes, replay and session recovery",
     "goblin-kings-gold",

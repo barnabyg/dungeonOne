@@ -257,6 +257,26 @@ type ProfileOptions = Readonly<{
   route?: FifthRoute;
 }>;
 
+// Signal before crossing the watch, then release the prisoner before the rack.
+// This includes an avoidable room and belongs only to the career comparison.
+const mawDetours: FifthRoute = {
+  id: "thorough",
+  name: "The scout, signal, prisoner and rack",
+  rooms: [
+    "scree",
+    "scout",
+    "head",
+    "gallery",
+    "rope",
+    "span",
+    "cistern",
+    "bars",
+    "bend",
+    "rack",
+    "gaol",
+  ],
+};
+
 /** Resolve the same defaults for play and for the designer's report. */
 export function profilePolicy(
   adventure: FifthAdventure,
@@ -271,7 +291,9 @@ export function profilePolicy(
     checks = "seeded",
     route = adventure.id === "goblin-kings-gold"
       ? goldProfileRoute(profile, allWatches)
-      : undefined,
+      : adventure.id === "iron-maw" && profile === "C"
+        ? mawDetours
+        : undefined,
   }: ProfileOptions = {},
 ) {
   return {
