@@ -868,7 +868,11 @@
           "id": "procession",
           "name": "Carved procession",
           "description": "A royal seal heads the inscription beneath three figures carved in relief.",
-          "discovery": "“At the royal seal, give each figure its emblem.” A smith strikes an anvil with a hammer, a miner cuts stone with a pick and a ruler on a throne wears a crown of beaten gold."
+          "discovery": "Beneath the three dwarves, a gold ring encloses three mountain peaks beside the words “At the royal seal, give each figure its emblem.” On the left, a smith with hair tied back strikes an anvil with a square-headed hammer. In the centre, a hooded miner cuts stone with a curved pick. On the right, a ruler with a braided beard sits on a throne, wearing a crown of beaten gold.",
+          "handout": {
+            "file": "carved-procession.png",
+            "label": "Stone relief of three dwarves above a gilded inscription"
+          }
         },
         {
           "id": "hollow-plinth",
@@ -998,7 +1002,11 @@
           "id": "seal",
           "name": "Royal seal",
           "description": "Three figures stand out in relief. Above the left disc a smith strikes an anvil. Above the centre disc a miner cuts into stone, and above the right disc a ruler sits on a throne. The seal reads, “Give each figure its emblem.”",
-          "discovery": "Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "discovery": "A gold ring encloses three mountain peaks beside the words “Give each figure its emblem.” Beneath them, three dwarves stand out in bronze above the riveted disc housings. Over the left disc, a smith with hair tied back strikes an anvil with a square-headed hammer. Over the centre disc, a hooded miner cuts stone with a curved pick. Over the right disc, a ruler with a braided beard sits on a throne, wearing a crown of beaten gold. Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "handout": {
+            "file": "royal-seal.png",
+            "label": "Bronze relief of three dwarves above the disc housings on the doors"
+          },
           "mechanism": {
             "controls": [
               {
