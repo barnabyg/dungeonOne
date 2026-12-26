@@ -123,6 +123,10 @@ with a letter, with digits and single hyphens between words allowed, at most
 48 characters before `.png`. Use a regular file and directory. Windows device
 names, links, paths and URLs are refused.
 
+For a shipped module, list its folder and each handout in `.npmignore`.
+Run `npm run check:package` to check that the package contains exactly the
+referenced pictures and the extracted browser server starts.
+
 Export a stripped static 8-bit RGB or RGBA PNG, non-interlaced, with just
 IHDR, IDAT and IEND chunks. Allow 256–4096 pixels per side, at most 8,388,608
 pixels and 12 MiB per picture, 72 MiB of distinct files per module. For an

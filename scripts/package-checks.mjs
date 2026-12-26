@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -68,9 +69,24 @@ const bestiary = await loadFifthBestiary(fifthBestiary);
 const fifthAdventures = Object.values(FIFTH_ADVENTURE_FILES).map(
   (file) => `adventures/5e/${file}`,
 );
-for (const adventure of fifthAdventures) {
-  await loadFifthAdventure(adventure, bestiary);
+const handouts = new Set();
+for (const file of fifthAdventures) {
+  const adventure = await loadFifthAdventure(file, bestiary);
+  for (const { features } of adventure.rooms) {
+    for (const { handout } of features) {
+      if (handout) {
+        handouts.add(`adventures/5e/${adventure.id}/${handout.file}`);
+      }
+    }
+  }
 }
+assert.deepEqual(
+  new Set(
+    [...packagedFiles].filter((file) => /^adventures\/5e\/[^/]+\//u.test(file)),
+  ),
+  handouts,
+  "Package module folders must contain exactly the handouts referenced by shipped adventures.",
+);
 
 for (const required of [
   "dist/cli-5e.js",
