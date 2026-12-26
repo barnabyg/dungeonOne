@@ -8,7 +8,11 @@
 
 Deliver every change through a pull request into `main`. Branch from an up-to-date `main`, push the branch and open the PR with `gh pr create`. `main` is protected, and the **verify** CI check must pass before a PR merges. Run `npm.cmd run verify` before opening the PR, and merge only when the owner asks.
 
-Use one branch per PR, and no extra branches or worktrees for verification; CI does that. After the merge, tidy the local checkout (`-D` because squash merges hide the merge from Git):
+Use one branch per PR, and no extra branches or worktrees for verification. CI does that.
+
+After a PR merges into `main`, [verify issue closure](docs/agents/issue-tracker.md#after-a-merge) on GitHub, even if someone else merged it. Close any completed issues still open and report any unfinished work.
+
+Then tidy the local checkout (`-D` because squash merges hide the merge from Git):
 
 ```powershell
 git switch main; git pull --ff-only; git fetch --prune
