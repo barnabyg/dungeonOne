@@ -878,3 +878,53 @@ test(
     );
   },
 );
+
+test(
+  "the armourer compares wielding a weapon and equipping a second Light weapon",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-light-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
+    );
+    const vex = data.characters[0].sheet;
+    Object.assign(vex, { equipment: ["leather", "dagger"], purse: 1000 });
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [potionCellar],
+      qualifies: () => true,
+    });
+    t.after(() => server.close());
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(server.url);
+    await page.locator(".open-character").click();
+    await page.locator("#visit-town").click();
+    const preview = page.locator("#market-preview");
+    const offers = page.getByLabel("Market offers");
+    await offers.selectOption("buy:shortsword");
+    assert.match(await preview.innerText(), /If wielded: Shortsword/);
+    assert.match(
+      await preview.innerText(),
+      /If equipped: Dagger .*; Shortsword .*as an extra attack/,
+    );
+    await offers.selectOption("buy:dagger");
+    assert.match(
+      await preview.innerText(),
+      /If equipped: Dagger .*; Dagger .*Nick as an extra attack/,
+    );
+    await page.locator("#market-confirm").click();
+    await offers.waitFor({ state: "hidden" });
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "equip", "dagger");
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /Dagger.*Dagger/,
+    );
+  },
+);

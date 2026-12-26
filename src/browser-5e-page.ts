@@ -1530,7 +1530,7 @@ function openFerry(entry) {
   ferryDialog.showModal();
 }
 
-function marketKits({ current, proposed, action, advice }) {
+function marketKits({ current, proposed, equipped, action, advice }) {
   const comparison = make("div", undefined, "market-comparison");
   function column(title, kit) {
     const panel = make("div", undefined, "market-kit");
@@ -1539,6 +1539,7 @@ function marketKits({ current, proposed, action, advice }) {
   }
   column("Now", current);
   if (proposed) column(action, proposed);
+  if (equipped) column("If equipped", equipped);
   return [comparison, ...(advice ? [make("p", advice, "market-warning")] : [])];
 }
 

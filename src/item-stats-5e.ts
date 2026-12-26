@@ -279,17 +279,22 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   }
   const now = characterProfile(character);
   const current = loadout(now);
-  if (character.equipment.includes(id)) {
-    return {
-      current,
-      advice: "Already equipped. This copy would stay in your pack.",
-    };
-  }
   const gear = {
     equipment: character.equipment,
     stowed: [...character.stowed, id],
   };
   const weapon = isWeaponId(id);
+  const second = weapon ? equipItem(gear, id).gear : undefined;
+  const equipped =
+    second && loadout(characterProfile({ ...character, ...second }));
+  if (character.equipment.includes(id)) {
+    return equipped
+      ? { current, equipped }
+      : {
+          current,
+          advice: "Already equipped. This copy would stay in your pack.",
+        };
+  }
   let change = weapon ? swapWeapon(gear, id) : equipItem(gear, id);
   const shield = character.equipment.find(isShieldId);
   const removeShield =
@@ -325,6 +330,7 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   return {
     current,
     proposed: loadout(then),
+    equipped,
     action: weapon ? "If wielded" : isShieldId(id) ? "With shield" : "If worn",
     advice,
   };
