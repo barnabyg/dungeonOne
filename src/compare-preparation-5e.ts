@@ -52,6 +52,7 @@ export type ComparisonOptions = Readonly<{
   trialSeeds?: readonly number[];
   settings?: GameSettings;
   stockpile?: boolean;
+  rogueReserve?: boolean;
   sellCrown?: boolean;
   sellTrophies?: boolean;
 }>;
@@ -354,6 +355,7 @@ export function comparePreparation(
     trialSeeds = seeds,
     settings = DEFAULT_SETTINGS,
     stockpile = false,
+    rogueReserve = false,
     sellCrown = false,
     sellTrophies = false,
   } = options;
@@ -440,6 +442,7 @@ export function comparePreparation(
             before: settled.purse,
             ...prepareForAdventure(settled, profile, settings, {
               stockpile,
+              rogueReserve,
               source: { adventure, trophy, sellTrophy },
             }),
           });
@@ -569,6 +572,7 @@ export function comparePreparation(
     trialSeeds,
     settings,
     stockpile,
+    rogueReserve,
     sellCrown,
     sellTrophies,
     stages,

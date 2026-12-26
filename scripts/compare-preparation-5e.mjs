@@ -69,6 +69,7 @@ export async function reports(args) {
       casting: word,
       "all-watches": flag,
       stockpile: flag,
+      "rogue-reserve": flag,
       "sell-crown": flag,
       set: { ...word, multiple: true },
       json: flag,
@@ -165,6 +166,7 @@ export async function reports(args) {
             seeds,
             trialSeeds: v.trials === undefined ? seeds : seedList(v.trials),
             stockpile: v.stockpile,
+            rogueReserve: v["rogue-reserve"],
             sellCrown: v["sell-crown"],
             sellTrophies: v["sell-trophies"],
           }),
@@ -225,7 +227,7 @@ export function render(r) {
       : list.join(",");
   const lines = [
     `${r.classId} ${r.kit}${r.divineOrder ? " " + r.divineOrder : ""} p${r.percentile}. Starters ${seeds(r.seeds)}. Trials ${seeds(r.trialSeeds)}.`,
-    `${options.length ? "Settings " + options.map(([k, v]) => k + "=" + v).join(", ") : "Default settings"}. Sell crown ${r.sellCrown || r.sellTrophies}. Sell all featured trophies ${r.sellTrophies}. Stockpile ${r.stockpile}.`,
+    `${options.length ? "Settings " + options.map(([k, v]) => k + "=" + v).join(", ") : "Default settings"}. Sell crown ${r.sellCrown || r.sellTrophies}. Sell all featured trophies ${r.sellTrophies}. Stockpile ${r.stockpile}. Rogue reserve ${r.rogueReserve}.`,
   ];
   for (const step of r.stages) {
     const { B, C } = step.policies;

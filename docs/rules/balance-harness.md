@@ -314,7 +314,11 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   `--set treasureFound=50`, `--set merchantPrices=1.5` or `--set xpRate=0.5`.
   Creation stays rolled. `--sell-crown` adds the crown to voluntary sales.
   `--stockpile` has B and C buy healing potions after the class purchase
-  until the real market refuses another. Change one factor at a time.
+  until the real market refuses another. With `--rogue-reserve`, a level-two
+  Rogue skips the bow bundle and tries to buy one ordinary healing potion
+  if missing. Keep the starting blades and resume the usual buying order
+  from three. See the [campaign comparison](../acceptance/campaign-preparation.md)
+  for the cost of each choice. Change one factor at a time.
 - Use `npm.cmd run --silent compare -- --json` with the same arguments for
   the full report. Each stage records policies and `career` runs with the
   actual ending, fights, credited XP, levels, entering load, trades and

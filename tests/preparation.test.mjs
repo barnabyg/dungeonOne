@@ -54,6 +54,15 @@ test("the CLI accepts different direct and detour waypoints on earlier steps and
   assert.deepEqual(r.stages[0].policies.B.route.rooms, ["rat-cellar", "den"]);
   assert.ok(r.stages[0].career.C.runs[0].rooms.includes("alcove"));
   assert.equal(r.sellTrophies, true);
+  const [reserve] = await reports([
+    "--class",
+    "rogue",
+    "--rogue-reserve",
+    "--seeds",
+    "0",
+    "tests/fixtures/rat-tunnels.json",
+  ]);
+  assert.equal(reserve.rogueReserve, true);
   await assert.rejects(
     reports([...options, "--direct-rooms", "rat-tunnels/missing"]),
     /missing/,
@@ -134,6 +143,29 @@ test("the Fighter saves for plate with the shield and chain mail worn through bo
   assert.equal(five.equipment[0].AB.matches, 1);
   assert.equal(five.level.changes.from, 4);
   assert.equal(five.level.changes.to, 5);
+});
+
+test("a Rogue can buy a reserve instead of the bow and still upgrade armour at three", () => {
+  const { stages } = comparePreparation(campaign, {
+    classId: "rogue",
+    seeds: [0],
+    rogueReserve: true,
+  });
+  const second = stages[1].career;
+  assert.deepEqual(second.A.runs[0].trades, []);
+  for (const profile of [second.B, second.C]) {
+    const [arrival] = profile.runs;
+    assert.deepEqual(
+      arrival.trades.map((t) => t.offer),
+      ["buy:potion-of-healing"],
+    );
+    assert.equal(arrival.purse, 0);
+    assert.equal(arrival.resources.shots, 0);
+    assert.ok(arrival.used.weapons.includes("Shortsword"));
+  }
+  assert.deepEqual(stages[2].career.B.runs[0].used.gear, [
+    "equip:studded-leather",
+  ]);
 });
 
 test("a Rogue moves from archery to two blades, using a real magical find on this trip and the next", () => {
