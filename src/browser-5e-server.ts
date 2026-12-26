@@ -129,7 +129,7 @@ import {
 } from "./character-5e.js";
 import { heldItemName, heldItemText } from "./magic-items-5e.js";
 import { catalogueIcon } from "./icons-5e.js";
-import { marketOffers } from "./town-market-5e.js";
+import { marketHoldings, marketOffers } from "./town-market-5e.js";
 import { itemStats } from "./item-stats-5e.js";
 import type { ClassId } from "./class-5e.js";
 import {
@@ -1774,9 +1774,11 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
                 "Town unavailable. Refresh the character library.",
               );
             }
+            const offers = marketOffers(record.sheet, market);
             return {
               terms: quote,
-              offers: marketOffers(record.sheet, market),
+              offers,
+              holdings: marketHoldings(record.sheet, offers),
               carrying: characterCarrying(
                 record.sheet,
                 current.carryingCapacity,

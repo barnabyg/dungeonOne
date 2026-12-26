@@ -82,6 +82,7 @@ test(
       assert.match(await sales.innerText(), /Blue gem.*25 gp/s);
       await inspectOffer(page, "trade:old-cache/gem");
       await page.locator("#market-confirm").click();
+      await page.getByRole("button", { name: /Confirm sale/ }).click();
       await page
         .locator("#feedback")
         .filter({ hasText: "Sold Blue gem" })

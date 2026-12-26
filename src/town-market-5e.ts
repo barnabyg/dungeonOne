@@ -1,4 +1,5 @@
 import {
+  attunement,
   characterCarrying,
   classOf,
   isRetiredQuestItem,
@@ -10,8 +11,12 @@ import {
   type CharacterSheet,
 } from "./character-5e.js";
 import {
+  TREASURE_WEIGHT,
+  POTION_WEIGHT,
+  magicOf,
   AMMUNITION_BUNDLE,
   adjustedPrice,
+  ammunitionHeld,
   ammunitionCount,
   isAmmunitionId,
   isToolId,
@@ -321,6 +326,7 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
       ...("level" in offer ? { level: offer.level } : {}),
       ...("ids" in offer
         ? {
+            item: offer.ids[0],
             stats: itemStats(offer.ids[0], sheet, { compare: false }),
             comparison: marketComparison(offer.ids[0], sheet),
             weight: offer.weight,
@@ -342,6 +348,95 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
         : {}),
     };
   });
+}
+
+/** Quote a possession only when the same exchange is available for settlement. */
+export function marketHoldings(
+  sheet: CharacterSheet,
+  offers: ReturnType<typeof marketOffers>,
+) {
+  const sales = new Map(offers.map((offer) => [offer.id, offer]));
+  function gear(item: CatalogueId, count: number, group: string) {
+    const equipped = group === "Equipped";
+    const id = (equipped ? "equipped:" : "sell:") + item;
+    const ammo = isAmmunitionId(item);
+    const sale = sales.get(id);
+    return {
+      ...sale,
+      id,
+      item,
+      count,
+      group,
+      name: ammo ? ammunitionCount(item, count) : itemName(item),
+      quantity: ammo ? AMMUNITION_BUNDLE : 1,
+      note: ammo
+        ? itemWeight(item) + " lb per bundle of " + AMMUNITION_BUNDLE + "."
+        : "",
+      stats: itemStats(item, sheet, { compare: false }),
+      reason: sale
+        ? undefined
+        : equipped && !magicOf(item)
+          ? "Equipped. Stow this item before selling it."
+          : sellItem(sheet, item).refusal?.reason,
+    };
+  }
+  function copies(items: CharacterSheet["equipment"], group: string) {
+    return Array.from(new Set(items), (id) =>
+      gear(id, items.filter((item) => item === id).length, group),
+    );
+  }
+  const attuned = attunement(sheet);
+  const magic = new Map<string, { item: HeldMagicItem; count: number }>();
+  for (const item of sheet.magicItems) {
+    const key = item.id.startsWith("town:")
+      ? "town:" + (item.potion ?? "scroll-" + item.scroll)
+      : item.id;
+    const stack = magic.get(key);
+    if (stack) {
+      stack.count++;
+    } else {
+      magic.set(key, { item, count: 1 });
+    }
+  }
+  return [
+    ...copies(sheet.equipment, "Equipped"),
+    ...copies(sheet.stowed, "Stowed"),
+    ...ammunitionHeld(sheet.ammunition).map(({ id, count }) =>
+      gear(id, count, "Ammunition"),
+    ),
+    ...sheet.treasure.map((t) => {
+      const id = "trade:" + t.id;
+      const sale = sales.get(id);
+      return {
+        ...sale,
+        id,
+        name: t.name,
+        group: "Treasure",
+        count: 1,
+        quantity: 1,
+        source: t.id,
+        note: t.description + " " + TREASURE_WEIGHT + " lb.",
+        reason: sale ? undefined : "Story property. This find cannot be sold.",
+      };
+    }),
+    ...Array.from(magic, ([key, { item, count }]) => ({
+      id: "magic:" + key,
+      count,
+      group: item.id.startsWith("town:") ? "Town supplies" : "Magic items",
+      name: heldItemName(item),
+      scroll: item.scroll,
+      note:
+        heldItemText(item, attuned.get(item.id)) +
+        " " +
+        (item.potion ? POTION_WEIGHT : 0) +
+        " lb.",
+      reason: item.potion
+        ? "The shopkeeper does not buy potions."
+        : item.scroll
+          ? "The shopkeeper does not buy scrolls."
+          : "The shopkeeper does not buy magic items.",
+    })),
+  ];
 }
 
 export function makeMarketTrade(

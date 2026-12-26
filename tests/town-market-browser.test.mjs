@@ -20,7 +20,7 @@ import {
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 
-/** Start with a single character and reopen the same library after a server restart. */
+/** Start with the first character and reopen the same library after a server restart. */
 async function openTown(t, libraryPath) {
   const browser = await launch();
   t.after(() => browser.close());
@@ -36,7 +36,7 @@ async function openTown(t, libraryPath) {
     const close = () => (closing ??= server.close());
     t.after(close);
     await page.goto(server.url);
-    await page.locator(".open-character").click();
+    await page.locator(".open-character").first().click();
     await page.locator("#visit-town").waitFor();
     return { url: server.url, close };
   };
@@ -51,7 +51,7 @@ async function openTown(t, libraryPath) {
 }
 
 test(
-  "Ada inspects stock by category and buys a bundle and another item in one visit",
+  "Ada buys a bundle, sells a find and trades a dagger in one visit",
   { timeout: 180000 },
   async (t) => {
     const dir = await mkdtemp(join(tmpdir(), "town-stock-"));
@@ -60,7 +60,22 @@ test(
     const data = JSON.parse(
       await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
     );
-    data.characters[0].sheet.purse = 10000;
+    const hero = data.characters[0].sheet;
+    const gem = "yard/turquoise";
+    hero.purse = 10000;
+    hero.finds = [gem];
+    hero.treasure = [
+      {
+        id: gem,
+        name: "Turquoise",
+        description: "A polished gem.",
+        value: 1000,
+      },
+    ];
+    const other = structuredClone(data.characters[0]);
+    other.sheet.id = "b".repeat(32);
+    other.sheet.name = "Bea";
+    data.characters.push(other);
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).press("Enter");
@@ -103,20 +118,118 @@ test(
       /48 gp .*Carrying/,
     );
     await category.selectOption({ label: "All stock" });
+    const mail = stock.getByRole("button", { name: /Chain mail.*75 gp/ });
+    assert.match(await mail.innerText(), /need 1 gp more/);
+    const find = market.getByRole("button", { name: /Turquoise.*Sell.*10 gp/ });
+    await find.press("Enter");
+    const sell = market.getByRole("button", {
+      name: /Sell for 10 gp.*Turquoise/,
+    });
+    const cancel = market.getByRole("button", { name: "Cancel" });
+    await sell.press("Enter");
+    const details = market.getByRole("region", { name: "Item details" });
+    assert.match(await details.innerText(), /Sell 1 × Turquoise.*10 gp.*84 gp/);
+    assert.ok(await cancel.isVisible());
+    await cancel.press("Enter");
+    assert.ok(
+      await sell.evaluate((button) => button === document.activeElement),
+    );
+    await sell.press("Enter");
+    await page.keyboard.press("Escape");
+    assert.ok(await sell.isVisible());
+    await sell.press("Enter");
+    await stock.getByRole("button", { name: /Shortbow.*25 gp/ }).press("Enter");
+    assert.equal(await cancel.count(), 0);
+    await find.press("Enter");
+    await sell.press("Enter");
+    await market
+      .getByRole("button", { name: /Confirm sale.*Turquoise/ })
+      .press("Enter");
+    await market
+      .getByRole("status")
+      .filter({ hasText: /Sold Turquoise.*84 gp/ })
+      .waitFor();
+    assert.ok(
+      await market
+        .getByRole("heading", { name: "Your possessions" })
+        .evaluate((heading) => heading === document.activeElement),
+    );
+    assert.equal(await find.count(), 0);
+    assert.doesNotMatch(await mail.innerText(), /need/);
+    assert.ok(
+      await stock
+        .getByRole("button", { name: /Light crossbow.*26 gp/ })
+        .isVisible(),
+    );
+    await category.selectOption({ label: "All stock" });
     await stock.getByRole("button", { name: /Dagger.*2 gp/ }).click();
     await market.getByRole("button", { name: /Buy for 2 gp/ }).click();
     await market
       .getByRole("status")
-      .filter({ hasText: /Bought Dagger.*72 gp/ })
+      .filter({ hasText: /Bought Dagger.*82 gp/ })
       .waitFor();
+    await inspectOffer(page, "sell:dagger");
+    await tradeInTown(page, "Sell for 1 gp");
     await market.getByRole("button", { name: "Leave town" }).click();
     await page.locator("#visit-town:focus").waitFor();
     await restart();
-    assert.equal(await page.locator("#sheet-purse").innerText(), "72 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "83 gp");
     assert.match(
       await page.locator("#sheet-body").innerText(),
-      /Carried: Light crossbow, Dagger.*20 bolts/,
+      /Carried: Light crossbow.*20 bolts/,
     );
+    const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+    assert.deepEqual(characters[0].sheet, {
+      ...hero,
+      purse: 8300,
+      treasure: [],
+      stowed: ["light-crossbow"],
+      ammunition: { arrows: 0, bolts: 20 },
+    });
+    assert.deepEqual(characters[1], other);
+  },
+);
+
+test(
+  "town lists spare copies, protected gear and distinct finds with inspection and empty groups",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-keepsakes-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    const hero = data.characters[0].sheet;
+    hero.stowed = ["mace", "mace"];
+    hero.finds = ["yard/gem", "cave/gem"];
+    hero.treasure = hero.finds.map((id) => ({
+      id,
+      name: "Ruby",
+      description: "A red gem.",
+      value: 100,
+    }));
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page } = await openTown(t, libraryPath);
+    await page.getByRole("button", { name: "Visit town" }).click();
+    const pack = page.getByRole("region", { name: "Your possessions" });
+    await pack.waitFor();
+    assert.match(await pack.innerText(), /No ammunition/);
+    assert.match(await pack.innerText(), /No town supplies/);
+    const maces = pack.getByRole("button", { name: /Mace/ });
+    assert.equal(await maces.count(), 2);
+    await maces.first().click();
+    const details = page.getByRole("region", { name: "Item details" });
+    assert.match(await details.innerText(), /Equipped/);
+    assert.match(await details.innerText(), /bludgeoning/);
+    assert.equal(
+      await details.getByRole("button", { name: /Sell/ }).count(),
+      0,
+    );
+    assert.match(await maces.last().innerText(), /Mace.*× 2.*Sell.*2 gp 5 sp/s);
+    assert.equal(await pack.getByRole("button", { name: /Ruby/ }).count(), 2);
+    await pack.getByRole("button", { name: /Ruby.*cave/i }).click();
+    assert.match(await details.innerText(), /A red gem/);
   },
 );
 
@@ -455,8 +568,7 @@ test(
     assert.ok(await confirm.isDisabled());
     assert.match(await preview.innerText(), /need 24 gp more/);
     await inspectOffer(page, "sell:dagger");
-    assert.equal(await confirm.innerText(), "Sell for 1 gp");
-    await confirm.click();
+    await tradeInTown(page, "Sell for 1 gp");
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Dagger" })
@@ -564,7 +676,8 @@ test(
     assert.deepEqual(await read(), sheet);
     await visit.click();
     await inspectOffer(page, "trade:" + gem);
-    await confirm.click();
+    await confirm.tap();
+    await page.getByRole("button", { name: /Confirm sale.*Azurite/ }).tap();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Azurite" })

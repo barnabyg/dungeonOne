@@ -4,7 +4,11 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
-import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
+import {
+  marketHoldings,
+  marketOffers,
+  makeMarketTrade,
+} from "../dist/town-market-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
 import { potionCellar } from "./fixtures/modules.mjs";
@@ -299,6 +303,86 @@ test("market quotes cannot sell equipped items, quest property or magic, or subs
   assert.deepEqual(makeMarketTrade(hero, town, "sell:dagger", "1 gp").stowed, [
     "dagger-plus-1",
   ]);
+});
+
+test("town separates equipped and spare copies and quotes only whole bundles at adjusted resale", () => {
+  const hero = {
+    ...sheet,
+    stowed: ["mace", "mace", "dagger-plus-1"],
+    ammunition: { arrows: 19, bolts: 32 },
+  };
+  const market = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, merchantBuyBack: 25 },
+  };
+  const held = marketHoldings(hero, marketOffers(hero, market));
+  const item = (id) => held.find((row) => row.id === id);
+  assert.match(item("equipped:mace").reason, /equipped/i);
+  assert.equal(item("sell:mace").count, 2);
+  assert.equal(item("sell:mace").price, "1 gp 2 sp 5 cp");
+  assert.match(item("sell:dagger-plus-1").reason, /magic/);
+  assert.match(item("sell:arrows").reason, /19 arrows.*20/);
+  assert.throws(
+    () => makeMarketTrade(hero, market, "sell:arrows", "2 sp 5 cp"),
+    /changed/,
+  );
+  assert.equal(item("sell:bolts").count, 32);
+  assert.equal(item("sell:bolts").price, "2 sp 5 cp");
+  const sold = makeMarketTrade(hero, market, "sell:bolts", "2 sp 5 cp");
+  assert.deepEqual(sold.ammunition, { arrows: 19, bolts: 12 });
+  const remaining = makeMarketTrade(
+    sold,
+    market,
+    "sell:mace",
+    "1 gp 2 sp 5 cp",
+  );
+  assert.deepEqual(remaining.equipment, hero.equipment);
+  assert.deepEqual(remaining.stowed, ["mace", "dagger-plus-1"]);
+});
+
+test("each find keeps its own value and identity while story property and town supplies stay protected", () => {
+  const treasure = [
+    "yard/relic",
+    "well-of-the-hollow-moon/hollow-moon",
+    "yard/gem",
+    "cave/gem",
+  ].map((id, i) => ({
+    id,
+    name: "Ruby",
+    description: "Red stone.",
+    value: (i + 1) * 100,
+  }));
+  const hero = {
+    ...sheet,
+    treasure,
+    finds: treasure.map((t) => t.id),
+    magicItems: [
+      { id: "town:1", potion: "potion-of-healing" },
+      { id: "town:2", potion: "potion-of-healing" },
+      { id: "town:3", scroll: "cure-wounds" },
+    ],
+  };
+  const held = marketHoldings(hero, marketOffers(hero, town));
+  const gems = held.filter((row) => row.group === "Treasure");
+  for (const gem of gems.slice(0, 2)) {
+    assert.match(gem.reason, /story/i);
+    assert.equal(gem.price, undefined);
+    assert.throws(() => makeMarketTrade(hero, town, gem.id, "2 gp"), /changed/);
+  }
+  assert.deepEqual(
+    gems.slice(2).map((gem) => gem.price),
+    ["3 gp", "4 gp"],
+  );
+  const sold = makeMarketTrade(hero, town, "trade:cave/gem", "4 gp");
+  assert.deepEqual(sold.treasure, treasure.slice(0, 3));
+  assert.deepEqual(sold.finds, hero.finds);
+  const supplies = held.filter((row) => row.group === "Town supplies");
+  assert.deepEqual(
+    supplies.map((row) => row.count),
+    [2, 1],
+  );
+  assert.match(supplies[0].reason, /potion/i);
+  assert.match(supplies[1].reason, /scroll/i);
 });
 
 test("a bow that fits without its ammunition cannot be charged as a bundle", () => {

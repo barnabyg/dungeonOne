@@ -89,10 +89,21 @@ const marketNarrow = matchMedia("(max-width:960px)");
 let town;
 
 function marketView(view) {
+  element("market-cancel")?.click();
   marketColumns.dataset.view = view;
   for (const button of element("market-views").children) {
     button.setAttribute("aria-pressed", String(button.dataset.list === town.list));
   }
+}
+
+function marketName(offer) {
+  if (offer.level || offer.group === "Ammunition") return offer.name;
+  return offer.name + " × " + offer.count;
+}
+
+function marketSource(offer) {
+  if (!offer.source || !town.quote.holdings.some(other => other.id !== offer.id && other.name === offer.name)) return "";
+  return offer.source.replaceAll("-", " ").replace("/", " · ");
 }
 
 function marketRow(offer) {
@@ -100,9 +111,15 @@ function marketRow(offer) {
   button.type = "button";
   button.dataset.offer = offer.id;
   button.setAttribute("aria-pressed", String(town.selected === offer.id));
-  const name = make("span", offer.name, "shop-name");
+  const name = make("span", marketName(offer), "shop-name");
+  const source = marketSource(offer);
+  if (source) name.append(make("small", source));
   if (offer.reason) name.append(make("small", offer.reason));
-  button.append(name, make("span", (offer.level ? "" : "Sell · ") + offer.price, "shop-price"));
+  button.append(name);
+  if (offer.price) {
+    const sale = offer.quantity > 1 ? "Sell " + offer.quantity + " · " : "Sell · ";
+    button.append(make("span", (offer.level ? "" : sale) + offer.price, "shop-price"));
+  }
   button.addEventListener("click", () => {
     town.list = offer.level ? "stock" : "pack";
     town.selected = offer.id;
@@ -130,21 +147,48 @@ function marketStock() {
   return town.quote.offers.filter(offer => offer.level && (!marketCategory.value || offer.group === marketCategory.value));
 }
 
-function renderMarketHoldings(entry) {
-  const goods = town.quote.offers.filter(offer => !offer.level);
-  const equipped = entry.profile.equipment.map(item => item.name);
-  const held = entry.magicItems.map(item => item.name);
+function renderMarketHoldings() {
   const pack = element("pack-items");
-  pack.replaceChildren(make("h4", "Equipped"), make("p", equipped.join(", ")));
-  if (entry.stowed.length) pack.append(make("h4", "Stowed"), make("p", entry.stowed.join(", ")));
-  if (entry.ammunition.length) pack.append(make("h4", "Ammunition"), make("p", entry.ammunition.join(", ")));
-  if (held.length) pack.append(make("h4", "Magic items"), make("p", held.join(", ")));
-  pack.append(...marketGroups(goods), make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
+  pack.replaceChildren();
+  const groups = Map.groupBy(town.quote.holdings, offer => offer.group);
+  for (const label of ["Equipped", "Stowed", "Ammunition", "Treasure", "Town supplies", "Magic items"]) {
+    const items = groups.get(label);
+    if (items) pack.append(...marketGroups(items));
+    else if (label !== "Magic items") pack.append(make("h4", label), make("p", "No " + label.toLowerCase() + (label === "Stowed" ? " gear." : "."), "hint"));
+  }
+  pack.append(make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price.", "hint"));
 }
 
 function returnToMarketList() {
   marketView(town.list);
   (marketColumns.querySelector('[aria-pressed="true"]') || element(town.list === "stock" ? "market-category" : "pack-title")).focus();
+}
+
+function saleName(offer) {
+  return offer.quantity === 1 ? offer.name : offer.quantity + " " + offer.item;
+}
+
+function confirmMarketSale(offer, action) {
+  const trade = action.parentElement;
+  const quantity = offer.quantity === 1 ? "1 × " : "";
+  const item = [saleName(offer), marketSource(offer)].filter(Boolean).join(" · ");
+  const question = make("strong", "Sell " + quantity + item + " for " + offer.price + "? Your purse will be " + offer.purse + ". This sale is permanent.");
+  question.id = "sale-question";
+  const cancel = make("button", "Cancel", "secondary");
+  cancel.id = "market-cancel";
+  cancel.addEventListener("click", () => {
+    question.remove();
+    cancel.remove();
+    confirm.replaceWith(action);
+    action.focus();
+  });
+  const confirm = make("button", "Confirm sale", "primary");
+  confirm.setAttribute("aria-label", "Confirm sale · " + item);
+  confirm.addEventListener("click", () => submitMarketTrade(offer, confirm));
+  for (const button of [cancel, confirm]) button.setAttribute("aria-describedby", question.id);
+  action.remove();
+  trade.append(question, cancel, confirm);
+  cancel.focus();
 }
 
 function showMarketOffer(offer) {
@@ -157,30 +201,37 @@ function showMarketOffer(offer) {
     return;
   }
   const buying = Boolean(offer.level);
-  const title = make("h3", offer.name + " · " + offer.price);
+  const price = buying ? " · " + offer.price : offer.price ? " · Sell " + offer.quantity + " for " + offer.price : "";
+  const title = make("h3", marketName(offer) + price);
   title.id = "market-item";
   title.tabIndex = -1;
   const back = make("button", buying ? "Back to stock" : "Back to possessions", "quiet");
   back.addEventListener("click", returnToMarketList);
-  const action = make("button", (buying ? "Buy for " : "Sell for ") + offer.price, "primary");
-  action.id = "market-confirm";
-  action.setAttribute("aria-label", action.textContent + " · " + offer.name);
-  action.disabled = Boolean(offer.reason);
-  action.addEventListener("click", () => submitMarketTrade(offer, action));
   const trade = make("div", undefined, "market-trade");
   const result = offer.reason ? make("p", offer.reason, "market-warning") : make("strong", "After trade: " + offer.purse + " · " + carryingText(offer.carrying));
   result.id = "market-result";
-  action.setAttribute("aria-describedby", result.id);
-  trade.append(result, action);
+  trade.append(result);
+  if (offer.price) {
+    const action = make("button", (buying ? "Buy for " : "Sell for ") + offer.price, "primary");
+    action.id = "market-confirm";
+    action.setAttribute("aria-label", action.textContent + " · " + (buying ? offer.name : saleName(offer)));
+    action.setAttribute("aria-describedby", result.id);
+    action.disabled = Boolean(offer.reason);
+    action.addEventListener("click", () => buying ? submitMarketTrade(offer, action) : confirmMarketSale(offer, action));
+    trade.append(action);
+  }
   marketPreview.replaceChildren(
     title,
-    make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
+    make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : [offer.group, marketSource(offer), offer.note].filter(Boolean).join(" · "), "hint"),
     ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
     ...(offer.comparison ? marketKits(offer.comparison) : []),
     ...(offer.stats ? statsNodes(offer.stats) : []),
     trade, back
   );
+  appendTownGear(offer);
 }
+
+function appendTownGear(offer) {}
 
 function marketFerry(entry) {
   const area = element("market-ferry");
@@ -213,8 +264,8 @@ function renderMarket() {
   marketFerry(entry);
   const stock = marketStock();
   element("stock-items").replaceChildren(...marketGroups(stock));
-  renderMarketHoldings(entry);
-  const offer = town.quote.offers.find(item => item.id === town.selected);
+  renderMarketHoldings();
+  const offer = town.quote.holdings.find(item => item.id === town.selected) ?? town.quote.offers.find(item => item.id === town.selected);
   showMarketOffer(offer);
   if (!offer) returnToMarketList();
 }
@@ -230,7 +281,7 @@ async function submitMarketTrade(offer, action) {
     const saved = await request(marketPath, { ...key, terms: quote.terms, offer: offer.id, price: offer.price });
     if (town !== visit) return;
     library = saved;
-    receipt = (offer.level ? "Bought " : "Sold ") + offer.name + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
+    receipt = (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
     const refreshed = await request(marketPath, { characterId, revision: saved.revision });
     if (town !== visit) return;
     visit.quote = refreshed;
@@ -260,7 +311,8 @@ function leaveTown() {
 element("leave-town").addEventListener("click", leaveTown);
 document.addEventListener("keydown", event => {
   if (!town || marketPanel.inert || event.key !== "Escape") return;
-  if (marketNarrow.matches && marketColumns.dataset.view === "detail") returnToMarketList();
+  if (element("market-cancel")) element("market-cancel").click();
+  else if (marketNarrow.matches && marketColumns.dataset.view === "detail") returnToMarketList();
   else leaveTown();
 });
 for (const button of element("market-views").children) {

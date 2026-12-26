@@ -911,6 +911,7 @@ test(
     await inspectOffer(page, "trade:goblin-kings-gold/crown");
     assert.match(await page.locator("#market-preview").innerText(), /25 gp/u);
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Grubnak" })

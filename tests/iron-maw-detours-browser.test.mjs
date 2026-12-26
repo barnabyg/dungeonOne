@@ -128,6 +128,7 @@ test(
     await page.locator("#visit-town").click();
     await inspectOffer(page, "trade:" + bracer.id);
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: /Sold.*bracer/u })

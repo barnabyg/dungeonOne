@@ -294,6 +294,7 @@ test(
       /After trade: 100 gp/u,
     );
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Gold tooth cap" })

@@ -20,6 +20,9 @@ export async function tradeInTown(page, expected) {
     .getByRole("status", { includeHidden: true });
   const previous = await receipt.textContent();
   await action.click();
+  if (expected.startsWith("Sell")) {
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
+  }
   await receipt
     .filter({
       hasText: /^(Bought|Sold) /,
