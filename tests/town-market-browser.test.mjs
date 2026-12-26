@@ -537,6 +537,7 @@ test(
       await readFile("tests/fixtures/libraries/level-3-vex.json", "utf8"),
     );
     data.characters[0].sheet.purse = 4500;
+    data.characters[0].sheet.equipment = ["leather", "club", "dagger"];
     const [mira] = JSON.parse(
       await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
     ).characters;
@@ -630,6 +631,11 @@ test(
     );
     assert.match(heavy, /not trained with heavy armour/);
     assert.match(heavy, /need 30 gp more/);
+    assert.match(
+      heavy,
+      /Now: Club [\s\S]*Sneak Attack possible with advantage.*Dagger only/,
+    );
+    assert.match(heavy, /If worn:[\s\S]*No Sneak Attack.*disadvantage/);
     assert.ok(await confirm.isDisabled());
     const light = await compare("studded-leather");
     assert.match(light, /trained with light armour/);
@@ -891,6 +897,8 @@ test(
     );
     const vex = data.characters[0].sheet;
     Object.assign(vex, { equipment: ["leather", "dagger"], purse: 1000 });
+    vex.abilityRolls.dexterity = [4, 3, 3, 1];
+    vex.abilities.dexterity = 12;
     await writeFile(libraryPath, JSON.stringify(data));
     const server = await startFifthBrowserServer({
       libraryPath,
@@ -907,6 +915,16 @@ test(
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
     const offers = page.getByLabel("Market offers");
+    await offers.selectOption("buy:longbow");
+    assert.match(
+      await preview.innerText(),
+      /If wielded: Longbow[\s\S]*No Sneak Attack.*disadvantage/,
+    );
+    await offers.selectOption("buy:club");
+    assert.match(
+      await preview.innerText(),
+      /If equipped: Dagger [\s\S]*Sneak Attack possible with advantage.*Dagger/,
+    );
     await offers.selectOption("buy:shortsword");
     assert.match(await preview.innerText(), /If wielded: Shortsword/);
     assert.match(

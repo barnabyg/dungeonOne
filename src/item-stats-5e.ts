@@ -231,6 +231,26 @@ function shieldRefusal(
       : undefined;
 }
 
+/** Any lasting disadvantage cancels the advantage a solo Rogue needs. */
+function sneakAttackLine({ attack, lightAttack }: CharacterProfile) {
+  const attacks = lightAttack ? [attack, lightAttack] : [attack];
+  const eligible = attacks.filter((a) => {
+    const weapon: WeaponData = WEAPONS[a.weaponId];
+    return a.ammunition || weapon.properties.includes("finesse");
+  });
+  if (!eligible.length) {
+    return "No Sneak Attack with these weapons";
+  }
+  const usable = eligible.filter((a) => !a.disadvantage.length);
+  if (!usable.length) {
+    return "No Sneak Attack because disadvantage cancels advantage";
+  }
+  return (
+    "Sneak Attack possible with advantage" +
+    (usable.length < attacks.length ? " (" + usable[0]!.weapon + " only)" : "")
+  );
+}
+
 /** A market preview keeps the actual hand and armour changes beside the attacks. */
 function loadout(profile: CharacterProfile) {
   const { attack, fightingStyle, attacksPerAction } = profile;
@@ -238,7 +258,6 @@ function loadout(profile: CharacterProfile) {
   const hands = equipment
     .filter((id) => isWeaponId(id) || isShieldId(id))
     .map(itemName);
-  const weapon: WeaponData = WEAPONS[attack.weaponId];
   return {
     attack: attacksLine(profile),
     details: [
@@ -261,13 +280,7 @@ function loadout(profile: CharacterProfile) {
         : attacksPerAction > 1
           ? [attacksPerAction + " attacks per action"]
           : []),
-      ...(profile.sneakAttack
-        ? [
-            attack.ammunition || weapon.properties.includes("finesse")
-              ? "Sneak Attack possible with advantage"
-              : "No Sneak Attack with this weapon",
-          ]
-        : []),
+      ...(profile.sneakAttack ? [sneakAttackLine(profile)] : []),
     ],
   };
 }
