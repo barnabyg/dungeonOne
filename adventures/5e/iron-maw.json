@@ -142,12 +142,12 @@
           "description": "Facing into the throat you can see a pulley drawing the left block up and a weight pulling the right one down. The top of the left ear and the underside of the right shine from wear. The right takes the strain first. Each pin fits above or below its ear. If the right block falls on the bell tongue it will call the gallery guard. You can move either pin back and forth. A jam leaves both pins where you put them.",
           "changed": [
             {
-              "when": "bell-struck",
-              "description": "Facing into the throat you can see a pulley drawing the left block up and a weight pulling the right one down. The top of the left ear and the underside of the right shine from wear. The right takes the strain first. A fresh score runs down to the bell tongue where the right block slipped. The gallery bell has spent its one stroke. You can move either pin back and forth. A jam leaves both pins where you put them."
-            },
-            {
               "when": "gate-held",
               "description": "Both pins hold the gate clear of the chain."
+            },
+            {
+              "when": "bell-struck",
+              "description": "Facing into the throat you can see a pulley drawing the left block up and a weight pulling the right one down. The top of the left ear and the underside of the right shine from wear. The right takes the strain first. A fresh score runs down to the bell tongue where the right block slipped. The gallery bell has spent its one stroke. You can move either pin back and forth. A jam leaves both pins where you put them."
             }
           ],
           "mechanism": {

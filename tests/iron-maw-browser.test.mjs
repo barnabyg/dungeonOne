@@ -176,6 +176,9 @@ test(
       await page.getByRole("button", { name: "Test the winch" }).count(),
       0,
     );
+    await walk("stair", "catches");
+    assert.match(await room.innerText(), /Both pins hold the gate/u);
+    assert.doesNotMatch(await room.innerText(), /move either pin/u);
     await walk("stair", "head", "gallery");
     assert.match(await room.innerText(), /Rotten boards.*nails.*scimitar/isu);
     await walk("rope");
