@@ -537,7 +537,10 @@ test(
     const { page, restart } = await startGold(t, await launch(), 1);
     const room = page.locator("#room");
     await clickAction(page, "move", "sorting-shed");
-    assert.match(await room.innerText(), /cart.*watch.*shaft/iu);
+    assert.match(
+      await room.innerText(),
+      /examining.*cart.*watch.*shaft.*key/iu,
+    );
     await inspect(page, "cart-release");
     assert.doesNotMatch(await room.innerText(), /dagger/iu);
     await restart();
@@ -565,7 +568,10 @@ test(
     const { page, restart } = await startGold(t, await launch(), 0);
     const room = page.locator("#room");
     await descendMine(page);
-    assert.match(await room.innerText(), /bell.*sentry/iu);
+    assert.match(
+      await room.innerText(),
+      /examining.*bell.*sentry.*chance to fight/iu,
+    );
     await inspect(page, "dinner-bell");
     await restart();
     assert.doesNotMatch(await room.innerText(), /voices/iu);

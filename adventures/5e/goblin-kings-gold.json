@@ -139,7 +139,7 @@
         {
           "id": "cart-release",
           "name": "Cart release",
-          "description": "Testing this catch sends an empty cart racing down the spur. Release it before your first visit to the Cart Tracks and the watchman will follow it to the shaft with the wages key.",
+          "description": "Examining the catch releases an empty cart down the spur. Do this before your first visit to the Cart Tracks and the watchman will follow it to the shaft with the wages key.",
           "discovery": "The cart rattles round the bend and down the spur until it hits the stop by the shaft.",
           "sets": "cart-loose",
           "changed": [
@@ -424,7 +424,7 @@
         {
           "id": "dinner-bell",
           "name": "Cook's bell",
-          "description": "Testing this bell calls the sentry away for supper unless you've already met. A chalk drawing shows a guard running off with a wooden spoon.",
+          "description": "Examining the bell rings it. If you haven't met the sentry yet, he'll leave for supper and you'll lose your chance to fight him. A chalk drawing shows a guard running off with a wooden spoon.",
           "discovery": "The bell rings in the cookhouse and a chorus of hungry voices answers it.",
           "sets": "supper",
           "changed": [
