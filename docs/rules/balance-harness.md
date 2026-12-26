@@ -293,7 +293,8 @@ healing and supplies are amounts used. Text omits zero use. Career means
 include defeats except for closing purse, which covers only survivors.
 
 **Reproduction and sensitivity.** Omit paths for the default career (Gold
-then The Iron Maw). Supply paths in order to test a candidate before release.
+through the Maw, the Cathedral and the Banquet). Supply paths in order to
+test other itineraries or a candidate before release.
 The default seeds 0, 3, 9 and 12 include the four matches noted above.
 `--seeds` selects starters, `--trials` defaults to the same list.
 `--qualify` fixes both lists to 0–199. Omit `--class` for all offered classes.
@@ -322,7 +323,7 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   Each pair links its `origin` to the career and shows both trial records.
   `level` includes the character’s level-up breakdown.
 
-Run `npm.cmd run compare -- --all-builds --qualify` for the [two-adventure
+Run `npm.cmd run compare -- --all-builds --qualify adventures/5e/goblin-kings-gold.json adventures/5e/iron-maw.json` for the [two-adventure
 baseline](../acceptance/iron-maw-balance.md). It includes the costs of optional
 routes. Compare uses and reserves as well as wins. The Rogue’s bow can
 cost a second attack and unspent money helps only on a later trip.

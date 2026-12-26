@@ -115,6 +115,9 @@ Buying or selling. A trade in a merchant's room happens outside a fight and sett
 An optional shop for a living character between adventures, reached from the sheet or a surviving ending. Each purchase, confirmed sale or free gear change saves immediately for that character.
 _Avoid_: Purchase (for selling too), Haggle
 
+**Ferry charter**:
+A permanent crossing right for one character, bought or earned by repairing the cable. Boarding the island ferry requires level 2.
+
 **Town supplies**:
 Potions and scrolls bought at the town market. Unused copies stay with the character between adventures. Abandoning an adventure restores the supplies the character took into it.
 _Avoid_: Finds, Gear
@@ -132,7 +135,7 @@ One source of XP a character earns once: an encounter won, slipped past or ended
 _Avoid_: Milestone, Score
 
 **Objective**:
-What a module's play aims at: its victory ending if it has one, or else getting out with loot. Leaving short of it gives up the ending's award.
+What a module's play aims at: its victory ending if it has one, or else getting out with loot. Leaving short of it gives up any outstanding ending award. A visit alone earns no objective credit.
 _Avoid_: Goal, Quest
 
 **Exit room**:

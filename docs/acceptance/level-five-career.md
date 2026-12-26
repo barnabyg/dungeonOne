@@ -22,6 +22,10 @@ $p = Join-Path .scratch ("career-794-" + [guid]::NewGuid() + "/characters.json")
    enabled controls, press Ctrl+C and run just the last command with the
    same `$p`. Reopen the character. Finish outstanding choices and check the
    next recommendation. Mid-adventure use **Continue** after restarting.
+5. At level 5 look for two highlighted finales. Read their objectives,
+   choose either and explain what you would take along. Both stay open
+   after a visit. For another start try The Smugglers’ Lantern, or take
+   the optional ferry trip from level 2.
 
 **Stop here for uncoached play. The rest gives away solutions.**
 

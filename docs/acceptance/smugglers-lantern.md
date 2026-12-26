@@ -5,13 +5,12 @@
 ## Fresh start
 
 Use PowerShell 7 from the repository root with Node 24, npm 11 and the
-dependencies installed. This isolated test launcher opens just the new
-adventure without consulting the catalogue. Follow the printed local URL.
+dependencies installed. Follow the printed local URL.
 Buttons work offline. Normal gameplay with a live DM needs `OPENAI_API_KEY`.
 
 ```powershell
 $p = Join-Path (New-Item -ItemType Directory -Path (Join-Path .scratch ('lantern-790-' + [guid]::NewGuid())) -Force).FullName characters.json
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs adventures/5e/smugglers-lantern.json $p 1
+.\run --seed 1 --characters $p
 ```
 
 Create a Fighter named Ada with the defaults. Choose The Smugglers’ Lantern.
