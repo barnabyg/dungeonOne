@@ -3894,6 +3894,7 @@ function renderActions() {
     if (examined) button.classList.add("examined");
     button.dataset.action = action;
     if (target) button.dataset.target = target.id;
+    if (option.control) button.dataset.focusKey = option.control.focusKey;
     if (option.item) button.dataset.item = option.item.id;
     if (option.feature) button.dataset.feature = option.feature.id;
     if (option.approach) button.dataset.approach = option.approach.id;
@@ -3982,7 +3983,7 @@ function renderActions() {
     // here (#530), so they go on its card, which has the encounter's id and
     // so gets the reacting opponents' Trade as a merchant card would.
     const waiting = (action === "ambush" || action === "react") && session.room.waiting;
-    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(action === "operate" ? { id: target.id.split(":")[0] } : target);
+    const card = asking ? "creatures/" + asking.creature.id : waiting ? "creatures/" + waiting.id : cardOf(option.control ? { id: option.control.featureId } : target);
     if (!card) {
       roomWide.push(wrap);
       return;
@@ -5282,7 +5283,7 @@ function strikeChoice(effects) {
   return wrap;
 }
 
-async function perform({ action, target, item, feature, approach, retry, cunningStrike: effect }) {
+async function perform({ action, target, control: mechanismControl, item, feature, approach, retry, cunningStrike: effect }) {
   const targetId = target ? target.id : "";
   // The clicked control, found again after the bar re-renders, shows busy.
   const control = "button.act[data-action=" + JSON.stringify(action) + "]" + (targetId ? "[data-target=" + JSON.stringify(targetId) + "]" : ":not([data-target])") + (item ? "[data-item=" + JSON.stringify(item.id) + "]" : "") + (feature ? "[data-feature=" + JSON.stringify(feature.id) + "]" : "") + (approach ? "[data-approach=" + JSON.stringify(approach.id) + "]" : "") + (retry ? "[data-retry]" : ":not([data-retry])");
@@ -5296,7 +5297,7 @@ async function perform({ action, target, item, feature, approach, retry, cunning
   // An item's use (#400) sends its feature and item as one target.
   // A fight action (#402) sends its feature and opponent as one target.
   else await act("/api/5e/session/explore", { action, target: feature ? feature.id + ":" + targetId : item ? targetId + ":" + item.id : targetId, ...(approach ? { approach: approach.id } : {}), ...(retry ? { retry: true } : {}) }, control, busy);
-  keepFocus(action, targetId);
+  keepFocus(action, mechanismControl?.focusKey ?? targetId);
 }
 
 // After an action, focus stays on the clicked control while it is still
@@ -5308,10 +5309,7 @@ function keepFocus(action, targetId) {
     element("ending-title").focus();
     return;
   }
-  // Disc labels change with every turn. Match the same feature, control
-  // and direction, ignoring only the revision in an operation id.
-  const identity = (id) => action === "operate" ? id.replace(/:\d+:/u, ":") : id;
-  const same = [...document.querySelectorAll("button.act")].find((button) => button.dataset.action === action && identity(button.dataset.target || "") === identity(targetId));
+  const same = [...document.querySelectorAll("button.act")].find(({ dataset }) => dataset.action === action && (dataset.focusKey ?? dataset.target ?? "") === targetId);
   if (same && !same.disabled) same.focus();
   else focusTurnEntry();
 }

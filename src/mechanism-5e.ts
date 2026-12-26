@@ -245,11 +245,14 @@ export function mechanismLabels(mechanism: Mechanism) {
 // The same finite list drives buttons, DM choices and action validation.
 // The revision distinguishes a stale command even after moving back.
 export function operations(mechanism: Mechanism, state: MechanismState) {
-  const prefix = `${state.id}:${state.revision}:`;
+  const identify = (key: string) => ({
+    id: `${state.id}:${state.revision}:${key}`,
+    control: { featureId: state.id, focusKey: `${state.id}:${key}` },
+  });
   const moves = mechanism.controls.flatMap((control, index) => {
     const current = state.positions[index]!;
     const move = (direction: "forward" | "backward", position: number) => ({
-      id: prefix + control.id + ":" + direction,
+      ...identify(control.id + ":" + direction),
       name: moveName(control, direction, position),
       positions: state.positions.map((old, i) =>
         i === index ? position : old,
@@ -272,7 +275,7 @@ export function operations(mechanism: Mechanism, state: MechanismState) {
   return [
     ...moves.map((move) => ({ ...move, attempt: false })),
     {
-      id: prefix + "attempt",
+      ...identify("attempt"),
       name: mechanism.attempt,
       positions: state.positions,
       attempt: true,

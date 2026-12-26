@@ -142,7 +142,10 @@ and its [walkthrough](../acceptance/freight-lift.md).
 
 The engine offers `operate` with one current operation ID through the
 action list and DM tools. A new adjustment or attempt expires all earlier
-IDs on that mechanism. Successful activation sets the flag once and
+IDs on that mechanism. Treat IDs as opaque. The browser places each
+action on the feature named by `control.featureId` and restores focus
+with `control.focusKey`, which stays stable across adjustments.
+Successful activation sets the flag once and
 withdraws all operations. Saves and traces preserve progress. The balance
 harness chooses legal operations using the authored solution. Its victory
 shows that the route works. Check the clarity of the clues with players.

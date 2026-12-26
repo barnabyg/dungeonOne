@@ -202,6 +202,33 @@ const operation = (runtime, state, name) =>
       ),
   );
 
+test("each disc action identifies its feature and keeps focus as its destination changes", () => {
+  const run = new FifthTraceRun(
+    FifthSession.begin(3, royalDoors, TEST_FIGHTER),
+  );
+  const { runtime } = run.session;
+  run.click(move("doors"));
+  const controls = () =>
+    runtime
+      .projectActions(run.session.state)
+      .filter((view) => view.action === "operate");
+  const before = controls();
+  assert.ok(before.every((view) => view.control?.featureId === "seal"));
+  assert.equal(
+    new Set(before.map((view) => view.control.focusKey)).size,
+    before.length,
+  );
+  const turn = before.find(
+    (view) => view.target.name === "Turn right disc back to crown",
+  );
+  run.click(runtime.actionOf(turn));
+  const next = controls().find(
+    (view) => view.target.name === "Turn right disc back to pick",
+  );
+  assert.notEqual(next.target.id, turn.target.id);
+  assert.equal(next.control.focusKey, turn.control.focusKey);
+});
+
 test("the engine refuses remote, stale, out of range and repeated actions and replays the whole trip", async () => {
   const runtime = createFifthRuntime(adventure, TEST_FIGHTER);
   const run = new FifthTraceRun(FifthSession.begin(3, adventure, TEST_FIGHTER));

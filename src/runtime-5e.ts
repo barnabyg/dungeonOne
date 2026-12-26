@@ -5366,6 +5366,8 @@ export const ACTION_KINDS = Object.keys(
 export type ActionView = Readonly<{
   action: ActionKind;
   target?: Readonly<{ id: string; name: string }>;
+  /** A mechanism control keeps its focus key when the operation ID expires. */
+  control?: Readonly<{ featureId: string; focusKey: string }>;
   /** The carried item an item's use (#400) uses on its target, a feature. */
   item?: Readonly<{ id: string; name: string }>;
   /** The feature a fight action (#402) uses against its target, an opponent. */
@@ -11408,11 +11410,11 @@ export function createFifthRuntime(
         if (fighting(state)) {
           return reject("fighting", "Not while you are fighting.");
         }
-        const feature = room(state).features.find(
-          (f) => f.id === action.operation.split(":")[0],
-        );
-        const mechanism = feature?.mechanism;
-        if (feature && mechanism && !state.flags.includes(mechanism.sets)) {
+        for (const feature of room(state).features) {
+          const { mechanism } = feature;
+          if (!mechanism || state.flags.includes(mechanism.sets)) {
+            continue;
+          }
           const progress = currentMechanism(
             state.mechanisms,
             feature.id,
@@ -12201,7 +12203,11 @@ export function createFifthRuntime(
     const view = (
       kind: ActionKind,
       action: FifthAction,
-      target?: Readonly<{ id: string; name: string }>,
+      target?: Readonly<{
+        id: string;
+        name: string;
+        control?: ActionView["control"];
+      }>,
       approach?: CheckSpec,
       retry?: string,
     ): ActionView => {
@@ -12225,7 +12231,8 @@ export function createFifthRuntime(
       if (target !== undefined) {
         entry.target = { id: target.id, name: target.name };
       }
-      if (action.type === "operate") {
+      if (action.type === "operate" && target?.control) {
+        entry.control = target.control;
         entry.directAction = true;
       }
       // The feature a fight action uses (#402).
