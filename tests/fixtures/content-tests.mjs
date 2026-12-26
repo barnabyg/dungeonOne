@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/smugglers-lantern.test.mjs",
+    "Lantern routes, keeper, rewards and replay",
+    "smugglers-lantern",
+  ],
+  [
+    "tests/smugglers-lantern-browser.test.mjs",
+    "Lantern handouts, restart, victory and a second voyage",
+    "smugglers-lantern",
+  ],
+  [
+    "tests/fixtures/measure-smugglers-lantern.mjs",
+    "compares bucket swings, scarce supplies and cave detours",
+    "smugglers-lantern",
+  ],
+  [
     "tests/drowned-cathedral.test.mjs",
     "Cathedral detours, sluice, rewards and replay",
     "drowned-cathedral",
