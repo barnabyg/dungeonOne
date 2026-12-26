@@ -22,6 +22,22 @@ import {
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 
+async function townLibrary(t, fixture) {
+  const dir = await mkdtemp(join(tmpdir(), "town-market-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/" + fixture + ".json", "utf8"),
+  );
+  return {
+    data,
+    async save() {
+      await writeFile(libraryPath, JSON.stringify(data));
+      return libraryPath;
+    },
+  };
+}
+
 /** Start with the first character and reopen the same library after a server restart. */
 async function openTown(t, libraryPath, adventure = potionCellar, options) {
   const browser = await launch();
@@ -56,12 +72,7 @@ test(
   "narrow touch shopping keeps each list's selection and place through a sale and equipment change",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-touch-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const hero = data.characters[0].sheet;
     hero.purse = 10000;
     hero.finds = ["yard/gem", "yard/horn", "yard/crown"];
@@ -71,7 +82,7 @@ test(
       description: "A treasure.",
       value: index === 2 ? 9999999 : 1000,
     }));
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page } = await openTown(t, libraryPath, potionCellar, {
       viewport: { width: 320, height: 568 },
       hasTouch: true,
@@ -155,12 +166,7 @@ test(
   "keyboard shopping without artwork at 200% reflow announces changes and keeps the exit reachable",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-keys-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const hero = data.characters[0].sheet;
     hero.purse = 10000;
     hero.finds = ["yard/gem"];
@@ -172,7 +178,7 @@ test(
         value: 1000,
       },
     ];
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     // Same CSS viewport and pixel density as a 1280 × 720 display at 200% zoom.
     const { page } = await openTown(t, libraryPath, potionCellar, {
       viewport: { width: 640, height: 360 },
@@ -241,15 +247,10 @@ test(
   "Ada recognises the same goods in stock and possessions and can also trade with illustrations blocked",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-art-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const hero = data.characters[0].sheet;
     hero.purse = 10000;
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).click();
     const market = page.getByRole("region", {
@@ -302,17 +303,12 @@ test(
 );
 
 async function interruptedVisit(t) {
-  const dir = await mkdtemp(join(tmpdir(), "town-interruptions-"));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const libraryPath = join(dir, "characters.json");
-  const data = JSON.parse(
-    await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-  );
+  const { data, save } = await townLibrary(t, "level-5-ada");
   const ada = data.characters[0].sheet;
   ada.purse = 10000;
   const bea = { ...ada, name: "Bea", id: "b".repeat(32) };
   data.characters.push({ sheet: bea, revision: 1 });
-  await writeFile(libraryPath, JSON.stringify(data));
+  const libraryPath = await save();
   const { page } = await openTown(t, libraryPath);
   await page.getByRole("button", { name: "Visit town" }).click();
   await inspectOffer(page, "buy:light-crossbow+bolts");
@@ -493,16 +489,11 @@ test(
   "an old town visit redirects to the character who is now adventuring or defeated",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-history-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-2-ada");
     const ada = data.characters[0].sheet;
     const bea = { ...ada, name: "Bea", id: "b".repeat(32), hp: 0 };
     data.characters.push({ sheet: bea, revision: 1, defeated: true });
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page } = await openTown(t, libraryPath);
     const sheetUrl = page.url();
     const visit = page.getByRole("button", { name: "Visit town" });
@@ -545,12 +536,7 @@ test(
   "Ada buys a bundle, sells a find and trades a dagger in one visit",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-stock-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const hero = data.characters[0].sheet;
     const gem = "yard/turquoise";
     hero.purse = 10000;
@@ -567,7 +553,7 @@ test(
     other.sheet.id = "b".repeat(32);
     other.sheet.name = "Bea";
     data.characters.push(other);
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).press("Enter");
     const market = page.getByRole("region", {
@@ -690,12 +676,7 @@ test(
   "town lists spare copies, protected gear and distinct finds with inspection and empty groups",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-keepsakes-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const hero = data.characters[0].sheet;
     hero.stowed = ["mace", "mace"];
     hero.finds = ["yard/gem", "cave/gem"];
@@ -705,7 +686,7 @@ test(
       description: "A red gem.",
       value: 100,
     }));
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).click();
     const pack = page.getByRole("region", { name: "Your possessions" });
@@ -733,14 +714,9 @@ test(
   "Mira takes Greater Healing and Aid into play and keeps only the unused town potion",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-aid-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-mira");
     Object.assign(data.characters[0].sheet, { hp: 1, purse: 60000 });
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath, packedBarrow);
     const visit = page.locator("#visit-town");
     await visit.click();
@@ -802,17 +778,12 @@ test(
   "Mira spends a potion and a Cure Wounds scroll, keeping only unused town supplies on escape",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-supplies-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-mira");
     const sheet = data.characters[0].sheet;
     sheet.purse = 20000;
     // Leave enough damage for both heals, even after the best potion roll.
     sheet.hp = 1;
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
@@ -899,16 +870,11 @@ test(
   "Vela can buy two Mirror Image scrolls, copy one for 100 gp and prepare it after a restart",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-mirror-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-vela.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-vela");
     const wizard = data.characters[0].sheet;
     wizard.purse = 50000;
     wizard.spellbook.splice(-2); // Still owes two spells from reaching level 3.
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     const choose = async () => {
       await inspectOffer(page, "buy:scroll-mirror-image");
@@ -1019,19 +985,14 @@ test(
   "a Wizard compares equipment, sells a dagger and takes a crossbow into play without changing another character",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-gear-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-vela.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-vela");
     data.characters[0].sheet.purse = 2600;
     data.characters.push(
       JSON.parse(
         await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
       ).characters[0],
     );
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
@@ -1140,19 +1101,14 @@ test(
   "town sales and purchases settle once, survive reload and stay after abandoning an adventure",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-market-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const sheet = data.characters[0].sheet;
     const gem = "finds-yard/cart-gem";
     sheet.finds = [gem];
     sheet.treasure = [
       { id: gem, name: "Azurite", description: "A blue gem.", value: 3750 },
     ];
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const read = async () =>
       JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;
     const server = await startFifthBrowserServer({
@@ -1271,15 +1227,10 @@ test(
   "Vex buys, changes and sells armour in one visit and keeps the result after restart",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-armour-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-vex.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-vex");
     data.characters[0].sheet.purse = 4500;
     data.characters[0].sheet.equipment = ["leather", "club", "dagger"];
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.getByRole("region", { name: "Item details" });
@@ -1356,12 +1307,7 @@ test(
   "chain mail affects casting according to the Cleric's order",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-mail-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-mira");
     const [mira] = data.characters;
     mira.sheet.purse = 7500;
     const ivy = structuredClone(mira);
@@ -1373,7 +1319,7 @@ test(
     });
     ivy.sheet.spells.cantrips.push("thaumaturgy");
     data.characters.push(ivy);
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
@@ -1490,12 +1436,7 @@ test(
   "the armourer shows future stock, the shield trade-off and the attack actually wielded",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "armourer-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-5-ada");
     const ada = data.characters[0].sheet;
     ada.purse = 5000;
     ada.equipment.push("shield");
@@ -1512,7 +1453,7 @@ test(
       purse: 5000,
     });
     data.characters.push(bea);
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
@@ -1656,12 +1597,7 @@ test(
   "a level-two Cleric can buy and read Guiding Bolt after a restart without preparing it",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-bolt-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-3-mira");
     const mira = data.characters[0].sheet;
     Object.assign(mira, { purse: 5000, level: 2, xp: 300, hp: 17 });
     mira.spells.prepared = [
@@ -1671,7 +1607,7 @@ test(
       "inflict-wounds",
       "shield-of-faith",
     ];
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     await inspectOffer(page, "buy:scroll-guiding-bolt");
@@ -1709,16 +1645,11 @@ test(
   "an empty purse still lets Ada put on a found shield, replace it and free her hand",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-shield-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-2-ada");
     const ada = data.characters[0].sheet;
     ada.stowed = ["shield-plus-1", "shield"];
     ada.finds = ["finds-yard/shield"];
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const details = page.getByRole("region", { name: "Item details" });
@@ -1749,15 +1680,10 @@ test(
   "a shield purchase survives a refused equip with both hands occupied",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-hands-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-2-ada");
     const ada = data.characters[0].sheet;
     Object.assign(ada, { equipment: ["leather", "greatsword"], purse: 1000 });
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     await inspectOffer(page, "buy:shield");
@@ -1798,16 +1724,11 @@ test(
   "Vex replaces both blades with a bow and keeps exactly the arrows she paid for",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-bow-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-2-vex");
     const vex = data.characters[0].sheet;
     vex.purse = 2600;
     vex.ammunition.arrows = 1;
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const details = page.getByRole("region", { name: "Item details" });
@@ -1857,17 +1778,12 @@ test(
   "the armourer compares wielding a weapon and equipping a second Light weapon",
   { timeout: 180000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), "town-light-"));
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const libraryPath = join(dir, "characters.json");
-    const data = JSON.parse(
-      await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
-    );
+    const { data, save } = await townLibrary(t, "level-2-vex");
     const vex = data.characters[0].sheet;
     Object.assign(vex, { equipment: ["leather", "dagger"], purse: 3500 });
     vex.abilityRolls.dexterity = [4, 3, 3, 1];
     vex.abilities.dexterity = 12;
-    await writeFile(libraryPath, JSON.stringify(data));
+    const libraryPath = await save();
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
