@@ -40,10 +40,11 @@ beat the king and what you would buy for the next expedition.
    to show hammer, pick and crown. Press the seal.
 5. Enter the Throne Room directly. Attack with the mace and end the turn
    between attacks. The treasury lock should still say **shut** after the
-   fight. Search Grubnak, take the key and unlock it. The way now reads
-   **open**, though the objective stays in progress until you step inside.
-6. Take the crown from the throne back. Enter the Treasury and check that
-   the objective changes to **complete**. Inspect the chest, gem case,
+   fight. The objectives now read **1 of 2 (Grubnak defeated)**.
+   Search Grubnak, take the key and unlock it. The way now reads
+   **open**. Reload and check that the count stays at one.
+6. Take the crown from the throne back. Enter the Treasury and check for
+   **2 of 2 (Grubnak defeated, Treasury reached)**. Inspect the chest, gem case,
    drinking stand and wrapped prize separately. Take the gold, turquoise,
    horn and potion. Head out through the Service Passage. Leave should
    show victory. Expect 350 XP, level 2, 15 gp and valuables worth 60 gp.

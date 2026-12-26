@@ -635,7 +635,8 @@ test(
   "a Fighter can bypass every watch, beat Grubnak with a mace and win without taking treasure",
   { timeout: 180000 },
   async (t) => {
-    const { page } = await startGold(t, await launch(), 0);
+    const { page, restart } = await startGold(t, await launch(), 0);
+    const progress = () => page.locator("#objectives").innerText();
     await reachGallery(page);
     await inspect(page, "procession");
     assert.match(
@@ -664,7 +665,10 @@ test(
       await page.locator("#foe-cards").innerText(),
       /King Grubnak the Magnificent/u,
     );
+    assert.equal(await progress(), "Objectives in progress");
     await fight(page);
+    const partial = "Objectives 1 of 2 (Grubnak defeated)";
+    assert.equal(await progress(), partial);
     assert.doesNotMatch(
       await page.locator("#log li").last().innerText(),
       /The way to the Treasury is open/iu,
@@ -681,15 +685,13 @@ test(
     await clickAction(page, "unlock", "treasury-lock");
     assert.match(await treasury.innerText(), /Treasury lock: open/iu);
     assert.match(await treasury.innerText(), /The way is open now/iu);
-    assert.equal(
-      await page.locator("#objectives").innerText(),
-      "Objectives in progress",
-    );
+    await restart();
+    assert.equal(await progress(), partial);
     await clickAction(page, "move", "treasury");
-    assert.equal(
-      await page.locator("#objectives").innerText(),
-      "Objectives complete",
-    );
+    const complete = "Objectives 2 of 2 (Grubnak defeated, Treasury reached)";
+    assert.equal(await progress(), complete);
+    await restart();
+    assert.equal(await progress(), complete);
     await inspect(page, "chest");
     assert.equal(await actionButton(page, "take", "caravan-gold").count(), 1);
     await clickAction(page, "move", "service-exit");

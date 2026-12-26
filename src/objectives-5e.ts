@@ -14,6 +14,15 @@ export function objectiveView({ adventure, state, runtime }: FifthSession) {
       ? { completed, total: targets.length }
       : { completed };
   };
+  if (adventure.id === "goblin-kings-gold") {
+    return {
+      status,
+      ...progress([
+        ["Grubnak defeated", state.flags.includes("king-defeated")],
+        ["Treasury reached", state.flags.includes("hoard-reached")],
+      ]),
+    };
+  }
   if (adventure.id === BELL_TWICE) {
     const done = state.flags.includes("done");
     return {
