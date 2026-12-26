@@ -4,11 +4,16 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
-import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
+import {
+  marketHoldings,
+  marketOffers,
+  makeMarketTrade,
+} from "../dist/town-market-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
 import { potionCellar } from "./fixtures/modules.mjs";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
+import { changeTownGear } from "../dist/town-gear-5e.js";
 
 const { sheet } = JSON.parse(
   await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
@@ -17,6 +22,36 @@ const town = {
   settings: DEFAULT_SETTINGS,
   questItems: new Set(["yard/relic"]),
 };
+
+test("the market recognises carried magic gear and uses family art for other finds", () => {
+  const hero = {
+    ...sheet,
+    stowed: ["shield-plus-1", "plate-plus-1"],
+    treasure: [
+      { id: "yard/crown", name: "Crown", description: "Tin.", value: 100 },
+    ],
+    magicItems: [
+      { id: "yard/spell", scroll: "bless" },
+      { id: "yard/wand", wand: "wand-of-magic-missiles", charges: 2 },
+      { id: "yard/pearl", casterItem: "pearl-of-power" },
+    ],
+  };
+  const held = marketHoldings(hero, marketOffers(hero, town));
+  for (const [id, expected] of [
+    ["sell:shield-plus-1", "shield"],
+    ["sell:plate-plus-1", "plate"],
+    ["trade:yard/crown", "valuables"],
+    ["magic:yard/spell", "scroll"],
+    ["magic:yard/wand", "wand"],
+    ["magic:yard/pearl", "pearl-of-power"],
+  ]) {
+    assert.deepEqual(
+      held.find((item) => item.id === id)?.art,
+      ["/market/" + expected + ".webp"],
+      id,
+    );
+  }
+});
 
 test("town sells only readable scrolls, even for a forged request", async () => {
   const wizard = JSON.parse(
@@ -121,6 +156,11 @@ test("weightless town scrolls leave room for finds and are readable only once by
     () => makeMarketTrade(buyer, town, "buy:scroll-cure-wounds", "50 gp"),
     /Use a town supply/,
   );
+  const full = marketOffers(buyer, town).find(
+    (o) => o.id === "buy:scroll-cure-wounds",
+  );
+  assert.match(full.reason, /1,000 town supplies/);
+  assert.equal(full.weight, 0);
   const last = buyer.magicItems.at(-1);
   const read = {
     type: "cast",
@@ -234,6 +274,63 @@ test("level-three armour uses the current price, capacity and resale settings", 
   assert.deepEqual(sold.stowed, buyer.stowed);
 });
 
+test("town compares found armour, keeps the shield and protects worn and magic suits", () => {
+  const hero = {
+    ...sheet,
+    equipment: ["leather", "shield", "mace"],
+    stowed: ["chain-shirt-plus-1"],
+    finds: ["yard/mail"],
+  };
+  const inspect = (owner, id) =>
+    marketHoldings(owner, marketOffers(owner, town)).find(
+      (row) => row.id === id,
+    );
+  const found = inspect(hero, "sell:chain-shirt-plus-1");
+  assert.match(found.reason, /magic/);
+  assert.deepEqual(
+    found.gear.map((choice) => choice.action),
+    ["equip"],
+  );
+  const [change] = found.gear;
+  assert.deepEqual(change.stowed, ["Leather armour"]);
+  assert.match(
+    change.comparison.proposed.details.join(" "),
+    /AC 19.*\+1 Chain shirt.*Dexterity modifier \(max 2\)/,
+  );
+  assert.throws(() => changeTownGear(hero, "wield", found.item), /Invalid/);
+  const worn = changeTownGear(hero, "equip", found.item);
+  assert.deepEqual(worn.equipment, ["chain-shirt-plus-1", "shield", "mace"]);
+  assert.deepEqual(worn.stowed, ["leather"]);
+  const stock = marketOffers(worn, town).find(
+    (row) => row.id === "buy:chain-mail",
+  );
+  assert.match(
+    stock.comparison.current.details.join(" "),
+    /AC 19.*\+1 Chain shirt/,
+  );
+  assert.match(
+    stock.comparison.proposed.details.join(" "),
+    /AC 19.*Stealth disadvantage.*Chain mail.*no Dexterity/,
+  );
+  assert.throws(
+    () => makeMarketTrade(hero, town, "sell:leather", "5 gp"),
+    /changed/,
+  );
+  const bare = changeTownGear(worn, "unequip", found.item);
+  assert.deepEqual(bare.equipment, ["shield", "mace"]);
+  assert.deepEqual(bare.stowed, ["leather", found.item]);
+  const inspected = inspect(bare, "sell:leather");
+  assert.match(
+    inspected.gear[0].comparison.current.details.join(" "),
+    /AC 14.*Defense inactive/,
+  );
+  assert.throws(
+    () => makeMarketTrade(bare, town, found.id, "25 gp"),
+    /changed/,
+  );
+  assert.deepEqual(bare.finds, hero.finds);
+});
+
 test("the load after payment includes every potion in later trades", () => {
   const market = {
     ...town,
@@ -301,6 +398,86 @@ test("market quotes cannot sell equipped items, quest property or magic, or subs
   ]);
 });
 
+test("town separates equipped and spare copies and quotes only whole bundles at adjusted resale", () => {
+  const hero = {
+    ...sheet,
+    stowed: ["mace", "mace", "dagger-plus-1"],
+    ammunition: { arrows: 19, bolts: 32 },
+  };
+  const market = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, merchantBuyBack: 25 },
+  };
+  const held = marketHoldings(hero, marketOffers(hero, market));
+  const item = (id) => held.find((row) => row.id === id);
+  assert.match(item("equipped:mace").reason, /equipped/i);
+  assert.equal(item("sell:mace").count, 2);
+  assert.equal(item("sell:mace").price, "1 gp 2 sp 5 cp");
+  assert.match(item("sell:dagger-plus-1").reason, /magic/);
+  assert.match(item("sell:arrows").reason, /19 arrows.*20/);
+  assert.throws(
+    () => makeMarketTrade(hero, market, "sell:arrows", "2 sp 5 cp"),
+    /changed/,
+  );
+  assert.equal(item("sell:bolts").count, 32);
+  assert.equal(item("sell:bolts").price, "2 sp 5 cp");
+  const sold = makeMarketTrade(hero, market, "sell:bolts", "2 sp 5 cp");
+  assert.deepEqual(sold.ammunition, { arrows: 19, bolts: 12 });
+  const remaining = makeMarketTrade(
+    sold,
+    market,
+    "sell:mace",
+    "1 gp 2 sp 5 cp",
+  );
+  assert.deepEqual(remaining.equipment, hero.equipment);
+  assert.deepEqual(remaining.stowed, ["mace", "dagger-plus-1"]);
+});
+
+test("each find keeps its own value and identity while story property and town supplies stay protected", () => {
+  const treasure = [
+    "yard/relic",
+    "well-of-the-hollow-moon/hollow-moon",
+    "yard/gem",
+    "cave/gem",
+  ].map((id, i) => ({
+    id,
+    name: "Ruby",
+    description: "Red stone.",
+    value: (i + 1) * 100,
+  }));
+  const hero = {
+    ...sheet,
+    treasure,
+    finds: treasure.map((t) => t.id),
+    magicItems: [
+      { id: "town:1", potion: "potion-of-healing" },
+      { id: "town:2", potion: "potion-of-healing" },
+      { id: "town:3", scroll: "cure-wounds" },
+    ],
+  };
+  const held = marketHoldings(hero, marketOffers(hero, town));
+  const gems = held.filter((row) => row.group === "Treasure");
+  for (const gem of gems.slice(0, 2)) {
+    assert.match(gem.reason, /story/i);
+    assert.equal(gem.price, undefined);
+    assert.throws(() => makeMarketTrade(hero, town, gem.id, "2 gp"), /changed/);
+  }
+  assert.deepEqual(
+    gems.slice(2).map((gem) => gem.price),
+    ["3 gp", "4 gp"],
+  );
+  const sold = makeMarketTrade(hero, town, "trade:cave/gem", "4 gp");
+  assert.deepEqual(sold.treasure, treasure.slice(0, 3));
+  assert.deepEqual(sold.finds, hero.finds);
+  const supplies = held.filter((row) => row.group === "Town supplies");
+  assert.deepEqual(
+    supplies.map((row) => row.count),
+    [2, 1],
+  );
+  assert.match(supplies[0].reason, /potion/i);
+  assert.match(supplies[1].reason, /scroll/i);
+});
+
 test("a bow that fits without its ammunition cannot be charged as a bundle", () => {
   // 90 lb limit. Leather, mace, plate and shield weigh 85 lb. Add two daggers and one arrow.
   const hero = {
@@ -347,6 +524,137 @@ test("changing from cheap stock to maximum buy-back cannot turn the bundle into 
     makeMarketTrade(resold, generous, "sell:arrows", "5 sp").purse,
     1300,
   );
+});
+
+test("town moves one copy at a time and keeps a weapon in hand", () => {
+  const hero = {
+    ...sheet,
+    equipment: ["leather", "dagger"],
+    stowed: ["dagger", "dagger", "shortbow", "shield"],
+    ammunition: { arrows: 7, bolts: 0 },
+  };
+  assert.throws(() => changeTownGear(hero, "unequip", "dagger"), /no weapon/);
+  assert.throws(() => changeTownGear(hero, "equip", "shortbow"), /light/);
+  assert.throws(() => changeTownGear(hero, "wield", "shield"), /Invalid/);
+  assert.throws(() => changeTownGear(hero, "wield", "longbow"), /don't carry/);
+  const paired = changeTownGear(hero, "equip", "dagger");
+  assert.deepEqual(paired.equipment, ["leather", "dagger", "dagger"]);
+  assert.deepEqual(paired.stowed, ["dagger", "shortbow", "shield"]);
+  assert.throws(
+    () => changeTownGear(paired, "equip", "dagger"),
+    /hands are full/,
+  );
+  assert.throws(
+    () => changeTownGear(paired, "equip", "shield"),
+    /hands are full/,
+  );
+  assert.deepEqual(
+    changeTownGear(paired, "unequip", "dagger").equipment,
+    hero.equipment,
+  );
+  const bow = changeTownGear(paired, "wield", "shortbow");
+  assert.deepEqual(bow.equipment, ["leather", "shortbow"]);
+  assert.deepEqual(bow.stowed, ["dagger", "shield", "dagger", "dagger"]);
+  assert.deepEqual(bow.ammunition, { arrows: 7, bolts: 0 });
+  const guarded = changeTownGear(hero, "equip", "shield");
+  assert.throws(
+    () => changeTownGear(guarded, "wield", "shortbow"),
+    /needs both hands/,
+  );
+});
+
+test("a shield preview explains occupied hands and the cost of lacking training", async () => {
+  const vex = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
+  ).characters[0].sheet;
+  vex.stowed.push("shield");
+  const inspect = (hero) =>
+    marketHoldings(hero, marketOffers(hero, town)).find(
+      (row) => row.id === "sell:shield",
+    ).gear[0];
+  const blocked = inspect(vex);
+  assert.match(blocked.reason, /unequip the dagger/);
+  assert.ok(blocked.comparison.current.details.includes("Shortsword + Dagger"));
+  assert.equal(blocked.comparison.proposed, undefined);
+  const allowed = inspect({ ...vex, equipment: ["leather", "shortsword"] });
+  assert.match(
+    allowed.comparison.proposed.details[0],
+    /shield adds no AC \(untrained\)/,
+  );
+  assert.equal(allowed.reason, undefined);
+});
+
+test("only the owner between adventures can change a found shield, once per revision", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "town-gear-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  );
+  const ada = data.characters[0].sheet;
+  ada.stowed = ["shield-plus-1"];
+  ada.finds = ["finds-yard/shield"];
+  const bea = { ...ada, name: "Bea", id: "b".repeat(32), stowed: [] };
+  data.characters.push({ sheet: bea, revision: 1 });
+  const away = { ...ada, name: "Cy", id: "c".repeat(32) };
+  const defeated = { ...ada, name: "Dee", id: "d".repeat(32), hp: 0 };
+  data.sessionsStarted = 1;
+  data.characters.push(
+    {
+      sheet: away,
+      revision: 2,
+      session: { id: "1".repeat(32), adventureId: potionCellar.id },
+    },
+    { sheet: defeated, revision: 2, defeated: true },
+  );
+  await writeFile(libraryPath, JSON.stringify(data));
+  const server = await startFifthBrowserServer({
+    libraryPath,
+    seed: 0,
+    adventures: [potionCellar],
+  });
+  t.after(() => server.close());
+  const gear = async (changes = {}) => {
+    const response = await fetch(server.url + "/api/5e/characters/gear", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: server.url },
+      body: JSON.stringify({
+        characterId: ada.id,
+        revision: data.revision,
+        action: "equip",
+        item: "shield-plus-1",
+        ...changes,
+      }),
+    });
+    return response.json();
+  };
+  for (const forged of [
+    { sheet: ada },
+    { armorClass: 100 },
+    { action: "sell" },
+    { item: ["shield-plus-1"] },
+    { item: "shield" },
+    { characterId: bea.id },
+  ]) {
+    assert.ok((await gear(forged)).error, JSON.stringify(forged));
+  }
+  const read = async () => JSON.parse(await readFile(libraryPath, "utf8"));
+  assert.match((await gear({ characterId: away.id })).error, /on an adventure/);
+  assert.match((await gear({ characterId: defeated.id })).error, /defeated/);
+  assert.deepEqual(await read(), data);
+  const equipped = await gear();
+  assert.equal(equipped.error, undefined);
+  assert.match((await gear()).error, /stale/);
+  const saved = await read();
+  assert.deepEqual(saved.characters[0].sheet, {
+    ...ada,
+    equipment: ["leather", "shield-plus-1", "mace"],
+    stowed: [],
+  });
+  assert.deepEqual(saved.characters[1], data.characters[1]);
+  const stowed = await gear({ action: "unequip", revision: equipped.revision });
+  assert.equal(stowed.error, undefined);
+  assert.deepEqual((await read()).characters[0].sheet, ada);
 });
 
 test("the armourer quotes future stock but refuses early and cross-character confirmation", async (t) => {

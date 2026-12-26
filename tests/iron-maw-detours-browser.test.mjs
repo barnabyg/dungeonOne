@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -125,12 +126,14 @@ test(
     );
     assert.equal(bracer.value, 2500);
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("trade:" + bracer.id);
+    await inspectOffer(page, "trade:" + bracer.id);
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: /Sold.*bracer/u })
       .waitFor();
+    await leaveTown(page);
     const sold = await sheet();
     assert.deepEqual(
       sold.treasure.map((item) => item.name),

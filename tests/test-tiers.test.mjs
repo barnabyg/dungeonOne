@@ -96,6 +96,7 @@ test("a change picks the tiers it can break, and anything else runs every test",
   );
   const ui = selectForChanges([
     "src/browser-5e-page.ts",
+    "src/browser-town-5e.ts",
     "tests/fixtures/modules.mjs",
     "tests/issue-335-browser.test.mjs",
     "README.md",

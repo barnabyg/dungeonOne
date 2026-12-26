@@ -1,3 +1,9 @@
+import {
+  inspectOffer,
+  picture,
+  leaveTown,
+  tradeInTown,
+} from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launch } from "./fixtures/session-layout.mjs";
@@ -65,46 +71,73 @@ test(
     assert.match(report, /Unsold treasure.*60 gp/u);
     assert.match(report, /Recommended next.*Iron Maw.*Level 2.*Hard/su);
     await ending.getByRole("button", { name: "Visit town" }).press("Enter");
-    await page.getByRole("dialog", { name: "Town market" }).waitFor();
-    await page.keyboard.press("Escape");
-    await page.locator("#visit-town:focus").waitFor();
+    const town = page.getByRole("region", { name: "Town market" });
+    await town.waitFor();
+    const crown = town.getByRole("button", { name: /Grubnak's crown/ });
+    await picture(crown.locator("img"), "crown");
+    assert.equal(await town.locator('img[src="/market/cap.webp"]').count(), 0);
+    for (const [find, price] of [
+      ["horn", "25 gp"],
+      ["turquoise", "10 gp"],
+    ]) {
+      await inspectOffer(page, "trade:goblin-kings-gold/" + find);
+      await picture(
+        town
+          .getByRole("heading", { name: new RegExp(find, "i") })
+          .locator("img"),
+        find,
+      );
+      await tradeInTown(page, "Sell for " + price);
+      assert.equal(
+        await town.locator('img[src="/market/' + find + '.webp"]').count(),
+        0,
+      );
+      await picture(crown.locator("img"), "crown");
+    }
+    await inspectOffer(page, "buy:shield");
+    await tradeInTown(page, "Buy for 10 gp");
+    const summary = page.locator("#market-character");
+    assert.match(await summary.innerText(), /AC 13.*Mace.*40 gp/su);
+    const details = town.getByRole("region", { name: "Item details" });
+    assert.match(await details.innerText(), /AC 15.*Shield \+ Mace/su);
+    const equip = details.getByRole("button", {
+      name: "Equip Shield",
+      exact: true,
+    });
+    assert.ok(await equip.isVisible());
+    await equip.press("Enter");
+    await town
+      .getByRole("status")
+      .filter({ hasText: /Equipped Shield/ })
+      .waitFor();
+    assert.match(await summary.innerText(), /AC 15.*Mace.*40 gp/su);
+    await leaveTown(page);
+    await restart();
     assert.match(
       await page.locator("#sheet").innerText(),
       /Level 2 Fighter.*350 XP/u,
     );
-    assert.equal(await page.locator("#sheet-purse").innerText(), "15 gp");
-    await market(page, "buy:shield", "Buy for 10 gp");
-    await page.reload();
-    await page.locator("#visit-town").waitFor();
-    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "40 gp");
     const treasure = await page.locator("#treasure strong").allInnerTexts();
     assert.deepEqual(treasure.map((name) => name.trim()).sort(), [
-      "Drinking horn (25 gp).",
       "Grubnak's crown (25 gp).",
-      "Turquoise (10 gp).",
     ]);
-    await startAdventure(page, "goblin-kings-gold");
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
-    await clickAction(page, "equip", "shield");
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
-    await confrontSentry(page);
-    await clickAction(page, "end-turn");
+    await startAdventure(page, "iron-maw");
     assert.match(
-      await page.locator("#log li").last().innerText(),
-      /against AC 15/u,
+      await page.locator("#gear-numbers").innerText(),
+      /AC 15.*shield/iu,
     );
+    await clickAction(page, "unequip", "shield");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
     await abandonVisit(page);
-    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "40 gp");
     assert.match(
       await page.locator("#sheet-body").innerText(),
-      /350 XP.*Shield Carried/su,
+      /350 XP.*Shield Equipped/su,
     );
-    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
-    await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
     await startAdventure(page, "iron-maw");
     await restart();
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
-    await clickAction(page, "equip", "shield");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
     await reachGaol(page);
     await clickAction(page, "second-wind");
     await clickAction(page, "attack", "wolf");
@@ -121,14 +154,31 @@ test(
     );
     // Enough for chain mail now. Save the 115 gp toward greater healing.
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("buy:chain-mail");
+    const cap = town.getByRole("button", { name: /Gold tooth cap/ });
+    await picture(cap.locator("img"), "cap");
+    await cap.click();
+    await picture(
+      town.getByRole("heading", { name: /Gold tooth cap/ }).locator("img"),
+      "cap",
+    );
+    await inspectOffer(page, "buy:chain-mail");
     assert.equal(
       await page.locator("#market-confirm").innerText(),
       "Buy for 75 gp",
     );
     await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
     await page.reload();
     assert.equal(await page.locator("#sheet-purse").innerText(), "115 gp");
+    await startAdventure(page, "goblin-kings-gold");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
+    await confrontSentry(page);
+    await clickAction(page, "end-turn");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /against AC 15/u,
+    );
+    await abandonVisit(page);
     await library.click();
     await page.locator(".open-character").filter({ hasText: "Bea" }).click();
     await page.locator("#sheet-name").filter({ hasText: "Bea" }).waitFor();
@@ -165,9 +215,7 @@ async function verifyReturn(page, { purse, load, owed }) {
     );
   }
   await page.locator("#visit-town").click();
-  await page
-    .locator("#market-offers")
-    .selectOption("buy:potion-of-greater-healing");
+  await inspectOffer(page, "buy:potion-of-greater-healing");
   const quote = await page.locator("#market-preview").innerText();
   assert.match(quote, /Greater Healing.*200 gp/u);
   assert.ok(quote.includes("need " + (200 - purse) + " gp more"), quote);
@@ -188,7 +236,7 @@ test(
       /Level 2 Rogue.*350 XP/u,
     );
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("buy:shortbow+arrows");
+    await inspectOffer(page, "buy:shortbow+arrows");
     assert.match(
       await page.locator("#market-preview").innerText(),
       /need 11 gp more/u,
@@ -247,6 +295,7 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Level 2 Cleric.*350 XP/u,
     );
+    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
     await prepareOwedSpell(page, "shield-of-faith");
     await buyScroll(page, "cure-wounds");
     assert.ok(await page.locator("#prepared-shield-of-faith").isChecked());
@@ -270,7 +319,6 @@ test(
 );
 
 async function buyScroll(page, spell) {
-  await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
   await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
   assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
   await market(page, "buy:scroll-" + spell, "Buy for 50 gp");
@@ -302,6 +350,8 @@ test(
       await page.locator("#spellbook-card").innerText(),
       /write 2 spells/iu,
     );
+    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
+    assert.equal(await page.locator(".start-adventure").count(), 0);
     await trainWizard(page);
     await buyScroll(page, "magic-missile");
     assert.ok(await page.locator("#prepared-ice-knife").isChecked());

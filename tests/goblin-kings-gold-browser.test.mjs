@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { goblinBand } from "./fixtures/modules.mjs";
@@ -907,15 +908,15 @@ test(
     );
     assert.ok(await next.isEnabled());
     await page.locator("#visit-town").click();
-    await page
-      .locator("#market-offers")
-      .selectOption("trade:goblin-kings-gold/crown");
+    await inspectOffer(page, "trade:goblin-kings-gold/crown");
     assert.match(await page.locator("#market-preview").innerText(), /25 gp/u);
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Grubnak" })
       .waitFor();
+    await leaveTown(page);
     await page.reload();
     await page.locator("#sheet-name").waitFor();
     assert.equal(await page.locator("#sheet-purse").innerText(), "25 gp");

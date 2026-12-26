@@ -310,7 +310,7 @@ import { ABILITIES, type SkillId } from "./class-5e.js";
 import { isOneOf } from "./json-shape.js";
 import {
   effectAtSlot,
-  effectEnds,
+  usableWhileExploring,
   isSpellId,
   maxTargets,
   ordinal,
@@ -12249,12 +12249,7 @@ export function createFifthRuntime(
         !(fight && castingTime === "minutes") &&
         // Thaumaturgy (#339) is flavour only: never cast.
         effect.kind !== "flavour" &&
-        (fight ||
-          effect.kind === "healing" ||
-          (effect.kind === "buff" &&
-            // Guidance (#339) waits outside a fight for a check.
-            (effect.buff.kind === "check-die" ||
-              outlastsFight(effectEnds(effect.duration)))));
+        (fight || usableWhileExploring(effect));
       // Each slot level (or a scroll's or wand's levels, #346), damage
       // type and curse a spell may be cast with.
       const entries = (

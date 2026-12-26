@@ -71,10 +71,10 @@ The rest of this page includes solutions, expected combat outcomes and rewards.
    horn and potion. Head out through the Service Passage. Leave should
    show victory. Expect 350 XP, level 2, 15 gp and valuables worth 60 gp.
    A potion found on the expedition lasts only for this visit.
-7. Return to the same sheet and **Visit town**. Preview a shield for 10 gp,
-   cancel and check that the purse still holds 15 gp. Confirm the purchase
-   and reload. Expect 5 gp and the shield. Start Gold again, equip
-   the shield alongside the mace and check that AC rises from 14 to 16.
+7. Choose **Visit town** from the ending. Inspect a shield and check the
+   purse still holds 15 gp. **Buy for 10 gp** leaves 5 gp and a stowed
+   shield. Choose **Equip Shield** beside the mace. Check AC rises from
+   14 to 16. Leave town and reload. The shield stays equipped.
 
 ### Optional route through all six handouts
 
@@ -434,7 +434,7 @@ with 10/13 HP, 22 gp and 60 gp of valuables. The fights earned 125 XP
 and the victory added 300, enough for level 2. She was 4 gp short of
 the bow bundle. Seeing a shield would raise AC from 15 to 17, she
 bought one for 10 gp and kept the crown. Her sheet showed 12 gp and
-the shield stowed, ready to equip on the next adventure.
+the shield stowed. This earlier run predated equipping gear in town.
 
 ### Earlier observations
 

@@ -8,6 +8,10 @@ A shield helps the Fighter, a bow hurts the dual-wielding Rogue, and
 the Cleric’s choice of scroll matters. These are offline runtime trials
 with seeds 0–199. They do not measure human play.
 
+These historical measurements use the harness’s original equipment
+timing. For the current browser preparation and restart check, use the
+[town walkthrough](town-market.md#gold-to-the-maw).
+
 ## The gate and the amendment
 
 The full 20-room module at `994199a` failed Hard. The weakest Rogue,

@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 // #239, browser → API → storage: find a gem under the barrow's bier, sell it
 // to the pedlar at its full value, buy a shortsword with the coin, both in
 // the shop (#515), escape,
@@ -151,18 +152,20 @@ test(
     await setting("treasureFound-150", "Treasure found");
     await page.goBack();
     await page.locator("#visit-town").click();
-    const offers = page.locator("#market-offers");
-    await offers.selectOption("trade:treasure-tunnels/crown");
-    assert.doesNotMatch(await offers.textContent(), /Drinking Horn/);
+    const offers = page.locator("#pack-items");
+    await inspectOffer(page, "trade:treasure-tunnels/crown");
+    assert.match(await offers.textContent(), /Drinking Horn.*Story property/);
     assert.match(
       await page.locator("#market-preview").innerText(),
       /18 gp 7 sp 5 cp/,
     );
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Copper Crown" })
       .waitFor();
+    await leaveTown(page);
     await page.reload();
     assert.equal(
       await page.locator("#sheet-purse").innerText(),
@@ -188,10 +191,8 @@ test(
     await page.locator("#visit-town").click();
     await offers.waitFor();
     assert.match(await offers.textContent(), /Blue Agate/);
-    assert.doesNotMatch(
-      await offers.textContent(),
-      /Copper Crown|Drinking Horn/,
-    );
+    assert.doesNotMatch(await offers.textContent(), /Copper Crown/);
+    assert.match(await offers.textContent(), /Drinking Horn.*Story property/);
   },
 );
 

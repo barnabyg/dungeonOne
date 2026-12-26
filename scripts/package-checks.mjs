@@ -108,6 +108,19 @@ const references = adventures.flatMap(({ id, rooms }) =>
 );
 assert.deepEqual(references.sort(), pictures);
 const { SOUNDS, soundUrl } = await import("../dist/sounds-5e.js");
+const { MARKET_ART, treasureArt } = await import("../dist/market-art-5e.js");
+for (const adventure of adventures) {
+  for (const item of adventure.rooms.flatMap((room) => room.items)) {
+    if (item.kind === "treasure") {
+      const find = adventure.id + "/" + item.id;
+      assert.deepEqual(
+        treasureArt(find),
+        ["/market/" + item.id + ".webp"],
+        find,
+      );
+    }
+  }
+}
 
 for (const required of [
   "dist/cli-5e.js",
@@ -117,6 +130,8 @@ for (const required of [
   "dist/browser-5e-server.js",
   // The browser serves its sounds from the installed package (#480).
   ...Object.values(SOUNDS).map(({ file }) => `sounds/${file}`),
+  "market/README.md",
+  ...MARKET_ART.map((url) => url.slice(1)),
   "package.json",
   "README.md",
 ]) {
@@ -177,6 +192,26 @@ try {
   writeFileSync(libraryPath, JSON.stringify(libraryAt(1)));
   const fifthServer = await startFifthBrowserServer({ libraryPath, seed: 42 });
   try {
+    for (const url of MARKET_ART) {
+      const file = url.slice(1);
+      const served = await fetch(fifthServer.url + url);
+      assert.equal(served.status, 200, file);
+      assert.equal(served.headers.get("content-type"), "image/webp");
+      assert.ok(
+        Buffer.from(await served.arrayBuffer()).equals(readFileSync(file)),
+        file,
+      );
+    }
+    for (const file of [
+      "unknown.webp",
+      "royal-seal.png",
+      "..%2Fpackage.json",
+    ]) {
+      assert.equal(
+        (await fetch(fifthServer.url + "/market/" + file)).status,
+        404,
+      );
+    }
     for (const sound of Object.values(SOUNDS)) {
       const served = await fetch(fifthServer.url + soundUrl(sound));
       assert.equal(served.status, 200, soundUrl(sound));
@@ -221,6 +256,26 @@ async function checkGold(url) {
     [gold, maw],
   );
   assert.equal(library.ferry, undefined);
+  const market = await fetch(url + "/api/5e/characters/market", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: url },
+    body: JSON.stringify({
+      characterId: library.characters[0].sheet.id,
+      revision: library.revision,
+    }),
+  });
+  assert.equal(market.status, 200);
+  const { offers } = await market.json();
+  const stock = offers.filter(({ id }) => id.startsWith("buy:"));
+  assert.ok(stock.length, "The packaged market has no stock.");
+  for (const { id, art } of stock) {
+    const contents = id.slice(4).split("+");
+    assert.deepEqual(
+      art,
+      contents.map((key) => "/market/" + key + ".webp"),
+      "Expected an illustration for each part of " + id,
+    );
+  }
   let cookie;
   async function play(endpoint, body) {
     const response = await fetch(url + "/api/5e/" + endpoint, {

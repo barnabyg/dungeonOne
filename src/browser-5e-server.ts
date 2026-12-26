@@ -24,6 +24,7 @@
  * A library in another format is refused before the server listens.
  */
 import { handoutPicture } from "./handouts-5e.js";
+import { readMarketArt } from "./market-art-5e.js";
 import { journalView } from "./journal-5e.js";
 import { objectiveView } from "./objectives-5e.js";
 import { createHmac, randomBytes } from "node:crypto";
@@ -129,7 +130,7 @@ import {
 } from "./character-5e.js";
 import { heldItemName, heldItemText } from "./magic-items-5e.js";
 import { catalogueIcon } from "./icons-5e.js";
-import { marketOffers } from "./town-market-5e.js";
+import { marketHoldings, marketOffers } from "./town-market-5e.js";
 import { itemStats } from "./item-stats-5e.js";
 import type { ClassId } from "./class-5e.js";
 import {
@@ -1732,6 +1733,23 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           view(await library.charterFerry(characterId, revision, choice)),
         );
       }
+      case "/api/5e/characters/gear": {
+        const { characterId, revision, action, item } = body;
+        if (
+          !hasExactKeys(body, ["characterId", "revision", "action", "item"]) ||
+          typeof characterId !== "string" ||
+          typeof revision !== "string" ||
+          typeof action !== "string" ||
+          typeof item !== "string"
+        ) {
+          throw new Error("Invalid town gear request.");
+        }
+        return serialized(async () =>
+          view(
+            await library.changeTownGear(characterId, revision, action, item),
+          ),
+        );
+      }
       case "/api/5e/characters/market": {
         const { characterId, revision, offer, price, terms } = body;
         const preview = hasExactKeys(body, ["characterId", "revision"]);
@@ -1774,9 +1792,11 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
                 "Town unavailable. Refresh the character library.",
               );
             }
+            const offers = marketOffers(record.sheet, market);
             return {
               terms: quote,
-              offers: marketOffers(record.sheet, market),
+              offers,
+              holdings: marketHoldings(record.sheet, offers),
               carrying: characterCarrying(
                 record.sheet,
                 current.carryingCapacity,
@@ -1788,7 +1808,7 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
             typeof offer !== "string" ||
             typeof price !== "string"
           ) {
-            throw new Error("Market terms changed. Reopen the market.");
+            throw new Error("Market terms changed.");
           }
           return view(
             await library.tradeInTown(
@@ -2050,6 +2070,17 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           respond(response, 200, "image/png", picture);
         } else {
           json(response, 404, { error: "Unknown handout." });
+        }
+        return;
+      }
+      if (request.url?.startsWith("/market/")) {
+        const picture = await readMarketArt(request.url)?.catch(
+          () => undefined,
+        );
+        if (picture) {
+          respond(response, 200, "image/webp", picture);
+        } else {
+          json(response, 404, { error: "Unknown market illustration." });
         }
         return;
       }

@@ -275,6 +275,16 @@ export function outlastsFight(ends: EffectEnds): boolean {
   return ends === "rest" || ends === "long-rest";
 }
 
+/** Which spell effects can be cast while exploring, including Guidance before a check. */
+export function usableWhileExploring(effect: SpellEffect): boolean {
+  return (
+    effect.kind === "healing" ||
+    (effect.kind === "buff" &&
+      (effect.buff.kind === "check-die" ||
+        outlastsFight(effectEnds(effect.duration))))
+  );
+}
+
 /** What a spell does to its target. */
 export type SpellEffect = Readonly<
   | {

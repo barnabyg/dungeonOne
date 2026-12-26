@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -287,16 +288,18 @@ test(
     assert.equal(complete.purse, 7500);
 
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("trade:iron-maw/cap");
+    await inspectOffer(page, "trade:iron-maw/cap");
     assert.match(
       await page.locator("#market-preview").innerText(),
       /After trade: 100 gp/u,
     );
     await page.locator("#market-confirm").click();
+    await page.getByRole("button", { name: /Confirm sale/ }).click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Gold tooth cap" })
       .waitFor();
+    await leaveTown(page);
     await page.reload();
     await page.locator("#sheet-name").waitFor();
     assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");

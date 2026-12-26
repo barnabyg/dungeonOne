@@ -22,3 +22,6 @@
 !adventures/5e/iron-maw/tooth-mounting.png
 !sounds/
 !sounds/*.wav
+!market/
+!market/*.webp
+!market/README.md
