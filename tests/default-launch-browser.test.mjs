@@ -60,6 +60,11 @@ test(
       assert.equal(new URL(page.url()).hash, `#character-${sheet.id}`);
       assert.equal(await page.title(), "Ada · Dungeon One");
 
+      const recommended = page.locator("#sheet-adventures .recommended");
+      assert.match(
+        await recommended.innerText(),
+        /Recommended next.*The Goblin King's Gold.*Level 1.*Medium/su,
+      );
       await startAdventure(page, "goblin-kings-gold");
       const { session } = (await libraryFile(libraryPath)).characters[0];
       assert.equal(new URL(page.url()).hash, `#adventure-${session.id}`);

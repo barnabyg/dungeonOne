@@ -5,7 +5,8 @@ import {
   tradeInTown,
 } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { describe } from "node:test";
+import { mawActions } from "./fixtures/iron-maw.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 import { acquireFileLock } from "../dist/file-lock.js";
 import {
@@ -17,6 +18,7 @@ import {
   prepareOwedSpell,
 } from "./fixtures/campaign-handoff.mjs";
 import {
+  actionButton,
   settled,
   castAt,
   clickAction,
@@ -30,10 +32,29 @@ import {
   abandonVisit,
 } from "./fixtures/goblin-kings-journey.mjs";
 
-test(
-  "a Fighter keeps the crown after an interrupted victory and uses a town shield in the Iron Maw",
-  { timeout: 180000 },
-  async (t) => {
+describe("Four victories to level 5", { concurrency: 4 }, () => {
+  test(
+    "a Fighter recovers interrupted credit, keeps the crown and masters a longsword",
+    { timeout: 300000 },
+    fighterCareer,
+  );
+  test(
+    "a Rogue buys a shortbow and studded leather, then saves the Cathedral earnings",
+    { timeout: 300000 },
+    rogueCareer,
+  );
+  test(
+    "a Cleric spends two scrolls and hits Honeyjaw with the Cathedral wand",
+    { timeout: 300000 },
+    clericCareer,
+  );
+  test(
+    "a Wizard writes spells, drinks Greater Healing and uses the Pearl of Power",
+    { timeout: 300000 },
+    wizardCareer,
+  );
+
+  async function fighterCareer(t) {
     const { page, restart, libraryPath } = await startGold(
       t,
       await launch(),
@@ -152,7 +173,7 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Shield Equipped/u,
     );
-    // Enough for chain mail now. Save the 115 gp toward greater healing.
+    // Inspect the price and leave without paying until the next trip.
     await page.locator("#visit-town").click();
     const cap = town.getByRole("button", { name: /Gold tooth cap/ });
     await picture(cap.locator("img"), "cap");
@@ -183,50 +204,51 @@ test(
     await page.locator(".open-character").filter({ hasText: "Bea" }).click();
     await page.locator("#sheet-name").filter({ hasText: "Bea" }).waitFor();
     assert.equal(await page.locator("#sheet-body").innerText(), bea);
-  },
-);
-
-async function confrontSentry(page) {
-  await clickAction(page, "move", "sorting-shed");
-  await clickAction(page, "move", "cart-tracks");
-}
-
-async function verifyReturn(page, { purse, load, owed }) {
-  await bringFangHome(page);
-  await page.reload();
-  await page.locator("#visit-town").waitFor();
-  const body = await page.locator("#sheet-body").innerText();
-  assert.match(body, /Level 3 .*1025 XP/u);
-  assert.match(body, /Gold tooth cap/u);
-  assert.ok(body.includes("Carrying: " + load + " lb"), body);
-  assert.equal(await page.locator("#sheet-purse").innerText(), purse + " gp");
-  assert.equal(await page.locator("#magic-items li").count(), 0);
-  if (owed) {
-    assert.match(await page.locator("#adventure-choices").innerText(), owed);
-    assert.equal(await page.locator(".start-adventure").count(), 0);
-  } else {
-    assert.match(
-      await page.locator("#sheet-adventures").innerText(),
-      /Recommended next.*The Drowned Cathedral.*Levels 3–4.*Hard/su,
-    );
-    assert.equal(
-      await page.getByText("Objective credited", { exact: true }).count(),
-      2,
-    );
+    await library.click();
+    await page.locator(".open-character").filter({ hasText: "Ada" }).click();
+    await page.locator("#sheet-name").filter({ hasText: "Ada" }).waitFor();
+    await throughCathedral(page, restart, "fighter");
+    await throughBanquet(page, restart, "fighter");
   }
-  await page.locator("#visit-town").click();
-  await inspectOffer(page, "buy:potion-of-greater-healing");
-  const quote = await page.locator("#market-preview").innerText();
-  assert.match(quote, /Greater Healing.*200 gp/u);
-  assert.ok(quote.includes("need " + (200 - purse) + " gp more"), quote);
-  assert.ok(await page.locator("#market-confirm").isDisabled());
-  await page.keyboard.press("Escape");
-}
-test(
-  "a Rogue sells the crown and uses a town shortbow and ammunition in the Iron Maw",
-  { timeout: 180000 },
-  async (t) => {
-    const { page } = await startGold(t, await launch(), 0, {
+
+  async function confrontSentry(page) {
+    await clickAction(page, "move", "sorting-shed");
+    await clickAction(page, "move", "cart-tracks");
+  }
+
+  async function verifyReturn(page, { purse, load, owed }) {
+    await bringFangHome(page);
+    await page.reload();
+    await page.locator("#visit-town").waitFor();
+    const body = await page.locator("#sheet-body").innerText();
+    assert.match(body, /Level 3 .*1025 XP/u);
+    assert.match(body, /Gold tooth cap/u);
+    assert.ok(body.includes("Carrying: " + load + " lb"), body);
+    assert.equal(await page.locator("#sheet-purse").innerText(), purse + " gp");
+    assert.equal(await page.locator("#magic-items li").count(), 0);
+    if (owed) {
+      assert.match(await page.locator("#adventure-choices").innerText(), owed);
+      assert.equal(await page.locator(".start-adventure").count(), 0);
+    } else {
+      assert.match(
+        await page.locator("#sheet-adventures").innerText(),
+        /Recommended next.*The Drowned Cathedral.*Levels 3–4.*Hard/su,
+      );
+      assert.equal(
+        await page.getByText("Objective credited", { exact: true }).count(),
+        2,
+      );
+    }
+    await page.locator("#visit-town").click();
+    await inspectOffer(page, "buy:potion-of-greater-healing");
+    const quote = await page.locator("#market-preview").innerText();
+    assert.match(quote, /Greater Healing.*200 gp/u);
+    assert.ok(quote.includes("need " + (200 - purse) + " gp more"), quote);
+    assert.ok(await page.locator("#market-confirm").isDisabled());
+    await page.keyboard.press("Escape");
+  }
+  async function rogueCareer(t) {
+    const { page, restart } = await startGold(t, await launch(), 0, {
       classId: "rogue",
     });
     await bringHoardToExit(page);
@@ -279,14 +301,12 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Shortbow.*19 arrows/u,
     );
-  },
-);
+    await throughCathedral(page, restart, "rogue");
+    await throughBanquet(page, restart, "rogue");
+  }
 
-test(
-  "a Cleric prepares another spell and uses a Cure Wounds scroll in the Iron Maw",
-  { timeout: 180000 },
-  async (t) => {
-    const { page } = await startGold(t, await launch(), 1, {
+  async function clericCareer(t) {
+    const { page, restart } = await startGold(t, await launch(), 1, {
       classId: "cleric",
     });
     await bringHoardToExit(page, "guiding-bolt");
@@ -315,27 +335,25 @@ test(
       load: "33.5 of 210",
       owed: /Prepare 3 more spells/u,
     });
-  },
-);
+    await throughCathedral(page, restart, "cleric");
+    await throughBanquet(page, restart, "cleric");
+  }
 
-async function buyScroll(page, spell) {
-  await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
-  assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
-  await market(page, "buy:scroll-" + spell, "Buy for 50 gp");
-  await page.reload();
-  await page.locator("#visit-town").waitFor();
-  assert.match(await page.locator("#sheet-purse").innerText(), /No coin/u);
-  assert.match(
-    await page.locator("#sheet-body").innerText(),
-    /Grubnak's crown/u,
-  );
-  assert.equal(await page.locator("#magic-items li").count(), 1);
-}
+  async function buyScroll(page, spell) {
+    await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
+    await market(page, "buy:scroll-" + spell, "Buy for 50 gp");
+    await page.reload();
+    await page.locator("#visit-town").waitFor();
+    assert.match(await page.locator("#sheet-purse").innerText(), /No coin/u);
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Grubnak's crown/u,
+    );
+    assert.equal(await page.locator("#magic-items li").count(), 1);
+  }
 
-test(
-  "a Wizard writes two spells, gains Expertise and uses a Magic Missile scroll in the Iron Maw",
-  { timeout: 180000 },
-  async (t) => {
+  async function wizardCareer(t) {
     const { page, restart } = await startGold(t, await launch(), 1, {
       classId: "wizard",
     });
@@ -400,5 +418,254 @@ test(
       load: "8.5 of 135",
       owed: /Write 2 more spells.*prepare 1 more spell/u,
     });
-  },
-);
+    await throughCathedral(page, restart, "wizard");
+    await throughBanquet(page, restart, "wizard");
+  }
+});
+
+async function writeSpells(page, ...spells) {
+  for (const spell of spells) {
+    await page.locator("#spellbook-" + spell).check();
+  }
+  await page.locator("#save-spellbook").click();
+  await page.locator("#spellbook-card").waitFor({ state: "detached" });
+}
+
+async function prepare(page, ...spells) {
+  assert.equal(await page.locator(".start-adventure").count(), 0);
+  for (const spell of spells) {
+    await page.locator("#prepared-" + spell).check();
+  }
+  await page.locator("#save-prepared").click();
+  await page.locator(".start-adventure").first().waitFor();
+}
+
+async function throughCathedral(page, restart, hero) {
+  const { walk, press, take, click } = mawActions(page);
+  const caster = hero === "wizard" || hero === "cleric";
+  if (hero === "cleric") {
+    await prepare(
+      page,
+      "inflict-wounds",
+      "protection-from-poison",
+      "spiritual-weapon",
+    );
+  } else if (hero === "wizard") {
+    await writeSpells(page, "mirror-image", "scorching-ray");
+    await prepare(page, "scorching-ray");
+  } else if (hero === "fighter") {
+    await market(page, "buy:chain-mail", "Buy for 75 gp");
+  } else {
+    await market(page, "buy:studded-leather", "Buy for 45 gp");
+  }
+  const recommended = page.locator("#sheet-adventures .recommended");
+  assert.match(
+    await recommended.innerText(),
+    /The Drowned Cathedral.*Levels 3–4.*Hard/su,
+  );
+  const banquet = page.locator('[data-adventure="giants-banquet"]');
+  assert.ok(await banquet.isEnabled());
+  assert.match(
+    await banquet.evaluate((button) =>
+      button.ariaDescribedByElements.map((n) => n.innerText).join(" "),
+    ),
+    /below the recommended level 4/u,
+  );
+  await startAdventure(page, "drowned-cathedral");
+  if (hero === "fighter" || hero === "rogue") {
+    await click("equip", hero === "fighter" ? "chain-mail" : "studded-leather");
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      hero === "fighter" ? /AC 19.*chain mail/u : /AC 16.*studded leather/u,
+    );
+  }
+  await walk("shelter", "belfry", "sluice");
+  await press("Move stop to nave");
+  await press("Lower the port");
+  await press("Test the sluice");
+  await walk("stair", "choir", "stalls", "crossing", "vestry");
+  if (caster) {
+    await take("case", "war-wand");
+  }
+  await walk("lights", "altar");
+  if (hero === "rogue") {
+    await click("hide");
+  } else if (caster) {
+    await castAt(
+      page,
+      hero === "wizard" ? "magic-missile" : "guiding-bolt",
+      "spider-foe",
+    );
+  }
+  const takeHit = async () => {
+    while (await actionButton(page, "take-hit").count()) {
+      await click("take-hit");
+    }
+  };
+  await takeHit();
+  await fight(page, takeHit);
+  assert.equal(await page.locator("#ending").isVisible(), false);
+  await walk("bell");
+  await take("pin", "clapper");
+  await take("box", "offerings");
+  await take("votive", "amber");
+  await walk("altar", "lights", "vestry", "boathouse");
+  await page.locator("#leave-controls button").click();
+  await settle(page);
+  await restart();
+  await chooseLevelFour(page, hero);
+  assert.match(
+    await recommended.innerText(),
+    /The Giant’s Banquet.*Levels 4–5.*Medium/su,
+  );
+  await page.locator("#visit-town").click();
+  await inspectOffer(page, "trade:drowned-cathedral/amber");
+  await picture(
+    page.locator('button[data-offer="trade:drowned-cathedral/clapper"] img'),
+    "clapper",
+  );
+  assert.equal(await page.locator('img[src="/market/bowl.webp"]').count(), 0);
+  await tradeInTown(page, "Sell for 100 gp");
+  await leaveTown(page);
+}
+
+// All four heroes owe an improvement, even when the next adventure is in range.
+async function chooseLevelFour(page, hero) {
+  const sheet = page.locator("#sheet-body");
+  assert.match(
+    await sheet.innerText(),
+    hero === "fighter" ? /Level 4 Fighter · 2845 XP/u : /Level 4 .*2895 XP/u,
+  );
+  assert.equal(await page.locator(".start-adventure").count(), 0);
+  assert.match(
+    await page.locator("#level-choice-title").innerText(),
+    /Ability Score Improvement/u,
+  );
+  const improve = {
+    fighter: "strength",
+    rogue: "dexterity",
+    cleric: "constitution",
+    wizard: "constitution",
+  };
+  await page.locator("#asi-" + improve[hero]).check();
+  if (hero === "fighter") {
+    await page.locator("#new-mastery-longsword").check();
+  }
+  await page.locator("#confirm-level-choice:enabled").click();
+  await page.locator("#level-choice").waitFor({ state: "hidden" });
+  if (hero === "cleric" || hero === "wizard") {
+    if (hero === "wizard") {
+      await writeSpells(page, "blur", "shatter");
+    }
+    await page
+      .locator(hero === "wizard" ? "#learn-chill-touch" : "#learn-thaumaturgy")
+      .check();
+    await page.locator("#save-cantrips").click();
+    await page.locator("#learn-cantrips").waitFor({ state: "detached" });
+    await prepare(page, hero === "wizard" ? "shatter" : "prayer-of-healing");
+  }
+}
+
+async function throughBanquet(page, restart, hero) {
+  const { walk, press, take, click, recent } = mawActions(page);
+  if (hero === "fighter") {
+    await market(page, "buy:longsword", "Buy for 15 gp");
+  } else if (hero === "cleric") {
+    await market(page, "buy:scroll-aid", "Buy for 200 gp");
+  } else if (hero === "wizard") {
+    await market(page, "buy:potion-of-greater-healing", "Buy for 200 gp");
+  }
+  await startAdventure(page, "giants-banquet");
+  if (hero === "fighter") {
+    await click("swap", "longsword");
+  } else if (hero === "cleric") {
+    await click("read", "town:1");
+    assert.match(await recent.innerText(), /Aid.*used up.*44\/44 HP/su);
+  }
+  await walk("pantry", "dresser", "board", "crack", "lift");
+  await press("Use the tin plate");
+  await press("Use the pie");
+  await press("Weigh");
+  await walk("hatch", "fork", "millstone");
+  const caster = hero === "wizard" || hero === "cleric";
+  if (caster) {
+    await take("cap", "mill-pearl");
+  }
+  await walk("napkin", "spoon", "trencher");
+  if (hero === "cleric") {
+    await castAt(page, "guiding-bolt", "honeyjaw");
+    assert.match(await recent.innerText(), /3 \+ 8 = 11 against AC 11\. Hit/u);
+    await castAt(page, "guiding-bolt", "honeyjaw");
+  } else if (hero === "wizard") {
+    await castAt(page, "magic-missile", "honeyjaw");
+    await click("take-hit");
+    await click("use", "town:1");
+    assert.match(await recent.innerText(), /Greater Healing.*regain 7/su);
+    await castAt(page, "magic-missile", "honeyjaw");
+    await click("take-hit");
+    await castAt(page, "magic-missile", "honeyjaw");
+  } else {
+    if (hero === "rogue") {
+      await click("hide");
+    }
+    await fight(page);
+    assert.match(
+      await recent.innerText(),
+      hero === "fighter"
+        ? /Longsword.*Honeyjaw is defeated/su
+        : /Sneak Attack.*Honeyjaw is defeated/su,
+    );
+  }
+  if (caster) {
+    await click("regain-slot");
+    assert.match(
+      await recent.innerText(),
+      /Pearl of Power.*regain a 1st-level spell slot/u,
+    );
+  }
+  await walk("cellar");
+  await take("drawer", "tribute");
+  await take("foot", "seahorse");
+  await take("cradle", "bowl");
+  await walk("trencher", "spoon", "napkin", "awning");
+  await page.locator("#leave-controls button").click();
+  await settle(page);
+  await restart();
+  assert.match(
+    await page.locator("#sheet-body").innerText(),
+    hero === "fighter"
+      ? /Level 5 Fighter · 6845 XP.*Extra Attack/su
+      : /Level 5 .*6895 XP/u,
+  );
+  if (hero === "cleric") {
+    await prepare(page, "spirit-guardians", "bestow-curse");
+  } else if (hero === "wizard") {
+    await writeSpells(page, "fireball", "lightning-bolt");
+    await prepare(page, "fireball", "lightning-bolt");
+  }
+  if (caster) {
+    const magic = await page.locator("#magic-items").innerText();
+    assert.match(
+      magic,
+      /Wand of the War Mage.*Attuned.*Pearl of Power.*Attuned/su,
+    );
+    assert.doesNotMatch(magic, /Potion|Scroll/u);
+  }
+  assert.equal(
+    await page.getByText("Objective credited", { exact: true }).count(),
+    4,
+  );
+  await page.locator("#visit-town").click();
+  await inspectOffer(page, "trade:giants-banquet/seahorse");
+  await picture(
+    page.locator('button[data-offer="trade:giants-banquet/bowl"] img'),
+    "bowl",
+  );
+  await tradeInTown(page, "Sell for 250 gp");
+  await leaveTown(page);
+  const expected = { fighter: 1125, rogue: 1144, cleric: 975, wizard: 975 };
+  assert.equal(
+    await page.locator("#sheet-purse").innerText(),
+    expected[hero] + " gp",
+  );
+}
