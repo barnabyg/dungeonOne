@@ -70,6 +70,20 @@ Names below identify `tests/<name>.test.mjs` at the reference revision. Keep ind
 | `coldwater-weirgate` · sleepers, toll and alarm | `issue-303-browser` shows lurking surprise, `issue-302-browser` banks bypass XP, `sneaking` covers re-entry and one award. `issue-304-browser`, `shop-browser` and `issue-305-browser` cover peaceful reactions, reaction trade and toll settlement versus abandonment. `issue-401-browser` reloads the alarm, `issue-403` rolls the regional table. Combine `issue-281`'s graded topic with a flag on **every** band and verify repeat behaviour. `issue-537-browser` keeps the attuned wand's bonus. |
 | `thornwood-lodge` · trophy wall, portcullis, caches and merchant | `issue-284-browser` retries the cliff after finding rope. `issue-284` stacks Champion advantage with a helpful item. Check cancellation by disadvantage without the lever. `encounter-placement` follows moving encounters, `issue-210` prices gear, `issue-345-browser` keeps a +1 weapon, `issue-538-browser` offers slot recovery and `issue-539` excludes optional, failable and opponent-carried finds from sure-held assumptions. |
 
+### Passing encounter and exploration checks (#744)
+
+Before the roster cut, all 1,758 tests passed across the quick tier, fixture separation and 15 browser fixture files. Browser coverage includes `issue-337-browser`, which checks Bless and concentration after a reload. Three gaps needed new checks. They use the public actions and results of validated test modules.
+
+- `surrender` (formerly `issue-238`) adds a vault to the surrendering goblins. Asking the captive makes the key available. Unlock fails until pickup, then opens the way once. A second request reports the open door.
+- `graded-checks` (formerly `issue-281`) plays all four grades of the cat's reply. Each enables the same follow-up. Asking the first question again is refused without rolling, and the follow-up still works.
+- `retries` (formerly `issue-284`) forces the shed door as a Champion. Without the iron spike, disadvantage cancels Remarkable Athlete and one d20 opens the way. With the spike, the higher of two rolls opens it.
+
+Run just these fixture files from the repository root in PowerShell 7 after installing dependencies.
+
+```powershell
+npm.cmd test -- tests/surrender.test.mjs tests/graded-checks.test.mjs tests/retries.test.mjs
+```
+
 ## Continuity and property
 
 | Outgoing ID and retiring evidence | Shared evidence and remaining work |

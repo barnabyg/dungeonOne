@@ -156,6 +156,61 @@ test("a topic's band makes another feature's discovery", () => {
   assert.match(discovery(state, "cracked-cask"), /hides nothing/);
 });
 
+test("every grade of an answer unlocks a follow-up, and asking again cannot reroll it", () => {
+  const module = moduleFile("graded-cellar");
+  module.flags = ["asked-cat"];
+  const { topics } = room(module, "cellar-steps").creatures[0];
+  topics.push({
+    id: "the-rats",
+    name: "the rats",
+    reply: "The cat hisses at the hatch.",
+    offeredWhile: "asked-cat",
+  });
+  const asked = { effects: [{ type: "set", flag: "asked-cat" }] };
+  topics[0].check.bands = {
+    "failure-by-5": asked,
+    failure: asked,
+    success: asked,
+    "success-by-5": asked,
+  };
+  const cellar = createFifthRuntime(
+    validateFifthAdventure(module, BESTIARY),
+    TEST_FIGHTER,
+  );
+  const start = cellar.handleAction(
+    cellar.createSession(),
+    { type: "begin" },
+    dice(),
+  ).state;
+  const ask = { type: "talk", topicId: "the-cask" };
+  const offered = (state) =>
+    cellar
+      .projectActions(state)
+      .filter(({ action, available }) => action === "talk" && available)
+      .map(({ target }) => target.id);
+  assert.deepEqual(offered(start), ["the-cask"]);
+  for (const [roll, band, reply] of [
+    [5, "failure-by-5", /yawns/u],
+    [9, "failure", /yawns/u],
+    [10, "success", /paws/u],
+    [15, "success-by-5", /paws/u],
+  ]) {
+    const result = cellar.handleAction(start, ask, dice([20, roll]));
+    assert.equal(result.events[0].band, band);
+    assert.match(cellar.renderResult(result), reply);
+    assert.deepEqual(offered(result.state), ["the-rats"], band);
+    const again = cellar.handleAction(result.state, ask, dice());
+    assert.equal(again.rejection.code, "already-asked");
+    assert.deepEqual(offered(again.state), ["the-rats"]);
+    const followUp = cellar.handleAction(
+      again.state,
+      { type: "talk", topicId: "the-rats" },
+      dice(),
+    );
+    assert.match(cellar.renderResult(followUp), /hisses at the hatch/u);
+  }
+});
+
 test("an unauthored band falls back to plain failure or success", () => {
   // The cat's topic authors only a success by 5 or more.
   const plain = accepted(

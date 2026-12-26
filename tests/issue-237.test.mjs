@@ -194,7 +194,7 @@ test("a fleeing goblin cut down before its turn is defeated, not fled", () => {
 });
 
 // A fled combatant can't be attacked, and its flight can bring the rest to
-// half strength: tested beside surrender's yielding in issue-238.test.mjs.
+// half strength: tested beside surrender's yielding in surrender.test.mjs.
 
 test("a lone monster never checks morale", () => {
   const { state, random } = begin([ada, goblin("g1")], ...KILL);

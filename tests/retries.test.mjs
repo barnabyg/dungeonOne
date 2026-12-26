@@ -241,6 +241,50 @@ test("Remarkable Athlete keeps working alongside a circumstance", () => {
   });
 });
 
+test("without a lever, disadvantage cancels Remarkable Athlete when forcing a door", () => {
+  const module = moduleFile("rope-cove");
+  door(module).force.disadvantage = [
+    { type: "holds", item: "iron-spike", not: true, name: "no lever" },
+  ];
+  const champion = createFifthRuntime(
+    validateFifthAdventure(module, BESTIARY),
+    testFighterAt(3),
+  );
+  const start = accepted(
+    champion.createSession(),
+    { type: "begin" },
+    dice(),
+    champion,
+  ).state;
+  const result = accepted(start, FORCE, dice([20, 8]), champion);
+  assert.match(
+    champion.renderResult(result),
+    /advantage \(Remarkable Athlete\) and disadvantage \(no lever\) cancel/u,
+  );
+  assert.deepEqual(offered(result.state, "tool-shed", champion), [
+    { action: "move", available: true },
+  ]);
+  const armed = accepted(
+    start,
+    { type: "take", itemId: "iron-spike" },
+    dice(),
+    champion,
+  );
+  const levered = accepted(
+    armed.state,
+    FORCE,
+    dice([20, 2], [20, 8]),
+    champion,
+  );
+  assert.match(
+    champion.renderResult(levered),
+    /at advantage \(Remarkable Athlete\)/u,
+  );
+  assert.deepEqual(offered(levered.state, "tool-shed", champion), [
+    { action: "move", available: true },
+  ]);
+});
+
 test("after a cost: damage is paid before the roll, every try", () => {
   const failed = accepted(begun, FORCE, dice([20, 2])).state;
   refused(failed, FORCE, "already-tried");

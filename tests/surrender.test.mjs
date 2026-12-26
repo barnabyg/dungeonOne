@@ -10,6 +10,7 @@ import { gateAdventure, playAdventure } from "../dist/balance-5e.js";
 import { act, legalTargets, moraleStatus } from "../dist/encounter-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { bestiary, validateModule } from "./fixtures/bestiary.mjs";
+import { firstJourney } from "./fixtures/module-journey.mjs";
 import { firstFighter } from "./fixtures/session-layout.mjs";
 import {
   GOBLINS,
@@ -308,6 +309,88 @@ test("a surrender ends the fight: the captive has no body and is a creature to t
   assert.deepEqual(
     scene.room.npcs.map(({ id }) => id),
     captives,
+  );
+});
+
+test("a captive's key opens the vault once, only after handover and pickup", () => {
+  const module = structuredClone(surrenderingGoblinsJson);
+  const keeper = module.encounters[0].opponents[1];
+  keeper.surrender.topics[0].gives.push("vault-key");
+  module.rooms[1].items.push({
+    id: "vault-key",
+    name: "Vault Key",
+    description: "A bronze key.",
+    kind: "key",
+    hiddenIn: keeper.id,
+  });
+  module.rooms.push({
+    id: "vault",
+    name: "Vault",
+    description: "A small stone vault.",
+    at: [2, 0],
+    features: [],
+    items: [],
+  });
+  module.passages.push({
+    id: "hall-to-vault",
+    between: ["burial-hall", "vault"],
+    description: "A low arch.",
+    door: {
+      id: "vault-door",
+      name: "Vault Door",
+      description: "An iron door.",
+      state: "locked",
+      keyItemIds: ["vault-key"],
+    },
+  });
+  const { runtime, state: won } = firstJourney(
+    validateModule(module),
+    firstFighter(2),
+    [["move", "burial-hall"]],
+    (state) =>
+      state.surrenderedOpponents.some(
+        ({ opponentId }) => opponentId === keeper.id,
+      ),
+  );
+  const unlock = { type: "unlock", doorId: "vault-door" };
+  const take = { type: "take", itemId: "vault-key" };
+  const offered = (state, action, id) =>
+    runtime
+      .projectActions(state)
+      .some(
+        (view) =>
+          view.action === action && view.target.id === id && view.available,
+      );
+  assert.equal(offered(won, "take", "vault-key"), false);
+  const { state: asked } = play(
+    runtime,
+    won,
+    [{ type: "talk", topicId: mercyOf(keeper.id) }],
+    dice(),
+  );
+  assert.equal(offered(asked, "take", "vault-key"), true);
+  assert.equal(offered(asked, "unlock", "vault-door"), false);
+  assert.equal(
+    runtime.handleAction(asked, unlock, dice()).rejection.code,
+    "no-key",
+  );
+  const { state: holding } = play(runtime, asked, [take], dice());
+  assert.equal(offered(holding, "unlock", "vault-door"), true);
+  const opened = play(runtime, holding, [unlock], dice());
+  assert.match(
+    runtime.renderResult(opened),
+    /You unlock the Vault Door with the Vault Key\./u,
+  );
+  assert.equal(offered(opened.state, "unlock", "vault-door"), false);
+  assert.equal(
+    runtime.handleAction(opened.state, unlock, dice()).rejection.code,
+    "door-open",
+  );
+  play(
+    runtime,
+    opened.state,
+    [{ type: "move", destinationId: "vault" }],
+    dice(),
   );
 });
 
