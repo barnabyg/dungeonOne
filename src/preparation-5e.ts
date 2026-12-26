@@ -22,12 +22,119 @@ import {
   PLAYER_ID,
   startingResources,
   type FifthEvent,
+  type ActionView,
+  type FifthState,
+  type FifthRuntime,
 } from "./runtime-5e.js";
 import { DEFAULT_SETTINGS, type GameSettings } from "./settings-5e.js";
 import { makeMarketTrade, marketOffers } from "./town-market-5e.js";
 
 export type Profile = "A" | "B" | "C";
 export type Receipt = Readonly<{ offer: string; price: string; purse: number }>;
+
+type ClassPreparation = {
+  purchase: string | undefined;
+  priority(state: FifthState, runtime: FifthRuntime): ActionView | undefined;
+};
+
+function fightingPlayer(state: FifthState) {
+  return state.encounter?.outcome === "ongoing"
+    ? combatant(state.encounter, PLAYER_ID)
+    : undefined;
+}
+
+/** Keep each class's purchase together with its first legal use. */
+function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
+  const owns = (id: "shield" | "shortbow") =>
+    sheet.equipment.includes(id) || sheet.stowed.includes(id);
+  switch (sheet.class) {
+    case "fighter": {
+      const { offHand, twoHanded } = readLoadout(sheet.equipment);
+      return {
+        purchase:
+          offHand || twoHanded
+            ? "buy:potion-of-healing"
+            : owns("shield")
+              ? undefined
+              : "buy:shield",
+        priority(state, runtime) {
+          const { equipment, stowed } = state.possessions;
+          if (!stowed.includes("shield") || equipment.includes("shield")) {
+            return undefined;
+          }
+          return runtime
+            .projectActions(state, new Set(["equip"]))
+            .find((view) => view.available && view.target?.id === "shield");
+        },
+      };
+    }
+    case "rogue":
+      return {
+        purchase: !owns("shortbow")
+          ? "buy:shortbow+arrows"
+          : sheet.ammunition.arrows === 0
+            ? "buy:arrows"
+            : undefined,
+        priority(state, runtime) {
+          const { equipment, stowed, ammunition } = state.possessions;
+          const arrows = (fightingPlayer(state)?.ammunition ?? ammunition)
+            .arrows;
+          const weapon =
+            arrows > 0
+              ? "shortbow"
+              : equipment.includes("shortbow")
+                ? stowed.find(isWeaponId)
+                : undefined;
+          if (
+            !weapon ||
+            !stowed.includes(weapon) ||
+            equipment.includes(weapon)
+          ) {
+            return undefined;
+          }
+          return runtime
+            .projectActions(state, new Set(["swap"]))
+            .find(
+              (view) =>
+                view.available &&
+                view.action === "swap" &&
+                view.target?.id === weapon,
+            );
+        },
+      };
+    case "wizard":
+    case "cleric": {
+      const spell = sheet.class === "wizard" ? "magic-missile" : "cure-wounds";
+      const maxHp = characterProfile(sheet).maxHp;
+      return {
+        purchase: sheet.magicItems.some((i) => i.scroll === spell)
+          ? undefined
+          : "buy:scroll-" + spell,
+        priority(state, runtime) {
+          const player = fightingPlayer(state);
+          const hp = player?.hp ?? state.character.hp;
+          const ready = sheet.class === "wizard" ? !!player : hp * 2 <= maxHp;
+          if (
+            !ready ||
+            !state.possessions.magicItems.some((i) => i.scroll === spell)
+          ) {
+            return undefined;
+          }
+          return runtime
+            .projectActions(state, new Set(["cast"]), new Set([spell]))
+            .find(
+              (view) =>
+                view.available &&
+                view.spell?.item?.kind === "scroll" &&
+                view.spell.id === spell,
+            );
+        },
+      };
+    }
+    case "test-caster":
+      return undefined;
+  }
+}
 
 /** A resolved, surviving arrival goes to town. Prices come from the live quotes. */
 export function prepareForAdventure(
@@ -62,34 +169,10 @@ export function prepareForAdventure(
       trade("trade:" + key);
     }
   }
-  const owns = (id: "shield" | "shortbow") =>
-    sheet.equipment.includes(id) || sheet.stowed.includes(id);
-  let wantPotion = profile === "C";
-  switch (sheet.class) {
-    case "fighter": {
-      const loadout = readLoadout(sheet.equipment);
-      if (loadout.offHand || loadout.twoHanded) {
-        wantPotion = true;
-      } else if (!owns("shield")) {
-        trade("buy:shield");
-      }
-      break;
-    }
-    case "rogue":
-      if (!owns("shortbow")) {
-        trade("buy:shortbow+arrows");
-      } else if (sheet.ammunition.arrows === 0) {
-        trade("buy:arrows");
-      }
-      break;
-    case "wizard":
-    case "cleric": {
-      const spell = sheet.class === "wizard" ? "magic-missile" : "cure-wounds";
-      if (!sheet.magicItems.some((i) => i.scroll === spell)) {
-        trade("buy:scroll-" + spell);
-      }
-      break;
-    }
+  const purchase = classPreparation(sheet)?.purchase;
+  const wantPotion = profile === "C" || purchase === "buy:potion-of-healing";
+  if (purchase && purchase !== "buy:potion-of-healing") {
+    trade(purchase);
   }
   if (stockpile || (wantPotion && !sheet.magicItems.some((i) => i.potion))) {
     do {
@@ -227,7 +310,7 @@ export function playProfileAdventure(
     settings,
     seed,
   );
-  const maxHp = characterProfile(sheet).maxHp;
+  const preparation = classPreparation(sheet);
   const events: FifthEvent[] = [];
   let lastRoom = adventure.startRoomId;
   // Capture before town refills HP, slots and other feature uses.
@@ -246,60 +329,7 @@ export function playProfileAdventure(
         if (profile === "A" && !useFinds) {
           return undefined;
         }
-        const { equipment, stowed, ammunition, magicItems } = state.possessions;
-        if (
-          sheet.class === "fighter" &&
-          stowed.includes("shield") &&
-          !equipment.includes("shield")
-        ) {
-          return runtime
-            .projectActions(state, new Set(["equip"]))
-            .find((view) => view.available && view.target?.id === "shield");
-        }
-        const player =
-          state.encounter?.outcome === "ongoing"
-            ? combatant(state.encounter, PLAYER_ID)
-            : undefined;
-        if (sheet.class === "rogue") {
-          const weapon =
-            (player?.ammunition ?? ammunition).arrows > 0
-              ? "shortbow"
-              : equipment.includes("shortbow")
-                ? stowed.find(isWeaponId)
-                : undefined;
-          if (
-            weapon &&
-            stowed.includes(weapon) &&
-            !equipment.includes(weapon)
-          ) {
-            return runtime
-              .projectActions(state, new Set(["swap"]))
-              .find(
-                (view) =>
-                  view.available &&
-                  view.action === "swap" &&
-                  view.target?.id === weapon,
-              );
-          }
-        }
-        const hp = player?.hp ?? state.character.hp;
-        const spell =
-          sheet.class === "cleric" && hp * 2 <= maxHp
-            ? "cure-wounds"
-            : sheet.class === "wizard" && player
-              ? "magic-missile"
-              : undefined;
-        if (spell && magicItems.some((i) => i.scroll === spell)) {
-          return runtime
-            .projectActions(state, new Set(["cast"]), new Set([spell]))
-            .find(
-              (view) =>
-                view.available &&
-                view.spell?.item?.kind === "scroll" &&
-                view.spell.id === spell,
-            );
-        }
-        return undefined;
+        return preparation?.priority(state, runtime);
       },
       accepts({ action, target }) {
         if (
