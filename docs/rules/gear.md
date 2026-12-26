@@ -186,6 +186,33 @@ tier for dungeon merchants and treasure.
 | Spell Scroll (Aid) | Cleric | Raise current and maximum HP by 5 until a long rest. |
 | Spell Scroll (Mirror Image) | Wizard | Create three duplicates in a fight. A duplicate can take a hit for you. |
 
+**From level 4** the following options compete for the same savings.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Breastplate | 400 gp | Medium, 20 lb. AC 14 plus Dexterity modifier (maximum +2). Both Cleric orders and Fighters gain 1 AC over a chain shirt at the same weight. No Strength requirement or Stealth penalty. |
+| Spell Scroll (Spiritual Weapon) | 200 gp | Clerics attack with a bonus action and can keep attacking with the weapon on later turns while concentrating. |
+| Spell Scroll (Scorching Ray) | 200 gp | Wizards make three ranged spell attacks for 2d6 fire each. Choose one foe or split the rays. |
+
+The game assigns the ordinary [breastplate](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf#page=92)
+the rare availability tier to reserve it for town. It cannot appear in
+starting gear, dungeon merchants’ stock or placed treasure.
+
+**From level 5** the following offers join all earlier stock.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Plate armour | 1,500 gp | Heavy, 65 lb. AC 18. Disadvantage on Stealth, plus a 10 ft speed penalty below Strength 15. Check heavy armour training before replacing a lighter suit. |
+| Spell Scroll (Spirit Guardians) | 200 gp | Clerics catch up to three foes. Each takes 3d8 radiant damage on casting and at the end of its turns while concentration lasts, half on a successful Wisdom save. |
+| Spell Scroll (Lightning Bolt) | 200 gp | Wizards hit up to four foes for 8d6 lightning damage, half on a successful Dexterity save. Copying an unknown Lightning Bolt costs another 150 gp, or 350 gp all in. |
+
+For example, saving 50, 75, 450 and 650 gp leaves 1,225 gp. You need
+275 gp more for plate, plus anything you spent along the way. Compare
+optional finds and voluntary sales with keeping chain mail and carrying
+reserves. At default prices 900 gp buys eighteen Potions of Healing.
+They weigh 9 lb together. Payment removes the weight of the coins you
+spent, but any suit you replace still weighs the same in your pack.
+
 A scroll requires the spell on your class list to buy or read. You need no
 prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
 when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.
