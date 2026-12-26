@@ -203,8 +203,12 @@ const entries = [
     "gates shipped modules on worker threads for shipped-modules.test.mjs (#469); each worker loads its module by id",
   ],
   [
+    "tests/shipped-career.test.mjs",
+    "the four direct victories to level five with each class (#290)",
+  ],
+  [
     "tests/shipped-modules.test.mjs",
-    "loads and validates every shipped module, its budget and tiers, the gate's verdict on each, the browser's adventure list, the career through them (#290), each one's map (#456) and its Leave warning (#475)",
+    "loads and validates every shipped module, its budget and tiers, the gate's verdict on each, the browser's adventure list, each one's map (#456) and its Leave warning (#475)",
   ],
   [
     "tests/default-launch-browser.test.mjs",

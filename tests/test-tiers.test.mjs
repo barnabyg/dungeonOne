@@ -176,7 +176,7 @@ test("the command line names tiers, modules, files or a base to compare with", (
     ["--changed", "--tier", "quick"],
     ["--changed", "main", "tests/random.test.mjs"],
     ["--ci-part"],
-    ["--ci-part", "gate-3"],
+    ["--ci-part", "gate-4"],
     ["--ci-part", "checks", "--tier", "quick"],
     ["--ci-part", "checks", "--changed"],
     ["tests/random.test.mjs", "--ci-part", "browser-1"],
@@ -308,16 +308,9 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
   const files = testFiles();
   const shares = await shippedGateShares();
   assert.deepEqual(shares, [
-    [
-      "drowned-cathedral",
-      "giants-banquet",
-      "goblin-kings-gold",
-      "golden-eel",
-      "iron-maw",
-      "last-furnace",
-      "smugglers-lantern",
-      "starless-menagerie",
-    ],
+    ["drowned-cathedral", "golden-eel", "starless-menagerie"],
+    ["goblin-kings-gold", "last-furnace", "smugglers-lantern"],
+    ["giants-banquet", "iron-maw"],
   ]);
   const runs = new Map();
   for (const name of CI_PARTS) {
@@ -334,6 +327,7 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
     [...runs.keys()].sort(),
     files.map(({ path }) => path),
   );
+  assert.deepEqual(runs.get("tests/shipped-career.test.mjs"), ["checks"]);
   for (const [path, parts] of runs) {
     assert.deepEqual(
       parts,
@@ -368,7 +362,14 @@ test("the gate's shares split the modules by gating, heaviest first onto the lig
 test("the workflow runs every CI part, and its verify check passes only when all of them pass", () => {
   const workflow = readFileSync(".github/workflows/verify.yml", "utf8");
   const parts = /^ {8}part: \[([^\]]*)\]$/mu.exec(workflow)?.[1];
-  assert.deepEqual(CI_PARTS, ["checks", "browser-1", "browser-2", "gate-1"]);
+  assert.deepEqual(CI_PARTS, [
+    "checks",
+    "browser-1",
+    "browser-2",
+    "gate-1",
+    "gate-2",
+    "gate-3",
+  ]);
   assert.deepEqual(parts?.split(", "), [...CI_PARTS]);
   assert.ok(workflow.includes(".verify-artifacts/restart-*/**"));
   assert.match(workflow, /^ {6}fail-fast: true$/mu);
@@ -423,6 +424,7 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
       ...journeys,
       "tests/campaign-handoff-browser.test.mjs",
       "tests/iron-maw-detours.test.mjs",
+      "tests/shipped-career.test.mjs",
       "tests/shipped-modules.test.mjs",
       "tests/scarce-items-content.test.mjs",
       "tests/fixture-separation.test.mjs",

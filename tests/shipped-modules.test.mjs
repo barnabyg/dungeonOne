@@ -1,13 +1,9 @@
 // The shipped adventure modules in adventures/5e/ (#251): each loads and
 // validates, names its monsters from the bestiary, fits its treasure budget,
 // qualifies at its declared difficulty for every class (#310), and takes its
-// place in the browser's adventure list; and a new character's career
-// through them reaches the required level in every class (#290, #310), and
-// control spells stay within their caps. The mapping tool draws each with
-// no layout error (#456).
-// Besides each released module's own content and release tests, these are
-// the only tests that read a shipped module; engine tests play the fixtures
-// in tests/fixtures/.
+// place in the browser's adventure list. Control spells stay within
+// their caps. The mapping tool draws each with no layout error (#456).
+// The full career runs separately in shipped-career.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
@@ -17,14 +13,12 @@ import {
   DIFFICULTIES,
   FIFTH_ADVENTURE_FILES,
   findableValue,
-  inDefaultCareer,
   loadBuiltInFifthAdventures,
   orderFifthAdventures,
   validateFifthAdventure,
 } from "../dist/adventure-5e.js";
 import {
   clearsSurvival,
-  earlierModules,
   DIFFICULTY_THRESHOLDS,
   GATE_CLASSES,
   gateModule,
@@ -32,7 +26,6 @@ import {
   renderGateResult,
   renderModuleGateResult,
 } from "../dist/balance-5e.js";
-import { renderCareerResult, simulateCareer } from "../dist/career-5e.js";
 import { CLASSES } from "../dist/character-5e.js";
 import {
   GATE_VERDICTS_PATH,
@@ -237,59 +230,6 @@ test("the recorded gate verdicts the browser offers modules by are the gate's (#
     recordGateVerdicts(gated, (adventure) => gateOf(adventure).qualified),
     "adventures/5e/gate-verdicts.json is out of date: run npm run gate:verdicts",
   );
-});
-
-test("a new character's career through the shipped modules reaches the required level in every class (#290, #310, #348, #404, #412)", (t) => {
-  const career = shipped.filter(inDefaultCareer);
-  assert.deepEqual(
-    career.map(({ id }) => id),
-    ["goblin-kings-gold", "iron-maw", "drowned-cathedral", "giants-banquet"],
-  );
-  for (const module of shipped) {
-    assert.ok(
-      earlierModules(module, shipped).every(inDefaultCareer),
-      module.id,
-    );
-  }
-  for (const finale of ["last-furnace", "starless-menagerie"]) {
-    assert.deepEqual(
-      earlierModules(
-        shipped.find(({ id }) => id === finale),
-        shipped,
-      ).map(({ id }) => id),
-      career.map(({ id }) => id),
-    );
-  }
-  assert.deepEqual(
-    earlierModules(
-      shipped.find(({ id }) => id === "smugglers-lantern"),
-      shipped,
-    ),
-    [],
-  );
-  for (const classId of GATE_CLASSES) {
-    const report = simulateCareer(career, { classId });
-    assert.equal(report.classId, classId);
-    assert.equal(report.requiredLevel, 5);
-    let arrivals = 200;
-    for (const [index, step] of report.modules.entries()) {
-      assert.equal(step.played, arrivals, renderCareerResult(report));
-      assert.deepEqual(
-        step.levels,
-        { min: index + 1, max: index + 1 },
-        step.adventureId,
-      );
-      arrivals = step.survived;
-    }
-    assert.equal(report.reaching, arrivals);
-    t.diagnostic(
-      classId +
-        ": " +
-        report.modules.map((step) => step.survived).join(" / ") +
-        " of 200 reached levels 2 / 3 / 4 / 5",
-    );
-    assert.equal(report.ok, true, renderCareerResult(report));
-  }
 });
 
 test("every shipped module declares the strictest difficulty every class passes with 3 points of slack (#252, #310, #348, #556)", () => {

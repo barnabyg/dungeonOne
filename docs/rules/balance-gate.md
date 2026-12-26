@@ -146,7 +146,9 @@ change moves a verdict, run `npm.cmd run gate:verdicts` and commit the file.
 
 **Test timeouts are hang guards, not performance budgets.** A gate job that
 freezes is stopped and fails, naming its module and class (for example,
-`goblin-kings-gold` for the Fighter). CI gates the four dungeons on one runner, `gate-1`,
-with class workers. Both browser jobs and `checks` run alongside it. All
-four jobs must succeed for `verify` to pass. No test asserts how long the
-gate takes.
+`goblin-kings-gold` for the Fighter). CI splits the eight dungeons among
+three runners, `gate-1` to `gate-3`, by encounter count times recommended
+levels. Class workers run within each share. Both browser jobs and
+`checks` run alongside them. The four-class career runs once in
+`checks` and stays in every local module selection. All six jobs must
+succeed for `verify` to pass. No test asserts how long the gate takes.
