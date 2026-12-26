@@ -44,15 +44,16 @@ export async function playPlaque(
   if (library) {
     await writeFile(libraryPath, JSON.stringify(library));
   }
-  const start = (seed) =>
-    startFifthBrowserServer({
+  async function start(seed) {
+    server = await startFifthBrowserServer({
       libraryPath,
       dmModel,
       adventures: [adventure],
       qualifies: () => true,
       seed,
     });
-  server = await start(seed);
+  }
+  await start(seed);
   browser = await launch();
   const page = await browser.newPage(context);
   const fresh = () => createAndStart(page, server.url, adventure.id);
@@ -103,7 +104,7 @@ export async function playPlaque(
     }),
     async restart() {
       await server.close();
-      server = await start(9);
+      await start(9);
       await page.goto(server.url + "/#adventure-" + initial.session.id);
       await opener.waitFor();
     },
