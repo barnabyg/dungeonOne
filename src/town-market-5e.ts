@@ -497,7 +497,7 @@ export function marketHoldings(
       scroll: item.scroll,
       art: magicItemArt(item),
       note:
-        (item.id.startsWith("town:")
+        (item.scroll || item.potion
           ? supplyNote(sheet, item)
           : heldItemText(item, attuned.get(item.id))) +
         " " +

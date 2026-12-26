@@ -867,6 +867,37 @@ test(
 );
 
 test(
+  "Vela sees copying costs and known spells on found and purchased scrolls",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-3-vela");
+    const vela = data.characters[0].sheet;
+    vela.equipment.push("leather");
+    vela.finds = ["yard/spell", "yard/missile"];
+    vela.magicItems = [
+      { id: "town:1", scroll: "mirror-image" },
+      { id: "yard/spell", scroll: "mirror-image" },
+      { id: "town:2", scroll: "magic-missile" },
+      { id: "yard/missile", scroll: "magic-missile" },
+    ];
+    const { page } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    const details = page.getByRole("region", { name: "Item details" });
+    for (const id of ["town:scroll-mirror-image", "yard/spell"]) {
+      await inspectOffer(page, "magic:" + id);
+      const text = await details.innerText();
+      assert.match(text, /copy.*100 gp.*need 100 gp more to copy/i);
+      assert.doesNotMatch(text, /300 gp total/);
+      assert.match(text, /can't cast spells.*leather/i);
+    }
+    for (const id of ["town:scroll-magic-missile", "yard/missile"]) {
+      await inspectOffer(page, "magic:" + id);
+      assert.match(await details.innerText(), /already in your spellbook/);
+    }
+  },
+);
+
+test(
   "Vela can buy two Mirror Image scrolls, copy one for 100 gp and prepare it after a restart",
   { timeout: 180000 },
   async (t) => {
