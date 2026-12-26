@@ -1,0 +1,696 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "smugglers-lantern",
+  "title": "The Smugglers’ Lantern",
+  "startRoomId": "jetty",
+  "objective": "A false lighthouse paints a bright road straight onto the teeth of the reef. Follow its beam through the caves, match a shutter to its shadow and defeat the Bandit who tends the lamp. Snuff the lantern and get home alive. Its ruby lens is worth more than your boat.",
+  "recommendedLevels": {
+    "min": 1,
+    "max": 1
+  },
+  "difficulty": "medium",
+  "long": true,
+  "regions": [
+    {
+      "id": "caves",
+      "name": "Reef Caves",
+      "backdrop": "culvert"
+    },
+    {
+      "id": "beacon",
+      "name": "False Beacon",
+      "backdrop": "ruin"
+    }
+  ],
+  "flags": ["aligned", "keeper-beaten", "dark", "line-free"],
+  "routes": [
+    {
+      "id": "shells",
+      "name": "Follow the shells",
+      "rooms": ["flour", "arch", "gallery", "wick", "keeper"]
+    },
+    {
+      "id": "shore",
+      "name": "Try the sail loft",
+      "rooms": ["line", "locker", "flour", "arch", "gallery", "wick", "keeper"]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "jetty",
+      "name": "Launch Jetty",
+      "at": [0, 2],
+      "region": "caves",
+      "exit": true,
+      "description": "At the foot of the lighthouse, the ribs of a shipwreck rise from the surf. Your boat rides at anchor beside a strip of pale sand.",
+      "features": [],
+      "items": [],
+      "backdrop": "weir"
+    },
+    {
+      "id": "beach",
+      "name": "Sheltered Beach",
+      "at": [1, 2],
+      "region": "caves",
+      "description": "Dry sand banks high against the wall of a cave, well above the tide. Here you can rest and watch the waves through a hole in a beached hull. White shells set into the rock lead east through the hull.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "boats",
+      "name": "Boathouse",
+      "at": [2, 2],
+      "region": "caves",
+      "description": "The beached boat has a second life as a store for spare parts. Through a gap in its ribs you see white shells set into a flour bench.",
+      "features": [
+        {
+          "id": "beam-mark",
+          "name": "Beam on the hull",
+          "description": "A bar of red light lies across the hull, growing brighter towards the flour bench.",
+          "discovery": "Following the mark on the planks, you find a slit in the hull facing the flour bench.",
+          "changed": [
+            {
+              "when": "dark",
+              "description": "The red light is gone. White shells lead through the hull to the beach."
+            }
+          ]
+        },
+        {
+          "id": "sample",
+          "name": "Spare shutter",
+          "description": "A spare shutter hangs among the fishing nets.",
+          "discovery": "A square brass plate is riveted to a board marked “SAMPLE” above it. A triangle is cut from the upper left corner. A small round hole sits just inside the midpoint of the left edge. The other three corners have diamond rivets.",
+          "handout": {
+            "file": "sample.png",
+            "label": "A spare brass shutter fixed to a board in the hull"
+          }
+        }
+      ],
+      "items": [],
+      "backdrop": "cellar"
+    },
+    {
+      "id": "line",
+      "name": "Mooring Line",
+      "at": [1, 1],
+      "region": "caves",
+      "features": [
+        {
+          "id": "snag",
+          "name": "Snagged mooring",
+          "description": "A mooring line has caught under an iron hook. You can reach down to lift it free.",
+          "discovery": "You unhook the mooring. Before rowing clear, the sailor chalks a sketch of a locker on the bollard and marks a seam just under the lowest knot in the net.",
+          "sets": "line-free",
+          "changed": [
+            {
+              "when": "line-free",
+              "description": "The hook hangs empty. The sailor’s chalk sketch points to a seam just under the lowest knot in the net."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "description": "A sailor’s knot is carved in the end of a bollard, and gulls perch along a length of tarred line. East, a brass locker gleams through a net.",
+      "creatures": [
+        {
+          "id": "sailor",
+          "name": "Stranded sailor",
+          "description": "A sailor in a stranded skiff waves for help with a piece of chalk in one hand.",
+          "presentUntil": "line-free",
+          "topics": [
+            {
+              "id": "boat",
+              "name": "the skiff",
+              "reply": "“I tried to cast off when I saw the red light. The tide turned the skiff and the mooring slipped under that hook. Lift it for me and I’ll show you where I stowed my wages.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "locker",
+      "name": "Sail Loft",
+      "at": [2, 1],
+      "region": "caves",
+      "features": [
+        {
+          "id": "seam",
+          "name": "Locker seam",
+          "description": "The locker is smooth apart from a seam nearly hidden by the net.",
+          "discovery": "A push on the seam just below the lowest knot springs a little brass lid. Bits of green glass glitter in the lining.",
+          "changed": [
+            {
+              "when": "line-free",
+              "description": "The sailor’s sketch places the seam just below the lowest knot in the net."
+            }
+          ],
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 10
+              },
+              {
+                "skill": "perception",
+                "dc": 10
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "snag",
+              "name": "the sailor’s sketch"
+            },
+            "bands": {
+              "failure": {
+                "text": "You tap the brass but find no way in."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "seam"
+                  },
+                  {
+                    "type": "item",
+                    "item": "lantern-turquoise"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "lantern-turquoise",
+          "name": "Sailor’s turquoise",
+          "description": "Thin black veins run through a sea-green oval polished by years in a pocket.",
+          "kind": "treasure",
+          "treasure": "gem-10gp",
+          "hiddenIn": "seam"
+        }
+      ],
+      "description": "A torn net hangs across a brass locker, with a little green light glimmering through the mesh."
+    },
+    {
+      "id": "flour",
+      "name": "Flour Bench",
+      "at": [3, 2],
+      "region": "caves",
+      "description": "A gust sets flour dancing across the bench. On the far side, a line of shells leads southeast under a rock arch. White paw prints go northeast towards the stores.",
+      "features": [
+        {
+          "id": "tracks",
+          "name": "Flour tracks",
+          "description": "Two sets of tracks cross in a dusting of flour beyond the bench.",
+          "discovery": "Looking down, you see two boot prints and three four-toed paw prints leading to the sacks on the right. The nearer boot has two clear lines across the heel. A paw pad blots out the heel lines of the farther boot. On the left, two rows of inlaid shells run through the open arch, clear of the tracks.",
+          "handout": {
+            "file": "tracks.png",
+            "label": "Tracks between the flour bench and the sacks, beside a path edged in shells"
+          }
+        },
+        {
+          "id": "light",
+          "name": "Stripe on the rock",
+          "description": "A stripe of red light grows brighter towards the arch.",
+          "discovery": "There are flakes of red glass caught in the shell inlay, getting bigger and thicker towards the arch.",
+          "changed": [
+            {
+              "when": "dark",
+              "description": "Where the light used to fall, white shells point back towards the boathouse."
+            }
+          ]
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "rung",
+      "name": "Split Rung",
+      "at": [3, 3],
+      "region": "caves",
+      "features": [],
+      "items": [],
+      "description": "A lookout juts out from the rock above. Something glitters in a spyglass case at the top of a ladder. Beside a sag in the ladder a safety rope runs straight up."
+    },
+    {
+      "id": "lookout",
+      "name": "Old Lookout",
+      "at": [3, 4],
+      "region": "caves",
+      "features": [
+        {
+          "id": "glass",
+          "name": "Watch glass",
+          "description": "A brass spyglass rests in a case lined with purple felt.",
+          "discovery": "The eyepiece screws off to reveal a little compartment behind the rim."
+        }
+      ],
+      "items": [
+        {
+          "id": "lantern-quartz",
+          "name": "Lookout’s quartz",
+          "description": "A clear prism of quartz with two sharp points throws a pale blue streak across your thumb.",
+          "kind": "treasure",
+          "treasure": "gem-10gp",
+          "hiddenIn": "glass"
+        }
+      ],
+      "description": "From here you can see the mouths of the caves and a wreck lying on its side far out on the reef."
+    },
+    {
+      "id": "stores",
+      "name": "Provision Store",
+      "at": [4, 1],
+      "region": "caves",
+      "features": [
+        {
+          "id": "sack",
+          "name": "Meal sack",
+          "description": "A leather purse lies pinned beneath a sack.",
+          "discovery": "You prise the corner of the sack up far enough to untie the purse strings."
+        }
+      ],
+      "items": [
+        {
+          "id": "silver",
+          "name": "Loose silver",
+          "description": "A sheaf of thin silver coins smells faintly of bread.",
+          "kind": "coin",
+          "coins": {
+            "sp": 50
+          },
+          "hiddenIn": "sack"
+        }
+      ],
+      "description": "Sacks of meal stand in two ranks around a patch of bare rock. White paw prints cross the floor between the two entrances.",
+      "encounterId": "dog"
+    },
+    {
+      "id": "arch",
+      "name": "Rock Arch",
+      "at": [4, 3],
+      "region": "caves",
+      "description": "Each shell lies in its own little socket in the rock. The path bends northeast under an arch just high enough to walk through.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "gallery",
+      "name": "Shutter Gallery",
+      "at": [5, 2],
+      "region": "caves",
+      "description": "Shells stud the foot of a ladder that runs up to the Wick Room. A little brass test lamp stands apart from the great beacon above. From behind the flame you can look straight past the shutter to a chalk drawing on the wall. An unbroken line of shells leads southwest through the arch, clear of the paw prints.",
+      "features": [
+        {
+          "id": "study",
+          "name": "Shadow study",
+          "description": "A fixed sample hangs beside an empty chalk outline.",
+          "discovery": "Looking straight along the beam from behind the test lamp, you see a board on the left. A square brass plate is riveted to a board marked “SAMPLE” above it. A triangle is cut from the upper left corner. A small round hole sits just inside the midpoint of the left edge. The other three corners have diamond rivets. On the right, under the words “FROM THE LAMP”, a square chalk outline has its upper right corner clipped. A chalk ring sits just below the midpoint of its top edge.",
+          "handout": {
+            "file": "study.png",
+            "label": "A fixed sample beside a chalk outline on the wall, seen from behind the test lamp"
+          }
+        },
+        {
+          "id": "test",
+          "name": "Shutter test",
+          "description": "The fixed sample has a chip at top left and a hole halfway along the left edge. The chalk square has a clipped top right corner and a ring just below the middle of its top edge. Turn the shutter either way about its centre. Forward is clockwise. Fit its shadow to the outline and its spot of light inside the ring to free the ladder. No lens or mirror bends the light.",
+          "changed": [
+            {
+              "when": "aligned",
+              "description": "The catch is up and the ladder rests firmly on its feet. The shutter has locked in place."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "plate",
+                "disc": "shutter",
+                "positions": [
+                  "chip top left, hole at left",
+                  "chip top right, hole at top",
+                  "chip bottom right, hole at right",
+                  "chip bottom left, hole at bottom"
+                ],
+                "initial": 0,
+                "solution": 1
+              }
+            ],
+            "attempt": "Cast the shadow",
+            "failure": "The spot lights bare stone outside the ring, and a triangle of light bites into the chalk square away from the clipped corner.",
+            "success": "The shadow fills the outline and a bright dot sits inside the ring. The catch lifts and the ladder drops to the floor.",
+            "sets": "aligned"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wick",
+      "name": "Wick Room",
+      "at": [5, 2],
+      "floor": 1,
+      "region": "beacon",
+      "description": "Hammocks hang well clear of the coils of wick on the floor. You can rest here, take the cliff path north to daylight or follow a heavy wick west towards the lantern.",
+      "features": [
+        {
+          "id": "satchel",
+          "name": "Medicine satchel",
+          "description": "A healer’s satchel hangs by a hammock.",
+          "discovery": "Inside are two loops of leather, each just wide enough for a bottle."
+        }
+      ],
+      "items": [
+        {
+          "id": "rose",
+          "name": "Potion of Healing",
+          "description": "A wax rose seals a bottle of red liquid.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "satchel"
+        },
+        {
+          "id": "pink",
+          "name": "Potion of Healing",
+          "description": "Red liquid swirls beneath a pink glass stopper.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "satchel"
+        }
+      ],
+      "restSite": true
+    },
+    {
+      "id": "bluff",
+      "name": "Cliff Path",
+      "at": [5, 1],
+      "floor": 1,
+      "region": "beacon",
+      "exit": true,
+      "description": "A path cut into the face of the cliff takes you out above the surf. You can follow it all the way to the harbour.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "bucket",
+      "name": "Bucket Walk",
+      "at": [4, 2],
+      "floor": 1,
+      "region": "beacon",
+      "description": "A long wick trails under an iron bucket hanging from the rafters. The wick runs west through a ring at the keeper’s rail.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "keeper",
+      "name": "Keeper’s Rail",
+      "at": [3, 2],
+      "floor": 1,
+      "region": "beacon",
+      "description": "A brass gate separates the rail from the great lantern. The wick loops back through a ring at knee height, attached to the handle of an iron bucket.",
+      "features": [
+        {
+          "id": "swing",
+          "name": "Swinging bucket",
+          "description": "A hard pull on the wick swings the bucket low enough to knock a foe down. It only works once, while the bucket is full of oil. Even a miss will empty it.",
+          "fightAction": {
+            "once": "adventure",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 10
+                },
+                {
+                  "skill": "investigation",
+                  "dc": 10
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The bucket swings wide, spilling cold oil down a drain."
+              },
+              "success": {
+                "text": "The bucket strikes your foe behind the knees and spills its oil down a drain.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "condition",
+                    "condition": "prone",
+                    "turns": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "encounterId": "keeper-watch"
+    },
+    {
+      "id": "lens",
+      "name": "Ruby Lantern",
+      "at": [2, 2],
+      "floor": 1,
+      "region": "beacon",
+      "description": "A copper hood has dropped over the wick under the weight of your step on the threshold. The lantern is out. Beyond the windows, foam traces the outline of a reef shaped like an open jaw.",
+      "features": [
+        {
+          "id": "ruby",
+          "name": "Ruby cut",
+          "description": "A picture beaten into a sheet of copper covers the wall below the hood.",
+          "discovery": "A round faceted ruby lens hangs above a little boat sailing to the right between jagged reefs. Behind the boat the line of its wake ends against a tooth of rock on the left. Below it you read “SAFE WATER.”",
+          "handout": {
+            "file": "ruby.png",
+            "label": "A copper study of a ruby lens over a boat between reefs"
+          }
+        },
+        {
+          "id": "clips",
+          "name": "Lens clips",
+          "description": "Brass clips line a round socket in the lantern.",
+          "discovery": "Each clip turns on a little pin, freeing the rim of the socket."
+        },
+        {
+          "id": "drawer",
+          "name": "Pay drawer",
+          "description": "A shallow drawer under the lamp bears a tally of wages.",
+          "discovery": "The drawer slides open. Each hollow in the wood has the name of a smuggler burned into it."
+        }
+      ],
+      "items": [
+        {
+          "id": "lantern-lens",
+          "name": "Ruby lens",
+          "description": "A brilliant red disc of cut glass sits in an openwork frame of beaten gold.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "clips"
+        },
+        {
+          "id": "wages",
+          "name": "Keeper’s wages",
+          "description": "The gold coins are bright from much handling.",
+          "kind": "coin",
+          "coins": {
+            "gp": 50
+          },
+          "hiddenIn": "drawer"
+        }
+      ],
+      "sets": "dark"
+    }
+  ],
+  "passages": [
+    {
+      "id": "sand",
+      "between": ["jetty", "beach"],
+      "description": "A strip of sand connects your jetty to a sheltered beach."
+    },
+    {
+      "id": "beam",
+      "between": ["beach", "boats"],
+      "description": "Two rows of shells cross the broken hull."
+    },
+    {
+      "id": "rope",
+      "between": ["beach", "line"],
+      "description": "A sailor’s knot marks the way from the beach to a mooring under the sail loft."
+    },
+    {
+      "id": "mooring",
+      "between": ["line", "locker"],
+      "description": "Above the mooring a brass locker glints through a net in the sail loft."
+    },
+    {
+      "id": "loft",
+      "between": ["boats", "locker"],
+      "description": "A sailor’s knot marks a stair between the hull and a brass locker in the sail loft."
+    },
+    {
+      "id": "sacks",
+      "between": ["boats", "flour"],
+      "description": "Shells lead through stacks of empty flour sacks."
+    },
+    {
+      "id": "rail",
+      "between": ["flour", "rung"],
+      "description": "The rail leads to a rotting ladder under the glint of a spyglass."
+    },
+    {
+      "id": "rung",
+      "between": ["rung", "lookout"],
+      "trap": {
+        "id": "split",
+        "name": "Split rung",
+        "description": "A split runs the whole length of one rung. A twist of rope could secure it.",
+        "find": {
+          "dc": 10
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 10
+        },
+        "trigger": "The rung breaks and strikes your shin. The safety rope catches you and you can skip the gap from now on.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 10
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 4,
+          "modifier": 0,
+          "type": "bludgeoning"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "Pale splinters stick out of the ladder at the sag. A safety rope hangs beside it."
+    },
+    {
+      "id": "paw",
+      "between": ["flour", "stores"],
+      "description": "White paw prints lead to a leather purse sticking out from under a meal sack.",
+      "presence": {
+        "encounter": "dog",
+        "text": "A Mastiff growls from behind the sack, showing its teeth."
+      }
+    },
+    {
+      "id": "flour",
+      "between": ["stores", "gallery"],
+      "description": "White paw prints lead to a leather purse sticking out from under a meal sack.",
+      "presence": {
+        "encounter": "dog",
+        "text": "A Mastiff growls from behind the sack, showing its teeth."
+      }
+    },
+    {
+      "id": "stripe",
+      "between": ["flour", "arch"],
+      "description": "An unbroken line of shells runs clear of the flour through an open rock arch."
+    },
+    {
+      "id": "echo",
+      "between": ["arch", "gallery"],
+      "description": "The shell trail winds through the open rock arch, clear of the flour."
+    },
+    {
+      "id": "ladder",
+      "between": ["gallery", "wick"],
+      "vertical": "ladder",
+      "openWhen": "aligned",
+      "description": "A catch on the test lamp controls a folding ladder to the Wick Room."
+    },
+    {
+      "id": "trail",
+      "between": ["wick", "bluff"],
+      "description": "A cliff path leads to daylight and a way home."
+    },
+    {
+      "id": "glow",
+      "between": ["wick", "bucket"],
+      "description": "A thick wick runs beneath a suspended oil bucket."
+    },
+    {
+      "id": "wick",
+      "between": ["bucket", "keeper"],
+      "description": "The wick runs from the bucket to the rail in front of the lamp.",
+      "presence": {
+        "encounter": "keeper-watch",
+        "text": "A tinderbox clicks shut. A Bandit with a scimitar guards the rail."
+      }
+    },
+    {
+      "id": "brass",
+      "between": ["keeper", "lens"],
+      "openWhen": "keeper-beaten",
+      "description": "A brass gate guards the lantern threshold."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "keeper-watch",
+      "sets": {
+        "won": "keeper-beaten"
+      },
+      "opponents": [
+        {
+          "id": "keeper-foe",
+          "monster": "bandit",
+          "name": "Lantern Keeper",
+          "description": "The Bandit in a cap of red wool slams the brass gate and draws a scimitar. “There’s a ship due and I mean to have her!”"
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "dog",
+      "opponents": [
+        {
+          "id": "dog-foe",
+          "monster": "mastiff",
+          "description": "A Mastiff with white toes and a red collar snaps at your ankles."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "dark",
+      "objective": true,
+      "title": "A break in the dark",
+      "text": "You reach home in time to see the mail boat turn. With no false light to draw her onto the reef, she puts out to sea again until the morning tide.",
+      "xp": 300
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "A narrow berth",
+      "text": "You reach the harbour safely, but the false light still burns. You tell the pilots what you saw."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "A smuggler’s share",
+      "text": "You bring your finds safely home. Above the reef the false lantern signals to the next ship."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "An empty boat",
+      "text": "You fall within earshot of the waves. A boat comes adrift at the jetty and drifts out to sea."
+    }
+  ]
+}
