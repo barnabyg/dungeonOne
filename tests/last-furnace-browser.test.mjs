@@ -137,6 +137,13 @@ async function journey(t, mode) {
   assert.match(await room.innerText(), /whistle.*wolf/isu);
   await press("Slide left");
   await press("Test a bead");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /shut.*Fork fitted/su,
+  );
+  await press("Fit the thumb");
+  await press("Slide left");
+  await press("Test a bead");
   assert.match(await page.locator("#log li").last().innerText(), /ridge/u);
   await walk("cradle");
   await read("pot");
@@ -183,7 +190,7 @@ async function journey(t, mode) {
   if (mode === "visible") {
     await startAdventure(page, furnace.id);
     await walk("ash", "runner", "pour");
-    await press("Fit the fork");
+    await press("Slide left");
     await press("Slide left");
     await press("Test a bead");
     await walk(

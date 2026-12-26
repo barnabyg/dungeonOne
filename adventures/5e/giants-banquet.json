@@ -198,7 +198,7 @@
         {
           "id": "balance",
           "name": "Serving balance",
-          "description": "A tin plate weighs one plum, a brass plate two and a lattice pie three. Match the four sealed plum weights on the right with one plate and one helping on the left. A level beam releases the separate lift. When you weigh the serving, any overhanging lip strikes the gong first, calling a scavenger to the roast. The narrower plate fits inside the pan. You can swap either piece before weighing.",
+          "description": "Balance the four plum weights on the right to release the lift. A tin plate weighs one plum, a brass plate two and a lattice pie three. The serving rack offers one plum, two plums or a pie, in that order. Only the narrow tin plate fits inside the pan. When you weigh the serving, any overhanging lip strikes the gong first, calling a scavenger to the roast.",
           "changed": [
             {
               "when": "balanced",
@@ -206,7 +206,7 @@
             },
             {
               "when": "gong",
-              "description": "A tin plate weighs one plum, a brass plate two and a lattice pie three. Match the four sealed plum weights on the right with one plate and one helping on the left. A level beam releases the separate lift. Any overhanging lip will catch on the dent in the gong. The cord has snapped, so the call cannot carry again."
+              "description": "Balance the four plum weights on the right to release the lift. A tin plate weighs one plum, a brass plate two and a lattice pie three. The serving rack offers one plum, two plums or a pie, in that order. Only the narrow tin plate fits inside the pan. Any overhanging lip will catch on the dent in the gong. The cord has snapped, so the call cannot carry again."
             }
           ],
           "mechanism": {
@@ -217,18 +217,22 @@
                   "Brass plate on the pan.",
                   "Tin plate on the pan."
                 ],
-                "initial": 0,
+                "initial": 1,
                 "solution": 1,
                 "forward": "Use the tin plate",
                 "backward": "Use the brass plate"
               },
               {
                 "id": "helping",
-                "positions": ["A plum on the plate.", "A pie on the plate."],
+                "positions": [
+                  "One plum on the plate.",
+                  "Two plums on the plate.",
+                  "A pie on the plate."
+                ],
                 "initial": 0,
-                "solution": 1,
-                "forward": "Use the pie",
-                "backward": "Use the plum"
+                "solution": 2,
+                "forward": "Next helping",
+                "backward": "Previous helping"
               }
             ],
             "attempt": "Weigh",

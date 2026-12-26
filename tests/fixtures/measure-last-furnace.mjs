@@ -137,7 +137,7 @@ for (const choice of ["silent", "once", "twice", "fight", "sneak"]) {
     move("ash", "runner", "pour");
     if (choice === "sneak" || choice === "fight") {
       operate("Slide left");
-      operate("Fit the fork");
+      operate("Slide left");
       operate("Test a bead");
       move("stair", "bank");
       if (choice === "fight") {

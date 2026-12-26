@@ -610,8 +610,8 @@ async function throughBanquet(page, restart, hero) {
     assert.match(await recent.innerText(), /Aid.*used up.*44\/44 HP/su);
   }
   await walk("pantry", "dresser", "board", "crack", "lift");
-  await press("Use the tin plate");
-  await press("Use the pie");
+  await press("Next helping");
+  await press("Next helping");
   await press("Weigh");
   await walk("hatch", "fork", "millstone");
   const caster = hero === "wizard" || hero === "cleric";
@@ -759,7 +759,7 @@ async function furnace(page, engage = () => fight(page)) {
   const { walk, press, take } = mawActions(page);
   await startAdventure(page, "last-furnace");
   await walk("ash", "runner", "pour");
-  await press("Fit the fork");
+  await press("Slide left");
   await press("Slide left");
   await press("Test a bead");
   await walk(

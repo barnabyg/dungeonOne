@@ -76,9 +76,10 @@ appears in town. The bowl is still absent.
 | Wizard | +2 Constitution, write Blur and Shatter, learn Chill Touch and prepare Shatter. Buy Greater Healing for 200 gp. | Three Magic Missiles. Take the hit after the first, drink the potion for 7 HP and take the next hit when offered Shield. |
 
 Use the [split board and lift](giants-banquet.md#walkthrough-and-earnings).
-Choose tin and pie, then weigh. Both casters take the Pearl of Power from
-the mill cap. Go by the napkin and spoon. Use first-level slots in both
-dungeons. After the fight use the Pearl to regain a slot. Search the drawer,
+Keep the tin plate, press **Next helping** twice and weigh the pie.
+Both casters take the Pearl of Power from the mill cap. Go by the
+napkin and spoon. Use first-level slots in both dungeons. After the fight
+use the Pearl to regain a slot. Search the drawer,
 foot and cradle in the Salt Cellar, take all three finds and leave via the
 window awning. The bear and first victory pay 4,000 XP. Restart again.
 

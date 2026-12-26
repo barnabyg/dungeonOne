@@ -21,7 +21,7 @@ const play = (seed = 1) =>
   expedition(furnace, seed, { sheet: testFighterAt(5) });
 function divert({ operate }) {
   operate("Slide left");
-  operate("Fit the fork");
+  operate("Slide left");
   operate("Test a bead");
 }
 function cool({ move }) {
@@ -33,11 +33,25 @@ test("a bead tests the spout before the descent, a win earns the hilt and the li
   move("ash", "runner", "pour");
   click({ type: "examine", targetId: "plaque" });
   assert.ok(run.session.runtime.discoveryMade(run.session.state, "plaque"));
+  const reply = () => run.trace.turns.at(-1).card.text;
   operate("Slide left");
   operate("Test a bead");
-  assert.match(run.trace.turns.at(-1).card.text, /ridge/u);
+  assert.match(reply(), /shut.*Fork fitted/su);
+  assert.doesNotMatch(reply(), /wolf|thumb/iu);
+  blocked("stair");
+  operate("Fit the thumb");
+  operate("Test a bead");
+  assert.match(reply(), /shut.*Thumb fitted/su);
+  assert.doesNotMatch(reply(), /wolf/u);
+  blocked("stair");
+  operate("Slide left");
+  operate("Test a bead");
+  assert.match(reply(), /on the left.*ridge/su);
+  assert.doesNotMatch(reply(), /wolf|shut/u);
   blocked("stair");
   operate("Slide right");
+  operate("Slide right");
+  operate("Fit the fork");
   divert(game);
   cool(game);
   move("drum");
@@ -76,7 +90,7 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   operate("Test a bead");
   assert.match(run.trace.turns.at(-1).card.text, /wolf/u);
   blocked("stair");
-  operate("Fit the fork");
+  operate("Fit the thumb");
   operate("Test a bead");
   assert.doesNotMatch(run.trace.turns.at(-1).card.text, /wolf/u);
   move("cradle");
@@ -92,8 +106,8 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   move("cradle");
   assert.doesNotMatch(exit().description, /wolf/u);
   move("pour");
-  operate("Slide left");
-  operate("Test a bead");
+  operate("Fit the fork");
+  divert(game);
   move("stair", "pour", "runner", "ash", "slide");
   click({ type: "leave", roomId: "slide" });
   assert.equal(run.session.state.status, "escaped");

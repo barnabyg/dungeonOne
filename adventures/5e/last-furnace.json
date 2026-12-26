@@ -160,7 +160,7 @@
         {
           "id": "lip",
           "name": "Test lip",
-          "description": "The furnace feeds the stair trench. Send a bead to the sand to trip the latch and divert the pour. Beyond the left arch the channel breaks over a tray. Lugs secure a spout flush across the break. Two sockets flank a central ridge. The thumb has one central lug and the fork two outer lugs. A bead in the stair trench will sound the whistle and call a wolf to the gold spill.",
+          "description": "The furnace feeds the stair trench. Send a bead to the sand to trip the latch and divert the pour. The test lip slides one notch at a time and shuts in the centre. The right chute drains into the stair trench. Beyond the left arch the channel breaks over a tray. Lugs secure a spout flush across the break. Two sockets flank a central ridge. The thumb has one central lug and the fork two outer lugs. A bead in the stair trench will sound the whistle and call a wolf to the gold spill.",
           "changed": [
             {
               "when": "diverted",
@@ -168,7 +168,7 @@
             },
             {
               "when": "whistle",
-              "description": "Steam has pitted the plate and blown the whistle apart. To divert the pour, send a bead to the sand. Beyond the left arch lugs secure a spout flush over two sockets flanking a ridge. The thumb has one central lug and the fork two outer lugs."
+              "description": "Steam has pitted the plate and blown the whistle apart. To divert the pour, send a bead to the sand. The test lip slides one notch at a time and shuts in the centre. The right chute drains into the stair trench. Beyond the left arch lugs secure a spout flush over two sockets flanking a ridge. The thumb has one central lug and the fork two outer lugs."
             }
           ],
           "mechanism": {
@@ -177,24 +177,28 @@
                 "id": "slide",
                 "positions": [
                   "Test lip on the right.",
+                  "Test lip shut in the centre. No bead can escape.",
                   "Test lip on the left."
                 ],
                 "initial": 0,
-                "solution": 1,
+                "solution": 2,
                 "forward": "Slide left",
                 "backward": "Slide right"
               },
               {
                 "id": "spout",
-                "positions": ["Thumb fitted.", "Fork fitted."],
-                "initial": 0,
+                "positions": [
+                  "Thumb fitted. Its lug rocks on the ridge, leaving a gap above the tray.",
+                  "Fork fitted."
+                ],
+                "initial": 1,
                 "solution": 1,
                 "forward": "Fit the fork",
                 "backward": "Fit the thumb"
               }
             ],
             "attempt": "Test a bead",
-            "failure": "The thumb rocks on the ridge between the two sockets. A bead skips over the arch and drops through the break into the tray.",
+            "failure": "No bead reaches the sand and the latch holds.",
             "success": "Both lugs slip home. The bead crosses the arch, runs down the spout and dimples the sand. The latch trips and the full pour follows it, leaving the stair clear.",
             "sets": "diverted",
             "disturbance": {

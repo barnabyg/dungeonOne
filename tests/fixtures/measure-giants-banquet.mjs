@@ -138,14 +138,16 @@ for (const route of ["cleaver", "sneak", "quiet", "once", "twice"]) {
       move("lift");
     } else {
       move("crack", "lift");
+      operate("Next helping");
       if (route !== "quiet") {
+        operate("Use the brass plate");
         operate("Weigh");
+        if (route === "twice") {
+          operate("Weigh");
+        }
+        operate("Use the tin plate");
       }
-      if (route === "twice") {
-        operate("Weigh");
-      }
-      operate("Use the tin plate");
-      operate("Use the pie");
+      operate("Next helping");
       operate("Weigh");
       move("hatch", "fork", "millstone");
       fight("roast");

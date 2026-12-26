@@ -138,7 +138,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await walk("dresser", "board", "crack", "lift");
         await read("weights");
         assert.match(await room.innerText(), /gong.*scavenger/isu);
-        await press("Use the tin plate");
+        await press("Next helping");
         await press("Weigh");
         assert.match(
           await page.locator("#log li").last().innerText(),
@@ -160,9 +160,9 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await walk("lift");
         assert.match(
           await room.innerText(),
-          /Tin plate on the pan.*plum on the plate/su,
+          /Tin plate on the pan.*Two plums on the plate/su,
         );
-        await press("Use the pie");
+        await press("Next helping");
         await press("Weigh");
         await walk("hatch", "fork", "millstone", "napkin");
         await read("setting");
@@ -181,8 +181,8 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         }
         await startAdventure(page, banquet.id);
         await walk("pantry", "dresser", "board", "crack", "lift");
-        await press("Use the pie");
-        await press("Use the tin plate");
+        await press("Next helping");
+        await press("Next helping");
         await press("Weigh");
         await walk("hatch", "fork", "millstone", "napkin", "spoon", "trencher");
         await fight(page);

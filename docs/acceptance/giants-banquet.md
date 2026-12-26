@@ -53,16 +53,18 @@ spoon trencher cellar trencher spoon napkin awning
 1. Follow the floury thumbprints. Under the dresser, examine the cook’s
    scales. Choose Split Board at the cleaver. The other way risks an
    Ogre. The split stays open after every mistake.
-2. Examine Serving weights. A narrow tin plate balances one plum and
-   the pie three. Select **Use the tin plate** and **Use the pie**,
-   in either order, then **Weigh**. The lift works both ways and the
-   controls retire. To test recovery, weigh before swapping the plum.
-   The tray rises. Walk back to the split and restart. **Journal**
-   recalls the plan. On return, tin and plum are still selected.
-   Change only the helping and weigh again.
-3. Brass with either food catches on the gong. Only the first strike
-   calls a Bugbear Warrior to the roast. The lift remains solvable.
-   Cross the fork. At Pepper Mill examine the cap for the Pearl of
+2. Examine Serving weights. The tin plate already on the pan weighs
+   one plum and the pie weighs three. Press **Next helping** twice,
+   then **Weigh**. The lift works both ways and the controls retire.
+   To test recovery, weigh after the first step. The tray rises.
+   Walk back to the split and restart. **Journal** recalls the plan.
+   On return the tin plate still holds two plums. Press **Next helping**
+   once to reach the pie and weigh again.
+   Alternatively, before unlocking the lift, try brass with two plums.
+   It matches the weight but its lip catches on the gong before the
+   beam can tilt. Only the first strike calls a Bugbear Warrior to the
+   roast. Use the tin plate, advance to the pie and weigh again.
+3. Cross the fork. At Pepper Mill examine the cap for the Pearl of
    Power. A spellcaster can use it outside combat to recover a spent
    slot. Rest in the Folded Napkin, examine the table setting and
    check the medicine roll for a Potion of Greater Healing.
@@ -195,8 +197,9 @@ both orders (130 vs 127 of 131 and 65 vs 61 of 69). The lever is a
 choice, with no requirement to spend a turn on it.
 
 Separate mace-only trials with Ada isolate the risk of a mistake.
-With the gong silent all 200 reached the pan unhurt. Ringing once or
-twice gave the same 15 unhurt, 129 wounded and 56 defeated at the pan.
+With the gong silent all 200 reached the pan unhurt. Weighing brass
+with two plums once or twice reproduced the earlier
+gong totals of 15 unhurt, 129 wounded and 56 defeated at the pan.
 The direct route avoids that fight even after a clang. For the cleaver
 Ada took +2 Constitution and greatsword mastery, keeping the mace.
 Only 14 of 200 survived a head-on attack without healing or Action

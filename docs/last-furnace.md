@@ -85,15 +85,18 @@ two narrow sockets separated by a ridge. The thumb spout has a single
 central lug, the fork a lug on each side of the ridge. Only a seated
 spout bridges the break to the empty sand bed.
 
-Start at **right, thumb**. Two bounded controls slide the test lip
-left or right and exchange the spouts. The shortest solution changes
-both, in either order, then presses **Test a bead**.
+Start at **right, fork**. The spouts are interchangeable. The test
+lip slides one notch at a time between the chutes, shutting in the
+centre. The shortest solution keeps the fork, presses **Slide left**
+twice, then **Test a bead**.
 
 - Right with either spout hisses in the trench before the bead reaches
   the break. Warn beforehand that the steam whistle summons a wolf
   to the spill. Only the first such test calls it and pits the plate.
-- Left and thumb leaves a bead between the prongs in the catch tray.
-  The central lug rests on the ridge. Change the spout.
+- In the centre the lip stays shut with either spout. The bead
+  cannot escape. Slide one notch left to open the test lip.
+- On the left the thumb’s central lug rocks on the ridge, leaving
+  a gap above the tray. Fit the fork and try again.
 - Left and fork fills the sand bed and locks the feeder over the
   bypass. The trench empties. Retire the controls and open F–I
   permanently. No live flow model is needed.

@@ -72,20 +72,21 @@ For full exploration add G too, counting deaths before the lift.
 
 The balance trips a catch on a separate lift. The rider’s weight
 never enters the puzzle. A sealed four-plum weight hangs on the right.
-Use local pieces on the left. Two independent bounded controls swap
-**brass / tin** and **plum / pie**. Begin with brass and plum.
+Start with a tin plate and one plum on the left. Swap the plate for
+brass and back, or use **Next helping** and **Previous helping** to move
+along the rack from one plum to two plums to a pie and back.
 At I repeat the three equivalences from C before any test. Show the
 plate outlines against the pan, the gong just outside its rim and
-the clawed tracks running from the gong’s cord to the roast. Warn
-that a wide lip can call the scavenger. Weighing is deliberate.
+the three helpings in order beside the controls. Warn that a wide lip
+can call the scavenger. Weighing is deliberate.
 
 | Press Weigh at | What happens and how to recover |
 | --- | --- |
-| Brass with either food | Its overhanging lip strikes the gong before the beam can tilt. Change the plate. Only the first strike calls the scavenger. |
-| Tin with plum | The tray rises and the four-plum weight sinks. Exchange the fruit for the pie. |
+| Brass with any helping | Brass and two plums weigh four, but the lip strikes the gong before the beam can tilt. Only the first strike calls the scavenger. Switch to tin and serve the pie. |
+| Tin with one or two plums | The tray rises and the four-plum weight sinks. Advance to the pie. |
 | Tin with pie | The beam levels. The lift is usable both ways. |
 
-Shortest from the start, swap both pieces in either order and Weigh.
+The shortest solution is **Next helping** twice, then **Weigh**.
 Failure preserves both settings through travel and restart. The engine
 supports a single disturbing position, so the wide rim fouls regardless
 of weight. Success withdraws the controls.

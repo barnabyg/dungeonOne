@@ -31,11 +31,14 @@ test("the serving balance admits a rider, Honeyjaw guards the salt, and the trop
   move("pantry", "dresser", "board", "crack", "lift");
   click({ type: "examine", targetId: "weights" });
   assert.ok(run.session.runtime.discoveryMade(run.session.state, "weights"));
-  operate("Use the tin plate");
+  operate("Next helping");
   operate("Weigh");
-  assert.match(run.trace.turns.at(-1).card.text, /rises/u);
+  assert.match(
+    run.trace.turns.at(-1).card.text,
+    /too light.*Two plums on the plate/su,
+  );
   blocked("hatch");
-  operate("Use the pie");
+  operate("Next helping");
   operate("Weigh");
   move("hatch", "fork", "millstone", "napkin", "spoon");
   fight("trencher");
@@ -69,32 +72,48 @@ function toLift({ move }) {
   move("pantry", "dresser", "board", "crack", "lift");
 }
 function ride({ move, operate }) {
-  operate("Use the tin plate");
-  operate("Use the pie");
+  operate("Next helping");
+  operate("Next helping");
   operate("Weigh");
   move("hatch", "fork", "millstone");
 }
 
-test("a wide plate with either filling summons one scavenger, even after leaving the room", () => {
+test("brass catches the gong even with four plums’ weight and calls just one scavenger", () => {
   const game = play();
   const { run, operate, blocked, move, fight } = game;
   toLift(game);
-  assert.match(
-    view(game).features.find((f) => f.id === "balance").description,
-    /gong.*scavenger/u,
-  );
-  operate("Weigh");
-  assert.match(run.trace.turns.at(-1).card.text, /scavenger/u);
-  blocked("hatch");
-  operate("Use the pie");
-  operate("Use the tin plate");
+  const description = () =>
+    view(game).features.find((f) => f.id === "balance").description;
+  assert.match(description(), /one plum, two plums.*pie.*gong.*scavenger/u);
   operate("Use the brass plate");
-  move("crack", "lift");
+  operate("Next helping");
   operate("Weigh");
-  assert.match(run.trace.turns.at(-1).card.text, /overhang/u);
-  assert.doesNotMatch(run.trace.turns.at(-1).card.text, /scavenger/u);
+  assert.match(
+    run.trace.turns.at(-1).card.text,
+    /gong.*Two plums.*scavenger/su,
+  );
   blocked("hatch");
-  operate("Use the plum");
+  assert.match(description(), /one plum, two plums.*pie/u);
+  operate("Previous helping");
+  move("crack", "lift");
+  function checkSilentGong(food) {
+    operate("Weigh");
+    const reply = run.trace.turns.at(-1).card.text;
+    assert.match(reply, food);
+    assert.match(reply, /overhang/u);
+    assert.doesNotMatch(reply, /scavenger/u);
+    blocked("hatch");
+  }
+  checkSilentGong(/One plum/u);
+  operate("Next helping");
+  operate("Next helping");
+  checkSilentGong(/A pie/u);
+  operate("Use the tin plate");
+  operate("Previous helping");
+  operate("Previous helping");
+  operate("Weigh");
+  assert.match(run.trace.turns.at(-1).card.text, /too light.*One plum/su);
+  blocked("hatch");
   ride(game);
   const roast = () =>
     view(game).exits.find((e) => e.id === "roast").description;
