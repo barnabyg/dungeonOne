@@ -6,10 +6,12 @@
 //   no browser and no shipped content;
 // - browser: the tests that drive a browser or start the real launcher;
 // - content: the tests of the shipped modules (tests/fixtures/content-tests.mjs),
-//   whose gate run --modules can narrow.
+//   whose journeys and gate --modules can narrow.
 //
 // A release handoff, which plays a shipped module in the browser, is in both
 // browser and content.
+
+import { CONTENT_TESTS } from "../tests/fixtures/content-tests.mjs";
 
 /** The tiers, in the order a full run's files fall into them. */
 export const TIERS = ["quick", "browser", "content"];
@@ -37,9 +39,9 @@ export function tiersOf(path, source, contentTests) {
   return tiers.length === 0 ? ["quick"] : tiers;
 }
 
-/** The module id a shipped module's file holds, as adventures/5e/<id>.json. */
+/** An adventure's JSON file or anything under its handout directory. */
 const shippedModule = (path) =>
-  /^adventures\/5e\/([a-z0-9-]+)\.json$/u.exec(path)?.[1];
+  /^adventures\/5e\/([a-z0-9-]+)(?:\.json$|\/)/u.exec(path)?.[1];
 
 /**
  * What the changes to `paths` (repository-relative, forward slashes) call
@@ -47,7 +49,7 @@ const shippedModule = (path) =>
  * run, the test files to run besides them, and, when only shipped modules
  * changed among the content, which modules to gate. Each reason says why.
  */
-export function selectForChanges(paths) {
+export function selectForChanges(paths, contentTests = CONTENT_TESTS) {
   const tiers = new Set();
   const files = new Set();
   const modules = new Set();
@@ -56,6 +58,7 @@ export function selectForChanges(paths) {
   let full = false;
   for (const path of paths) {
     const module = shippedModule(path);
+    const owners = contentTests.get(path)?.modules ?? [];
     if (path === "adventures/5e/bestiary.json") {
       tiers.add("quick").add("browser").add("content");
       allModules = true;
@@ -64,10 +67,17 @@ export function selectForChanges(paths) {
       tiers.add("content");
       allModules = true;
       reasons.push(`${path}: checked against every module's gate`);
-    } else if (module !== undefined) {
+    } else if (module !== undefined || owners.length > 0) {
       tiers.add("content");
-      modules.add(module);
-      reasons.push(`${path}: the content tests, gating ${module}`);
+      const affected = module === undefined ? owners : [module];
+      for (const id of affected) {
+        modules.add(id);
+      }
+      reasons.push(`${path}: the content tests, gating ${affected.join(", ")}`);
+    } else if (contentTests.has(path)) {
+      tiers.add("content");
+      allModules = true;
+      reasons.push(path + ": shared content checks");
     } else if (/^tests\/[^/]+\.test\.mjs$/u.test(path)) {
       files.add(path);
       reasons.push(`${path}: itself`);

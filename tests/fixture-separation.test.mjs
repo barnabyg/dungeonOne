@@ -190,3 +190,12 @@ test("every content test exists (#251)", async () => {
     assert.ok(files.has(file), file);
   }
 });
+
+test("content tests only name shipped owners", () => {
+  const ids = new Set(shipped.map(({ id }) => id));
+  for (const [path, { modules }] of CONTENT_TESTS) {
+    for (const owner of modules) {
+      assert.ok(ids.has(owner), path + " names " + owner);
+    }
+  }
+});

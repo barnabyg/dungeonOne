@@ -24,8 +24,7 @@ jobs:
     # A hung step should fail, not hold the PR for the 6-hour default.
     timeout-minutes: 20
     strategy:
-      # Every part reports, so one failure doesn't hide another.
-      fail-fast: false
+      fail-fast: true
       matrix:
         part: [checks, browser-1, browser-2, gate-1, gate-2]
         # The browser parts run in Playwright's image, which has Chromium and

@@ -4,7 +4,7 @@
 //
 //   npm test                                  every test file
 //   npm test -- --tier quick                  one tier (or quick,browser)
-//   npm test -- --tier content --modules a,b  gate only those shipped modules
+//   npm test -- --tier content --modules a,b  their journeys and gate
 //   npm test -- --changed [<base>]            what the changes since <base>
 //                                             (origin/main) call for
 //   npm test -- tests/x.test.mjs ...          just those files
@@ -21,6 +21,8 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
+import { run } from "node:test";
+import { spec } from "node:test/reporters";
 import { pathToFileURL } from "node:url";
 
 import { CONTENT_TESTS } from "../tests/fixtures/content-tests.mjs";
@@ -45,8 +47,8 @@ export const CI_PARTS = Object.freeze([
 ]);
 
 /** The number of CI parts named `<kind>-<n>`. */
-const ciShards = (kind) =>
-  CI_PARTS.filter((part) => part.startsWith(`${kind}-`)).length;
+const ciShards = (kind, parts = CI_PARTS) =>
+  parts.filter((part) => part.startsWith(`${kind}-`)).length;
 
 /** Each test's timeout unless it sets its own: a hang guard only (#469). */
 const TEST_TIMEOUT_MS = 10 * 60_000;
@@ -123,7 +125,11 @@ export function parseArguments(args) {
     parsed.modules.length > 0
       ? 1
       : 0);
-  if (parsed.tiers.some((tier) => !TIERS.includes(tier)) || chooses > 1) {
+  if (
+    parsed.tiers.some((tier) => !TIERS.includes(tier)) ||
+    chooses > 1 ||
+    (parsed.ciPart !== undefined && parsed.nodeArgs.length > 0)
+  ) {
     throw new Error(USAGE);
   }
   // Modules alone ask for their content tests.
@@ -173,6 +179,37 @@ function changedPaths(base) {
   ].sort();
 }
 
+/** Plan one nonempty job against the release matrix. */
+export function planCiPart(part, files, shares, parts = CI_PARTS) {
+  const lines = [];
+  const [kind, shard] = part.split("-");
+  const browser = ({ path, tiers }) =>
+    tiers.includes("browser") && !ALONE.includes(path);
+  let chosen;
+  let modules = [];
+  if (kind === "checks") {
+    chosen = files.filter(
+      (file) => !browser(file) && !ALONE.includes(file.path),
+    );
+  } else if (kind === "browser") {
+    chosen = files
+      .filter(browser)
+      .filter((_, index) => index % ciShards(kind, parts) === shard - 1);
+  } else {
+    chosen = files.filter(({ path }) => ALONE.includes(path));
+    modules = shares[shard - 1] ?? [];
+    if (shares.length !== ciShards(kind, parts) || modules.length === 0) {
+      throw new Error(`CI part ${part} has no shipped modules to gate.`);
+    }
+  }
+  if (chosen.length === 0) {
+    throw new Error("CI part " + part + " has no test files.");
+  }
+  const gating = modules.length > 0 ? `, gating ${modules.join(", ")}` : "";
+  lines.push(`Running CI part ${part}${gating}: ${chosen.length} files.`);
+  return { files: chosen.map(({ path }) => path), modules, lines };
+}
+
 /**
  * The test files to run and the shipped modules to gate (none: every one)
  * for `parsed`, given every test file and its tiers, and lines that say what
@@ -180,39 +217,22 @@ function changedPaths(base) {
  * a gate part's modules are its share of `shares` (gateShares).
  */
 export function plan(parsed, files, changes = changedPaths, shares = []) {
+  return parsed.ciPart !== undefined
+    ? planCiPart(parsed.ciPart, files, shares)
+    : planLocal(parsed, files, changes);
+}
+
+/** Pick the focused files from the content list, or the full local run. */
+export function planLocal(
+  parsed,
+  files,
+  changes = changedPaths,
+  contentTests = CONTENT_TESTS,
+) {
   const lines = [];
-  if (parsed.ciPart !== undefined) {
-    const [kind, shard] = parsed.ciPart.split("-");
-    const browser = ({ path, tiers }) =>
-      tiers.includes("browser") && !ALONE.includes(path);
-    let chosen;
-    let modules = [];
-    if (kind === "checks") {
-      chosen = files.filter(
-        (file) => !browser(file) && !ALONE.includes(file.path),
-      );
-    } else if (kind === "browser") {
-      chosen = files
-        .filter(browser)
-        .filter((_, index) => index % ciShards(kind) === shard - 1);
-    } else {
-      chosen = files.filter(({ path }) => ALONE.includes(path));
-      modules = shares[shard - 1] ?? [];
-      if (shares.length !== ciShards(kind) || modules.length === 0) {
-        throw new Error(
-          `CI part ${parsed.ciPart} has no shipped modules to gate.`,
-        );
-      }
-    }
-    const gating = modules.length > 0 ? `, gating ${modules.join(", ")}` : "";
-    lines.push(
-      `Running CI part ${parsed.ciPart}${gating}: ${chosen.length} files.`,
-    );
-    return { files: chosen.map(({ path }) => path), modules, lines };
-  }
   let { tiers, modules, files: named } = parsed;
   if (parsed.changed !== undefined) {
-    const selected = selectForChanges(changes(parsed.changed));
+    const selected = selectForChanges(changes(parsed.changed), contentTests);
     lines.push(
       `Changes since ${parsed.changed}:`,
       ...selected.reasons.map((reason) => `  ${reason}`),
@@ -238,8 +258,18 @@ export function plan(parsed, files, changes = changedPaths, shares = []) {
   const chosen = files
     .filter(
       (file) =>
-        file.tiers.some((tier) => tiers.includes(tier)) ||
-        named.includes(file.path),
+        file.tiers.some((tier) => {
+          if (!tiers.includes(tier)) {
+            return false;
+          }
+          if (tier !== "content" || modules.length === 0) {
+            return true;
+          }
+          const owners = contentTests.get(file.path)?.modules ?? [];
+          return (
+            owners.length === 0 || owners.some((id) => modules.includes(id))
+          );
+        }) || named.includes(file.path),
     )
     .map(({ path }) => path);
   const what = [
@@ -280,25 +310,37 @@ async function main(args) {
   const concurrency = Math.max(1, Math.floor(availableParallelism() / 2));
   const together = chosen.files.filter((file) => !ALONE.includes(file));
   const alone = chosen.files.filter((file) => ALONE.includes(file));
-  const env =
-    chosen.modules.length > 0
-      ? { ...process.env, [MODULES_VARIABLE]: chosen.modules.join(",") }
-      : process.env;
+  if (chosen.modules.length > 0) {
+    process.env[MODULES_VARIABLE] = chosen.modules.join(",");
+  } else {
+    delete process.env[MODULES_VARIABLE];
+  }
   let failed = false;
   for (const batch of [together, ...alone.map((file) => [file])]) {
-    if (batch.length > 0) {
-      const { status } = spawnSync(
-        process.execPath,
-        [
-          `--test-concurrency=${concurrency}`,
-          `--test-timeout=${TEST_TIMEOUT_MS}`,
-          "--test",
-          ...parsed.nodeArgs,
-          ...batch,
-        ],
-        { stdio: "inherit", env },
-      );
-      failed ||= status !== 0;
+    if (batch.length === 0) {
+      continue;
+    }
+    const stop = new AbortController();
+    const results = run({
+      files: batch,
+      concurrency,
+      signal: stop.signal,
+      execArgv: [`--test-timeout=${TEST_TIMEOUT_MS}`, ...parsed.nodeArgs],
+    });
+    results.on("test:fail", ({ todo }) => {
+      if (todo !== undefined) {
+        return;
+      }
+      failed = true;
+      if (process.env.CI) {
+        stop.abort();
+      }
+    });
+    for await (const chunk of results.pipe(new spec())) {
+      process.stdout.write(chunk);
+    }
+    if (stop.signal.aborted) {
+      break;
     }
   }
   return failed ? 1 : 0;

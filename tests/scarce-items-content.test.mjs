@@ -25,8 +25,9 @@ import {
   scarceItemIds,
 } from "../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
+import { selectedAdventures } from "./fixtures/content-tests.mjs";
 
-const adventures = await loadBuiltInFifthAdventures();
+const adventures = selectedAdventures(await loadBuiltInFifthAdventures());
 const SCARCE = { ...DEFAULT_SETTINGS, itemsFound: "scarce" };
 const DICE_SEEDS = 50;
 

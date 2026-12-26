@@ -49,6 +49,7 @@ import { createFifthRuntime, creatureTypeOf } from "../dist/runtime-5e.js";
 import { TRADE_GOOD_LIMITS, treasureBudget } from "../dist/treasure-5e.js";
 import { bestiary } from "./fixtures/bestiary.mjs";
 import { ada } from "./fixtures/playthroughs.mjs";
+import { selectedAdventures } from "./fixtures/content-tests.mjs";
 import { gateInWorkers, JOB_TIMEOUT_MS } from "./fixtures/gate-workers.mjs";
 import { main as drawMap } from "../scripts/map-5e.mjs";
 
@@ -68,17 +69,7 @@ const moduleFiles = Object.fromEntries(
  * (scripts/run-tests.mjs passes them in DUNGEON_ONE_TEST_MODULES), or every
  * shipped module. The other gate checks read the recorded verdicts.
  */
-const named = (process.env.DUNGEON_ONE_TEST_MODULES ?? "")
-  .split(",")
-  .filter(Boolean);
-const gated =
-  named.length === 0
-    ? shipped
-    : named.map(
-        (id) =>
-          shipped.find((adventure) => adventure.id === id) ??
-          assert.fail(`${id} is not a shipped module`),
-      );
+const gated = selectedAdventures(shipped);
 const recorded = JSON.parse(await readFile(GATE_VERDICTS_PATH, "utf8"));
 /** The least survival margin over its difficulty's threshold a module keeps (#252). */
 const SURVIVAL_SLACK = 0.03;
@@ -235,13 +226,11 @@ test(
 
 test("a gate job still running at its timeout is stopped and fails, naming its module and class (#469)", async () => {
   // No module gates in a tenth of a second; the first job is the Fighter's.
-  const bramblecote = shipped.find(
-    ({ id }) => id === "bramblecote-cider-house",
-  );
-  const gating = gateInWorkers([bramblecote], { workers: 1, timeoutMs: 100 });
+  const gold = shipped.find(({ id }) => id === "goblin-kings-gold");
+  const gating = gateInWorkers([gold], { workers: 1, timeoutMs: 100 });
   await assert.rejects(gating, {
     message:
-      "Gating bramblecote-cider-house for the fighter ran past its 0.1-second timeout and was stopped.",
+      "Gating goblin-kings-gold for the fighter ran past its 0.1-second timeout and was stopped.",
   });
 });
 

@@ -36,6 +36,29 @@ These are measured selections with one path supplied at a time. Reproduce withou
 node --input-type=module -e "import {plan,testFiles,parseArguments} from './scripts/run-tests.mjs'; const files=testFiles(); for (const path of ['adventures/5e/goblin-kings-gold.json','adventures/5e/abandoned-delve.json','adventures/5e/goblin-kings-gold/royal-seal.png','tests/goblin-kings-gold.test.mjs']) console.log(plan(parseArguments(['--changed']),files,()=>[path]).lines)" audit
 ```
 
+### Focused runs before changing the roster (#743)
+
+These measurements compare the selector at `b2a759a` with the new one on the same eight-adventure checkout. They precede replacement journeys and the roster cut. Use the planner command above to reproduce the selections.
+
+| Single change | Files before | Files after | After |
+| --- | ---: | ---: | --- |
+| Gold JSON | 26 | 6 | Gold journeys and gate |
+| Delve JSON | 26 | 10 | Delve journeys, including multi-module handoffs, and its gate |
+| Gold royal seal PNG | 337 | 6 | Same as Gold JSON |
+| Gold engine test | 1 | 6 | Same as Gold JSON |
+
+The selected files include fixture separation, selector checks, Scarce items, catalogue and career coverage. The gate retains its class workers and seeds 0–199. The timeout test now names Gold and the Fighter.
+
+After a build, use PowerShell 7 from the root for the two timing samples. Name filters isolate the measured tests. Omit the filter for the normal edit loop in [AGENTS.md](../../AGENTS.md).
+
+```powershell
+node scripts/run-tests.mjs --modules goblin-kings-gold --test-name-pattern 'shortest descent|only the content tests|a gate job still'
+node scripts/run-tests.mjs --modules goblin-kings-gold --test-name-pattern 'recall the procession|shortest descent|only the content tests|a gate job still|every shipped module qualifies'
+```
+
+- Three paired runs of the first command alternated order with both runners on the same compiled code and tests. Median elapsed time fell from 4.17 s (4.12–4.43) to 1.55 s (1.49–1.62). This measures file startup plus three short checks.
+- One run each of the second command included the browser seal journey and Gold qualification. It took 48.63 s before and 53.93 s after. The unchanged balance calculation took 40.1 s and 46.1 s respectively. Concurrent host load was uncontrolled. This sample cannot establish a speedup for a complete module run.
+
 ## Shared rules
 
 Names below identify `tests/<name>.test.mjs` at the reference revision. Keep independent tests. Replace only missing behaviour on small examples.
