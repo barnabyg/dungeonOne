@@ -51,6 +51,8 @@ On first entering any room, you can act as soon as its authored description appe
 
 The ending shows XP, level changes and new abilities. **Purse** is spendable coin. **Unsold treasure** is the value of the treasures you still hold. If you survived, choose **Visit town** here or on your sheet to trade and change gear. You can shop with level choices or spells still owed, or skip town and start an adventure as soon as you’re ready.
 
+In town, pick a row to inspect it for free. Compare **Stock** with **Your possessions**. To sell, check the proceeds and confirm. **Buy** puts gear in the pack. Use **Equip** or **Wield** from the receipt to use it straight away. **Buy another** shows the cost of an additional copy. The purse at the top shows what you have now.
+
 Each trade and gear change saves immediately. **Leave town** or browser Back returns you to the same character’s sheet. Escape dismisses a sale question or phone detail view first. Reload and Forward reopen town with your saved possessions and purse. Town is closed to defeated characters and anyone still on an adventure.
 
 **Finish level choices** takes you to the first decision you owe. The buttons under **Before setting out** jump to each remaining choice. The game saves each confirmed choice. If you restart, reopen the sheet and finish the rest before starting an adventure. A jump past level 4 still requires that level’s Ability Score Improvement and, for a Fighter, a fourth weapon mastery.

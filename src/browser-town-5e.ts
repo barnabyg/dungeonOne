@@ -277,11 +277,14 @@ function showMarketOffer(offer) {
   const back = make("button", buying ? "Back to stock" : "Back to possessions", "quiet");
   back.addEventListener("click", returnToMarketList);
   const trade = make("div", undefined, "market-trade");
-  const result = offer.reason ? make("p", offer.reason, "market-warning") : make("strong", "After trade: " + offer.purse + " · " + carryingText(offer.carrying));
+  const repeat = buying && town.purchase === offer.id;
+  const projection = repeat ? "If you buy another: " : "After trade: ";
+  const result = offer.reason ? make("p", offer.reason, "market-warning") : make("strong", projection + offer.purse + " · " + carryingText(offer.carrying));
   result.id = "market-result";
   trade.append(result);
   if (offer.price) {
-    const action = make("button", (buying ? "Buy for " : "Sell for ") + offer.price, "primary");
+    const label = repeat ? "Buy another for " : buying ? "Buy for " : "Sell for ";
+    const action = make("button", label + offer.price, "primary");
     action.id = "market-confirm";
     action.setAttribute("aria-label", action.textContent + " · " + (buying ? offer.name : saleName(offer)));
     action.setAttribute("aria-describedby", result.id);
@@ -449,7 +452,7 @@ async function submitMarketTrade(offer, event, gear) {
   }
   if (town !== visit) return;
   library = saved;
-  visit.purchase = !gear && offer.level ? offer.id : undefined;
+  if (!gear) visit.purchase = offer.level ? offer.id : undefined;
   const receipt = gear
     ? ({ equip: "Equipped ", unequip: "Unequipped ", wield: "Wielded " })[gear.action] + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
     : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";

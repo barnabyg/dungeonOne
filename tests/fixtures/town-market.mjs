@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
 
+/** Wait for the local illustration even when it loads on demand. */
+export async function picture(image, key) {
+  assert.equal(await image.count(), 1, key);
+  await image.scrollIntoViewIfNeeded();
+  await image.evaluate((img) => img.decode());
+  assert.equal(await image.getAttribute("src"), "/market/" + key + ".webp");
+}
+
 /** One item can have several offers (a bundle, a standalone item and a sale). */
 export async function inspectOffer(page, id) {
   await page.getByRole("heading", { name: "Town market" }).waitFor();

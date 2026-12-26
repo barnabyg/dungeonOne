@@ -104,8 +104,8 @@ is equipped.
 
 ## Town market
 
-From the character library, open a living character with no adventure in
-progress and choose **Visit town**. Starting an adventure directly is always
+Choose **Visit town** at a surviving ending or from a living character’s
+sheet while between adventures. Starting an adventure directly is always
 free. Browse **All stock** or choose a category. Select an item to check
 training, compare equipment and see the price, purse and load after trading.
 Each purchase or sale saves immediately and leaves you in town. Choose
@@ -211,16 +211,25 @@ can wield a light crossbow with bolts for a Dexterity attack without a spell
 slot. Check the comparison before buying. Two-handed weapons need both
 hands free of a shield and other weapons.
 
+**Wield** replaces all held weapons. With one Light weapon in hand,
+**Equip** can add a second Light weapon instead. Check both attacks
+before choosing. **Unequip** stows gear but keeps at least one weapon
+in hand. Equipping body armour stows the old suit. These changes also
+work with gear brought home from a dungeon, even with an empty purse.
+
 **Selling and settlement**
 
 - Sell a gem or art object for its recorded value, one stowed ordinary item
   or a complete ammunition bundle. Town excludes treasure whose pickup sets a
   story flag, equipped gear, potions, scrolls and magic items. Selling a find
   never removes its entry from the ledger.
-- Confirm once to save immediately and return to the updated character sheet.
-  Trading uses the same prices and weight rules as the shops below. Changes
-  to the library or market terms invalidate the quote. A later abandonment
-  leaves the town trade intact.
+- Check the quantity, proceeds and new purse before confirming a sale.
+  Cancel or select another row to keep the item. After a purchase, the
+  receipt shows the saved purse. **Buy another** previews a further purchase.
+- Trading uses the same prices and weight rules as the shops below. Changes
+  to the library or market terms invalidate the quote. If confirmation is
+  interrupted, check the refreshed possessions and purse before deciding
+  again. **Retry refresh** reads the saved character without repeating a trade.
 
 [Browser walkthrough](../acceptance/town-market.md)
 

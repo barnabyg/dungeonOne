@@ -38,7 +38,7 @@ includes outcomes and spoilers.
 
 ## Answers and evidence
 
-### An independent shopping choice
+### An independent shopping choice before the market redesign
 
 A fresh agent read only the player-facing account of Ada’s direct Gold
 run and ending, before seeing the market. It remembered slipping past
@@ -90,12 +90,14 @@ Use default choices. Each additional visit changes later dice.
 2. Prepare Shield of Faith for the Cleric. For the Wizard choose Arcana
    Expertise, write Ray of Sickness and Ice Knife, then prepare Ice Knife.
    Starting another expedition must wait for the choices. Trade as below.
-3. **Fighter only**, buy the shield, revisit Gold, equip it and walk via
-   the Sorting Shed to the Cart Tracks. End the turn. Go back to the
-   character sheet and abandon this second visit on the disposable library.
-   Check for 350 XP, 5 gp and a carried shield. Sell the horn and turquoise.
-   This makes the Maw the third session for this seed.
-4. Start the Maw. Equip the Fighter's shield or wield the Rogue's shortbow.
+3. **Fighter only**, choose **Visit town** from the ending. Keep the crown.
+   Confirm the horn sale for 25 gp and the turquoise sale for 10 gp.
+   Buy the 10 gp shield, then **Equip Shield**. Check 40 gp and AC 15.
+   Leave town, restart and enter the Maw. Unequip the shield for AC 13.
+   Use Back and abandon this visit. The sheet restores the equipped
+   shield, AC 15 and 40 gp. The next start is session three for this seed.
+4. Start the Maw. Check the Fighter already wears the shield. For the
+   Rogue, wield the shortbow.
    Go through Upper Shelter and Iron Band to Opposing Catches. Lower the
    right pin, raise the left pin and test the winch. Take Throat Stair to
    Span Head and follow Chain Trough and Chain Landing to Dry Cistern.
@@ -110,7 +112,7 @@ Use default choices. Each additional visit changes later dice.
 
 | Hero and intent | Gold sales and spending | On entering the Maw | What helped | Return |
 | --- | --- | --- | --- | --- |
-| Fighter, survive two attackers | Keep crown, sell horn and turquoise for 35 gp. Shield 10 gp. | 40 gp, 21.8 lb | Second Wind, mace against Wolf, Action Surge, attack the gaoler. Wearing the shield raised AC 13 to 15. A bite and a scimitar attack each totalled 14 and missed. | 115 gp, 24.3 lb, shield equipped |
+| Fighter, survive two attackers | Keep crown, sell horn and turquoise for 35 gp. Shield 10 gp. | 40 gp, 21.8 lb | Second Wind, mace against Wolf, Action Surge, attack the gaoler. Wearing the shield raised AC 13 to 15. The Wolf rolled 14 against AC 15 and missed. | 115 gp, 24.3 lb, shield equipped |
 | Rogue, land an opening Sneak Attack | The bundle was 11 gp out of reach. Sell only the crown for 25 gp. Shortbow and 20 arrows cost 26 gp. | 14 gp, 19.3 lb | Hide, shoot Wolf for 8 piercing, drink the found potion, wield the shortsword, hit Wolf, hide again. | 89 gp, 21.73 lb, bow stowed, 19 arrows |
 | Protector Cleric, save a spell slot for offence | Keep crown, sell horn and turquoise. Cure Wounds scroll 50 gp. | 0 gp, 31 lb | Guiding Bolt felled Wolf. Use the scroll on yourself at 8/19 HP to reach 19/19. End turn, use Guiding Bolt against the gaoler. | 75 gp, 33.5 lb, scroll gone |
 | Wizard, pay for one more cast | Keep crown, sell horn and turquoise. Magic Missile scroll 50 gp. | 0 gp, 6 lb | Take the bite. The scroll dealt 14 force to Wolf. Spend all three slots on Shield, Magic Missile at the gaoler, Shield. Use Investigation to drop the spare chain on the gaoler. | 75 gp, 8.5 lb, scroll gone |
@@ -119,7 +121,7 @@ All four reached **level 3 with 1,025 XP**. The Cleric owed three
 preparations. The Wizard owed two spellbook entries and one preparation.
 Their start buttons remained unavailable. The Fighter and Rogue had
 two objective credits. All four could see a Potion of Greater Healing for
-200 gp. The Fighter cancelled affordable 75 gp chain mail and kept
+200 gp. The Fighter inspected affordable 75 gp chain mail and kept
 115 gp toward that potion. The Rogue could spend 45 gp on studded
 leather or keep saving. Each caster could replace the 50 gp scroll or
 save for the stronger healing reserve.

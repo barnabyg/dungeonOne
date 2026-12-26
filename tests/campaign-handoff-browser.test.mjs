@@ -1,5 +1,6 @@
 import {
   inspectOffer,
+  picture,
   leaveTown,
   tradeInTown,
 } from "./fixtures/town-market.mjs";
@@ -72,12 +73,26 @@ test(
     await ending.getByRole("button", { name: "Visit town" }).press("Enter");
     const town = page.getByRole("region", { name: "Town market" });
     await town.waitFor();
+    const crown = town.getByRole("button", { name: /Grubnak's crown/ });
+    await picture(crown.locator("img"), "crown");
+    assert.equal(await town.locator('img[src="/market/cap.webp"]').count(), 0);
     for (const [find, price] of [
       ["horn", "25 gp"],
       ["turquoise", "10 gp"],
     ]) {
       await inspectOffer(page, "trade:goblin-kings-gold/" + find);
+      await picture(
+        town
+          .getByRole("heading", { name: new RegExp(find, "i") })
+          .locator("img"),
+        find,
+      );
       await tradeInTown(page, "Sell for " + price);
+      assert.equal(
+        await town.locator('img[src="/market/' + find + '.webp"]').count(),
+        0,
+      );
+      await picture(crown.locator("img"), "crown");
     }
     await inspectOffer(page, "buy:shield");
     await tradeInTown(page, "Buy for 10 gp");
@@ -139,6 +154,13 @@ test(
     );
     // Enough for chain mail now. Save the 115 gp toward greater healing.
     await page.locator("#visit-town").click();
+    const cap = town.getByRole("button", { name: /Gold tooth cap/ });
+    await picture(cap.locator("img"), "cap");
+    await cap.click();
+    await picture(
+      town.getByRole("heading", { name: /Gold tooth cap/ }).locator("img"),
+      "cap",
+    );
     await inspectOffer(page, "buy:chain-mail");
     assert.equal(
       await page.locator("#market-confirm").innerText(),

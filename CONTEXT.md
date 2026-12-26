@@ -65,7 +65,7 @@ A room a module marks as a safe place to rest, where a long rest may be taken.
 _Avoid_: Camp, Safe room
 
 **Possessions**:
-What a character holds: its equipped gear, stowed gear, ammunition, treasure and purse. An adventure starts holding them, and they change only there.
+A character's equipped gear, stowed gear, ammunition, treasure, purse and town supplies. An adventure starts with the possessions saved on the sheet. Abandoning it restores that starting state.
 _Avoid_: Inventory (the items carried in one adventure), Loot
 
 **Stowed gear**:
@@ -112,7 +112,7 @@ _Avoid_: Shop, Market, Vendor
 Buying or selling. A trade in a merchant's room happens outside a fight and settles with the adventure. Defeat or abandonment undoes it. A trade at the town market settles immediately.
 
 **Town market**:
-An optional shop on a living character's sheet between adventures. Orders change only that character's possessions.
+An optional shop for a living character between adventures, reached from the sheet or a surviving ending. Each purchase, confirmed sale or free gear change saves immediately for that character.
 _Avoid_: Purchase (for selling too), Haggle
 
 **Town supplies**:

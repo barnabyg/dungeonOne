@@ -1,5 +1,6 @@
 import {
   inspectOffer,
+  picture,
   leaveTown,
   tradeInTown,
 } from "./fixtures/town-market.mjs";
@@ -248,13 +249,6 @@ test(
     );
     const hero = data.characters[0].sheet;
     hero.purse = 10000;
-    hero.finds = ["goblin-kings-gold/crown", "iron-maw/cap"];
-    hero.treasure = hero.finds.map((id, index) => ({
-      id,
-      name: index ? "Gold tooth cap" : "Grubnak's crown",
-      description: "A trophy.",
-      value: 2500,
-    }));
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).click();
@@ -263,32 +257,7 @@ test(
       exact: true,
     });
     await market.waitFor();
-    async function picture(image, key) {
-      assert.equal(await image.count(), 1, key);
-      await image.scrollIntoViewIfNeeded();
-      await image.evaluate((img) => img.decode());
-      assert.equal(await image.getAttribute("src"), "/market/" + key + ".webp");
-    }
     await picture(market.getByRole("img", { name: /shopkeeper/i }), "stall");
-    const crown = market.getByRole("button", { name: /Grubnak's crown/ });
-    const cap = market.getByRole("button", { name: /Gold tooth cap/ });
-    await picture(crown.locator("img"), "crown");
-    await picture(cap.locator("img"), "cap");
-    assert.equal(
-      await market.locator('img[src="/market/horn.webp"]').count(),
-      0,
-    );
-    await cap.click();
-    await picture(
-      market.getByRole("heading", { name: /Gold tooth cap/ }).locator("img"),
-      "cap",
-    );
-    await tradeInTown(page, "Sell for 25 gp");
-    assert.equal(
-      await market.locator('img[src="/market/cap.webp"]').count(),
-      0,
-    );
-    await picture(crown.locator("img"), "crown");
     for (const [key, name, price] of [
       ["shield", /^Shield\b/, "10 gp"],
       ["potion-of-healing", /^Potion of Healing\b/, "50 gp"],
@@ -324,7 +293,7 @@ test(
     await market.getByRole("heading", { name: /^Dagger.*2 gp/ }).waitFor();
     await tradeInTown(page, "Buy for 2 gp");
     await leaveTown(page);
-    assert.equal(await page.locator("#sheet-purse").innerText(), "63 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "38 gp");
     assert.match(
       await page.locator("#sheet-body").innerText(),
       /Carried: Shield, Dagger/,
@@ -454,7 +423,7 @@ test(
     const { page, libraryPath, ada, bea } = await interruptedVisit(t);
     await inspectOffer(page, "buy:dagger");
     await tradeInTown(page, "Buy for 2 gp");
-    await tradeInTown(page, "Buy for 2 gp");
+    await tradeInTown(page, "Buy another for 2 gp");
     await inspectOffer(page, "sell:dagger");
     await page.getByRole("button", { name: /Sell for 1 gp/ }).click();
     const committed = Promise.withResolvers();
@@ -511,7 +480,7 @@ test(
     await tradeInTown(page, "Buy for 26 gp");
     // Deliver the second click of the same gesture to the refreshed Buy button.
     await page
-      .getByRole("button", { name: /Buy for 26 gp/ })
+      .getByRole("button", { name: /Buy another for 26 gp/ })
       .dispatchEvent("click", { detail: 2 });
     const town = page.getByRole("region", { name: "Town market" });
     assert.match(await town.getByRole("status").innerText(), /Bought.*74 gp/);
@@ -637,7 +606,12 @@ test(
     );
     assert.match(
       await page.locator("#market-preview").innerText(),
-      /48 gp .*Carrying/,
+      /If you buy another: 48 gp .*Carrying/,
+    );
+    assert.ok(
+      await market
+        .getByRole("button", { name: /Buy another for 26 gp.*Light crossbow/ })
+        .isEnabled(),
     );
     await category.selectOption({ label: "All stock" });
     const mail = stock.getByRole("button", { name: /Chain mail.*75 gp/ });
@@ -945,7 +919,7 @@ test(
       const preview = await choose();
       assert.match(preview, /in a fight only.*no slot/);
       assert.match(preview, /copy.*100 gp.*300 gp total/i);
-      await tradeInTown(page, "Buy for 200 gp");
+      await tradeInTown(page, i ? "Buy another for 200 gp" : "Buy for 200 gp");
     }
     const stock = await choose();
     assert.match(stock, /need 200 gp more to do both/);
