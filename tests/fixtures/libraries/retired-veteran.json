@@ -1,0 +1,85 @@
+{
+  "kind": "dungeon-one-characters",
+  "formatVersion": 31,
+  "revision": "00000000000000000000000000000000",
+  "creationsStarted": 1,
+  "sessionsStarted": 0,
+  "characters": [
+    {
+      "sheet": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "Ada",
+        "class": "fighter",
+        "level": 5,
+        "xp": 6500,
+        "hp": 44,
+        "abilityRolls": {
+          "strength": [5, 5, 5, 1],
+          "dexterity": [5, 5, 4, 1],
+          "constitution": [5, 4, 4, 1],
+          "intelligence": [4, 4, 4, 1],
+          "wisdom": [3, 3, 4, 1],
+          "charisma": [3, 3, 3, 1]
+        },
+        "backgroundIncrease": {
+          "strength": 2,
+          "constitution": 1
+        },
+        "abilityScoreImprovements": [
+          {
+            "strength": 1,
+            "constitution": 1
+          }
+        ],
+        "abilities": {
+          "strength": 18,
+          "dexterity": 14,
+          "constitution": 15,
+          "intelligence": 12,
+          "wisdom": 10,
+          "charisma": 9
+        },
+        "skills": ["athletics", "perception"],
+        "fightingStyle": "defense",
+        "weaponMasteries": ["dagger", "mace", "shortsword", "longsword"],
+        "equipment": ["leather", "mace"],
+        "stowed": [],
+        "ammunition": {
+          "arrows": 0,
+          "bolts": 0
+        },
+        "treasure": [
+          {
+            "id": "bramblecote-cider-house/christening-cup",
+            "name": "Pell Christening Cup",
+            "description": "A silver cup.",
+            "value": 2500
+          },
+          {
+            "id": "well-of-the-hollow-moon/hollow-moon",
+            "name": "Hollow moon",
+            "description": "A silver float.",
+            "value": 25000
+          },
+          {
+            "id": "old-cache/gem",
+            "name": "Blue gem",
+            "description": "A polished stone.",
+            "value": 2500
+          }
+        ],
+        "purse": 7500,
+        "magicItems": [],
+        "finds": [
+          "bramblecote-cider-house/christening-cup",
+          "well-of-the-hollow-moon/hollow-moon",
+          "well-of-the-hollow-moon/harcourt",
+          "old-cache/gem"
+        ],
+        "xpAwards": ["well-of-the-hollow-moon/ending/the-moon-at-the-rim"]
+      },
+      "ferryCharter": "paid",
+      "revision": 1
+    }
+  ]
+}

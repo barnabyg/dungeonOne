@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile, writeFile } from "node:fs/promises";
+import { BELL_TWICE } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import {
   buildCharacter,
@@ -21,7 +22,8 @@ import {
   loneGoblin as cellar,
 } from "./fixtures/modules.mjs";
 import { archeryBarrow } from "./fixtures/archery-barrow.mjs";
-import { armouryBarrow } from "./fixtures/armoury-barrow.mjs";
+import { validateModule } from "./fixtures/bestiary.mjs";
+import { armouryBarrow, barrowFile, room } from "./fixtures/armoury-barrow.mjs";
 import {
   barrowFightStep,
   playSession,
@@ -496,6 +498,47 @@ async function lootTheBarrow(library, characterId, number) {
   return session;
 }
 
+test("returning for the other half of a cache earns its ending award only once (#746)", async () => {
+  await withLibrary(async (library) => {
+    const file = structuredClone(barrowFile);
+    room(file, "burial-hall").items.find(
+      (item) => item.id === "coin-pouch",
+    ).hiddenIn = "stone-bier";
+    const cache = validateModule(file);
+    async function visit(itemId, expected) {
+      const session = await playSession(library, cache, [
+        WIN_THE_BURIAL_HALL,
+        LOOT[0],
+      ]);
+      assert.deepEqual(
+        session.runtime.projectRoom(session.state).items.map(({ id }) => id),
+        expected,
+      );
+      for (const action of [{ type: "take", itemId }, LOOT[2], LEAVE]) {
+        assert.equal(session.act(action, "click").result.rejection, undefined);
+      }
+      assert.equal(session.state.endingId, "out-with-the-torc");
+      await session.persist();
+      const resumed = await FifthSession.load(session.path, [cache]);
+      await settleFifthSession(library, resumed);
+      await settleFifthSession(library, resumed);
+      return (await library.read()).characters[0].sheet;
+    }
+    const first = await visit("silver-torc", ["silver-torc", "coin-pouch"]);
+    assert.deepEqual(first.finds, ["lintel-barrow/silver-torc"]);
+    assert.equal(first.xp, 300);
+    const second = await visit("coin-pouch", ["coin-pouch"]);
+    assert.deepEqual(second.finds, [
+      "lintel-barrow/silver-torc",
+      "lintel-barrow/coin-pouch",
+    ]);
+    assert.deepEqual(second.xpAwards, first.xpAwards);
+    assert.equal(second.xp, 300);
+    assert.equal(second.purse, 250);
+    assert.deepEqual(second.treasure, first.treasure);
+  });
+});
+
 test("escaping with the torc credits it, the XP and a level once, however often settling is retried", async () => {
   await withLibrary(async (library, { id: characterId }) => {
     const session = await lootTheBarrow(library, characterId, 1);
@@ -573,6 +616,132 @@ async function post(url, path, body) {
   });
   return { status: response.status, body: await response.json() };
 }
+
+const veteran = JSON.parse(
+  await readFile("tests/fixtures/libraries/retired-veteran.json", "utf8"),
+);
+const { treasure } = veteran.characters[0].sheet;
+const keepsakes = treasure.slice(0, 2);
+
+test("a smaller roster keeps veterans' property and charters without offering the ferry (#746)", async () => {
+  await withLibrary(async (library) => {
+    const data = structuredClone(veteran);
+    const ada = data.characters[0];
+    const gem = "old-cache/gem";
+    const bea = {
+      revision: 1,
+      sheet: { ...ada.sheet, name: "Bea", id: "b".repeat(32) },
+    };
+    const cal = {
+      revision: 1,
+      sheet: { ...ada.sheet, name: "Cal", id: "c".repeat(32), hp: 0 },
+      defeated: true,
+      ferryCharter: "repaired",
+    };
+    data.characters.push(bea, cal);
+    await writeFile(library.path, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath: library.path,
+      seed: 7,
+      adventures: [barrow],
+      qualifies: () => true,
+    });
+    try {
+      const view = await (await fetch(server.url + "/api/5e/library")).json();
+      assert.equal(view.ferry, undefined);
+      assert.equal(view.characters[0].ferryCharter, "paid");
+      assert.equal(view.characters[2].ferryCharter, "repaired");
+      const key = ({ sheet }) => ({
+        characterId: sheet.id,
+        revision: data.revision,
+      });
+      const send = (path, body) => post(server.url, "/api/5e/" + path, body);
+      for (const choice of ["pay", "two-bands"]) {
+        assert.match(
+          (await send("characters/ferry", { ...key(bea), choice })).body.error,
+          /ferry/,
+        );
+      }
+      assert.match(
+        (
+          await send("adventures/start", {
+            ...key(ada),
+            adventureId: BELL_TWICE,
+          })
+        ).body.error,
+        /no such adventure/,
+      );
+      assert.match(
+        (
+          await send("adventures/start", {
+            ...key(cal),
+            adventureId: barrow.id,
+          })
+        ).body.error,
+        /defeated/,
+      );
+      const market = "characters/market";
+      const { offers, terms } = (await send(market, key(ada))).body;
+      assert.deepEqual(
+        offers.filter((o) => o.id.startsWith("trade:")).map((o) => o.id),
+        ["trade:" + gem],
+      );
+      const sale = (id, price) =>
+        send(market, {
+          ...key(ada),
+          terms,
+          offer: "trade:" + id,
+          price,
+        });
+      for (const { id, value } of keepsakes) {
+        assert.match(
+          (await sale(id, value / 100 + " gp")).body.error,
+          /offer has changed/,
+        );
+      }
+      assert.deepEqual(await library.read(), data);
+      assert.equal((await sale(gem, "25 gp")).status, 200);
+      const { characters } = await library.read();
+      assert.deepEqual(characters[0], {
+        ...ada,
+        revision: 2,
+        sheet: {
+          ...ada.sheet,
+          treasure: ada.sheet.treasure.slice(0, 2),
+          purse: 10000,
+        },
+      });
+      assert.deepEqual(characters.slice(1), [bea, cal]);
+    } finally {
+      await server.close();
+    }
+  });
+});
+
+test("a travelling merchant also refuses carried quest property (#746)", () => {
+  const runtime = createFifthRuntime(marketBarrow, { ...sheet, treasure });
+  const state = runtime.handleAction(
+    runtime.createSession(),
+    { type: "begin" },
+    createSeededRandom(1),
+  ).state;
+  assert.deepEqual(
+    runtime
+      .projectActions(state)
+      .filter((a) => a.action === "sell-treasure" && a.available)
+      .map((a) => a.target.id),
+    ["old-cache/gem"],
+  );
+  for (const { id: itemId } of keepsakes) {
+    const result = runtime.handleAction(
+      state,
+      { type: "sell-treasure", itemId },
+      createSeededRandom(1),
+    );
+    assert.ok(result.rejection);
+    assert.deepEqual(result.state, state);
+  }
+});
 
 test("abandoning an escape that was never settled records it instead; an unreadable session can still be abandoned", async () => {
   await withLibrary(async (library, { id: characterId }) => {

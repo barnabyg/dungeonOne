@@ -1000,7 +1000,7 @@ function showLibrary(focus) {
 }
 
 const characterStatus = (entry) => entry.defeated ? "Defeated" : entry.session ? "On an adventure" : entry.levelChoice ? "Level choice to make" : "";
-const adventureTitle = (adventureId) => (library.adventures.find(({ id }) => id === adventureId) || { title: "an adventure" }).title;
+const adventureTitle = (adventureId) => library.adventures.find(({ id }) => id === adventureId)?.title ?? adventureId;
 
 function feedback(message) { element("feedback").textContent = message; }
 
@@ -1769,7 +1769,7 @@ function renderAdventureChoices(entry) {
     return;
   }
   if (entry.session) {
-    const title = (library.adventures.find(({ id }) => id === entry.session.adventureId) || { title: "an adventure" }).title;
+    const title = adventureTitle(entry.session.adventureId);
     const button = make("button", "Continue " + title, "primary");
     button.type = "button";
     button.id = "continue-adventure";
@@ -1823,7 +1823,7 @@ let abandoning;
 function openAbandon(entry, title) {
   abandoning = entry.sheet.id;
   element("start-error").textContent = "";
-  element("abandon-question").textContent = "Abandon " + title + "? " + entry.sheet.name + " keeps nothing found on it and earns no XP from it, and it cannot be continued. Earlier earnings are kept. Signed payments are final.";
+  element("abandon-question").textContent = "Abandon " + title + "? " + entry.sheet.name + " keeps nothing found on it and earns no XP from it. You cannot continue or recover pending rewards after abandoning. To settle an unreadable adventure, use a copy of the library and its adventure directory on the matching build first. Earlier earnings are kept. Signed payments are final.";
   element("adventure-choices").hidden = true;
   element("abandon-confirm").hidden = false;
   element("confirm-abandon").focus();
