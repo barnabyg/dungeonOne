@@ -3,7 +3,6 @@ import test from "node:test";
 import { launch } from "./fixtures/session-layout.mjs";
 import { acquireFileLock } from "../dist/file-lock.js";
 import {
-  startCampaign,
   bringHoardToExit,
   reachGaol,
   bringFangHome,
@@ -19,17 +18,20 @@ import {
   fight,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
-import { settle, abandonVisit } from "./fixtures/goblin-kings-journey.mjs";
+import {
+  startGold,
+  settle,
+  abandonVisit,
+} from "./fixtures/goblin-kings-journey.mjs";
 
 test(
   "a Fighter keeps the crown after an interrupted victory and uses a town shield in the Iron Maw",
   { timeout: 180000 },
   async (t) => {
-    const { page, restart, libraryPath } = await startCampaign(
+    const { page, restart, libraryPath } = await startGold(
       t,
       await launch(),
       0,
-      "fighter",
     );
     const library = page.locator('#breadcrumb a[data-view="library"]');
     await library.click();
@@ -176,7 +178,9 @@ test(
   "a Rogue sells the crown and uses a town shortbow and ammunition in the Iron Maw",
   { timeout: 180000 },
   async (t) => {
-    const { page } = await startCampaign(t, await launch(), 0, "rogue");
+    const { page } = await startGold(t, await launch(), 0, {
+      classId: "rogue",
+    });
     await bringHoardToExit(page);
     await settle(page);
     assert.match(
@@ -234,7 +238,9 @@ test(
   "a Cleric prepares another spell and uses a Cure Wounds scroll in the Iron Maw",
   { timeout: 180000 },
   async (t) => {
-    const { page } = await startCampaign(t, await launch(), 1, "cleric");
+    const { page } = await startGold(t, await launch(), 1, {
+      classId: "cleric",
+    });
     await bringHoardToExit(page, "guiding-bolt");
     await settle(page);
     assert.match(
@@ -282,12 +288,9 @@ test(
   "a Wizard writes two spells, gains Expertise and uses a Magic Missile scroll in the Iron Maw",
   { timeout: 180000 },
   async (t) => {
-    const { page, restart } = await startCampaign(
-      t,
-      await launch(),
-      1,
-      "wizard",
-    );
+    const { page, restart } = await startGold(t, await launch(), 1, {
+      classId: "wizard",
+    });
     await bringHoardToExit(page, "magic-missile");
     await settle(page);
     assert.match(

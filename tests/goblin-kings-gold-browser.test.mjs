@@ -876,9 +876,9 @@ test(
   "retreat with the crown, sell it and return for the key, a single find and the outstanding victory award",
   { timeout: 240000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 1, "fighter", [
-      goblinBand,
-    ]);
+    const { page, restart } = await startGold(t, await launch(), 1, {
+      extra: [goblinBand],
+    });
     const sheet = page.locator("#sheet");
     await defeatKing(page);
     await inspect(page, "throne-back");

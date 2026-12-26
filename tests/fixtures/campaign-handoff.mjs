@@ -1,16 +1,7 @@
 import assert from "node:assert/strict";
 import { clickAction } from "./browser-journey.mjs";
-import {
-  startGold,
-  defeatKing,
-  takeHoard,
-  settle,
-} from "./goblin-kings-journey.mjs";
+import { defeatKing, takeHoard, settle } from "./goblin-kings-journey.mjs";
 import { mawActions } from "./iron-maw.mjs";
-
-export async function startCampaign(t, browser, seed, classId, choices) {
-  return startGold(t, browser, seed, classId, [], choices);
-}
 
 export async function bringHoardToExit(page, spell) {
   await defeatKing(page, spell);

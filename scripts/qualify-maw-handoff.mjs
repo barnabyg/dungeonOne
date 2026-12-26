@@ -6,13 +6,13 @@ import { launch } from "../tests/fixtures/session-layout.mjs";
 import {
   trainWizard,
   prepareOwedSpell,
-  startCampaign,
   bringHoardToExit,
   market,
   reachGaol,
   bringFangHome,
 } from "../tests/fixtures/campaign-handoff.mjs";
 import {
+  startGold,
   settle,
   reachGallery,
   inspect,
@@ -51,13 +51,9 @@ test(
   "A Fighter with two daggers can ignore the warning, then escape without credit",
   limit,
   async (t) => {
-    const { page, restart } = await startCampaign(
-      t,
-      await launch(),
-      0,
-      "fighter",
-      { kit: "two-daggers" },
-    );
+    const { page, restart } = await startGold(t, await launch(), 0, {
+      kit: "two-daggers",
+    });
     await leave(page);
     const button = page.getByRole("button", { name: "Start The Iron Maw" });
     assert.match(
@@ -83,7 +79,8 @@ test(
   "A shortsword-only Rogue skips trade and still reaches level three",
   limit,
   async (t) => {
-    const { page } = await startCampaign(t, await launch(), 0, "rogue", {
+    const { page } = await startGold(t, await launch(), 0, {
+      classId: "rogue",
       kit: "shortsword",
     });
     await bringHoardToExit(page);
@@ -121,13 +118,11 @@ test(
   "A Thaumaturge changes prices and travel settings between expeditions",
   limit,
   async (t) => {
-    const { page, restart } = await startCampaign(
-      t,
-      await launch(),
-      1,
-      "cleric",
-      { kit: "club-and-shield", order: "thaumaturge" },
-    );
+    const { page, restart } = await startGold(t, await launch(), 1, {
+      classId: "cleric",
+      kit: "club-and-shield",
+      order: "thaumaturge",
+    });
     await bringHoardToExit(page, "guiding-bolt");
     await settle(page);
     assert.match(
@@ -177,13 +172,10 @@ test(
   "A two-dagger Wizard carries a reserve through escape and restart",
   limit,
   async (t) => {
-    const { page, restart } = await startCampaign(
-      t,
-      await launch(),
-      1,
-      "wizard",
-      { kit: "daggers" },
-    );
+    const { page, restart } = await startGold(t, await launch(), 1, {
+      classId: "wizard",
+      kit: "daggers",
+    });
     await bringHoardToExit(page, "magic-missile");
     await settle(page);
     await trainWizard(page);
@@ -216,7 +208,7 @@ test(
   "An explorer brings both trophies home and sells the bracer",
   limit,
   async (t) => {
-    const { page } = await startCampaign(t, await launch(), 8, "fighter");
+    const { page } = await startGold(t, await launch(), 8);
     const { walk, take, click, press } = mawActions(page);
     await reachGallery(page);
     await inspect(page, "panel", "investigation");

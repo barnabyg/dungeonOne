@@ -22,9 +22,7 @@ export async function startGold(
   t,
   browser,
   seed,
-  classId = "fighter",
-  extra = [],
-  { kit, order } = {},
+  { classId = "fighter", extra = [], kit, order } = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
   const libraryPath = join(directory, "characters.json");
