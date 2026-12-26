@@ -105,6 +105,7 @@ test("bestiary stat blocks give SRD 5.2's Stealth bonus, or roll Dexterity", () 
     {
       spider: 4,
       "giant-spider": 7,
+      "giant-wolf-spider": 7,
       "goblin-minion": 6,
       "goblin-warrior": 6,
       "goblin-boss": 6,

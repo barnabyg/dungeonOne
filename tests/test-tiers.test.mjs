@@ -308,7 +308,15 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
   const files = testFiles();
   const shares = await shippedGateShares();
   assert.deepEqual(shares, [
-    ["drowned-cathedral", "giants-banquet", "goblin-kings-gold", "iron-maw"],
+    [
+      "drowned-cathedral",
+      "giants-banquet",
+      "goblin-kings-gold",
+      "golden-eel",
+      "iron-maw",
+      "last-furnace",
+      "smugglers-lantern",
+    ],
   ]);
   const runs = new Map();
   for (const name of CI_PARTS) {
