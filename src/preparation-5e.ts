@@ -159,7 +159,10 @@ function meleePreparation(sheet: CharacterSheet): ClassPreparation {
 }
 
 /** Keep each class's purchase together with its first legal use. */
-function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
+function classPreparation(
+  sheet: CharacterSheet,
+  rogueReserve = false,
+): ClassPreparation | undefined {
   if (
     sheet.level >= 3 &&
     (sheet.class === "fighter" || sheet.class === "rogue")
@@ -191,11 +194,14 @@ function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
     }
     case "rogue":
       return {
-        purchase: !owns("shortbow")
-          ? "buy:shortbow+arrows"
-          : sheet.ammunition.arrows === 0
-            ? "buy:arrows"
-            : undefined,
+        purchase:
+          rogueReserve && sheet.level === 2
+            ? "buy:potion-of-healing"
+            : !owns("shortbow")
+              ? "buy:shortbow+arrows"
+              : sheet.ammunition.arrows === 0
+                ? "buy:arrows"
+                : undefined,
         priority(state, runtime) {
           const { equipment, stowed, ammunition } = state.possessions;
           const arrows = (fightingPlayer(state)?.ammunition ?? ammunition)
@@ -287,10 +293,12 @@ export function prepareForAdventure(
   {
     sellCrown = false,
     stockpile = false,
+    rogueReserve = false,
     source,
   }: {
     sellCrown?: boolean;
     stockpile?: boolean;
+    rogueReserve?: boolean;
     source?: {
       adventure: FifthAdventure;
       trophy: string | undefined;
@@ -354,7 +362,7 @@ export function prepareForAdventure(
       }
     }
   }
-  const { purchase, scrolls } = classPreparation(sheet) ?? {};
+  const { purchase, scrolls } = classPreparation(sheet, rogueReserve) ?? {};
   for (const spell of scrolls ?? []) {
     if (
       sheet.magicItems.some((i) => i.scroll === spell) ||
