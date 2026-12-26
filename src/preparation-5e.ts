@@ -1,0 +1,303 @@
+/** Preparation comparisons run alongside the career. No gate or browser mode. */
+import type { FifthAdventure, FifthRoute } from "./adventure-5e.js";
+import {
+  playAdventure,
+  gateLevelChoice,
+  type CastingPolicy,
+  type CheckPolicy,
+  type PlayStyle,
+} from "./balance-5e.js";
+import {
+  applyLevelChoice,
+  characterProfile,
+  pendingLevelChoice,
+  settleCharacter,
+  withOwedChoices,
+  type CharacterSheet,
+} from "./character-5e.js";
+import { combatant } from "./encounter-5e.js";
+import { readLoadout, isWeaponId } from "./equipment-5e.js";
+import {
+  createFifthRuntime,
+  PLAYER_ID,
+  type FifthEvent,
+} from "./runtime-5e.js";
+import { DEFAULT_SETTINGS, type GameSettings } from "./settings-5e.js";
+import { makeMarketTrade, marketOffers } from "./town-market-5e.js";
+
+export type Profile = "A" | "B" | "C";
+export type Receipt = Readonly<{ offer: string; price: string; purse: number }>;
+
+/** A resolved, surviving arrival goes to town. Prices come from the live quotes. */
+export function prepareForAdventure(
+  arrival: CharacterSheet,
+  profile: Profile,
+  settings = DEFAULT_SETTINGS,
+) {
+  let sheet = arrival;
+  const trades: Receipt[] = [];
+  const market = { settings, questItems: new Set<string>() };
+  const trade = (offer: string) => {
+    const quote = marketOffers(sheet, market).find((o) => o.id === offer);
+    if (!quote || "reason" in quote) {
+      return;
+    }
+    sheet = makeMarketTrade(sheet, market, offer, quote.price);
+    trades.push({ offer, price: quote.price, purse: sheet.purse });
+  };
+  if (profile === "A") {
+    return { sheet, trades };
+  }
+  // Gold is the only source of saleable finds modelled so far. Never liquidate
+  // other holdings, including the crown and quest property from other modules.
+  for (const id of ["turquoise", "horn", "agate"]) {
+    const key = "goblin-kings-gold/" + id;
+    if (sheet.treasure.some((t) => t.id === key)) {
+      trade("trade:" + key);
+    }
+  }
+  const owns = (id: "shield" | "shortbow") =>
+    sheet.equipment.includes(id) || sheet.stowed.includes(id);
+  let wantPotion = profile === "C";
+  switch (sheet.class) {
+    case "fighter": {
+      const loadout = readLoadout(sheet.equipment);
+      if (loadout.offHand || loadout.twoHanded) {
+        wantPotion = true;
+      } else if (!owns("shield")) {
+        trade("buy:shield");
+      }
+      break;
+    }
+    case "rogue":
+      if (!owns("shortbow")) {
+        trade("buy:shortbow+arrows");
+      } else if (sheet.ammunition.arrows === 0) {
+        trade("buy:arrows");
+      }
+      break;
+    case "wizard":
+    case "cleric": {
+      const spell = sheet.class === "wizard" ? "magic-missile" : "cure-wounds";
+      if (!sheet.magicItems.some((i) => i.scroll === spell)) {
+        trade("buy:scroll-" + spell);
+      }
+      break;
+    }
+  }
+  if (wantPotion && !sheet.magicItems.some((i) => i.potion)) {
+    trade("buy:potion-of-healing");
+  }
+  return { sheet, trades };
+}
+
+const marked: FifthRoute = {
+  id: "marked",
+  name: "Marked descent",
+  rooms: [
+    "sorting-shed",
+    "cart-tracks",
+    "loading-bay",
+    "landing",
+    "guard-post",
+    "warrens-crossing",
+    "chasm",
+    "gate",
+    "gallery",
+    "pillars",
+    "royal-doors",
+    "throne",
+    "treasury",
+    "service-exit",
+  ],
+};
+
+// Use the three free cuts documented in Gold's browser walkthrough.
+const cuts: FifthRoute = {
+  id: "cuts",
+  name: "Marked descent with shortcuts",
+  rooms: marked.rooms.filter(
+    (id) => !["cart-tracks", "guard-post", "pillars"].includes(id),
+  ),
+};
+const thorough: FifthRoute = {
+  id: "thorough",
+  name: "Descent with detours",
+  rooms: [
+    "cart-tracks",
+    "office",
+    "nest",
+    "loading-bay",
+    "landing",
+    "guard-post",
+    "barracks",
+    "pens",
+    "farm",
+    "chasm",
+    "shrine",
+    "gate",
+    "armoury",
+    "pillars",
+    "tomb",
+    "royal-doors",
+    "throne",
+    "treasury",
+    "service-exit",
+  ],
+};
+
+/** The marked descent and its detours are diagnostic waypoints only. */
+export function goldProfileRoute(profile: Profile, allWatches = false) {
+  return profile === "C" ? thorough : allWatches ? marked : cuts;
+}
+
+/** Use the same action projection and seeded play loop as the gate. Record
+ * the runtime events, room of departure or death, and only settle survivors.
+ * Profiles enter with their own actual sheets. Other adventures may supply
+ * their own route or use the harness's default path. */
+export function playProfileAdventure(
+  adventure: FifthAdventure,
+  sheet: CharacterSheet,
+  seed: number,
+  profile: Profile,
+  {
+    settings = DEFAULT_SETTINGS,
+    style = adventure.id === "goblin-kings-gold"
+      ? "cautious"
+      : "avoid-optional",
+    allWatches = false,
+    useFinds = profile !== "A",
+    casting = adventure.id === "goblin-kings-gold" ? "spend-early" : "conserve",
+    checks = "seeded",
+    route = adventure.id === "goblin-kings-gold"
+      ? goldProfileRoute(profile, allWatches)
+      : undefined,
+  }: Readonly<{
+    settings?: GameSettings;
+    /** Gold sensitivity run with every watch. */
+    allWatches?: boolean;
+    /** Match the use of newly encountered finds independently of town purchases. */
+    useFinds?: boolean;
+    style?: PlayStyle;
+    casting?: CastingPolicy;
+    checks?: CheckPolicy;
+    route?: FifthRoute;
+  }> = {},
+) {
+  const runtime = createFifthRuntime(
+    adventure,
+    sheet,
+    { checks },
+    settings,
+    seed,
+  );
+  const maxHp = characterProfile(sheet).maxHp;
+  const events: FifthEvent[] = [];
+  let lastRoom = adventure.startRoomId;
+  const items = new Map(
+    adventure.rooms.flatMap((r) =>
+      r.items.map((item) => [item.id, item] as const),
+    ),
+  );
+  const played = playAdventure(runtime, style, seed, {
+    casting,
+    ...(route ? { route } : {}),
+    preparation: {
+      priority(state) {
+        if (profile === "A" && !useFinds) {
+          return undefined;
+        }
+        const { equipment, stowed, ammunition, magicItems } = state.possessions;
+        if (
+          sheet.class === "fighter" &&
+          stowed.includes("shield") &&
+          !equipment.includes("shield")
+        ) {
+          return runtime
+            .projectActions(state, new Set(["equip"]))
+            .find((view) => view.available && view.target?.id === "shield");
+        }
+        if (sheet.class === "rogue") {
+          const weapon =
+            ammunition.arrows > 0
+              ? "shortbow"
+              : equipment.includes("shortbow")
+                ? stowed.find(isWeaponId)
+                : undefined;
+          if (
+            weapon &&
+            stowed.includes(weapon) &&
+            !equipment.includes(weapon)
+          ) {
+            return runtime
+              .projectActions(state, new Set(["swap"]))
+              .find(
+                (view) =>
+                  view.available &&
+                  view.action === "swap" &&
+                  view.target?.id === weapon,
+              );
+          }
+        }
+        const fight =
+          state.encounter?.outcome === "ongoing" ? state.encounter : undefined;
+        const hp = fight ? combatant(fight, PLAYER_ID).hp : state.character.hp;
+        const spell =
+          sheet.class === "cleric" && hp * 2 <= maxHp
+            ? "cure-wounds"
+            : sheet.class === "wizard" && fight
+              ? "magic-missile"
+              : undefined;
+        if (spell && magicItems.some((i) => i.scroll === spell)) {
+          return runtime
+            .projectActions(state, new Set(["cast"]), new Set([spell]))
+            .find(
+              (view) =>
+                view.available &&
+                view.spell?.item?.kind === "scroll" &&
+                view.spell.id === spell,
+            );
+        }
+        return undefined;
+      },
+      accepts({ action, target }) {
+        if (
+          action === "examine" &&
+          adventure.id === "goblin-kings-gold" &&
+          // The cart diversion removes the only wages key. The explorer
+          // chooses to fight for it. Ringing the dinner bell costs no finds.
+          (target!.id === "cart-release" ||
+            (allWatches && target!.id === "dinner-bell"))
+        ) {
+          return false;
+        }
+        if (action === "take" && !useFinds) {
+          const item = items.get(target!.id)!;
+          return (
+            ["key", "tool", "treasure", "coin"].includes(item.kind) ||
+            !!item.sets
+          );
+        }
+        return true;
+      },
+      record(state, outcomes) {
+        events.push(...outcomes);
+        lastRoom = state.roomId;
+      },
+    },
+  });
+  // Some killing spells emit two consecutive "ended" events. Keep both
+  // in the raw log. Only a fight with an initiative has a tally and an id.
+  const run = {
+    ...played,
+    encounters: played.encounters.filter((f) => f.id !== undefined),
+  };
+  if (!run.settlement) {
+    return { run, events, lastRoom };
+  }
+  let settled = settleCharacter(sheet, run.settlement);
+  if (pendingLevelChoice(settled)) {
+    settled = applyLevelChoice(settled, gateLevelChoice(settled));
+  }
+  return { run, events, lastRoom, settled: withOwedChoices(settled) };
+}

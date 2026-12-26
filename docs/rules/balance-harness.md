@@ -160,6 +160,85 @@ class the gate judges. Each module is gated on its own; the career takes the
 modules as given. The report gives each module's careers played, survival, mean
 XP credited and falls, then how many careers ended at each level.
 
+### Preparation comparisons (#757)
+
+The designer tools in `src/preparation-5e.ts` leave the normal career, gate and
+player settings alone. Start each profile with the same fresh
+`characterAtLevel` sheet and pass it to
+`playProfileAdventure(adventure, sheet, seed, profile, options?)`. The result
+contains the harness `run`, the runtime `events`, `lastRoom` and, only for a
+survivor, `settled`. The survivor rests and resolves the normal career choices.
+Use `prepareForAdventure(settled, profile, settings?)` between expeditions.
+Carry its `sheet` into the next run. Each entry in `trades` records the confirmed
+offer, quoted price and remaining copper. The browser server test confirms
+those same purchases in a fresh library and compares the exported sheet.
+
+- **A, starting kit.** Follow the [direct descent](../acceptance/goblin-kings-gold.md#a-direct-win-with-buttons)
+  by inspection walk, flue and masons' stair. Collect keys, tools, quest
+  objects and money. Leave optional gear and consumables. Never trade.
+- **B, direct shopper.** Take the same cuts and use available supplies.
+  Keep the crown. Sell only the turquoise, drinking horn and agate actually
+  held from Gold. The agate is normally found only by C.
+- **C, explorer.** Fight the cart watch to keep access to the wages hatch.
+  Visit the office, nest, barracks, pens, farm, shrine, armoury and tomb.
+  Ring the dinner bell to draw the sentry away. Use the same priorities as
+  B, then buy one Potion of Healing if missing and affordable.
+
+For the mace Fighter, buy a shield and equip at the first legal opportunity.
+A Fighter with both hands occupied saves for a potion instead. The Rogue
+buys a shortbow with 20 arrows and wields it immediately. At zero arrows
+switch to a stowed weapon and replenish in town. A Cleric reads Cure Wounds
+at half HP or below. A Wizard reads Magic Missile at the first legal target.
+Buy one class scroll unless already held. Skip refused or unaffordable offers,
+keep the current kit and bank the balance toward the next 50 gp supply.
+Never count a stowed purchase as use. Look for a gear change, an attack
+spending ammunition, a cast naming the scroll or a potion event with its ID.
+
+Gold uses seeded checks, _cautious_ healing below half HP and _spend-early_
+casting. A comparison route names its own detours, so the harness adds no
+extra side rooms. Keep the harness's normal rest, healing and Last Stand
+priorities after the class choices above. Other modules default to
+_avoid-optional_ (heal below a quarter) and _conserve_. Supply `route`,
+`settings`, `style`, `checks` and `casting` explicitly to change the trial.
+For the hard road through all three watches, set `allWatches: true`,
+`style: "avoid-optional"` and `casting: "conserve"`.
+
+**Gold arrivals out of 200 fresh starters**, seeds 0–199, fifth percentile,
+default kits and settings. Each survivor won. The last column gives one
+seed reaching level two on all three profiles.
+
+| Class | A | B | C | Matched seed |
+| --- | ---: | ---: | ---: | ---: |
+| Fighter | 152 | 173 | 59 | 0 |
+| Rogue | 162 | 193 | 103 | 3 |
+| Cleric | 148 | 177 | 4 | 12 |
+| Wizard | 150 | 175 | 10 | 9 |
+
+No one shops before Gold. B can use the tins and Last Stand on the way
+down. To isolate prior equipment, match route, tactics and new finds across
+profiles. Setting `useFinds: false` on both A and B gave identical Gold run
+records on all 800 class/seed pairs. The C caster samples are very small.
+The hard road reduced C to zero Clerics and four Wizards. Count detour
+deaths when evaluating the career and report missing pairs separately.
+
+**Compact handoff.** The Quiet Tunnels test fixture has a safe entrance
+and a single Goblin Warrior on the required path. No optional rooms or new
+supplies enter this comparison. From Gold seed 0 the Fighter on A keeps
+the mace and leather. B has the shield and 40 gp. C earned 15 gp in side
+coin and sold the 10 gp agate, leaving 15 gp after shield and potion.
+On encounter seed 15 the first attack totals 13. A loses 5 HP at AC 12,
+B and C avoid it at AC 14, and C keeps the potion. On seed 23 B falls.
+C drinks the town potion for 5 HP at Last Stand and wins. On B, the Rogue
+(Gold 1, encounter 0) fires one arrow, leaving 19. The Cleric (13, 4) and
+Wizard (1, 0) read their class scrolls without spending a slot on those casts.
+
+From the repository root with Node 24 and dependencies installed, run
+the compact cases offline in PowerShell 7.
+
+```powershell
+npm.cmd test -- tests/goblin-kings-gold.test.mjs --test-name-pattern 757
+```
+
 ## Encounter estimate
 
 `npm.cmd run estimate` (`src/estimate-5e.ts`) estimates a fight from bestiary
