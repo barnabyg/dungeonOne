@@ -37,7 +37,10 @@ const pictures = new WeakMap<Handout, Buffer>();
 const digests = new WeakMap<FifthAdventure, string>();
 export const handoutDigest = (adventure: FifthAdventure) =>
   digests.get(adventure) ?? "";
-export const handoutPicture = (handout: Handout) => pictures.get(handout);
+export function handoutPicture(handout: Handout) {
+  const bytes = pictures.get(handout);
+  return bytes && Buffer.from(bytes);
+}
 
 export async function loadHandouts(adventure: FifthAdventure, path: string) {
   const folder = join(dirname(path), adventure.id);

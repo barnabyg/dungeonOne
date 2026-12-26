@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import test from "node:test";
 import { adventureDigest, loadFifthAdventure } from "../dist/adventure-5e.js";
+import { handoutPicture } from "../dist/handouts-5e.js";
 
 const fixture = "tests/fixtures/plaque-hall.json";
 async function moduleCopy(t) {
@@ -99,6 +100,13 @@ test("the module loader refuses a hard link to a picture outside the module fold
     loadFifthAdventure(path),
     /plaque-hall\.json.*feature plaque.*watch\.png.*link/iu,
   );
+});
+
+test("a caller cannot change the validated picture for later readers", async () => {
+  const { rooms } = await loadFifthAdventure(fixture);
+  const { handout } = rooms[0].features.find(({ id }) => id === "plaque");
+  handoutPicture(handout)[0] = 0;
+  assert.equal(handoutPicture(handout)[0], 0x89);
 });
 
 test("handout references must be module-local files and have both a short label and a discovery", async (t) => {
