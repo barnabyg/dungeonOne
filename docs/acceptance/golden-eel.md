@@ -160,10 +160,12 @@ Both identified the gong wire and chose lower right before trying it.
 These were agent readings, not a personal playthrough by the owner.
 
 Browser tests exercise every plate fitted and enlarged at 1280 and
-390 CSS pixels, keyboard controls and emulated taps, and repeat with
-requests blocked. Both paths resume after an upper press and settle
-with the original charter, the old Bell ledger, 350 XP, 50 gp and
-no trophy taken. The illustrated second visit adds just the compass.
+390 CSS pixels with keyboard controls and emulated taps. Four fresh
+level-two libraries on seed 1 started with the paid charter and old
+Bell ledger. With pictures visible, ignored, blocked or invalid, all
+four resumed after an upper press. Histories and settled sheets matched
+with 350 XP, 50 gp and no trophy taken. The charter survived and the
+illustrated second visit added just the compass.
 The tests use local buttons and the browser server. They do not measure
 a human screen reader, physical phone, live DM or clean package launch.
 

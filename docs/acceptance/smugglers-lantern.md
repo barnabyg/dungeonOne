@@ -195,12 +195,13 @@ one forward turn then cast from the study alone. Both used the top right
 chip and top-centre hole viewed from the lamp. Neither required the
 Boathouse. This was agent review. No personal owner play is claimed.
 
-Two fresh browser libraries ran in headless Edge, one with all pictures
-blocked. Both reached the same ending, XP and wages. The visible journey
+Four fresh browser libraries ran in headless Edge on seed 1 with pictures
+visible, ignored, blocked or invalid. Histories and settled sheets matched
+apart from each new character’s unique ID. The visible journey
 decoded all four pictures, exercised fitted and enlarged views at 1280
-and 390 pixels, emulated touch and keyboard reading. Both restarted
+and 390 pixels, emulated touch and keyboard reading. All four restarted
 away from the failed cast, recalled the study and recovered the same
-setting. Game traces also cover retreat, rested return, independent
+setting. Game traces also cover flight, rested return, independent
 detour rewards, all three misses, departure and replay. These button
 journeys use the local test server. Live DM play, physical touch devices,
 the catalogue and the extracted release package are separate checks.

@@ -28,6 +28,7 @@ export function tiersOf(path, source, contentTests) {
     /import \{[^}]*\blaunch\b[^}]*\} from "\.\/fixtures\/session-layout\.mjs"/u.test(
       flat,
     ) ||
+    /from "\.\/fixtures\/handout-journey\.mjs"/u.test(flat) ||
     /from "playwright"/u.test(flat) ||
     /\blaunchDefault\b|browser-cli\.js/u.test(flat)
   ) {

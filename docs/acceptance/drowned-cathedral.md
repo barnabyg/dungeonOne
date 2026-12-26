@@ -225,6 +225,10 @@ to swing seaward. A separate text-only reader chose the same pair,
 citing the sump and direction of swing and interpreting the scars as
 water levels. These were delegated readings. The browser test decodes,
 zooms and fits all five pictures at 390 and 1,280 pixels wide, recalls
-the section after travel and restart and repeats the journey with
-image requests blocked. Owner play, live DM interpretation, package
-verification and normal catalogue admission were outside this build check.
+the section after travel and restart and compares four fresh level-three
+Ada journeys on seed 6. With pictures visible, ignored, blocked or
+invalid, the browser histories and settled sheets matched at 2,770 XP
+with the silver clapper. A separate level-four return collected the
+350 gp offerings without a second clapper or XP award. These were
+offline browser checks. Owner play, live DM interpretation and package
+verification were outside this check.

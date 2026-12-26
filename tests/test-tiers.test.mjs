@@ -38,6 +38,7 @@ test("a test that starts a browser or the launcher is browser, a content test co
   for (const source of [
     'import {\n  assertNoSideScroll,\n  launch,\n} from "./fixtures/session-layout.mjs";',
     'import { launch } from "./fixtures/session-layout.mjs";',
+    'import { handoutJourney } from "./fixtures/handout-journey.mjs";',
     'import { chromium } from "playwright";',
     'import { launchDefault } from "./fixtures/default-launch.mjs";',
     'const cli = new URL("../dist/browser-cli.js", import.meta.url);',

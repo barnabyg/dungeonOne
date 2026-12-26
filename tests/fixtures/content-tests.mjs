@@ -11,6 +11,9 @@ const entries = [
   [
     "tests/fixtures/handout-journey.mjs",
     "starts illustrated journeys against the built-in catalogue",
+    "drowned-cathedral",
+    "golden-eel",
+    "smugglers-lantern",
     "last-furnace",
     "starless-menagerie",
   ],
