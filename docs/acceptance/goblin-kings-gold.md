@@ -11,7 +11,7 @@ installed. The buttons work without an API key. Set `OPENAI_API_KEY`
 only for an AI Dungeon Master. Start with a fresh library.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-747-review/characters.json
+npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-751-review/characters.json
 ```
 
 Open the local URL and create a Fighter with the defaults. Start **The Goblin King's Gold**.

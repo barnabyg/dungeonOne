@@ -1,6 +1,71 @@
-# Eight-adventure retirement audit (#742)
+# Gold-only release and retirement audit (#742, #751)
 
-Use [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b), the last eight-adventure main build before the coordinated cut, for recovery and as the reference for the file and test names below. This records what to preserve under [#741](https://github.com/barnabyg/dungeonOne/issues/741). Subsequent tickets should record passing replacements here before deleting tours.
+**The Goblin King's Gold is the only adventure.** A fresh character can win, reach level 2, trade and revisit Gold. There is no sequel, ferry or new market tier in this cut. Characters still support levels 1–5. [#741](https://github.com/barnabyg/dungeonOne/issues/741) stays open.
+
+- [Back up and recover old games](../../README.md#returning-from-the-eight-adventure-build) before updating. [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b) is the last eight-adventure main revision.
+- [Start a fresh seed 8 game](goblin-kings-gold.md#play-from-the-character-sheet) for the blind check. Stop before the spoilers. The [walkthrough](goblin-kings-gold.md#a-direct-win-with-buttons) covers the direct win, all six discoveries, restart and class purchases.
+- **Hold the release** if unchanged Gold cannot continue, another character becomes inaccessible or any award is lost or repeated. Keep the original files and resolve or revert through review.
+
+## Measured change
+
+On the same Windows machine described below, time `npm.cmd run verify` from start to exit after `npm.cmd ci --prefer-offline --no-audit`. Both runs passed without warnings. These are single samples under uncontrolled host load.
+
+| Work | Eight adventures · c11c537 | Gold · cccec0c |
+| --- | ---: | ---: |
+| Full verification | 605.660 s | 306.438 s |
+| Tests including build | 562.151 s | 262.151 s |
+| Parallel group | 2,276 in 268.663 s | 2,041 in 211.731 s |
+| Shipped modules group | 20 in 287.809 s | 18 in 44.512 s |
+| Both groups excluding build | 556.472 s | 256.243 s |
+| ↳ Balance qualification | 237.6 s | 39.8 s |
+| ↳ Careers | 24.976 s default + 24.397 s Gold-first | 4.106 s Gold |
+
+Verification took **299.222 s less (49.4%)**. Qualification and careers are part of the shipped modules group. The earlier 238.3 s and 39.4 s observations below compare the gate alone. The current career still starts 200 of each class and reaches level 2 with 174 Fighters, 193 Rogues, 147 Clerics and 153 Wizards. No shopping profiles were added.
+
+**Focused edits.** On `cccec0c`, the [planner](#focused-runs-before-changing-the-roster-743) selects nine files for Gold JSON, its seal PNG or its engine test. The real launcher, DM and release checks joined the six selected at #743. The runtime or bestiary selects all 323. The short sample took a median 1.91 s (1.82–1.92, three runs) against 4.17 s originally. The sample including the seal and gate took 46.98 s once (40.4 s gate), against 48.63 s originally. Neither sample measures the full module suite.
+
+**CI.** One nonempty balance job keeps class workers and seeds 0–199. Both browser jobs and the checks job run in parallel with it. All four must pass.
+
+| GitHub Actions run | Start to aggregate pass | Longest job |
+| --- | ---: | --- |
+| [Eight adventures on main · c11c537](https://github.com/barnabyg/dungeonOne/actions/runs/51944679143) | 445 s | gate-1 · 427 s |
+| [Same code on the audit PR · b2a759a](https://github.com/barnabyg/dungeonOne/actions/runs/51952818006) | 368 s | gate-1 · 344 s |
+| [Gold on the retirement PR · cccec0c](https://github.com/barnabyg/dungeonOne/actions/runs/51958378975) | 239 s | browser-1 · 223 s |
+
+The longest job took 121 s less in the PR comparison. Gold’s other jobs took 178 s (browser-2), 103 s (gate-1) and 124 s (checks). The two eight-adventure runs differed by 77 s overall with only a Markdown change. Expect variability. See [PR #766](https://github.com/barnabyg/dungeonOne/pull/766) for verification of later revisions.
+
+## Clean package check
+
+With Node 24 and dependencies installed, use PowerShell 7 from the repository root. The install uses the populated npm cache. Leave `OPENAI_API_KEY` unset for offline play.
+
+```powershell
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('package-' + [guid]::NewGuid())) -Force
+npm.cmd run build && npm.cmd pack --pack-destination $d.FullName
+& "$env:SystemRoot/System32/tar.exe" -xzf (Join-Path $d.FullName dungeon-one-0.1.0.tgz) -C $d.FullName
+Push-Location (Join-Path $d.FullName package)
+npm.cmd install --omit=dev --offline --no-audit --ignore-scripts && npm.cmd run browser -- --seed 8 --characters ../characters.json
+```
+
+After Ctrl+C, rerun the last line in the same folder and choose **Continue**. Use a new folder for an independent run. Return with `Pop-Location`. To test text alone, block `*/api/5e/handouts/*` in browser developer tools before examining anything.
+
+**Observed with headless Edge 159.0.4402.78.** The archive had 263 files (22,540,355 bytes). Only README differed from the `cccec0c` package. Disposable Playwright journeys used the extracted launcher with desktop auto-opening suppressed. No live DM or new human usability run.
+
+- The default launch offered only Gold. The direct Fighter won without the procession, resumed mid-fight and settled at level 2, 350 XP and 15 gp. Wrong settings with and without the procession survived restart, then accepted correction.
+- Seed 8 on the optional route decoded all six PNGs. Blocking handout requests opened the descriptions automatically. Both runs recovered from the missed panel check, recalled the procession without spending a turn, failed at the seal, restarted and won. The two saves matched apart from character and session IDs through all 76 transitions including Leave, dice position 25, 450 XP, 15 gp, four valuables and the chain shirt.
+- All [four class journeys](goblin-kings-gold.md#what-reaches-town) passed. The extracted trace replayer reproduced the three-watch and nine-fight victories (450 and 660 XP), including all six discoveries in the latter.
+
+## Old libraries on the extracted server
+
+Ten checks passed on independent copies of a six-character seed 24 library from `c11c537`. The [historical rehearsal](#historical-rehearsal-on-the-eight-adventure-build) below gives a smaller manual setup. Stop both builds before copying. Use a separate copy for each failure and compare file hashes before and after.
+
+- **Unavailable sessions.** Continue refused Bea’s active Delve, Fern’s ended but unsettled Well, Cal’s Gold with one changed digest digit and a separately missing Delve file. Each identified the adventure and file and explained recovery. No files changed. Confirming abandonment on another copy freed only Bea and preserved all session bytes and her visit.
+- **Settlement.** The old build settled Fern’s ending on a separate copy. Reopening it on the candidate left one Hollow moon and one 100 gp fee.
+- **Continuity.** Cal continued unchanged Gold at Great Chasm, reopened the winch in Journal, moved to the Warrens, restarted and reopened it again. Only his save changed. Idle Dee started Gold and resumed it after restart without affecting the other five records or any prior save.
+- **Property and access.** Ada kept 6,700 XP, 25 gp, paid charter, award and find records, and one visit entry for two Well trips. The agate and comb could be sold. The moon stayed protected, including by direct request. Egil remained defeated with his repaired charter. Direct requests for all seven retired starts and both ferry paths failed without writes.
+
+## Removed tests
+
+The suite moved from 2,296 tests in 337 files to 2,059 in 323. Sixteen files went away and two were added (`gold-dm` and `restart-diagnostics-browser`). The removals were the seven adventure suites, six companion browser suites, `four-module-handoff-browser`, `cinder-mint-review` and `issue-557`. The [shared checks](#shared-rules) below cover the remaining rules. The old adventures, exports and tours remain in Git history.
 
 ## Cost before retirement
 
@@ -106,21 +171,21 @@ The outgoing tours and exports are in the reference revision. These checks run a
 
 ## Gold
 
-Retain the direct and exploratory routes, seal with and without the procession, wrong setting, correction after restart, flight, voluntary departure, replay and repeat visits in `goblin-kings-gold` and `goblin-kings-gold-browser`. Keep `handouts-browser`'s successful typed retry, failed discovery and journal recall. Preserve all six PNGs under `adventures/5e/goblin-kings-gold/` in source and package.
+The tests cover the direct and exploratory routes, seal with and without the procession, wrong setting, correction after restart, flight, voluntary departure, replay and repeat visits in `goblin-kings-gold` and `goblin-kings-gold-browser`. The `handouts-browser` checks cover successful typed retry, failed discovery and journal recall. The package includes all six PNGs under `adventures/5e/goblin-kings-gold/`.
 
 - `carved-procession.png`, `drawbridge-winch.png`, `hollow-plinth.png`
 - `knights-effigy.png`, `royal-seal.png`, `stained-bowls.png`
 
-Replace the Delve destination in these four `goblin-kings-gold-browser` journeys, including the scroll helper's start-button wait. Each arrives at level 2 with 350 XP.
+These four `goblin-kings-gold-browser` journeys now return to Gold. Each arrives at level 2 with 350 XP.
 
-| Hero | Keep the observable result on a return to Gold |
+| Hero | Result on returning to Gold |
 | --- | --- |
 | Fighter | Block the library write on Leave, restart and settle once. Keep the crown, buy a 10 gp shield, equip for AC 15, keep 5 gp and leave Bea unchanged. |
 | Rogue | Sell the crown for 25 gp, pay 26 gp for shortbow and 20 arrows, wield it and keep 14 gp. |
 | Cleric | Prepare Shield of Faith. Sell turquoise and horn, keep crown, spend 50 gp and heal with Cure Wounds. |
 | Wizard | Complete Arcana Expertise, two spellbook choices and preparation. Fund Magic Missile as above. Cast from the scroll, reload and verify consumption separately from slots. |
 
-Keep the missed-find revisit and abandonment checks. Prove a confirmed town purchase survives abandonment.
+The Fighter also abandons the revisit after facing the sentry. The shield and 5 gp remain. A separate return recovers a missed find.
 
 ## Recovery checks (#746)
 
@@ -163,13 +228,6 @@ interpretation, narration and button fallback. The [release walkthrough](goblin-
 separates scripted checks from live play. The map check reported no
 errors or warnings. The README picture shows seed 8 in the Sorting Shed.
 
-## Cutover checklist
-
-- **Offers and careers.** Remove all seven JSON files from `adventures/5e`, their `FIFTH_ADVENTURE_FILES` entries and recorded verdicts. `inDefaultCareer` skips Bell and Gold, leaving Bramblecote → Delve → Weirgate → Lodge → both finales. Replace both level-five roster checks with an explicit Gold-only, level-two expectation for all classes. Keep level-five rules. Update `fixtures/goblin-kings-journey.mjs`, which expects two openers.
-- **Launch and DM.** Move `default-launch-browser`, `cli-5e.ts`, the `issue-140` release run, `dm-evaluation-5e.ts`, `eval-dm.mjs` and live qualification scripts off Delve and Weirgate. Preserve enabled actions, refusal, interpretation and narration checks, keeping scripted results separate from live evidence. Replace the Lane Gate screenshot, README, mapping, authoring and town examples.
-- **Plot code.** Check `runtime-5e.ts`, journal, objectives, adventure endings, Leave previews, browser views, session and library settlement. Remove the Delve, Coldwater, Thornwood, Mint and Hollow Moon story helpers. Retire module-specific tours, `issue-557`'s placements, Bramble study and Mint review scripts, maps, exports and old release walks under `docs/acceptance`. Review rules references and Gold's own handoff.
-- **Verification.** Reconcile `fixtures/content-tests.mjs`, fixture separation, test tiers, worker shares and `verify.yml` together. Two shares leave one empty with Gold. Require one nonempty class-parallel job, both browser parts and aggregate success. `.npmignore` admits every top-level adventure JSON. `scripts/package-checks.mjs` already checks required files, exact handout folders, extracted sounds and CLI replay. Add exact launch offers, JSON roster and served pictures.
-
 ## Historical rehearsal on the eight-adventure build
 
 At the reference revision with Node 24 and `npm.cmd ci` complete, run this once from the root in PowerShell 7. Buttons work offline. Live DM play requires `OPENAI_API_KEY`. Use only the fixture, never a player's files.
@@ -184,5 +242,5 @@ npm.cmd run build && npm.cmd run browser -- --seed 24 --characters $p
 1. Start Ada in the Well. Go via Well Mouth to Split Basin. Examine Cutaway basin. Take Tilted Gauge → Lip Stair → Warden’s Post → White Seam. Examine Wind the lure.
 2. Follow Silk Curtain → Chalk Shelf → Siphon Bell → Survey Landing → Rib Bridge → Charter Ledge → Daylight Fissure → Chain Stair → Chain Foot → Stillwater Cell. Examine Float cradle and take the brass pilot float.
 3. Return via Chain Foot to Moon Dial. Examine Worn pivot. Go through Balance Tube to Moon Cup. Examine Silver float in its cradle, take the moon and leave via Balance Tube → Moon Dial → Blind Overflow. Expect **A Moon in Daylight**, the moon and 100 gp. Buy a 75 gp ferry share in town. Expect level 5, 6,500 XP, 25 gp and a paid charter.
-4. Create default Fighters Bea, Cal and Dee. Have Bea start the Delve and examine Chalk Marks. Return to the library without abandoning. Have Cal start Gold and return to the library the same way. Leave Dee idle.
-5. Wait for enabled input, stop with Ctrl+C and preserve the entire `$d`, including `characters.json` and `characters-adventures/`. Test only separate copies. On the old build, resume the original fixture with the same browser command and `$p`. Keep all test saves local.
+4. Create default Fighters Bea, Cal and Dee. Have Bea start the Delve and examine Chalk Marks. Return to the library without abandoning. Have Cal start Gold and follow the [direct route](goblin-kings-gold.md#a-direct-win-with-buttons) as far as examining the winch at Great Chasm. Return to the library the same way. Leave Dee idle.
+5. Wait for enabled input, stop with Ctrl+C and preserve the entire `$d`, including `characters.json` and `characters-adventures/`. Test only separate copies. On the candidate, use the same browser command with `$p` pointing to the copy. Check that Ada can visit town, Bea sees recovery instructions, Cal can continue with his winch handout and Dee can start Gold. Keep all test saves local.

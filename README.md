@@ -66,7 +66,7 @@ Options, which `run.bat` passes through:
   the same on the Settings page, that the browser remembers.
 
 ```powershell
-.\run --seed 8 --characters .\.scratch\gold-review-747\characters.json
+.\run --seed 8 --characters .\.scratch\gold-review-751\characters.json
 ```
 
 To play, create a character (choose a class, place its rolled abilities and
@@ -91,6 +91,26 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. Leave alive to earn level 2. You can [visit town](docs/acceptance/town-market.md) to buy equipment, potions and scrolls, or revisit the mine to look for treasure you missed. The rebuilt campaign currently ends here. There is no level-two destination yet.
 
 [Start a fresh expedition](docs/acceptance/goblin-kings-gold.md) for a blind playtest or a spoiler-marked walkthrough.
+
+## Returning from the eight-adventure build
+
+**Before updating**, stop the game and back up `characters.json` and the
+whole `characters-adventures/` folder together. For a custom library, copy
+the JSON and its matching `-adventures/` folder. Keep an untouched backup.
+A single exported character cannot restore a session.
+
+Gold continues unchanged. If **Continue** reports a missing file, retired
+adventure or different version, keep the named file intact. Restore a
+complete matching backup in a separate folder. Open that copy on the
+build that wrote it (the last eight-adventure revision was
+[c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b)).
+Continue there, even if the adventure already ended. Check the rewards
+on the character sheet, then stop the game before opening the settled
+copy on this build.
+
+Other characters stay available. **Abandon** frees the affected character
+and keeps earlier earnings, but forfeits all pending XP and finds.
+Moving a file aside does not free the character. Make the backup first.
 
 ## Saved files
 
