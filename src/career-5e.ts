@@ -1,5 +1,5 @@
 /**
- * The career simulation (#290): can a new level-1 character reach the top
+ * The career simulation (#290): can a new level-1 character reach the target
  * level by playing the shipped modules?
  *
  * Over each seed, one new character of the class asked for (the gate's
@@ -45,8 +45,8 @@ import { type ClassId, type Level } from "./class-5e.js";
 import { createFifthRuntime } from "./runtime-5e.js";
 import type { KitId } from "./equipment-5e.js";
 
-/** The level some career must reach: the top level, 5, since #291. */
-export const CAREER_REQUIRED_LEVEL: Level = 5;
+/** The release target for Gold alone, independent of the character level cap. */
+export const CAREER_REQUIRED_LEVEL: Level = 2;
 
 export type CareerOptions = GateOptions &
   Readonly<{

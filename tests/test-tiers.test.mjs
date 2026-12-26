@@ -306,6 +306,7 @@ test("a CI part runs the files that start no browser, every other browser file, 
 test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", async () => {
   const files = testFiles();
   const shares = await shippedGateShares();
+  assert.deepEqual(shares, [["goblin-kings-gold"]]);
   const runs = new Map();
   for (const name of CI_PARTS) {
     for (const path of plan(
@@ -355,7 +356,9 @@ test("the gate's shares split the modules by gating, heaviest first onto the lig
 test("the workflow runs every CI part, and its verify check passes only when all of them pass", () => {
   const workflow = readFileSync(".github/workflows/verify.yml", "utf8");
   const parts = /^ {8}part: \[([^\]]*)\]$/mu.exec(workflow)?.[1];
+  assert.deepEqual(CI_PARTS, ["checks", "browser-1", "browser-2", "gate-1"]);
   assert.deepEqual(parts?.split(", "), [...CI_PARTS]);
+  assert.ok(workflow.includes(".verify-artifacts/restart-*/**"));
   assert.match(workflow, /^ {6}fail-fast: true$/mu);
   assert.match(workflow, /run: npm run verify -- --ci-part checks\n/u);
   assert.match(

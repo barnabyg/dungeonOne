@@ -19,6 +19,42 @@ import { replayFifthTrace } from "../dist/trace-5e.js";
 
 const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
 
+test("the built-in browser refuses every retired start without changing the library", async () => {
+  await withLibrary(async (library, ada, revision) => {
+    const before = await readFile(library.path);
+    const server = await startFifthBrowserServer({
+      libraryPath: library.path,
+      seed: 7,
+    });
+    try {
+      for (const adventureId of [
+        "abandoned-delve",
+        "bell-twice",
+        "bramblecote-cider-house",
+        "coldwater-weirgate",
+        "last-shift-at-cinder-mint",
+        "thornwood-lodge",
+        "well-of-the-hollow-moon",
+      ]) {
+        const response = await fetch(server.url + "/api/5e/adventures/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: server.url },
+          body: JSON.stringify({ revision, characterId: ada.id, adventureId }),
+        });
+        assert.equal(response.status, 409, adventureId);
+        assert.match(
+          (await response.json()).error,
+          /no such adventure/iu,
+          adventureId,
+        );
+      }
+      assert.deepEqual(await readFile(library.path), before);
+    } finally {
+      await server.close();
+    }
+  });
+});
+
 test("a missing or changed adventure cannot displace another character's unchanged Gold session (#746)", async () => {
   await withLibrary(async (library, ada, revision) => {
     const start = async (name, adventure) => {

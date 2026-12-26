@@ -166,6 +166,17 @@ test(
         await page.locator("#sheet-body").innerText(),
         /^Level 2 Fighter · 350 XP/,
       );
+      const offers = page.locator("#sheet-adventures");
+      assert.match(
+        await offers.innerText(),
+        /No adventure is recommended for level 2 or higher.*visit town.*revisit/isu,
+      );
+      assert.equal(
+        await offers
+          .getByRole("button", { name: "Start The Goblin King's Gold" })
+          .count(),
+        1,
+      );
     } finally {
       await browser.close();
       await launcher.stop();

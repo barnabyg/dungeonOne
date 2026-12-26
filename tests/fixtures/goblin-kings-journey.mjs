@@ -10,6 +10,7 @@ import {
   startAdventure,
   settled,
 } from "./browser-journey.mjs";
+import { withRestartDiagnostics } from "./restart-diagnostics.mjs";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 /** Start a new character with the class defaults. A restart reopens the adventure on disk. */
@@ -49,20 +50,29 @@ export async function startGold(t, browser, seed, classId = "fighter") {
     await page
       .locator(".start-adventure:enabled")
       .evaluateAll((buttons) =>
-        buttons.slice(0, 2).map((button) => button.dataset.adventure),
+        buttons.map((button) => button.dataset.adventure),
       ),
-    ["bramblecote-cider-house", "goblin-kings-gold"],
+    ["goblin-kings-gold"],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {
     page,
     libraryPath,
     async restart() {
-      const hash = new URL(page.url()).hash;
-      await server.close();
-      await start();
-      await page.goto(server.url + "/" + hash);
-      await page.locator("#adventure").waitFor();
+      await withRestartDiagnostics(
+        {
+          page,
+          directory,
+          report: (path) => t.diagnostic("Restart diagnostics: " + path),
+        },
+        async () => {
+          const hash = new URL(page.url()).hash;
+          await server.close();
+          await start();
+          await page.goto(server.url + "/" + hash);
+          await page.locator("#adventure").waitFor();
+        },
+      );
     },
   };
 }

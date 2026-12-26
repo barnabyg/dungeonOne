@@ -97,7 +97,7 @@ export async function withRestartDiagnostics(
   } catch (failure) {
     try {
       await mkdir(root, { recursive: true });
-      const artifact = await mkdtemp(join(root, "cinder-mint-"));
+      const artifact = await mkdtemp(join(root, "restart-"));
       report(artifact);
       await capture(page, directory, artifact, errors);
     } catch (error) {

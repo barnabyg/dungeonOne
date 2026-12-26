@@ -1816,6 +1816,9 @@ function renderAdventureChoices(entry) {
     box.append(head, tags, make("p", entry.adventureNotes?.[adventure.id] ?? adventure.objective, "hint"));
     return box;
   }));
+  if (library.adventures.length && library.adventures.every(({ recommendedLevels }) => recommendedLevels.max < entry.sheet.level)) {
+    choices.append(make("p", "No adventure is recommended for level " + entry.sheet.level + " or higher in this release. You can visit town or revisit an adventure to look for missed treasure.", "hint"));
+  }
 }
 
 let abandoning;

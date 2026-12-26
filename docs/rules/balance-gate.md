@@ -43,7 +43,7 @@ is in [the authoring guide](../module-authoring.md#settled-authoring-rules).
   survived more of them; each kit's line names it. Casters are judged from level
   3 (`CASTER_JUDGED_LEVEL`): early magic is weak, so a level below is reported,
   not judged, and a module whose levels are all below passes the check. The
-  career check still requires some weakest-caster career to reach level 5.
+  career check still requires each caster class to reach level 2 on at least one seed.
 - **Declared routes.** Each declared route is judged as the fewest-fights route
   is (the weakest character, _cautious_, every kit and level, seeded and
   always-fail), and every route must survive. The verdict gives each route's
@@ -124,16 +124,8 @@ recorded verdicts, the browser, `npm.cmd run balance`) pass the earlier modules;
 a module gated alone holds none. The career simulation plays what each character
 holds, attuned items included.
 
-Both level-5 expeditions follow The Thornwood Lodge in the browser's order.
-For each expedition, the Cleric and Wizard carry the Pearl of Power from
-Thornwood as well as the Wand of the War Mage +1 from Coldwater Weirgate's
-dry shelf. The gate counts no sure-held items for the Fighter or Rogue.
-
-| Module gated                | Level | Classes        | Sure-held items                         |
-| --------------------------- | ----- | -------------- | --------------------------------------- |
-| The Thornwood Lodge         | 4, 5  | Cleric, Wizard | Wand of the War Mage +1                 |
-| Last Shift at Cinder Mint   | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
-| The Well of the Hollow Moon | 5     | Cleric, Wizard | Wand of the War Mage +1, Pearl of Power |
+The Goblin King's Gold opens the career. No class starts it with a find
+from an earlier adventure.
 
 **Recorded verdicts.** `npm.cmd test` gates all built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each
@@ -145,5 +137,8 @@ module whose hash has changed. An engine change doesn't change the hash, so
 change moves a verdict, run `npm.cmd run gate:verdicts` and commit the file.
 
 **Test timeouts are hang guards, not performance budgets.** A gate job that
-freezes is stopped and fails, naming its module and class; no test asserts how
-long the gate takes. Set such timeouts generously and don't creep them up.
+freezes is stopped and fails, naming its module and class (for example,
+`goblin-kings-gold` for the Fighter). CI runs Gold on one runner, `gate-1`,
+with class workers. Both browser jobs and `checks` run alongside it. All
+four jobs must succeed for `verify` to pass. No test asserts how long the
+gate takes.

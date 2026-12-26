@@ -43,7 +43,6 @@ export const CI_PARTS = Object.freeze([
   "browser-1",
   "browser-2",
   "gate-1",
-  "gate-2",
 ]);
 
 /** The number of CI parts named `<kind>-<n>`. */
