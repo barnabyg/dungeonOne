@@ -105,13 +105,31 @@ wire in the night sky stood out. Ada left by the drain with 6,750 XP,
 450 gp and another 450 gp in the sapphire and mask eyes. The agent would
 buy chain mail and a shield.
 
-## What to check again
+## Repeated solutions and independent retests
 
 The first agent could explain all three mechanisms, yet changing both
 controls worked every time in the Cathedral, Banquet and Furnace. Rescues, rests, danger warnings and ways to
 hit a guardian also began to feel familiar. The second agent found that
 gong warnings ruled out choices in both the Eel and Menagerie.
 
-After changing the starting positions or choices, ask a fresh player to
-predict what each control will do before touching it. Record whether the
-evidence changes their first move and how they recover if it fails.
+At `622f31d` a fresh agent played both revised puzzles in Edge with
+isolated libraries for Ada. At the Banquet (level 4, seed 1), the
+scales showed tin worth one plum, brass two and the pie three. Brass
+crossed the guide, ruling out brass and two plums before the first move.
+Keeping tin and pressing **Next helping** twice before weighing opened
+the Serving Hatch quietly. At the Furnace (level 5, seed 16), the dashed
+crossing on the left avoided the whistle. Two sockets matched the fork
+already fitted. Sliding left twice and testing worked. The agent found
+both puzzles fair and the feedback clear. Repeating one button twice
+still solved both.
+
+At `88f76ce` the Furnace started shut with the thumb installed. Another
+fresh agent used Edge offline with level-five Ada and seed 16. The Runner
+section picture and **Read description** suggested the left runner
+bridged the stair towards sand, with a whistle and wolf on the right.
+The agent skipped examining the Pouring plate. The Test lip description
+was dense but the sockets and rocking thumb suggested the fork’s outer
+lugs. **Slide left**, **Fit the fork** and **Test a bead** dimpled the
+sand and opened the Casting Stair at 44/44 HP on the first try. The
+agent stopped there. These readings cover first choices. Recovery
+after mistakes is covered separately in the [Furnace walkthrough](last-furnace.md).
