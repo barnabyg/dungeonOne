@@ -208,9 +208,9 @@
       "xp": 300
     },
     {
-      "id": "retreat",
+      "id": "escape",
       "kind": "escape-without-loot",
-      "title": "Retreat",
+      "title": "Escape",
       "text": "You return empty handed."
     },
     {
