@@ -36,11 +36,11 @@ The longest job took 121 s less in the PR comparison. Gold’s other jobs took 1
 
 ## Clean package check
 
-With Node 24 and dependencies installed, use PowerShell 7 from the repository root. The install uses the populated npm cache. Leave `OPENAI_API_KEY` unset for offline play.
+With Node 24 and dependencies installed, use PowerShell 7 from the repository root. The package check clears `dist` before compiling so an in-place upgrade leaves no retired code in the archive. The install uses the populated npm cache. Leave `OPENAI_API_KEY` unset for offline play.
 
 ```powershell
 $d = New-Item -ItemType Directory -Path (Join-Path .scratch ('package-' + [guid]::NewGuid())) -Force
-npm.cmd run build && npm.cmd pack --pack-destination $d.FullName
+npm.cmd run check:package && npm.cmd pack --pack-destination $d.FullName
 & "$env:SystemRoot/System32/tar.exe" -xzf (Join-Path $d.FullName dungeon-one-0.1.0.tgz) -C $d.FullName
 Push-Location (Join-Path $d.FullName package)
 npm.cmd install --omit=dev --offline --no-audit --ignore-scripts && npm.cmd run browser -- --seed 8 --characters ../characters.json
