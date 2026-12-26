@@ -72,6 +72,9 @@ const purchases = [
     "Ranged weapons": [["longbow", "arrows"], ["longbow"]],
     "Melee weapons": [["longsword"], ["greatsword"]],
   }),
+  ...stock(3, {
+    "Armour and shields": [["studded-leather"], ["chain-mail"]],
+  }),
 ];
 
 export type Market = Readonly<{

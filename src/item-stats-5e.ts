@@ -305,16 +305,23 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   }
   const then = characterProfile({ ...character, ...change.gear });
   const loss = now.armorClass - then.armorClass;
+  let advice;
+  if (removeShield) {
+    advice =
+      "Unequip your " +
+      itemName(shield).toLowerCase() +
+      " first" +
+      (loss ? ". You lose " + loss + " AC." : ".");
+  } else if (isBodyArmourId(id) && loss >= 0) {
+    advice = loss
+      ? `Wearing this would lower your AC by ${loss}.`
+      : `Your AC would stay at ${now.armorClass}.`;
+  }
   return {
     current,
     proposed: loadout(then),
     action: weapon ? "If wielded" : isShieldId(id) ? "With shield" : "If worn",
-    advice: removeShield
-      ? "Unequip your " +
-        itemName(shield).toLowerCase() +
-        " first" +
-        (loss ? ". You lose " + loss + " AC." : ".")
-      : undefined,
+    advice,
   };
 }
 

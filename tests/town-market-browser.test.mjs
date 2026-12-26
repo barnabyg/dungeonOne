@@ -337,6 +337,132 @@ test(
 );
 
 test(
+  "level-three armour comparisons match play, reload and stowed resale for a Rogue and both Cleric orders",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-armour-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-vex.json", "utf8"),
+    );
+    data.characters[0].sheet.purse = 4500;
+    const [mira] = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+    ).characters;
+    mira.sheet.purse = 7500;
+    const ivy = structuredClone(mira);
+    Object.assign(ivy.sheet, {
+      id: "d".repeat(32),
+      name: "Ivy",
+      divineOrder: "thaumaturge",
+    });
+    ivy.sheet.spells.cantrips.push("thaumaturgy");
+    data.characters.push(mira, ivy);
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [packedBarrow],
+      qualifies: () => true,
+    });
+    t.after(() => server.close());
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const visit = page.locator("#visit-town");
+    const offers = page.getByLabel("Market offers");
+    const preview = page.locator("#market-preview");
+    const confirm = page.locator("#market-confirm");
+    const open = async (name) => {
+      await page.goto(server.url);
+      await page.locator(".open-character").filter({ hasText: name }).click();
+      await visit.click();
+      await offers.waitFor();
+    };
+    const compare = async (id) => {
+      await offers.selectOption("buy:" + id);
+      return preview.innerText();
+    };
+    const buy = async (price) => {
+      assert.equal(await confirm.innerText(), "Buy for " + price);
+      await confirm.click();
+      await offers.waitFor({ state: "hidden" });
+    };
+    const wear = async (id, expected) => {
+      await startAdventure(page, packedBarrow.id);
+      await clickAction(page, "equip", id);
+      await page.reload();
+      await page.locator("#log li").first().waitFor();
+      assert.match(await page.locator("#gear-numbers").innerText(), expected);
+      await page.locator("#leave-controls button").click();
+      await page.locator("#confirm-leave").click();
+      await page.locator("#ending-next").click();
+      await visit.click();
+      await offers.waitFor();
+      assert.equal(
+        await offers.locator('option[value="sell:' + id + '"]').count(),
+        0,
+      );
+    };
+    await open("Ivy");
+    assert.match(await compare("chain-mail"), /not trained with heavy armour/);
+    await page.keyboard.press("Escape");
+    await open("Vex");
+    const heavy = await compare("chain-mail");
+    assert.match(
+      heavy,
+      /speed −10 ft.*Strength below 13.*Stealth disadvantage/,
+    );
+    assert.match(heavy, /not trained with heavy armour/);
+    assert.match(heavy, /need 30 gp more/);
+    assert.ok(await confirm.isDisabled());
+    const light = await compare("studded-leather");
+    assert.match(light, /trained with light armour/);
+    assert.match(light, /AC 12 \+ Dexterity modifier/);
+    assert.match(light, /AC 15[\s\S]*If worn:[\s\S]*AC 16/);
+    assert.doesNotMatch(light, /Stealth disadvantage|speed −10/);
+    assert.match(light, /0 cp · Carrying 27 lb/);
+    await buy("45 gp");
+    await wear("studded-leather", /AC 16.*studded leather armour/);
+    assert.match(
+      await compare("leather"),
+      /Wearing this would lower your AC by 1/,
+    );
+    assert.match(await compare("chain-mail"), /Your AC would stay at 16/);
+    await page.keyboard.press("Escape");
+    await wear("leather", /AC 15.*leather armour/);
+    await offers.selectOption("sell:studded-leather");
+    assert.equal(await confirm.innerText(), "Sell for 22 gp 5 sp");
+    await confirm.click();
+    await offers.waitFor({ state: "hidden" });
+    await page.reload();
+    await visit.waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "22 gp 5 sp");
+    assert.doesNotMatch(
+      await page.locator("#sheet-body").innerText(),
+      /Studded leather armour/i,
+    );
+    await open("Mira");
+    const mail = await compare("chain-mail");
+    assert.match(mail, /You are trained with heavy armour/);
+    assert.match(
+      mail,
+      /AC 16[\s\S]*If worn:[\s\S]*AC 18, Stealth disadvantage/,
+    );
+    assert.doesNotMatch(mail, /speed −10/);
+    assert.match(mail, /0 cp · Carrying 85 lb/);
+    await buy("75 gp");
+    await wear("chain-mail", /AC 18.*chain mail.*shield.*Stealth disadvantage/);
+    assert.match(
+      await compare("studded-leather"),
+      /Wearing this would lower your AC by 3/,
+    );
+    assert.match(await compare("chain-mail"), /Already equipped/);
+  },
+);
+
+test(
   "the armourer shows future stock, the shield trade-off and the attack actually wielded",
   { timeout: 180000 },
   async (t) => {
@@ -390,6 +516,15 @@ test(
       await offers.locator('[value="buy:longbow+arrows"]').innerText(),
       /Level 2.*Longbow.*51 gp/,
     );
+    for (const [item, price] of [
+      ["studded-leather", "45 gp"],
+      ["chain-mail", "75 gp"],
+    ]) {
+      await offers.selectOption("buy:" + item);
+      assert.match(await preview.innerText(), /Available from level 3/);
+      assert.ok((await preview.innerText()).includes(price));
+      assert.ok(await confirm.isDisabled());
+    }
     await offers.selectOption("buy:greatsword");
     assert.match(await preview.innerText(), /Available from level 2/);
     assert.ok(await confirm.isDisabled());
