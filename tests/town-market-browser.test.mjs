@@ -1067,6 +1067,95 @@ test(
 );
 
 test(
+  "an empty purse still lets Ada put on a found shield, replace it and free her hand",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-shield-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+    );
+    const ada = data.characters[0].sheet;
+    ada.stowed = ["shield-plus-1", "shield"];
+    ada.finds = ["finds-yard/shield"];
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.locator("#visit-town").click();
+    const details = page.getByRole("region", { name: "Item details" });
+    const change = async (name, receipt) => {
+      await details.getByRole("button", { name, exact: true }).click();
+      await page.getByRole("status").filter({ hasText: receipt }).waitFor();
+    };
+    await inspectOffer(page, "sell:shield-plus-1");
+    assert.match(
+      await details.innerText(),
+      /AC 14.*free hand.*AC 17.*\+1 Shield \+ Mace/su,
+    );
+    await change("Equip +1 Shield", "Equipped +1 Shield. AC 17");
+    await inspectOffer(page, "sell:shield");
+    assert.match(await details.innerText(), /AC 17.*AC 16.*Stows \+1 Shield/su);
+    await change("Equip Shield", "Equipped Shield. AC 16");
+    await inspectOffer(page, "equipped:shield");
+    assert.match(await details.innerText(), /AC 16.*AC 14.*free hand/su);
+    await change("Unequip Shield", "Unequipped Shield. AC 14");
+    await restart();
+    const body = await page.locator("#sheet-body").innerText();
+    assert.match(body, /Carried: \+1 Shield, Shield/);
+    assert.doesNotMatch(body, /Shield Equipped/);
+  },
+);
+
+test(
+  "a shield purchase survives a refused equip with both hands occupied",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-hands-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+    );
+    const ada = data.characters[0].sheet;
+    Object.assign(ada, { equipment: ["leather", "greatsword"], purse: 1000 });
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.locator("#visit-town").click();
+    await inspectOffer(page, "buy:shield");
+    await tradeInTown(page, "Buy for 10 gp");
+    const equip = page.getByRole("button", {
+      name: "Equip Shield",
+      exact: true,
+    });
+    assert.ok(await equip.isDisabled());
+    const explanation = await equip.getAttribute("aria-describedby");
+    assert.match(
+      await page.locator("#" + explanation).innerText(),
+      /one-handed weapon/,
+    );
+    const bought = JSON.parse(await readFile(libraryPath, "utf8"));
+    const refused = await page.request.post(
+      new URL("/api/5e/characters/gear", page.url()).href,
+      {
+        headers: { Origin: new URL(page.url()).origin },
+        data: {
+          characterId: ada.id,
+          revision: bought.revision,
+          action: "equip",
+          item: "shield",
+        },
+      },
+    );
+    assert.match((await refused.json()).error, /greatsword needs both hands/);
+    await restart();
+    assert.match(await page.locator("#sheet-purse").innerText(), /No coin/);
+    const body = await page.locator("#sheet-body").innerText();
+    assert.match(body, /Greatsword Equipped/);
+    assert.match(body, /Shield Carried/);
+  },
+);
+
+test(
   "the armourer compares wielding a weapon and equipping a second Light weapon",
   { timeout: 180000 },
   async (t) => {

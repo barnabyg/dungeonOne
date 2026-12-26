@@ -117,7 +117,17 @@ Each character sees later offers with their required level and current price.
 Earlier stock remains on sale. Town unlocks are independent of starting
 kits, merchant stock and dungeon treasure. A weapon and ammunition bought
 together must fit and be affordable in a single trade. Purchases go into
-the pack. Wield, equip or use them on the adventure.
+the pack. Buying a shield leaves your hands and AC unchanged until you
+choose **Equip Shield**. You can do this from the receipt or select a
+stowed shield under **Your possessions**, including one found on an
+adventure. Equipping a shield stows any shield already in hand. To free
+that hand, select the equipped shield and choose **Unequip**.
+
+Check the comparison first. An untrained shield user gains no AC. If both
+hands are occupied by two weapons or a two-handed weapon, put a weapon
+away or switch to a one-handed weapon first. Each gear change is free,
+saves immediately and sets the gear you return to if you abandon your
+next adventure.
 
 **From level 1** at default prices
 

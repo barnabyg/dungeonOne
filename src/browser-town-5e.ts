@@ -226,12 +226,32 @@ function showMarketOffer(offer) {
     ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
     ...(offer.comparison ? marketKits(offer.comparison) : []),
     ...(offer.stats ? statsNodes(offer.stats) : []),
+    ...townGearPanels(offer),
     trade, back
   );
-  appendTownGear(offer);
 }
 
-function appendTownGear(offer) {}
+function townGearPanels(offer) {
+  if (offer.level && town.purchase !== offer.id) return [];
+  const held = offer.level
+    ? town.quote.holdings.find(row => row.item === offer.item && row.group === "Stowed")
+    : offer;
+  return (held?.gear ?? []).map(change => townGearPanel(offer, change));
+}
+
+function townGearPanel(offer, change) {
+  const panel = make("div", undefined, "market-trade");
+  if (!offer.level && change.comparison) panel.append(...marketKits(change.comparison));
+  const outcome = change.reason || (change.stowed.length ? "Stows " + change.stowed.join(", ") + "." : "Keeps all current gear equipped.");
+  const note = make("p", outcome, change.reason ? "market-warning" : "hint");
+  note.id = "town-gear-" + change.action;
+  const button = make("button", titleCase(change.action) + " " + change.name, "primary");
+  button.setAttribute("aria-describedby", note.id);
+  button.disabled = Boolean(change.reason);
+  button.addEventListener("click", () => submitMarketTrade(offer, button, change));
+  panel.append(note, button);
+  return panel;
+}
 
 function marketFerry(entry) {
   const area = element("market-ferry");
@@ -270,21 +290,30 @@ function renderMarket() {
   if (!offer) returnToMarketList();
 }
 
-async function submitMarketTrade(offer, action) {
+async function submitMarketTrade(offer, action, gear) {
   const visit = town;
   const { characterId, quote } = visit;
   const key = { characterId, revision: library.revision };
-  setBusy(action, "Trading…");
+  setBusy(action, gear ? "Changing gear…" : "Trading…");
   marketPanel.inert = true;
   let receipt;
   try {
-    const saved = await request(marketPath, { ...key, terms: quote.terms, offer: offer.id, price: offer.price });
+    const saved = gear
+      ? await request("/api/5e/characters/gear", { ...key, action: gear.action, item: gear.item })
+      : await request(marketPath, { ...key, terms: quote.terms, offer: offer.id, price: offer.price });
     if (town !== visit) return;
     library = saved;
-    receipt = (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
+    visit.purchase = !gear && offer.level ? offer.id : undefined;
+    receipt = gear
+      ? (gear.action === "equip" ? "Equipped " : "Unequipped ") + gear.name + ". AC " + findEntry(characterId).profile.armorClass + "."
+      : (offer.level ? "Bought " + offer.name : "Sold " + saleName(offer)) + " for " + offer.price + ". Purse: " + findEntry(characterId).purse + ".";
     const refreshed = await request(marketPath, { characterId, revision: saved.revision });
     if (town !== visit) return;
     visit.quote = refreshed;
+    if (gear && !offer.level) {
+      const group = gear.action === "unequip" ? "Stowed" : "Equipped";
+      visit.selected = refreshed.holdings.find(row => row.group === group && row.item === gear.item)?.id;
+    }
     marketPanel.inert = false;
     renderMarket();
     element("market-item")?.focus();
@@ -295,7 +324,7 @@ async function submitMarketTrade(offer, action) {
     clearBusy(action);
     if (receipt) feedback(receipt);
     marketColumns.inert = true;
-    element("market-error").textContent = (receipt ? "Trade saved. Could not refresh offers. " : "") + error.message + " Leave town and reopen the market.";
+    element("market-error").textContent = (receipt ? (gear ? "Gear saved. " : "Trade saved. ") + "Could not refresh offers. " : "") + error.message + " Leave town and reopen the market.";
     element("leave-town").focus();
   }
 }

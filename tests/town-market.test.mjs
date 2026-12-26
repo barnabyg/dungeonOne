@@ -433,6 +433,100 @@ test("changing from cheap stock to maximum buy-back cannot turn the bundle into 
   );
 });
 
+test("a shield preview explains occupied hands and the cost of lacking training", async () => {
+  const vex = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-vex.json", "utf8"),
+  ).characters[0].sheet;
+  vex.stowed.push("shield");
+  const inspect = (hero) =>
+    marketHoldings(hero, marketOffers(hero, town)).find(
+      (row) => row.id === "sell:shield",
+    ).gear[0];
+  const blocked = inspect(vex);
+  assert.match(blocked.reason, /unequip the dagger/);
+  assert.ok(blocked.comparison.current.details.includes("Shortsword + Dagger"));
+  assert.equal(blocked.comparison.proposed, undefined);
+  const allowed = inspect({ ...vex, equipment: ["leather", "shortsword"] });
+  assert.match(
+    allowed.comparison.proposed.details[0],
+    /shield adds no AC \(untrained\)/,
+  );
+  assert.equal(allowed.reason, undefined);
+});
+
+test("only the owner between adventures can change a found shield, once per revision", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "town-gear-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  );
+  const ada = data.characters[0].sheet;
+  ada.stowed = ["shield-plus-1"];
+  ada.finds = ["finds-yard/shield"];
+  const bea = { ...ada, name: "Bea", id: "b".repeat(32), stowed: [] };
+  data.characters.push({ sheet: bea, revision: 1 });
+  const away = { ...ada, name: "Cy", id: "c".repeat(32) };
+  const defeated = { ...ada, name: "Dee", id: "d".repeat(32), hp: 0 };
+  data.sessionsStarted = 1;
+  data.characters.push(
+    {
+      sheet: away,
+      revision: 2,
+      session: { id: "1".repeat(32), adventureId: potionCellar.id },
+    },
+    { sheet: defeated, revision: 2, defeated: true },
+  );
+  await writeFile(libraryPath, JSON.stringify(data));
+  const server = await startFifthBrowserServer({
+    libraryPath,
+    seed: 0,
+    adventures: [potionCellar],
+  });
+  t.after(() => server.close());
+  const gear = async (changes = {}) => {
+    const response = await fetch(server.url + "/api/5e/characters/gear", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: server.url },
+      body: JSON.stringify({
+        characterId: ada.id,
+        revision: data.revision,
+        action: "equip",
+        item: "shield-plus-1",
+        ...changes,
+      }),
+    });
+    return response.json();
+  };
+  for (const forged of [
+    { sheet: ada },
+    { armorClass: 100 },
+    { action: "sell" },
+    { item: ["shield-plus-1"] },
+    { item: "shield" },
+    { characterId: bea.id },
+  ]) {
+    assert.ok((await gear(forged)).error, JSON.stringify(forged));
+  }
+  const read = async () => JSON.parse(await readFile(libraryPath, "utf8"));
+  assert.match((await gear({ characterId: away.id })).error, /on an adventure/);
+  assert.match((await gear({ characterId: defeated.id })).error, /defeated/);
+  assert.deepEqual(await read(), data);
+  const equipped = await gear();
+  assert.equal(equipped.error, undefined);
+  assert.match((await gear()).error, /stale/);
+  const saved = await read();
+  assert.deepEqual(saved.characters[0].sheet, {
+    ...ada,
+    equipment: ["leather", "shield-plus-1", "mace"],
+    stowed: [],
+  });
+  assert.deepEqual(saved.characters[1], data.characters[1]);
+  const stowed = await gear({ action: "unequip", revision: equipped.revision });
+  assert.equal(stowed.error, undefined);
+  assert.deepEqual((await read()).characters[0].sheet, ada);
+});
+
 test("the armourer quotes future stock but refuses early and cross-character confirmation", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "armourer-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

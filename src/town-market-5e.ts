@@ -45,6 +45,7 @@ import {
 } from "./magic-items-5e.js";
 import { SPELLS } from "./spells-5e.js";
 import { itemStats, marketComparison } from "./item-stats-5e.js";
+import { townGearActions } from "./town-gear-5e.js";
 import type { GameSettings } from "./settings-5e.js";
 
 type Bundle = readonly [CatalogueId, ...CatalogueId[]];
@@ -373,6 +374,7 @@ export function marketHoldings(
         ? itemWeight(item) + " lb per bundle of " + AMMUNITION_BUNDLE + "."
         : "",
       stats: itemStats(item, sheet, { compare: false }),
+      gear: townGearActions(sheet, item, equipped),
       reason: sale
         ? undefined
         : equipped && !magicOf(item)

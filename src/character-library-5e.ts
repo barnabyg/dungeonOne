@@ -33,6 +33,7 @@
  */
 import { BELL_TWICE } from "./adventure-5e.js";
 import { makeMarketTrade, type Market } from "./town-market-5e.js";
+import { changeTownGear } from "./town-gear-5e.js";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
@@ -779,6 +780,20 @@ export class FifthCharacterLibrary {
         ferryCharter: choice === "pay" ? "paid" : "repaired",
       };
     });
+  }
+
+  async changeTownGear(
+    characterId: string,
+    revision: string,
+    action: string,
+    item: string,
+  ): Promise<FifthLibraryData> {
+    return this.changeBetweenAdventures(
+      characterId,
+      revision,
+      "town gear changes are only available between adventures",
+      (sheet) => changeTownGear(sheet, action, item),
+    );
   }
 
   async tradeInTown(

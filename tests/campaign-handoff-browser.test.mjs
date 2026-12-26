@@ -1,4 +1,8 @@
-import { inspectOffer } from "./fixtures/town-market.mjs";
+import {
+  inspectOffer,
+  leaveTown,
+  tradeInTown,
+} from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launch } from "./fixtures/session-layout.mjs";
@@ -66,46 +70,59 @@ test(
     assert.match(report, /Unsold treasure.*60 gp/u);
     assert.match(report, /Recommended next.*Iron Maw.*Level 2.*Hard/su);
     await ending.getByRole("button", { name: "Visit town" }).press("Enter");
-    await page.getByRole("region", { name: "Town market" }).waitFor();
-    await page.keyboard.press("Escape");
-    await page.locator("#visit-town:focus").waitFor();
+    const town = page.getByRole("region", { name: "Town market" });
+    await town.waitFor();
+    for (const [find, price] of [
+      ["horn", "25 gp"],
+      ["turquoise", "10 gp"],
+    ]) {
+      await inspectOffer(page, "trade:goblin-kings-gold/" + find);
+      await tradeInTown(page, "Sell for " + price);
+    }
+    await inspectOffer(page, "buy:shield");
+    await tradeInTown(page, "Buy for 10 gp");
+    const summary = page.locator("#market-character");
+    assert.match(await summary.innerText(), /AC 13.*Mace.*40 gp/su);
+    const details = town.getByRole("region", { name: "Item details" });
+    assert.match(await details.innerText(), /AC 15.*Shield \+ Mace/su);
+    const equip = details.getByRole("button", {
+      name: "Equip Shield",
+      exact: true,
+    });
+    assert.ok(await equip.isVisible());
+    await equip.press("Enter");
+    await town
+      .getByRole("status")
+      .filter({ hasText: /Equipped Shield/ })
+      .waitFor();
+    assert.match(await summary.innerText(), /AC 15.*Mace.*40 gp/su);
+    await leaveTown(page);
+    await restart();
     assert.match(
       await page.locator("#sheet").innerText(),
       /Level 2 Fighter.*350 XP/u,
     );
-    assert.equal(await page.locator("#sheet-purse").innerText(), "15 gp");
-    await market(page, "buy:shield", "Buy for 10 gp");
-    await page.reload();
-    await page.locator("#visit-town").waitFor();
-    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "40 gp");
     const treasure = await page.locator("#treasure strong").allInnerTexts();
     assert.deepEqual(treasure.map((name) => name.trim()).sort(), [
-      "Drinking horn (25 gp).",
       "Grubnak's crown (25 gp).",
-      "Turquoise (10 gp).",
     ]);
-    await startAdventure(page, "goblin-kings-gold");
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
-    await clickAction(page, "equip", "shield");
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
-    await confrontSentry(page);
-    await clickAction(page, "end-turn");
+    await startAdventure(page, "iron-maw");
     assert.match(
-      await page.locator("#log li").last().innerText(),
-      /against AC 15/u,
+      await page.locator("#gear-numbers").innerText(),
+      /AC 15.*shield/iu,
     );
+    await clickAction(page, "unequip", "shield");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
     await abandonVisit(page);
-    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "40 gp");
     assert.match(
       await page.locator("#sheet-body").innerText(),
-      /350 XP.*Shield Carried/su,
+      /350 XP.*Shield Equipped/su,
     );
-    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
-    await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
     await startAdventure(page, "iron-maw");
     await restart();
-    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
-    await clickAction(page, "equip", "shield");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
     await reachGaol(page);
     await clickAction(page, "second-wind");
     await clickAction(page, "attack", "wolf");
@@ -130,6 +147,15 @@ test(
     await page.keyboard.press("Escape");
     await page.reload();
     assert.equal(await page.locator("#sheet-purse").innerText(), "115 gp");
+    await startAdventure(page, "goblin-kings-gold");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
+    await confrontSentry(page);
+    await clickAction(page, "end-turn");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /against AC 15/u,
+    );
+    await abandonVisit(page);
     await library.click();
     await page.locator(".open-character").filter({ hasText: "Bea" }).click();
     await page.locator("#sheet-name").filter({ hasText: "Bea" }).waitFor();

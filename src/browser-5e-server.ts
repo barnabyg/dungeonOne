@@ -1732,6 +1732,23 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           view(await library.charterFerry(characterId, revision, choice)),
         );
       }
+      case "/api/5e/characters/gear": {
+        const { characterId, revision, action, item } = body;
+        if (
+          !hasExactKeys(body, ["characterId", "revision", "action", "item"]) ||
+          typeof characterId !== "string" ||
+          typeof revision !== "string" ||
+          typeof action !== "string" ||
+          typeof item !== "string"
+        ) {
+          throw new Error("Invalid town gear request.");
+        }
+        return serialized(async () =>
+          view(
+            await library.changeTownGear(characterId, revision, action, item),
+          ),
+        );
+      }
       case "/api/5e/characters/market": {
         const { characterId, revision, offer, price, terms } = body;
         const preview = hasExactKeys(body, ["characterId", "revision"]);

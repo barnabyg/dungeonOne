@@ -217,7 +217,7 @@ function armourCosts(
  * always be carried in the pack, so the line says how to free a hand. The
  * weapons are in the order equipping a shield names them.
  */
-function shieldRefusal(
+export function shieldRefusal(
   code: GearRefusalCode,
   character: CharacterSheet,
 ): string | undefined {
@@ -252,7 +252,7 @@ function sneakAttackLine({ attack, lightAttack }: CharacterProfile) {
 }
 
 /** A market preview keeps the actual hand and armour changes beside the attacks. */
-function loadout(profile: CharacterProfile) {
+export function loadout(profile: CharacterProfile) {
   const { attack, fightingStyle, attacksPerAction } = profile;
   const equipment = profile.equipment.map((item) => item.id);
   const hands = equipment
