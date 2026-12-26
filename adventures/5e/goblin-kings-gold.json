@@ -734,7 +734,11 @@
           "id": "bowls",
           "name": "Stained bowls",
           "description": "Pictures on the bowls show the same goblin twice, once upright and once doubled over.",
-          "discovery": "The first goblin drinks medicine made from the dried crop on the rack. The second bites a raw cap and clutches his belly. A skull marks the dark gills underneath. On the underside of the bowl, the brewer peels the gills off before tasting the white centre.",
+          "discovery": "Inside the upper bowl, a goblin with a topknot drinks steaming medicine brewed from the dried caps on the rack beside him. A white cross marks the cup. On the right the same goblin has taken a bite from a raw cap. He doubles over, clutching his belly. On the underside of the lower bowl, a skull marks the dark gills under a cap. Two arrows lead right. A brewer in a stained apron peels the gills away, then tastes a piece of the white centre.",
+          "handout": {
+            "file": "stained-bowls.png",
+            "label": "Painted clay bowls showing a goblin at a drying rack and a brewer at work"
+          },
           "sets": "gills-known"
         },
         {
@@ -1252,7 +1256,11 @@
           "id": "effigy",
           "name": "Knight's effigy",
           "description": "A stone knight holds a little casket carved with the royal seal.",
-          "discovery": "The dedication reads “For a lifetime in the service of the throne, an agate to carry into the dark.” The casket in the tomb bears the same seal."
+          "discovery": "The stone dwarf points west with one gauntlet. The other cradles a closed casket against his mail. On its lid a gold ring encloses three mountain peaks, the middle one tallest. Gold letters below the knight read “For a lifetime in the service of the throne, an agate to carry into the dark.”",
+          "handout": {
+            "file": "knights-effigy.png",
+            "label": "A stone knight holding a sealed casket above a dedication in gold"
+          }
         }
       ],
       "items": []
@@ -1271,7 +1279,7 @@
         {
           "id": "casket",
           "name": "Burial casket",
-          "description": "The royal seal is cut into the lid.",
+          "description": "The lid bears the royal seal. A gold ring encloses three mountain peaks, the middle one tallest.",
           "discovery": "The lid slides aside and a curl of silver leaf peels away from a round hollow."
         }
       ],

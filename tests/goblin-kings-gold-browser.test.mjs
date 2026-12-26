@@ -447,6 +447,16 @@ test(
   },
 );
 
+async function studyBowls(page) {
+  await inspect(page, "bowls");
+  await readHandout(
+    page,
+    /Stained bowls.*Mushroom Farm/u,
+    /painted.*goblin/iu,
+    /medicine.*dried.*same goblin.*raw.*belly.*underside.*skull.*dark gills.*brewer.*peel.*taste.*white centre/isu,
+  );
+}
+
 test(
   "the bowls show which part to taste safely, even after returning to the farm",
   { timeout: 120000 },
@@ -458,7 +468,7 @@ test(
     assert.match(await page.locator("#room").innerText(), /stained bowls/iu);
     await clickAction(page, "move", "farm");
     assert.match(await page.locator("#room").innerText(), /taste.*poison/iu);
-    await inspect(page, "bowls");
+    await studyBowls(page);
     assert.match(await latest.innerText(), /dried.*raw/iu);
     await inspect(page, "drying-rack");
     await clickAction(page, "take", "rack-potion");
@@ -527,12 +537,23 @@ test(
     assert.equal(await potion.count(), 0);
     const hp = page.locator("#character-hp");
     const hurt = await hp.textContent();
-    await inspect(page, "bowls");
+    await studyBowls(page);
     const cap = actionButton(page, "examine", "bitter-cap");
     assert.equal(await cap.innerText(), "Examine");
     await inspect(page, "bitter-cap");
     assert.match(await latest.innerText(), /No roll needed/iu);
     await clickAction(page, "take", "cap-potion");
+    const turns = page.locator("#log li");
+    const count = await turns.count();
+    await page.getByRole("button", { name: "Journal", exact: true }).click();
+    await page
+      .getByRole("button", { name: /Stained bowls.*Mushroom Farm/u })
+      .click();
+    await page.getByRole("dialog", { name: /Stained bowls/u }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Close journal" }).click();
+    assert.equal(await turns.count(), count);
+    assert.equal(await potion.count(), 0);
     await inspect(page, "bitter-cap");
     assert.doesNotMatch(await latest.innerText(), /No roll needed/iu);
     assert.equal(await potion.count(), 0);
@@ -776,11 +797,24 @@ test(
     await clickAction(page, "move", "crypt");
     assert.match(await room.innerText(), /rattle/iu);
     await inspect(page, "effigy");
-    assert.match(await latest.innerText(), /agate/iu);
+    await readHandout(
+      page,
+      /Knight.s effigy.*Barricaded Crypt/u,
+      /stone knight.*casket/iu,
+      /points.*west.*closed casket.*three mountain peaks.*“For a lifetime in the service of the throne, an agate to carry into the dark\.”/isu,
+    );
+    const inventory = page.locator("#inventory");
+    assert.doesNotMatch(await inventory.innerText(), /agate/iu);
+    assert.match(await room.innerText(), /rattle/iu);
     await clickAction(page, "move", "tomb");
+    assert.match(await page.locator("#foe-cards").innerText(), /Skeleton/iu);
     await fight(page);
+    assert.match(await room.innerText(), /three mountain peaks/iu);
+    assert.equal(await actionButton(page, "take", "agate").count(), 0);
     await inspect(page, "casket");
+    assert.match(await latest.innerText(), /lid slides aside/iu);
     await clickAction(page, "take", "agate");
+    assert.match(await inventory.innerText(), /agate/iu);
     await clickAction(page, "move", "crypt");
     assert.doesNotMatch(await room.innerText(), /rattle/iu);
     await clickAction(page, "move", "pillars");

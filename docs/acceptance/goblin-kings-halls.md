@@ -5,7 +5,7 @@ Start in the repository root with PowerShell 7, Node 24 and dependencies
 installed. No AI key is needed. Use a fresh library path for each scenario.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-reliefs-734/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-halls-736/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start **The
@@ -85,10 +85,14 @@ rerun the same command and continue the adventure at the new URL.
   lets you in without a roll. Take the chain shirt from the armour stand
   and return without equipping it. Fight in the Hall of Pillars, examine
   the barricade and enter the crypt. Hear the bones rattle and inspect
-  the effigy before entering the tomb. Defeat the Skeleton and take the
-  agate from the casket. Return to the gallery for a long rest. Go through
-  the quiet pillars to the Royal Doors, take the potion from the tin,
-  open the doors and defeat Grubnak. Examine the throne back for the
+  the effigy. Record the dedication, any marks you recognise and where
+  you would look next. Compare with **Read description** and close.
+  Nothing has been added to your pack. The bones still rattle. Enter
+  the tomb and defeat the Skeleton. Compare the lid of the burial casket
+  with the knight's casket in **Journal**. Examine the burial casket.
+  Only now can you take the agate. Return to the gallery for a long rest.
+  Go through the quiet pillars to the Royal Doors, take the potion from
+  the tin, open the doors and defeat Grubnak. Examine the throne back for the
   crown. Take it, search the king, take the key and unlock the treasury.
   Inside, examine the chest, gem case, drinking stand and wrapped prize
   separately. Take the gold, turquoise, drinking horn and potion. Restart
@@ -104,6 +108,18 @@ rerun the same command and continue the adventure at the new URL.
   stair and leave at the gallery. This time there is no warning. The sheet
   shows 350 XP and 40 gp. Repeat once more. The gold and crown stay gone,
   the horn is still available and leaving without it adds no XP or coin.
+
+## Checking the knight's dedication
+
+On seed 8 the left-pointing gauntlet, closed casket and both lines of
+the dedication fit the 1100 × 850 browser window. The gold lettering
+read “For a lifetime in the service of the throne, an agate to carry
+into the dark.” The description matched, including the comma and full
+stop. Zooming in on the lid showed three peaks in a ring, tallest in
+the middle, as on the burial casket. The lid concealed the contents.
+Examining the effigy gave no treasure. On a second seed 8 run we
+walked straight past it. Both times the Skeleton rose and we had to
+search the burial casket before taking the 10 gp agate.
 
 ## Checking the plinth and the royal reliefs
 

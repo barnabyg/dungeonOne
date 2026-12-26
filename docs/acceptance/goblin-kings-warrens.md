@@ -6,7 +6,7 @@ repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-winch-735/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-warrens-736/characters.json --seed 0
 ```
 
 Open the printed URL, create a default Fighter and start **The Goblin King's
@@ -73,11 +73,17 @@ each turn after attacking.
   Borin away, descend through the Dwarven Gate and inspect the gallery
   wall panel. His directions open the armoury without a roll.
 - **Mushroom Farm** — take the flue and follow the stained bowls.
-  Examine them before touching the crop. The drying rack gives one safe
-  potion. Reading the bowls first shows how to peel the cap and taste it
-  safely for another dose without rolling. On a fresh seed 4 run, skip the
-  bowls and try Nature on the cap first for 4 poison damage instead.
-  Retrace the flue and take a long rest at the landing to recover.
+  Examine them before touching the crop. Study both surfaces. What has
+  happened to the goblin? What would you do with the cap? Record your
+  reasons, then choose **Read description**, compare and close. Take
+  the potion from the drying rack. Return to the Warrens and re-enter
+  the farm. Examine the bitter cap. Expect **No roll needed** and a
+  second potion to take.
+  On a fresh seed 4 run, skip the bowls and try Nature on the cap first.
+  Expect 4 poison damage and no potion. Study the bowls, close and try
+  the cap again. Take the potion. Reopen the bowls from **Journal**
+  and close both views. Your health should be unchanged and there
+  should be no extra potion. Return by the flue to rest at the landing.
 - **Shrine** — take the flue and the path east. Cross the rope bridge
   without disturbing the watch. You can see a guard and the promise of
   silver before entering the Shrine. Beat the Warrior, examine the bowl
@@ -85,6 +91,16 @@ each turn after attacking.
   at the landing earns 50 XP and 5 gp.
 
 ## Author checks
+
+On seed 0 both bowls fit the 1100 × 850 browser window. The topknot
+identified the same goblin on both sides of the rack. The cup's cross,
+the bite out of the cap and the hand clutching the belly distinguished
+the scenes without relying on red paint. Below, two arrows led from
+the skull on the dark gills to the brewer peeling them off and tasting
+a white piece. Zooming in showed the ribs lifting away from the pale
+centre. **Read description** gave the same order and preparation.
+The seed 4 check confirmed that reopening the bowls after taking the
+dose neither healed the poison damage nor supplied a second dose.
 
 In a 1100 × 850 browser on seed 0 the carving showed two leaves meeting
 level, with the lifting ropes slack. Zooming and panning down and right
