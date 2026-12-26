@@ -568,7 +568,7 @@ export function playProfileAdventure(
       r.items.map((item) => [item.id, item] as const),
     ),
   );
-  const played = playAdventure(runtime, style, seed, {
+  const run = playAdventure(runtime, style, seed, {
     casting,
     ...(route ? { route } : {}),
     preparation: {
@@ -609,12 +609,6 @@ export function playProfileAdventure(
       },
     },
   });
-  // Some killing spells emit two consecutive "ended" events. Keep both
-  // in the raw log. Only a fight with an initiative has a tally and an id.
-  const run = {
-    ...played,
-    encounters: played.encounters.filter((f) => f.id !== undefined),
-  };
   if (!run.settlement) {
     return { run, events, lastRoom, remaining, remainingItems };
   }
