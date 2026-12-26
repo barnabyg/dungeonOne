@@ -36,6 +36,12 @@ test("eval command prints its usage once, one row per line", () => {
   );
   assert.equal(help.stdout.match(/Usage:/gu).length, 1);
   assert.match(help.stdout, /--suite gold\|approaches/u);
+  assert.match(help.stdout, /gold \(default\).*goblin-kings-gold/u);
+  assert.match(help.stdout, /memory .*memory-tunnels/u);
+  const select = (suite) =>
+    run(["--live", "--model", "test", "--suite", suite]);
+  assert.match(select("memory").stderr, /OPENAI_API_KEY is required/u);
+  assert.match(select("constructor").stderr, /^Usage:/u);
   const refused = run(["--bogus"]);
   assert.equal(refused.status, 2);
   assert.equal(refused.stdout, "");
