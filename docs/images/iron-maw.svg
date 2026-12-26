@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1092 1376" width="1092" height="1376" font-family="system-ui, 'Segoe UI', sans-serif">
+<title>The Iron Maw (iron-maw)</title>
+<rect width="1092" height="1376" fill="#ffffff"/>
+<text x="48" y="28" font-size="20" font-weight="700">The Iron Maw</text>
+<text x="48" y="46" font-size="12" fill="#666666">iron-maw · sketch · 20 rooms, 22 passages</text>
+<g class="floor" data-floor="0">
+<text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
+<text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
+<rect class="cell" x="48" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="303" y="104" font-size="10" fill="#999999" text-anchor="middle">1</text>
+<rect class="cell" x="218" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="473" y="104" font-size="10" fill="#999999" text-anchor="middle">2</text>
+<rect class="cell" x="388" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="643" y="104" font-size="10" fill="#999999" text-anchor="middle">3</text>
+<rect class="cell" x="558" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="813" y="104" font-size="10" fill="#999999" text-anchor="middle">4</text>
+<rect class="cell" x="728" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="983" y="104" font-size="10" fill="#999999" text-anchor="middle">5</text>
+<rect class="cell" x="898" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="40" y="174" font-size="10" fill="#999999" text-anchor="end">0</text>
+<text x="40" y="294" font-size="10" fill="#999999" text-anchor="end">1</text>
+<line class="passage" data-passage="windbreak" x1="133" y1="290" x2="303" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="wolf-mouth" x1="303" y1="290" x2="473" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="flakes" x1="473" y1="290" x2="473" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="slide" x1="473" y1="170" x2="643" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="stone-steps" x1="643" y1="170" x2="643" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="strain" x1="473" y1="290" x2="643" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage flagged" data-passage="throat-gate" x1="643" y1="290" x2="813" y2="290" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
+<path class="trap" data-passage="slide" d="M 558 179 L 565 192 L 551 192 Z" fill="#d32f2f"/>
+<g class="room start exit" data-room="road"><rect x="65" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#2e7d32" stroke-width="3"/><text x="71" y="262" font-size="9" font-weight="700" fill="#2e7d32">START · EXIT</text><text x="133" y="288" font-size="13" font-weight="600" text-anchor="middle">Ransom Road</text><text x="133" y="304" font-size="10" fill="#666666" text-anchor="middle">road</text></g>
+<g class="room" data-room="shelter"><rect x="235" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="288" font-size="13" font-weight="600" text-anchor="middle">Upper Shelter</text><text x="303" y="304" font-size="10" fill="#666666" text-anchor="middle">shelter</text><text x="303" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ ladder</text></g>
+<g class="room" data-room="band"><rect x="405" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="288" font-size="13" font-weight="600" text-anchor="middle">Iron Band</text><text x="473" y="304" font-size="10" fill="#666666" text-anchor="middle">band</text></g>
+<g class="room" data-room="scree"><rect x="405" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="168" font-size="13" font-weight="600" text-anchor="middle">Scree Lip</text><text x="473" y="184" font-size="10" fill="#666666" text-anchor="middle">scree</text></g>
+<g class="room" data-room="scout"><rect x="575" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="168" font-size="13" font-weight="600" text-anchor="middle">Scout’s Ledge</text><text x="643" y="184" font-size="10" fill="#666666" text-anchor="middle">scout</text></g>
+<g class="room" data-room="catches"><rect x="575" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="288" font-size="13" font-weight="600" text-anchor="middle">Opposing Catches</text><text x="643" y="304" font-size="10" fill="#666666" text-anchor="middle">catches</text></g>
+<g class="room" data-room="stair"><rect x="745" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="288" font-size="13" font-weight="600" text-anchor="middle">Throat Stair</text><text x="813" y="304" font-size="10" fill="#666666" text-anchor="middle">stair</text><text x="813" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
+</g>
+<g class="floor" data-floor="-1">
+<text x="48" y="380" font-size="16" font-weight="700">Floor -1</text>
+<text x="133" y="404" font-size="10" fill="#999999" text-anchor="middle">0</text>
+<rect class="cell" x="48" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="303" y="404" font-size="10" fill="#999999" text-anchor="middle">1</text>
+<rect class="cell" x="218" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="473" y="404" font-size="10" fill="#999999" text-anchor="middle">2</text>
+<rect class="cell" x="388" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="643" y="404" font-size="10" fill="#999999" text-anchor="middle">3</text>
+<rect class="cell" x="558" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="813" y="404" font-size="10" fill="#999999" text-anchor="middle">4</text>
+<rect class="cell" x="728" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="983" y="404" font-size="10" fill="#999999" text-anchor="middle">5</text>
+<rect class="cell" x="898" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="890" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="40" y="474" font-size="10" fill="#999999" text-anchor="end">0</text>
+<text x="40" y="594" font-size="10" fill="#999999" text-anchor="end">1</text>
+<text x="40" y="714" font-size="10" fill="#999999" text-anchor="end">2</text>
+<text x="40" y="834" font-size="10" fill="#999999" text-anchor="end">3</text>
+<text x="40" y="954" font-size="10" fill="#999999" text-anchor="end">4</text>
+<line class="passage" data-passage="watch" x1="813" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="span-end" x1="813" y1="710" x2="813" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="near-cover" x1="813" y1="590" x2="983" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="far-cover" x1="983" y1="710" x2="813" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="sound-boards" x1="813" y1="590" x2="643" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="rot" x1="643" y1="590" x2="473" y2="470" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="chain-drain" x1="813" y1="830" x2="643" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="spillway" x1="643" y1="830" x2="643" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="drain" x1="643" y1="830" x2="813" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="taut-links" x1="643" y1="830" x2="473" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="grille" x1="473" y1="830" x2="473" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="rivets" x1="473" y1="830" x2="303" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage flagged" data-passage="tooth-root" x1="303" y1="710" x2="473" y2="590" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
+<path class="trap" data-passage="rot" d="M 567.2269311615785 509.92851418776377 L 574.2269311615785 522.9285141877638 L 560.2269311615785 522.9285141877638 Z" fill="#d32f2f"/>
+<g class="room" data-room="head"><rect x="745" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="588" font-size="13" font-weight="600" text-anchor="middle">Span Head</text><text x="813" y="604" font-size="10" fill="#666666" text-anchor="middle">head</text><text x="813" y="620" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ stairs</text></g>
+<g class="room" data-room="span"><rect x="745" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="708" font-size="13" font-weight="600" text-anchor="middle">Guard Span</text><text x="813" y="724" font-size="10" fill="#666666" text-anchor="middle">span</text></g>
+<g class="room" data-room="trough"><rect x="915" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="708" font-size="13" font-weight="600" text-anchor="middle">Chain Trough</text><text x="983" y="724" font-size="10" fill="#666666" text-anchor="middle">trough</text></g>
+<g class="room" data-room="landing"><rect x="745" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="828" font-size="13" font-weight="600" text-anchor="middle">Chain Landing</text><text x="813" y="844" font-size="10" fill="#666666" text-anchor="middle">landing</text></g>
+<g class="room" data-room="gallery"><rect x="575" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="588" font-size="13" font-weight="600" text-anchor="middle">Cracked Gallery</text><text x="643" y="604" font-size="10" fill="#666666" text-anchor="middle">gallery</text></g>
+<g class="room" data-room="rope"><rect x="405" y="430" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="468" font-size="13" font-weight="600" text-anchor="middle">Signal Rope</text><text x="473" y="484" font-size="10" fill="#666666" text-anchor="middle">rope</text><text x="473" y="500" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ ladder</text></g>
+<g class="room" data-room="cistern"><rect x="575" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="828" font-size="13" font-weight="600" text-anchor="middle">Dry Cistern</text><text x="643" y="844" font-size="10" fill="#666666" text-anchor="middle">cistern</text></g>
+<g class="room exit" data-room="overflow"><rect x="575" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="581" y="922" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="643" y="948" font-size="13" font-weight="600" text-anchor="middle">Daylight Overflow</text><text x="643" y="964" font-size="10" fill="#666666" text-anchor="middle">overflow</text></g>
+<g class="room" data-room="bars"><rect x="745" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="948" font-size="13" font-weight="600" text-anchor="middle">Prison Bars</text><text x="813" y="964" font-size="10" fill="#666666" text-anchor="middle">bars</text></g>
+<g class="room" data-room="bend"><rect x="405" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="828" font-size="13" font-weight="600" text-anchor="middle">Last Bend</text><text x="473" y="844" font-size="10" fill="#666666" text-anchor="middle">bend</text></g>
+<g class="room" data-room="rack"><rect x="405" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="948" font-size="13" font-weight="600" text-anchor="middle">Weapons Rack</text><text x="473" y="964" font-size="10" fill="#666666" text-anchor="middle">rack</text></g>
+<g class="room" data-room="gaol"><rect x="235" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="708" font-size="13" font-weight="600" text-anchor="middle">Gaoler’s Post</text><text x="303" y="724" font-size="10" fill="#666666" text-anchor="middle">gaol</text></g>
+<g class="room" data-room="fang"><rect x="405" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="588" font-size="13" font-weight="600" text-anchor="middle">Hollow Fang</text><text x="473" y="604" font-size="10" fill="#666666" text-anchor="middle">fang</text></g>
+</g>
+<g class="legend">
+<text x="48" y="1040" font-size="13" font-weight="700">Regions</text>
+<rect class="swatch" x="48" y="1052" width="22" height="14" fill="#dce9f9" stroke="#4a4a4a"/>
+<text x="80" y="1064" font-size="12">The Jaws</text>
+<rect class="swatch" x="48" y="1072" width="22" height="14" fill="#fbeccb" stroke="#4a4a4a"/>
+<text x="80" y="1084" font-size="12">The Throat</text>
+<text x="48" y="1108" font-size="13" font-weight="700">Key</text>
+<rect x="48" y="1120" width="22" height="14" rx="3" fill="#ffffff" stroke="#2e7d32" stroke-width="3"/>
+<text x="80" y="1132" font-size="12">start room (START); exit room (EXIT)</text>
+<line x1="48" y1="1148" x2="70" y2="1148" stroke="#777777" stroke-width="4"/>
+<text x="80" y="1152" font-size="12">passage</text>
+<line x1="48" y1="1168" x2="70" y2="1168" stroke="#8e6fbf" stroke-dasharray="7 6" stroke-width="4"/>
+<text x="80" y="1172" font-size="12">hidden passage</text>
+<line x1="48" y1="1188" x2="70" y2="1188" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4"/>
+<text x="80" y="1192" font-size="12">passage a flag opens or closes</text>
+<rect x="52" y="1201" width="14" height="14" fill="#ffffff" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="1212" font-size="12">stuck door</text>
+<rect x="52" y="1221" width="14" height="14" fill="#6d4c41" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="1232" font-size="12">locked door</text>
+<path d="M 59 1241 L 66 1254 L 52 1254 Z" fill="#d32f2f"/>
+<text x="80" y="1252" font-size="12">trap</text>
+<text x="48" y="1272" font-size="12" font-weight="600" fill="#1d4f91">▲▼</text>
+<text x="80" y="1272" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
+<text x="48" y="1296" font-size="13" font-weight="700">Between floors</text>
+<text x="48" y="1320" font-size="12">Throat Stair ▼ stairs to Span Head (floor -1)</text>
+<text x="48" y="1340" font-size="12">Signal Rope ▲ ladder to Upper Shelter (floor 0): opens on flag ladder-down</text>
+</g>
+</svg>
