@@ -34,20 +34,21 @@ export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
   const directory = await mkdtemp(join(tmpdir(), id + "-"));
   const requests = [];
   const dm = typed ? makeDm(requests) : undefined;
-  const start = () =>
-    startMechanism(
+  let server;
+  async function start() {
+    server = await startMechanism(
       "tests/fixtures/" + id + ".json",
       join(directory, "characters.json"),
       0,
       dm,
     );
-  let server;
+  }
   t.after(async () => {
     await browser.close();
     await server?.close();
     await rm(directory, { recursive: true, force: true });
   });
-  server = await start();
+  await start();
   const page = await browser.newPage({ viewport: { width: 900, height: 844 } });
   page.setDefaultTimeout(12000);
   await createAndStart(page, server.url, id);
@@ -72,7 +73,7 @@ export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
     async restart() {
       const hash = new URL(page.url()).hash;
       await server.close();
-      server = await start();
+      await start();
       await page.goto(server.url + "/" + hash);
       await page.locator("#adventure").waitFor();
     },
