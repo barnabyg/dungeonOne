@@ -1000,15 +1000,28 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
     const record = (await library.read()).characters.find(
       ({ session }) => session !== undefined && session.id === sessionId,
     );
-    if (record === undefined || typeof sessionId !== "string") {
+    if (record?.session === undefined || typeof sessionId !== "string") {
       return undefined;
     }
     let session = sessions.get(sessionId);
     if (session === undefined) {
-      session = await FifthSession.load(
-        library.sessionPath(sessionId),
-        adventures,
-      );
+      const path = library.sessionPath(sessionId);
+      try {
+        session = await FifthSession.load(path, adventures);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "ENOENT" &&
+          "path" in error &&
+          error.path === path
+        ) {
+          throw new Error(
+            `The session file for ${record.session.adventureId} is missing: ${path}. Stop the game. Restore the character library and its adventure directory together from a matching backup into a separate folder. Continue that copy on the matching build to finish and settle the adventure. Abandoning from the character sheet forfeits pending rewards.`,
+          );
+        }
+        throw error;
+      }
       if (session.character.id !== record.sheet.id) {
         throw new Error("There is no such adventure in progress.");
       }

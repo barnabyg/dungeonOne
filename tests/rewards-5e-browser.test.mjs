@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -29,6 +29,49 @@ import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 import { formatCoins } from "../dist/equipment-5e.js";
 import { rolledBarrow } from "./fixtures/rolled-barrow.mjs";
+
+test(
+  "Continue names the missing save and the recorded adventure without replacing either (#746)",
+  { timeout: 180000 },
+  async () => {
+    await withLibrary(async (library) => {
+      const active = await playSession(library, barrow, []);
+      const before = await readFile(library.path);
+      const saved = await readFile(active.path);
+      const backup = active.path + ".bak";
+      await rename(active.path, backup);
+      const server = await startFifthBrowserServer({
+        libraryPath: library.path,
+        seed: 7,
+        adventures: [ratlessTunnels],
+        qualifies: () => true,
+      });
+      try {
+        const browser = await launch();
+        try {
+          const page = await browser.newPage();
+          await page.goto(server.url);
+          await page.locator(".continue-adventure").click();
+          const feedback = page.locator("#feedback");
+          await feedback.waitFor();
+          const message = await feedback.innerText();
+          assert.match(message, /missing/i);
+          assert.ok(message.includes(active.path));
+          assert.match(message, /lintel-barrow/);
+          assert.match(message, /restore.*backup.*matching build/i);
+          assert.match(message, /abandon.*pending rewards/i);
+          assert.deepEqual(await readFile(library.path), before);
+          await assert.rejects(readFile(active.path), { code: "ENOENT" });
+          assert.deepEqual(await readFile(backup), saved);
+        } finally {
+          await browser.close();
+        }
+      } finally {
+        await server.close();
+      }
+    });
+  },
+);
 
 test(
   "an ended expedition missing from this build can be kept for recovery or explicitly abandoned (#746)",
