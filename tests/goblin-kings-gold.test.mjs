@@ -122,8 +122,15 @@ for (const { route, seed, detours, xp, gp } of [
       move("guard-post");
     }
     move("warrens-crossing");
+    const examine = (targetId) => click({ type: "examine", targetId });
+    if (detours) {
+      move("farm");
+      examine("bowls");
+      move("warrens-crossing");
+    }
     move("chasm");
     if (detours) {
+      examine("winch");
       operate("Lower middle lever");
       operate("Try the winch");
       operate("Try the winch");
@@ -140,15 +147,23 @@ for (const { route, seed, detours, xp, gp } of [
     operate("Try the winch");
     move("gate");
     move("gallery");
+    if (detours) {
+      examine("procession");
+      examine("hollow-plinth");
+    }
     fight("pillars");
     if (detours) {
       move("crypt");
+      examine("effigy");
       fight("tomb");
       recover("casket", "agate");
       move("crypt");
       move("pillars");
     }
     move("royal-doors");
+    if (detours) {
+      examine("seal");
+    }
     blocked("throne");
     operate("Turn left disc back to hammer");
     operate("Turn centre disc back to pick");
@@ -171,6 +186,18 @@ for (const { route, seed, detours, xp, gp } of [
     );
     assert.equal(replay.state.status, "victory");
     assert.deepEqual(replay.state, run.session.state);
+    if (detours) {
+      for (const id of [
+        "bowls",
+        "winch",
+        "procession",
+        "hollow-plinth",
+        "effigy",
+        "seal",
+      ]) {
+        assert.ok(run.session.runtime.discoveryMade(replay.state, id), id);
+      }
+    }
     const settlement = run.session.runtime.projectSettlement(replay.state);
     assert.equal(
       settlement.xp.reduce((sum, award) => sum + award.xp, 0),

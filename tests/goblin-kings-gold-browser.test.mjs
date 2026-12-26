@@ -681,27 +681,39 @@ async function readHandout(page, title, label, evidence) {
   await viewer.getByRole("button", { name: "Close", exact: true }).click();
 }
 
+const procession = /Carved procession.*Hall of Kings/u;
+const wrongSeal =
+  /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
+
+async function readProcession(page) {
+  await readHandout(
+    page,
+    procession,
+    /stone relief/iu,
+    /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
+  );
+}
+
 async function openDoors(page) {
   await operate(page, "Turn left disc back to hammer");
+  await correctSeal(page);
+}
+
+async function correctSeal(page) {
   await operate(page, "Turn centre disc back to pick");
   await operate(page, "Turn right disc back to crown");
   await operate(page, "Press the seal");
 }
 
 test(
-  "a Fighter can bypass every watch, beat Grubnak with a mace and win without taking treasure",
+  "a Fighter can recall the procession at the doors, correct a wrong seal after restart and win without taking treasure",
   { timeout: 180000 },
   async (t) => {
     const { page, restart } = await startGold(t, await launch(), 0);
     const progress = () => page.locator("#objectives").innerText();
     await reachGallery(page);
     await inspect(page, "procession");
-    await readHandout(
-      page,
-      /Carved procession.*Hall of Kings/u,
-      /stone relief/iu,
-      /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
-    );
+    await readProcession(page);
     assert.match(
       await page.locator("#log li").last().innerText(),
       /royal seal.*smith.*hammer.*miner.*pick.*ruler.*crown/isu,
@@ -715,7 +727,29 @@ test(
         .count(),
       0,
     );
-    await openDoors(page);
+    await operate(page, "Turn left disc back to hammer");
+    const partialSeal =
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u;
+    assert.match(await room.innerText(), partialSeal);
+    const turns = page.locator("#log li");
+    const count = await turns.count();
+    await page
+      .getByRole("button", { name: "Journal", exact: true })
+      .press("Enter");
+    const entry = page.getByRole("button", { name: procession });
+    await entry.press("Enter");
+    await readProcession(page);
+    assert.ok(
+      await entry.evaluate((button) => document.activeElement === button),
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(await turns.count(), count);
+    assert.match(await room.innerText(), partialSeal);
+    await operate(page, "Press the seal");
+    assert.match(await turns.last().innerText(), wrongSeal);
+    await restart();
+    assert.match(await room.innerText(), wrongSeal);
+    await correctSeal(page);
     assert.match(
       await room.innerText(),
       /oversized crown.*fine blade.*loose rug.*Grubnak/su,
@@ -1026,15 +1060,13 @@ test(
     await settled(page, () =>
       page.getByRole("button", { name: "Press the seal" }).click(),
     );
-    const retry =
-      /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
-    assert.match(await latest.innerText(), retry);
-    assert.match(await readSeal(), retry);
+    assert.match(await latest.innerText(), wrongSeal);
+    assert.match(await readSeal(), wrongSeal);
     await clickAction(page, "move", "gallery");
     await clickAction(page, "move", "royal-doors");
-    assert.match(await readSeal(), retry);
+    assert.match(await readSeal(), wrongSeal);
     await restart();
-    assert.match(await readSeal(), retry);
+    assert.match(await readSeal(), wrongSeal);
     await operate(page, "Turn centre disc back to pick");
     await studySeal();
     assert.match(
