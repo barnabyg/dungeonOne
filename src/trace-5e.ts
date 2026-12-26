@@ -4,8 +4,8 @@
  * The command-line adapter records every turn of a run: each clicked action
  * with the dice it drew and its card, and each typed message with the AI DM's
  * responses, the tool calls it made, their dice, the cards and the reply. A
- * trace also holds the character as it started, the adventure module's digest
- * and the seed.
+ * trace also holds the starting character, session settings, adventure
+ * module's digest and seed.
  *
  * Replay begins a fresh in-memory session from the trace and plays every turn
  * again, feeding message turns the recorded responses instead of a live
@@ -28,6 +28,7 @@ import type {
   DmTurnResult,
 } from "./dm-turn.js";
 import { validateCharacter, type CharacterSheet } from "./character-5e.js";
+import { readSettings, type GameSettings } from "./settings-5e.js";
 import { RANDOM_ALGORITHM } from "./random.js";
 import type { FifthAction, FifthResult, FifthState } from "./runtime-5e.js";
 import {
@@ -77,6 +78,7 @@ export type FifthTrace = Readonly<{
   kind: "dungeon-one-5e-trace";
   formatVersion: typeof FIFTH_TRACE_FORMAT;
   character: CharacterSheet;
+  settings: GameSettings;
   adventure: Readonly<{ id: string; digest: string }>;
   random: Readonly<{ algorithm: string; seed: number }>;
   opening: Readonly<{ rolls: readonly RollRecord[]; entry: HistoryEntry }>;
@@ -99,6 +101,7 @@ export class FifthTraceRun {
       kind: "dungeon-one-5e-trace",
       formatVersion: FIFTH_TRACE_FORMAT,
       character: session.character,
+      settings: session.settings,
       adventure: {
         id: session.adventure.id,
         digest: adventureDigest(session.adventure),
@@ -247,7 +250,7 @@ export async function replayFifthTrace(
   const opening = trace.opening;
   if (
     Object.keys(trace).sort().join(",") !==
-      "adventure,character,formatVersion,kind,opening,random,turns" ||
+      "adventure,character,formatVersion,kind,opening,random,settings,turns" ||
     !isRecord(random) ||
     random.algorithm !== RANDOM_ALGORITHM ||
     !Number.isInteger(random.seed) ||
@@ -278,10 +281,12 @@ export async function replayFifthTrace(
     throw invalid();
   }
 
+  const settings = readSettings(trace.settings, invalid, true);
   const session = FifthSession.begin(
     random.seed as number,
     adventure,
     character,
+    settings,
   );
   const run = new FifthTraceRun(session);
   const differs = (where: string, what: string) =>

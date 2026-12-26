@@ -616,8 +616,8 @@ export class FifthSession {
 
   /**
    * Begins a session kept only in memory, exactly as `create` begins a saved
-   * one: for the command-line adapter and trace replay, which play at the
-   * default settings.
+   * one. The command-line adapter starts at the defaults. Trace replay
+   * supplies the recorded settings.
    */
   static begin(
     seed: number,

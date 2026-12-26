@@ -15,6 +15,7 @@ import {
 import { simulateCareer } from "../dist/career-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { TEST_FIGHTER } from "../dist/test-fighter-5e.js";
+import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { FifthSession } from "../dist/session-5e.js";
 import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
@@ -291,11 +292,11 @@ test("all 27 disc arrangements allow an attempt, recovery and replay through the
   }
 });
 
-function bridgeJourney() {
-  const runtime = createFifthRuntime(drawbridge, TEST_FIGHTER);
+function bridgeJourney(settings) {
   const run = new FifthTraceRun(
-    FifthSession.begin(0, drawbridge, TEST_FIGHTER),
+    FifthSession.begin(0, drawbridge, TEST_FIGHTER, settings),
   );
+  const { runtime } = run.session;
   const play = (choice) => {
     const action =
       typeof choice === "string"
@@ -308,6 +309,46 @@ function bridgeJourney() {
   play(move("chasm"));
   return { play, run };
 }
+
+test("trace replay uses the session settings when taking the silver beyond the drawbridge", async () => {
+  const { play, run } = bridgeJourney({
+    ...DEFAULT_SETTINGS,
+    itemsFound: "scarce",
+    treasureFound: 150,
+    xpRate: 0.5,
+  });
+  play("Lower left lever");
+  play("Lower right lever");
+  play("Try the winch");
+  play(move("gate"));
+  play({ type: "examine", targetId: "purse" });
+  const state = play({ type: "take", itemId: "silver" });
+  assert.equal(state.possessions.purse, TEST_FIGHTER.purse + 225);
+  play(move("chasm"));
+  play(move("warrens"));
+  play({ type: "leave", roomId: "warrens" });
+  const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
+    drawbridge,
+  ]);
+  assert.deepEqual(replay.state, run.session.state);
+});
+
+test("replay refuses incomplete or invalid session settings before the first turn", async () => {
+  const run = new FifthTraceRun(
+    FifthSession.begin(0, drawbridge, TEST_FIGHTER),
+  );
+  const trace = JSON.parse(JSON.stringify(run.trace));
+  for (const settings of [
+    {},
+    { ...DEFAULT_SETTINGS, treasureFound: 999 },
+    { ...DEFAULT_SETTINGS, unknown: true },
+  ]) {
+    await assert.rejects(
+      replayFifthTrace({ ...trace, settings }, [drawbridge], "bridge.json"),
+      { message: "bridge.json is not a valid 5e trace." },
+    );
+  }
+});
 
 test("each lever arrangement can be tested and recovered before and after calling the watch", async () => {
   for (const spent of [false, true]) {
