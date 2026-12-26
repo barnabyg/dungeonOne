@@ -36,7 +36,7 @@ test("eval command prints its usage once, one row per line", () => {
   );
   assert.equal(help.stdout.match(/Usage:/gu).length, 1);
   assert.match(help.stdout, /--suite gold\|approaches/u);
-  assert.match(help.stdout, /gold \(default\).*goblin-kings-gold/u);
+  assert.match(help.stdout, /gold \(default\) - .+ cases$/mu);
   assert.match(help.stdout, /memory .*memory-tunnels/u);
   const select = (suite) =>
     run(["--live", "--model", "test", "--suite", suite]);
