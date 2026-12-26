@@ -222,6 +222,42 @@ test(
   },
 );
 
+// Playwright's role snapshot includes a region's contents even if a reader
+// receives no description on focus. Check the browser's computed description.
+async function accessibleNodes(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+  await cdp.detach();
+  return nodes.filter((node) => !node.ignored);
+}
+
+async function checkDescription(page) {
+  const nodes = await accessibleNodes(page);
+  const active = nodes.find(
+    (node) =>
+      node.role.value === "region" &&
+      node.properties?.some(
+        ({ name, value }) => name === "focused" && value.value,
+      ),
+  );
+  assert.equal(active?.name?.value, "Description");
+  assert.equal(
+    active.description?.value,
+    "A star hangs above the inscription “KEEP THE WATCH”. A tiny crescent is stamped at the lower right edge.",
+  );
+  assert.equal(await page.locator("#log").getAttribute("aria-live"), "off");
+}
+
+async function checkHistory(page) {
+  const history = page.getByRole("list", { name: "What happened" });
+  await history.and(page.locator('[aria-live="polite"]')).waitFor();
+  await history.getByText("Items found", { exact: true }).press("Enter");
+  assert.match(
+    await history.ariaSnapshot(),
+    /KEEP THE WATCH.*Potion of Healing/su,
+  );
+}
+
 for (const fault of ["request", "decode"]) {
   test(
     "a failed picture " +
@@ -241,17 +277,13 @@ for (const fault of ["request", "decode"]) {
         /A star hangs above the inscription “KEEP THE WATCH”\. A tiny crescent is stamped at the lower right edge\./u,
       );
       await text.waitFor();
-      assert.ok(await focused(text));
+      await checkDescription(page);
       assert.equal(await button("Show picture").count(), 0);
       const after = await saved();
       await button("Close").click();
       assert.ok(await focused(opener));
       assert.deepEqual(await saved(), after);
-      await page
-        .locator("#log li")
-        .last()
-        .filter({ hasText: /Potion of Healing/ })
-        .waitFor();
+      await checkHistory(page);
       await clickAction(page, "examine", "flask");
       await page.unroute("**/api/5e/handouts/**");
       await opener.click();
@@ -274,6 +306,11 @@ test(
       /img "Bronze watch plaque with a star and an inscription"/u,
     );
     assert.doesNotMatch(labels, /KEEP THE WATCH/u);
+    const spoken = (await accessibleNodes(page)).flatMap(
+      ({ name, description }) => [name?.value, description?.value],
+    );
+    assert.doesNotMatch(spoken.join(" "), /KEEP THE WATCH/u);
+    assert.equal(await page.locator("#log").getAttribute("aria-live"), "off");
     for (const name of [
       "Zoom in",
       "Zoom out",
@@ -287,8 +324,7 @@ test(
     await press("Shift+Tab");
     assert.ok(await focused(button("Read description")));
     await press("Space");
-    const text = viewer.getByText(/KEEP THE WATCH.*lower right edge/u);
-    assert.ok(await focused(text));
+    await checkDescription(page);
     assert.match(
       await viewer.ariaSnapshot(),
       /KEEP THE WATCH.*lower right edge/u,
@@ -300,6 +336,7 @@ test(
     assert.doesNotMatch(await viewer.ariaSnapshot(), /KEEP THE WATCH/u);
     await press("Escape");
     assert.ok(await focused(opener));
+    await checkHistory(page);
   },
 );
 

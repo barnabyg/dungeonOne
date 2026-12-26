@@ -471,7 +471,7 @@ ${SETTINGS_SOUND(sound)}
 <div id="handout-stage" tabindex="0" role="region" aria-label="Picture" aria-describedby="handout-picture handout-hint">
 <img id="handout-picture" alt="" draggable="false">
 </div>
-<p id="handout-description" tabindex="0" hidden></p>
+<div id="handout-description" tabindex="0" hidden role="region" aria-label="Description" aria-describedby="handout-text"><span id="handout-text"></span></div>
 <div id="handout-actions" role="group" aria-label="Handout controls">
 <div id="handout-tools">
 <button type="button" class="secondary" id="handout-out" aria-label="Zoom out" aria-keyshortcuts="-" title="Zoom out (−)">−</button>
@@ -3247,7 +3247,7 @@ function showHandout(handout) {
   element("handout-room").textContent = handout.room;
   handoutPicture.alt = handout.label;
   handoutPicture.src = handout.url;
-  element("handout-description").textContent = handout.discovery;
+  element("handout-text").textContent = handout.discovery;
   readHandout(false);
   // The main game has a desktop layout. Counter the phone's initial
   // downscaling here so the viewer's touch targets stay full-size.
@@ -3286,7 +3286,7 @@ element("handout-dialog").addEventListener("close", () => {
   element("handout-picture").alt = "";
   element("handout-name").textContent = "";
   element("handout-room").textContent = "";
-  element("handout-description").textContent = "";
+  element("handout-text").textContent = "";
   element("log").setAttribute("aria-live", "polite");
 });
 

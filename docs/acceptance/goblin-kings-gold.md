@@ -299,7 +299,7 @@ Three independent agents recorded first choices without a solution.
 One saw fitted browser pictures before prose, one saw only the doors
 picture, and one read just the room, feature and discovery text. These
 were first readings. The owner’s illustrated playthrough, a human blind
-test and a live screen reader check remain pending.
+test and a check with a desktop screen reader remain pending.
 
 | Feature and room | What the picture reader proposed | Text reader and in-game check |
 | --- | --- | --- |
@@ -320,6 +320,14 @@ easier to follow. The bowls’ painted figures stood apart from the
 stepped frames and gold reliefs. We checked keyboard and touch zoom,
 Fit, the accessible dialog names and descriptions, Close or Escape and
 focus back on Examine.
+
+On the test plaque, the Guidepup virtual screen reader in Edge first
+announced only “paragraph” on opening the description. Giving the text
+a named region let the reader announce the full inscription and the
+position of the crescent on focus. The browser tests check that history
+stays quiet during inspection and that the find is accessible after
+dismissal. They also check the full description on request and when a
+picture fails to load or decode.
 
 Seed 8 gave the direct victory without the procession on the first
 press. The optional run worked on both layouts and with every image
