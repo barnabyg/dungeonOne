@@ -47,12 +47,16 @@ The rooms the character has visited or seen through an exit, each with a record 
 _Avoid_: Journal, Log, Clue
 
 **Discovery**:
-The authored fact a character learns by first examining a feature, which may reveal a hidden item. The AI DM cannot invent one.
+What the character learns about a feature from its authored text. A check can leave it undiscovered even when the feature is marked Examined. The AI DM cannot invent a discovery.
 _Avoid_: Clue, Journal entry
 
 **Handout**:
 A prepared illustration of a feature's discovery that the player can inspect and recall during the adventure session.
 _Avoid_: Item, Mechanism
+
+**Journal conclusion**:
+An inference the adventure records once the character has gathered the required evidence. The Adventure journal lists its supporting observations and keeps handouts separately.
+_Avoid_: Discovery, Handout
 
 **Topic**:
 Something a creature can be asked about, with its authored answer. The AI DM offers only these.
