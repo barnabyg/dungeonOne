@@ -306,7 +306,7 @@ build or `--all-builds` for every starting kit and both Cleric orders.
   C use that route too. Outside Gold and the Maw, C follows the direct
   route unless given a detour. `--all-watches` changes Gold. For separate
   waypoints at each stage use `comparePreparation(steps, options)` in
-  `src/compare-preparation-5e.ts`. Only Gold has dedicated sale priorities.
+  `src/compare-preparation-5e.ts`. See [campaign handoffs](#campaign-handoffs-785) below.
 - Repeat `--set name=value` for game settings, e.g. `--set itemsFound=scarce`,
   `--set treasureFound=50`, `--set merchantPrices=1.5` or `--set xpRate=0.5`.
   Creation stays rolled. `--sell-crown` adds the crown to voluntary sales.
@@ -324,6 +324,90 @@ Run `npm.cmd run compare -- --all-builds --qualify` for the [two-adventure
 baseline](../acceptance/iron-maw-balance.md). It includes the costs of optional
 routes. Compare uses and reserves as well as wins. The Rogue’s bow can
 cost a second attack and unspent money helps only on a later trip.
+
+### Campaign handoffs (#785)
+
+Each itinerary is independent. Put module paths in the order to be played.
+For a candidate before release, pass `--trophy module/item` to designate its
+featured treasure, `--direct-rooms module/first,next` to steer A and B and
+`--detour-rooms module/branch,next` to steer C. Repeat the flags for other
+modules. Room IDs are ordered waypoints. The planner still has to reach
+each one. For an itinerary that revisits a module, give each step's
+`direct`, `thorough` and `trophy` to `comparePreparation` separately.
+
+Gold and the Maw default to the crown and cap. Only B and C volunteer the
+completed module's **other** unprotected treasure for sale. If the module
+has no specified trophy, sell nothing there. Repeat with `--sell-trophies`
+for the cost of keeping every memento. No offer creates missing treasure.
+The final stage has no shopping trip after it. Inspect `career.*.runs`
+for actual trades, retained treasure, carrying and `market.goal`. Prices
+are quotes, and the bank and purse are in copper.
+
+After the level-two pilot the following priorities apply at each stop.
+Use only available offers the character can afford and carry. Skip armour
+without training or without an AC improvement over the gear already
+available. Equip improvements on the first legal turn outside combat.
+
+- The Fighter tries plate, then chain mail, keeps the shield when using one
+  weapon, and saves for plate. At five without plate try a Potion of Greater
+  Healing, falling back to ordinary healing. A dual wielder keeps two weapons.
+- The Rogue buys studded leather, fills in a missing dagger, returns to two
+  blades after the bow experiment and tries the same healing reserve from
+  four. Both martials prefer a suitable one-handed +1 melee find. Keep the
+  Light property for two weapons and Finesse for the Rogue.
+- The Cleric tries chain mail when trained, then a breastplate. A low
+  Strength Protector accepts the speed penalty reported by the equipment
+  event. Buy Guiding Bolt, preferring Spiritual Weapon from four and
+  Spirit Guardians from five. The Wizard buys Magic Missile, preferring
+  Scorching Ray from four and Lightning Bolt from five. Stop at the first
+  held or affordable priority. Read these at the first legal combat
+  opportunity. Keep the half-HP rule for a carried Cure Wounds scroll.
+- C adds an ordinary healing potion when missing. With `--stockpile`, B and
+  C skip the greater potion and buy ordinary healing until refused. Follow
+  the normal rest, Last Stand and Pearl of Power rules. Distinguish
+  attunement and items carried from actual attacks, casts, slot recovery,
+  equipment changes and drinks. Reserves per starter count only what
+  survivors bring home, including survivors who escaped.
+
+**Reading sparse results.** Each actual A/B and B/C comparison keeps its
+own matches and missing seeds. When an upper recommended level has no
+matches for a comparison, `equipment[].projection` can try loads earned at
+the minimum on otherwise identical legal upper-level sheets. It grants
+no new purchases. A projection never counts as a career arrival. With
+zero matched loads even at the minimum the result stays unavailable.
+For a diagnostic on a single surviving pair specify its starter seed and
+independent trial seeds. This does not establish a population effect.
+
+For 200 equipment trials above level one, `review` flags the
+[agreed pilot observations](../acceptance/iron-maw-balance.md). Look for
+two net wins or reserves on shared victories. The examples use displayed
+means of 0.35 slots saved or 0.12 fewer Second Winds. An increase in
+unused town supplies is flagged separately. Check the item and value,
+actual use, reversals and branch losses. These prompts never affect the
+independent gate.
+
+From the repository root in PowerShell 7 with Node 24 and dependencies
+installed, this offline control takes the real Gold and Maw survivors
+into the Quiet Tunnels through the fixture tests. The seed-0 Fighters
+both keep the crown and cap and equip chain mail. B has 40 gp and C
+95 gp after selling the bracer.
+
+```powershell
+npm.cmd test -- tests/preparation.test.mjs tests/iron-maw-detours.test.mjs
+```
+
+**Pilot regression after the level-five market (#784).** On Windows with
+Node 24, seeds 0–199 and default kits reproduced all twelve Gold → Maw
+career results in the [original report](../acceptance/iron-maw-balance.md).
+A/B gains and reversals were 14/6 Fighter, 14/64 Rogue, 30/31 Cleric
+and 80/18 Wizard. The four-class comparison after build took 86.5 s
+alongside other tests, with 529 MiB peak resident memory and about
+16 MB of JSON. This measures the pilot only. The later levels above were
+tested on small validated fixtures, with both actual and projected pairs.
+
+```powershell
+npm.cmd run compare -- --qualify adventures/5e/goblin-kings-gold.json adventures/5e/iron-maw.json
+```
 
 For a full control sample run this separately from routine checks.
 

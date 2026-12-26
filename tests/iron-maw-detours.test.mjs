@@ -6,6 +6,8 @@ import { findableValue, loadFifthAdventure } from "../dist/adventure-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
+import { ratlessTunnelsFile } from "./fixtures/modules.mjs";
+import { validateModule } from "./fixtures/bestiary.mjs";
 import { reachHead } from "./fixtures/iron-maw.mjs";
 
 const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
@@ -13,8 +15,12 @@ const play = (seed) => expedition(maw, seed, { sheet: testFighterAt(2) });
 
 test("the explorer clears all four detours with the patrol withdrawn, paired trials keep the trough (#764)", async () => {
   const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
+  const next = validateModule({
+    ...ratlessTunnelsFile,
+    recommendedLevels: { min: 3, max: 4 },
+  });
   const { stages } = comparePreparation(
-    [{ adventure: gold }, { adventure: maw }],
+    [{ adventure: gold }, { adventure: maw }, { adventure: next }],
     {
       classId: "fighter",
       seeds: [0],
@@ -30,6 +36,24 @@ test("the explorer clears all four detours with the patrol withdrawn, paired tri
     assert.ok(explorer.rooms.includes(room), room);
   }
   assert.equal(explorer.endingPurse, 14500); // 15 saved plus all 130 gp of cash.
+  const onward = stages[2];
+  assert.equal(onward.career.B.meanPurse, 4000);
+  assert.equal(onward.career.C.meanPurse, 9500);
+  assert.deepEqual(onward.career.C.sales, { "trade:iron-maw/bracer": 1 });
+  assert.deepEqual(onward.career.C.goals, { "buy:plate": 1 });
+  for (const profile of ["B", "C"]) {
+    const run = onward.career[profile].runs[0];
+    assert.deepEqual(run.treasure, ["goblin-kings-gold/crown", "iron-maw/cap"]);
+    assert.deepEqual(run.used.gear, ["equip:chain-mail"]);
+  }
+  assert.deepEqual(
+    onward.equipment.map(({ BC }) => BC.matches),
+    [1, 0],
+  );
+  assert.equal(
+    onward.equipment[0].BC.pairs[0].after.resources.townPotionsLeft,
+    1,
+  );
   const [trial] = equipment[0].BC.pairs;
   for (const run of [
     career.A.runs[0],
