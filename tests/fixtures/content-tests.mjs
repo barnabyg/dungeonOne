@@ -105,6 +105,14 @@ const entries = [
     "iron-maw",
   ],
   [
+    "tests/campaign-choices-browser.test.mjs",
+    "alternate openers, optional ferry crossings and settings between visits",
+    "goblin-kings-gold",
+    "smugglers-lantern",
+    "iron-maw",
+    "golden-eel",
+  ],
+  [
     "tests/campaign-handoff-browser.test.mjs",
     "four classes reach level five through the four main adventures and town",
     "goblin-kings-gold",
