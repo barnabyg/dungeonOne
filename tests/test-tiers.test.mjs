@@ -442,6 +442,15 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
   }
 });
 
+test("a Gold expedition fixture edit selects the Gold journey and gate", () => {
+  const selected = plan(parseArguments(["--changed"]), testFiles(), () => [
+    "tests/fixtures/gold-expedition.mjs",
+  ]);
+  assert.deepEqual(selected.modules, ["goblin-kings-gold"]);
+  assert.ok(selected.files.includes("tests/goblin-kings-gold.test.mjs"));
+  assert.ok(selected.files.includes("tests/shipped-modules.test.mjs"));
+});
+
 test("one gate runner takes the complete adventure, and no CI job can be empty", () => {
   const files = testFiles();
   const gold = "goblin-kings-gold";

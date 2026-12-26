@@ -9,6 +9,11 @@
  */
 const entries = [
   [
+    "tests/fixtures/gold-expedition.mjs",
+    "plays the Gold route for journey tests and qualification",
+    "goblin-kings-gold",
+  ],
+  [
     "tests/fixtures/measure-gold.mjs",
     "paired qualification runs for the Gold handoff",
     "goblin-kings-gold",
