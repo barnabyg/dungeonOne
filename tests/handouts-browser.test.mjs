@@ -13,6 +13,246 @@ import {
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 
+const focused = (locator) =>
+  locator.evaluate((node) => node === document.activeElement);
+
+const plaque = async (t, context = {}) => {
+  const directory = await mkdtemp(join(tmpdir(), "plaque-viewer-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const adventure = await loadFifthAdventure("tests/fixtures/plaque-hall.json");
+  const server = await startFifthBrowserServer({
+    libraryPath: join(directory, "characters.json"),
+    adventures: [adventure],
+    qualifies: () => true,
+    seed: 0,
+  });
+  t.after(() => server.close());
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage(context);
+  await createAndStart(page, server.url, adventure.id);
+  const viewer = page.getByRole("dialog", {
+    name: /Wall plaque.*Gallery of Deeds/,
+  });
+  return {
+    page,
+    saved: () => sessionFile(directory),
+    opener: actionButton(page, "examine", "plaque"),
+    viewer,
+    button: (name) => viewer.getByRole("button", { name, exact: true }),
+    picture: viewer.getByRole("img", {
+      name: "Bronze watch plaque with a star and an inscription",
+    }),
+  };
+};
+
+test(
+  "a phone can swipe across the enlargement, refit and close without moving the page",
+  { timeout: 120000 },
+  async (t) => {
+    const viewport = { width: 360, height: 640 };
+    const { page, picture, opener, viewer, button } = await plaque(t, {
+      hasTouch: true,
+      isMobile: true,
+      viewport,
+    });
+    await opener.tap();
+    await picture.evaluate((img) => img.decode());
+    const fit = await picture.boundingBox();
+    const visualWidth = await page.evaluate(() => window.visualViewport.width);
+    const close = await button("Close").boundingBox();
+    assert.ok((close.height * viewport.width) / visualWidth >= 43);
+    assert.ok(close.x + close.width <= visualWidth + 1);
+    assert.ok(
+      fit.width > visualWidth * 0.9 &&
+        fit.x >= -1 &&
+        fit.x + fit.width <= visualWidth + 1,
+    );
+    const origin = await page.evaluate(() => window.scrollX);
+    await button("Zoom in").tap();
+    await button("Zoom in").tap();
+    const enlarged = await picture.boundingBox();
+    assert.ok(enlarged.width > 2 * fit.width);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x
+          ? [{ x: (x * visualWidth) / viewport.width, y: visualWidth * 0.8 }]
+          : [],
+      });
+    await touch("touchStart", 320);
+    for (let x = 300; x > 0; x -= 20) {
+      await touch("touchMove", x);
+    }
+    await touch("touchEnd");
+    await page.waitForFunction(
+      (img) =>
+        img.getBoundingClientRect().right <= window.visualViewport.width + 1,
+      await picture.elementHandle(),
+    );
+    assert.equal(await page.evaluate(() => window.scrollX), origin);
+    await button("Fit").tap();
+    assert.deepEqual(await picture.boundingBox(), fit);
+    await button("Zoom in").tap();
+    await button("Zoom out").tap();
+    assert.deepEqual(await picture.boundingBox(), fit);
+    await button("Zoom in").tap();
+    await button("Close").tap();
+    await viewer.waitFor({ state: "hidden" });
+    assert.ok(await focused(opener));
+  },
+);
+
+for (const fault of ["request", "decode"]) {
+  test(
+    "a failed picture " +
+      fault +
+      " presents the complete description without losing the find",
+    { timeout: 120000 },
+    async (t) => {
+      const { page, viewer, opener, button, saved } = await plaque(t);
+      await page.route("**/api/5e/handouts/**", (route) =>
+        fault === "request"
+          ? route.abort()
+          : route.fulfill({ contentType: "image/png", body: "broken PNG" }),
+      );
+      await opener.click();
+      await viewer.waitFor();
+      const text = viewer.getByText(
+        /A star hangs above the inscription “KEEP THE WATCH”\. A tiny crescent is stamped at the lower right edge\./u,
+      );
+      await text.waitFor();
+      assert.ok(await focused(text));
+      assert.equal(await button("Show picture").count(), 0);
+      const after = await saved();
+      await button("Close").click();
+      assert.ok(await focused(opener));
+      assert.deepEqual(await saved(), after);
+      await page
+        .locator("#log li")
+        .last()
+        .filter({ hasText: /Potion of Healing/ })
+        .waitFor();
+      await clickAction(page, "examine", "flask");
+      await page.unroute("**/api/5e/handouts/**");
+      await opener.click();
+      await button("Read description").waitFor();
+      await viewer.getByRole("img").evaluate((img) => img.decode());
+    },
+  );
+}
+
+test(
+  "keyboard navigation exposes the short label first and the inscription on request",
+  { timeout: 120000 },
+  async (t) => {
+    const { viewer, page, opener, picture, button } = await plaque(t);
+    await opener.press("Enter");
+    await picture.evaluate((img) => img.decode());
+    const labels = await viewer.ariaSnapshot();
+    assert.match(
+      labels,
+      /img "Bronze watch plaque with a star and an inscription"/u,
+    );
+    assert.doesNotMatch(labels, /KEEP THE WATCH/u);
+    for (const name of [
+      "Zoom in",
+      "Zoom out",
+      "Fit",
+      "Read description",
+      "Close",
+    ]) {
+      assert.ok(await button(name).isVisible());
+    }
+    const press = (key) => page.keyboard.press(key);
+    await press("Shift+Tab");
+    assert.ok(await focused(button("Read description")));
+    await press("Space");
+    const text = viewer.getByText(/KEEP THE WATCH.*lower right edge/u);
+    assert.ok(await focused(text));
+    assert.match(
+      await viewer.ariaSnapshot(),
+      /KEEP THE WATCH.*lower right edge/u,
+    );
+    await press("Tab");
+    assert.ok(await focused(button("Show picture")));
+    await press("Enter");
+    assert.ok(await focused(viewer.getByRole("region", { name: "Picture" })));
+    assert.doesNotMatch(await viewer.ariaSnapshot(), /KEEP THE WATCH/u);
+    await press("Escape");
+    assert.ok(await focused(opener));
+  },
+);
+
+test(
+  "dragging the enlarged picture keeps Close in reach and leaves the game still",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, opener, picture, button } = await plaque(t);
+    await opener.click();
+    await picture.evaluate((img) => img.decode());
+    const origin = await page.evaluate(() => [window.scrollX, window.scrollY]);
+    const close = await button("Close").boundingBox();
+    await button("Zoom in").click();
+    await button("Zoom in").click();
+    const atCentre = await picture.boundingBox();
+    await page.mouse.move(480, 300);
+    await page.mouse.down();
+    await page.mouse.move(680, 480, { steps: 8 });
+    await page.mouse.up();
+    const panned = await picture.boundingBox();
+    assert.ok(panned.x > atCentre.x + 150 && panned.y > atCentre.y + 150);
+    assert.deepEqual(await button("Close").boundingBox(), close);
+    assert.deepEqual(
+      await page.evaluate(() => [window.scrollX, window.scrollY]),
+      origin,
+    );
+    await button("Close").click();
+    assert.ok(await focused(opener));
+  },
+);
+
+test(
+  "keyboard inspection starts fitted, reaches the lower right mark and restores Examine",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, saved, opener, viewer, picture, button } = await plaque(t);
+    const press = (key) => page.keyboard.press(key);
+    await opener.press("Enter");
+    await picture.evaluate((img) => img.decode());
+    const before = await saved();
+    assert.ok(await focused(button("Close")));
+    assert.ok(await button("Zoom in").isVisible());
+    const fit = await picture.boundingBox();
+    assert.ok(fit.x >= 0 && fit.x + fit.width <= page.viewportSize().width);
+    assert.ok(fit.y >= 0 && fit.y + fit.height <= page.viewportSize().height);
+    assert.ok(Math.abs(fit.width / fit.height - 1800 / 1050) < 0.01);
+    await press("m");
+    assert.equal(await page.getByRole("dialog").count(), 1);
+    await press("Tab");
+    await press("+");
+    await press("+");
+    assert.ok((await picture.boundingBox()).width > fit.width * 2);
+    for (let i = 0; i < 5; i++) {
+      await press("ArrowRight");
+      await press("ArrowDown");
+    }
+    const corner = await picture.boundingBox();
+    assert.ok(corner.x + corner.width <= page.viewportSize().width);
+    assert.ok(corner.y + corner.height <= page.viewportSize().height);
+    await press("-");
+    assert.ok((await picture.boundingBox()).width < corner.width);
+    await press("0");
+    assert.deepEqual(await picture.boundingBox(), fit);
+    await press("Escape");
+    await viewer.waitFor({ state: "hidden" });
+    assert.ok(await focused(opener));
+    assert.deepEqual(await saved(), before);
+    await clickAction(page, "move", "doors");
+  },
+);
+
 test(
   "examining the plaque shows the picture first and preserves the find and the text record",
   { timeout: 120000 },
