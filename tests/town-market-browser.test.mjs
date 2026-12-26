@@ -51,6 +51,69 @@ async function openTown(t, libraryPath) {
 }
 
 test(
+  "Ada recognises the same goods in stock and possessions and can also trade with illustrations blocked",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-art-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    data.characters[0].sheet.purse = 10000;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.getByRole("button", { name: "Visit town" }).click();
+    const market = page.getByRole("region", {
+      name: "Town market",
+      exact: true,
+    });
+    await market.waitFor();
+    async function picture(image, key) {
+      assert.equal(await image.count(), 1, key);
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img) => img.decode());
+      assert.equal(await image.getAttribute("src"), "/market/" + key + ".webp");
+    }
+    await picture(market.getByRole("img", { name: /shopkeeper/i }), "stall");
+    for (const [key, name, price] of [
+      ["shield", /^Shield\b/, "10 gp"],
+      ["potion-of-healing", /^Potion of Healing\b/, "50 gp"],
+    ]) {
+      const stock = market.getByRole("region", { name: "Stock" });
+      const pack = market.getByRole("region", { name: "Your possessions" });
+      const detail = market.getByRole("region", { name: "Item details" });
+      const row = stock.getByRole("button", { name });
+      await row.click();
+      await picture(row.locator("img[alt='']"), key);
+      await picture(
+        detail.getByRole("heading", { name }).locator("img[alt='']"),
+        key,
+      );
+      await tradeInTown(page, "Buy for " + price);
+      await picture(
+        pack.getByRole("button", { name }).locator("img[alt='']"),
+        key,
+      );
+    }
+    await leaveTown(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.route("**/market/*.webp", (route) => route.abort());
+    await restart();
+    await page.getByRole("button", { name: "Visit town" }).click();
+    await inspectOffer(page, "buy:dagger");
+    await market.getByRole("heading", { name: /^Dagger.*2 gp/ }).waitFor();
+    await tradeInTown(page, "Buy for 2 gp");
+    await leaveTown(page);
+    assert.equal(await page.locator("#sheet-purse").innerText(), "38 gp");
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Carried: Shield, Dagger/,
+    );
+  },
+);
+
+test(
   "Ada buys a bundle, sells a find and trades a dagger in one visit",
   { timeout: 180000 },
   async (t) => {

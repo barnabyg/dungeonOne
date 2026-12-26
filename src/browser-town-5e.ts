@@ -6,6 +6,7 @@ export const TOWN_HTML = `
 <section id="town-market" class="panel" aria-labelledby="market-title" hidden>
 <header id="market-header">
 <h2 id="market-title" tabindex="-1">Town market</h2>
+<img id="market-stall" src="/market/stall.webp" loading="lazy" width="1440" height="480" alt="A smiling shopkeeper with copper braids welcomes you to a stall of weapons, scrolls and potions.">
 <button id="leave-town" type="button" class="secondary">Leave town</button>
 </header>
 <div id="market-character"></div>
@@ -37,8 +38,11 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
 #town-market :is(button,select){min-height:44px;min-width:44px}
 #town-market :is(p,h2,h3,h4){margin:0}
 #town-market :is(h2,h3){font-family:var(--font-serif)}
-#market-header,.market-section-head,#market-character,#market-views{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
-#market-header{background:var(--color-ink);color:var(--color-on-ink);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md)}
+.market-section-head,#market-character,#market-views{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+#market-header{display:grid;grid-template-columns:1fr min(56%,72dvh,750px) 1fr;align-items:center;justify-items:center;background:linear-gradient(0deg,var(--color-night),var(--color-ink),var(--color-night));color:var(--color-on-ink);border-radius:var(--radius-md);box-shadow:inset 0 0 0 3px var(--color-ink),inset 0 0 0 4px var(--color-gold);overflow:hidden;flex:none}
+#market-title{text-align:center;font-size:clamp(1.3rem,2.4vw,2.1rem);line-height:1.1}
+#market-stall{width:100%;height:clamp(92px,17dvh,180px);object-fit:cover;object-position:50% 41%;mask-image:linear-gradient(to right,transparent,black 10% 90%,transparent)}
+#market-header #feedback{grid-column:1/-1;order:1;justify-self:stretch;background:var(--color-ink);color:var(--color-on-ink);border:0;border-top:1px solid var(--color-gold);border-radius:0;text-align:center}
 #leave-town{color:var(--color-on-ink);border-color:var(--color-gold)}
 #leave-town:hover:not(:disabled){background:var(--color-ink-hover)}
 #market-character{padding:0 var(--space-2) var(--space-2);border-bottom:3px double var(--color-panel-border)}
@@ -54,7 +58,12 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
 #town-market .shop-item{border-bottom-color:var(--color-line)}
 #town-market .shop-item[aria-pressed=true]{border-color:var(--color-ink);box-shadow:inset 3px 0 var(--color-ink)}
 #town-market .shop-price{max-width:45%}
-#town-market .shop-name{font-weight:600}
+#town-market .shop-name{font-weight:600;flex:1}
+.market-art{display:block;position:relative;flex:none;width:40px;aspect-ratio:1}
+.market-art img{display:block;width:100%;height:100%}
+.market-art img+img{position:absolute;right:0;bottom:0;width:48%;height:48%}
+#market-item{display:flex;gap:var(--space-3);align-items:center;color:var(--color-ink)}
+#market-item .market-art{width:min(28%,14dvh,140px);filter:drop-shadow(0 3px 3px #4c34192e)}
 #town-market small{display:block;font-size:var(--text-xs);font-weight:400;color:var(--color-text-muted)}
 #market-preview{background:var(--color-surface);border:1px solid var(--color-panel-border);border-top:4px solid var(--color-gold);border-radius:var(--radius-md);padding:var(--space-3)}
 #market-preview>*+*{margin-top:var(--space-2)}
@@ -69,9 +78,13 @@ body:has(#town-market:not([hidden])) main{display:flex;flex-direction:column;fle
   body:has(#town-market:not([hidden])) main{padding:0 var(--space-1)}
   body:has(#town-market:not([hidden])) .masthead{flex-wrap:wrap;gap:var(--space-1);padding:var(--space-1)}
   body:has(#town-market:not([hidden])) #breadcrumb{display:none}
+  body:has(#town-market:not([hidden])) .masthead h1{font-size:clamp(1rem,5vw,1.5rem)}
   #town-market{padding:var(--space-1);margin-bottom:var(--space-1);gap:var(--space-1)}
-  #market-header{padding:var(--space-1) var(--space-2)}
-  #market-header #feedback{order:1;flex:1 0 100%;padding:var(--space-1);font-size:var(--text-xs)}
+  #market-header{grid-template-columns:1fr min(52%,100% - 180px,54dvh) 1fr}
+  #market-title{font-size:var(--text-lg)}
+  #market-stall{height:clamp(64px,12dvh,124px)}
+  #leave-town{padding:var(--space-1);max-width:calc(100% - 20px)}
+  #market-header #feedback{padding:var(--space-1);font-size:var(--text-xs)}
   #market-character{gap:0 var(--space-2);font-size:var(--text-xs);padding-bottom:var(--space-1)}
   #market-views{display:flex}
   #market-views button{flex:1 1 auto;padding:var(--space-1)}
@@ -106,6 +119,24 @@ function marketSource(offer) {
   return offer.source.replaceAll("-", " ").replace("/", " · ");
 }
 
+element("market-stall").addEventListener("error", event => {
+  event.target.style.opacity = 0;
+});
+
+function illustrateMarketItem(node, offer) {
+  if (!offer.art?.length) return;
+  const art = make("span", undefined, "market-art");
+  for (const src of offer.art) {
+    const image = make("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => { image.hidden = true; });
+    image.src = src;
+    art.append(image);
+  }
+  node.prepend(art);
+}
+
 function marketRow(offer) {
   const button = make("button", undefined, "shop-item secondary");
   button.type = "button";
@@ -116,6 +147,7 @@ function marketRow(offer) {
   if (source) name.append(make("small", source));
   if (offer.reason) name.append(make("small", offer.reason));
   button.append(name);
+  illustrateMarketItem(button, offer);
   if (offer.price) {
     const sale = offer.quantity > 1 ? "Sell " + offer.quantity + " · " : "Sell · ";
     button.append(make("span", (offer.level ? "" : sale) + offer.price, "shop-price"));
@@ -204,6 +236,7 @@ function showMarketOffer(offer) {
   const price = buying ? " · " + offer.price : offer.price ? " · Sell " + offer.quantity + " for " + offer.price : "";
   const title = make("h3", marketName(offer) + price);
   title.id = "market-item";
+  illustrateMarketItem(title, offer);
   title.tabIndex = -1;
   const back = make("button", buying ? "Back to stock" : "Back to possessions", "quiet");
   back.addEventListener("click", returnToMarketList);

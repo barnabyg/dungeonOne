@@ -108,6 +108,7 @@ const references = adventures.flatMap(({ id, rooms }) =>
 );
 assert.deepEqual(references.sort(), pictures);
 const { SOUNDS, soundUrl } = await import("../dist/sounds-5e.js");
+const { MARKET_ART } = await import("../dist/market-art-5e.js");
 
 for (const required of [
   "dist/cli-5e.js",
@@ -117,6 +118,8 @@ for (const required of [
   "dist/browser-5e-server.js",
   // The browser serves its sounds from the installed package (#480).
   ...Object.values(SOUNDS).map(({ file }) => `sounds/${file}`),
+  "market/README.md",
+  ...MARKET_ART.map((url) => url.slice(1)),
   "package.json",
   "README.md",
 ]) {
@@ -177,6 +180,26 @@ try {
   writeFileSync(libraryPath, JSON.stringify(libraryAt(1)));
   const fifthServer = await startFifthBrowserServer({ libraryPath, seed: 42 });
   try {
+    for (const url of MARKET_ART) {
+      const file = url.slice(1);
+      const served = await fetch(fifthServer.url + url);
+      assert.equal(served.status, 200, file);
+      assert.equal(served.headers.get("content-type"), "image/webp");
+      assert.ok(
+        Buffer.from(await served.arrayBuffer()).equals(readFileSync(file)),
+        file,
+      );
+    }
+    for (const file of [
+      "unknown.webp",
+      "royal-seal.png",
+      "..%2Fpackage.json",
+    ]) {
+      assert.equal(
+        (await fetch(fifthServer.url + "/market/" + file)).status,
+        404,
+      );
+    }
     for (const sound of Object.values(SOUNDS)) {
       const served = await fetch(fifthServer.url + soundUrl(sound));
       assert.equal(served.status, 200, soundUrl(sound));

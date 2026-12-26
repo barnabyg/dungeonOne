@@ -24,6 +24,7 @@
  * A library in another format is refused before the server listens.
  */
 import { handoutPicture } from "./handouts-5e.js";
+import { readMarketArt } from "./market-art-5e.js";
 import { journalView } from "./journal-5e.js";
 import { objectiveView } from "./objectives-5e.js";
 import { createHmac, randomBytes } from "node:crypto";
@@ -2069,6 +2070,17 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           respond(response, 200, "image/png", picture);
         } else {
           json(response, 404, { error: "Unknown handout." });
+        }
+        return;
+      }
+      if (request.url?.startsWith("/market/")) {
+        const picture = await readMarketArt(request.url)?.catch(
+          () => undefined,
+        );
+        if (picture) {
+          respond(response, 200, "image/webp", picture);
+        } else {
+          json(response, 404, { error: "Unknown market illustration." });
         }
         return;
       }

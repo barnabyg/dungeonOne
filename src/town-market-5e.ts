@@ -33,6 +33,7 @@ import {
   type CatalogueId,
 } from "./equipment-5e.js";
 import { POTIONS } from "./treasure-5e.js";
+import { marketArt } from "./market-art-5e.js";
 import {
   copyCost,
   heldItemName,
@@ -225,6 +226,9 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
         "buy:" +
         ("scroll" in supply ? "scroll-" + supply.scroll : supply.potion),
       group: potion ? "Healing supplies" : "Spell scrolls",
+      art: marketArt(
+        "scroll" in supply ? "scroll-" + supply.scroll : supply.potion,
+      ),
       level,
       name: heldItemName(item),
       price,
@@ -328,6 +332,7 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
       ...("ids" in offer
         ? {
             item: offer.ids[0],
+            art: marketArt(...offer.ids),
             stats: itemStats(offer.ids[0], sheet, { compare: false }),
             comparison: marketComparison(offer.ids[0], sheet),
             weight: offer.weight,
@@ -335,7 +340,12 @@ export function marketOffers(sheet: CharacterSheet, market: Market) {
           }
         : {}),
       ...("note" in offer
-        ? { note: offer.note, weight: offer.weight, scroll: offer.scroll }
+        ? {
+            note: offer.note,
+            weight: offer.weight,
+            scroll: offer.scroll,
+            art: offer.art,
+          }
         : {}),
       ...("reason" in offer ? { reason: offer.reason } : {}),
       ...(after
@@ -366,6 +376,7 @@ export function marketHoldings(
       ...sale,
       id,
       item,
+      art: marketArt(item),
       count,
       group,
       name: ammo ? ammunitionCount(item, count) : itemName(item),
@@ -427,6 +438,7 @@ export function marketHoldings(
       group: item.id.startsWith("town:") ? "Town supplies" : "Magic items",
       name: heldItemName(item),
       scroll: item.scroll,
+      art: marketArt(item.potion ?? "scroll-" + item.scroll),
       note:
         heldItemText(item, attuned.get(item.id)) +
         " " +
