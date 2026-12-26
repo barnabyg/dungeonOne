@@ -1,3 +1,4 @@
+import { inspectOffer } from "../tests/fixtures/town-market.mjs";
 // Extra offline campaigns for release qualification. Keep the routine suite
 // to the original four shopping trips.
 import test from "node:test";
@@ -105,7 +106,7 @@ test(
     assert.equal(await page.locator("#sheet-purse").innerText(), "90 gp");
     await change(page, { carryingCapacity: 5 });
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("buy:chain-mail");
+    await inspectOffer(page, "buy:chain-mail");
     assert.match(
       await page.locator("#market-preview").innerText(),
       /weighs 55 lb.*carry 18\.8 lb of the 40 lb/u,

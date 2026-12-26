@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown, tradeInTown } from "./town-market.mjs";
 import assert from "node:assert/strict";
 import { clickAction } from "./browser-journey.mjs";
 import { defeatKing, takeHoard, settle } from "./goblin-kings-journey.mjs";
@@ -13,12 +14,9 @@ export async function bringHoardToExit(page, spell) {
 
 export async function market(page, offer, price) {
   await page.locator("#visit-town").click();
-  const offers = page.getByLabel("Market offers");
-  await offers.selectOption(offer);
-  const confirm = page.locator("#market-confirm");
-  assert.equal(await confirm.innerText(), price);
-  await confirm.click();
-  await offers.waitFor({ state: "hidden" });
+  await inspectOffer(page, offer);
+  await tradeInTown(page, price);
+  await leaveTown(page);
 }
 
 export async function reachGaol(page, { potion = false } = {}) {

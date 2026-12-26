@@ -1,3 +1,4 @@
+import { inspectOffer } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launch } from "./fixtures/session-layout.mjs";
@@ -65,7 +66,7 @@ test(
     assert.match(report, /Unsold treasure.*60 gp/u);
     assert.match(report, /Recommended next.*Iron Maw.*Level 2.*Hard/su);
     await ending.getByRole("button", { name: "Visit town" }).press("Enter");
-    await page.getByRole("dialog", { name: "Town market" }).waitFor();
+    await page.getByRole("region", { name: "Town market" }).waitFor();
     await page.keyboard.press("Escape");
     await page.locator("#visit-town:focus").waitFor();
     assert.match(
@@ -121,7 +122,7 @@ test(
     );
     // Enough for chain mail now. Save the 115 gp toward greater healing.
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("buy:chain-mail");
+    await inspectOffer(page, "buy:chain-mail");
     assert.equal(
       await page.locator("#market-confirm").innerText(),
       "Buy for 75 gp",
@@ -165,9 +166,7 @@ async function verifyReturn(page, { purse, load, owed }) {
     );
   }
   await page.locator("#visit-town").click();
-  await page
-    .locator("#market-offers")
-    .selectOption("buy:potion-of-greater-healing");
+  await inspectOffer(page, "buy:potion-of-greater-healing");
   const quote = await page.locator("#market-preview").innerText();
   assert.match(quote, /Greater Healing.*200 gp/u);
   assert.ok(quote.includes("need " + (200 - purse) + " gp more"), quote);
@@ -188,7 +187,7 @@ test(
       /Level 2 Rogue.*350 XP/u,
     );
     await page.locator("#visit-town").click();
-    await page.locator("#market-offers").selectOption("buy:shortbow+arrows");
+    await inspectOffer(page, "buy:shortbow+arrows");
     assert.match(
       await page.locator("#market-preview").innerText(),
       /need 11 gp more/u,

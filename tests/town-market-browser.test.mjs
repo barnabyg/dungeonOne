@@ -1,3 +1,8 @@
+import {
+  inspectOffer,
+  leaveTown,
+  tradeInTown,
+} from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -46,6 +51,76 @@ async function openTown(t, libraryPath) {
 }
 
 test(
+  "Ada inspects stock by category and buys a bundle and another item in one visit",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-stock-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
+    );
+    data.characters[0].sheet.purse = 10000;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const { page, restart } = await openTown(t, libraryPath);
+    await page.getByRole("button", { name: "Visit town" }).press("Enter");
+    const market = page.getByRole("region", {
+      name: "Town market",
+      exact: true,
+    });
+    await page.getByRole("heading", { name: "Town market" }).waitFor();
+    assert.ok(await market.isVisible());
+    assert.match(await market.innerText(), /Ada.*Level 5 Fighter.*AC 14.*Mace/);
+    assert.match(await market.innerText(), /100 gp/);
+    const stock = market.getByRole("region", { name: "Stock", exact: true });
+    const category = stock.getByLabel("Category");
+    await category.selectOption({ label: "Ranged weapons" });
+    assert.ok(
+      await stock.getByRole("button", { name: /Shortbow.*25 gp/ }).isVisible(),
+    );
+    assert.equal(
+      await stock.getByRole("button", { name: /Dagger/ }).count(),
+      0,
+    );
+    await stock
+      .getByRole("button", { name: /Light crossbow \+ Bolts \(20\).*26 gp/ })
+      .press("Enter");
+    assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), data);
+    await market.getByRole("button", { name: /Buy for 26 gp/ }).press("Enter");
+    await market
+      .getByRole("status")
+      .filter({ hasText: /Bought Light crossbow.*74 gp/ })
+      .waitFor();
+    assert.equal(await category.inputValue(), "Ranged weapons");
+    assert.match(
+      await market
+        .getByRole("region", { name: "Your possessions" })
+        .innerText(),
+      /20 bolts/,
+    );
+    assert.match(
+      await page.locator("#market-preview").innerText(),
+      /48 gp .*Carrying/,
+    );
+    await category.selectOption({ label: "All stock" });
+    await stock.getByRole("button", { name: /Dagger.*2 gp/ }).click();
+    await market.getByRole("button", { name: /Buy for 2 gp/ }).click();
+    await market
+      .getByRole("status")
+      .filter({ hasText: /Bought Dagger.*72 gp/ })
+      .waitFor();
+    await market.getByRole("button", { name: "Leave town" }).click();
+    await page.locator("#visit-town:focus").waitFor();
+    await restart();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "72 gp");
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /Carried: Light crossbow, Dagger.*20 bolts/,
+    );
+  },
+);
+
+test(
   "Mira takes Greater Healing and Aid into play and keeps only the unused town potion",
   { timeout: 180000 },
   async (t) => {
@@ -70,20 +145,19 @@ test(
     await page.goto(server.url);
     await page.locator(".open-character").click();
     const visit = page.locator("#visit-town");
-    const offers = page.getByLabel("Market offers");
+    await visit.click();
     const potion = "buy:potion-of-greater-healing";
     for (const id of [potion, "buy:scroll-aid", potion]) {
-      await visit.click();
-      await offers.selectOption(id);
+      await inspectOffer(page, id);
       assert.match(
         await page.locator("#market-preview").innerText(),
         id === potion
           ? /0\.5 lb.*4d4 \+ 4/
           : /\+5 maximum and current hit points/,
       );
-      await page.getByRole("button", { name: "Buy for 200 gp" }).click();
-      await offers.waitFor({ state: "hidden" });
+      await tradeInTown(page, "Buy for 200 gp");
     }
+    await leaveTown(page);
     assert.equal(
       await page.locator("#magic-items button[data-scroll]").count(),
       0,
@@ -144,35 +218,34 @@ test(
     await page.goto(server.url);
     await page.locator(".open-character").click();
     const visit = page.locator("#visit-town");
-    const offers = page.getByLabel("Market offers");
+    const offers = page.locator("#town-market");
     const preview = page.locator("#market-preview");
     const confirm = page.locator("#market-confirm");
     await visit.click();
-    await offers.selectOption("buy:scroll-magic-missile");
+    await inspectOffer(page, "buy:scroll-magic-missile");
     assert.match(await preview.innerText(), /not on the Cleric spell list/);
     assert.ok(await confirm.isDisabled());
     const potion = "buy:potion-of-healing";
     const scroll = "buy:scroll-cure-wounds";
     for (const id of [potion, scroll, potion, scroll]) {
       await offers.waitFor();
-      await offers.selectOption(id);
+      await inspectOffer(page, id);
       assert.match(
         await preview.innerText(),
         id === potion ? /0\.5 lb.*2d4/ : /0 lb.*no slot/,
       );
-      assert.equal(await confirm.innerText(), "Buy for 50 gp");
-      await confirm.click();
-      await offers.waitFor({ state: "hidden" });
-      await visit.click();
+      await tradeInTown(page, "Buy for 50 gp");
     }
     assert.doesNotMatch(
-      (await offers.locator("option").allTextContents()).join("\n"),
-      /Sell .*?(Potion|Spell Scroll)/,
+      (await offers.locator('[data-offer^="sell:"]').allTextContents()).join(
+        "\n",
+      ),
+      /Potion|Spell Scroll/,
     );
-    await offers.selectOption(potion);
+    await inspectOffer(page, potion);
     assert.ok(await confirm.isDisabled());
     assert.match(await preview.innerText(), /need 50 gp more/);
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await leaveTown(page);
     await page.reload();
     await visit.waitFor();
     const held = page.locator("#magic-items li");
@@ -228,18 +301,15 @@ test(
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     const choose = async () => {
-      await page.locator("#visit-town").click();
-      await page
-        .getByLabel("Market offers")
-        .selectOption("buy:scroll-mirror-image");
+      await inspectOffer(page, "buy:scroll-mirror-image");
       return page.locator("#market-preview").innerText();
     };
+    await page.locator("#visit-town").click();
     for (let i = 0; i < 2; i++) {
       const preview = await choose();
       assert.match(preview, /no slot/);
       assert.match(preview, /copy.*100 gp.*300 gp total/i);
-      await page.getByRole("button", { name: "Buy for 200 gp" }).click();
-      await page.locator("#market-offers").waitFor({ state: "hidden" });
+      await tradeInTown(page, "Buy for 200 gp");
     }
     const restarted = await restart();
     const copy = page.getByRole("button", {
@@ -273,6 +343,7 @@ test(
       await page.locator("#magic-items").innerText(),
       /in the spellbook already/,
     );
+    await page.locator("#visit-town").click();
     const known = await choose();
     assert.match(known, /already in your spellbook/i);
     assert.doesNotMatch(known, /300 gp total/);
@@ -341,7 +412,7 @@ test(
     await page.goto(server.url);
     await page.locator(".open-character").filter({ hasText: "Vela" }).click();
     await page.locator("#visit-town").click();
-    const offers = page.getByLabel("Market offers");
+    const offers = page.locator("#town-market");
     const preview = page.locator("#market-preview");
     const confirm = page.locator("#market-confirm");
     await offers.waitFor();
@@ -359,45 +430,44 @@ test(
       ["Tools", ["Thieves' tools"]],
     ]) {
       const choices = await offers
-        .locator(`optgroup[label="${group}"] option`)
+        .getByRole("list", { name: group, exact: true })
+        .getByRole("button")
         .allTextContents();
       for (const name of names) {
         assert.ok(
-          choices.some((label) => label.includes(" · " + name + " · ")),
+          choices.some((label) => label.includes(name)),
           [name, ...choices].join(", "),
         );
       }
     }
-    await offers.selectOption("buy:shortsword");
+    await inspectOffer(page, "buy:shortsword");
     assert.match(await preview.innerText(), /not proficient/);
     assert.match(await preview.innerText(), /If wielded: Shortsword/);
     assert.match(await preview.innerText(), /Now: Quarterstaff/);
     assert.match(await preview.innerText(), /16 gp · Carrying 7.3 lb/);
     assert.equal(await confirm.innerText(), "Buy for 10 gp");
-    await offers.selectOption("buy:shield");
+    await inspectOffer(page, "buy:shield");
     assert.match(await preview.innerText(), /not trained with shields/);
-    await offers.selectOption("buy:thieves-tools");
+    await inspectOffer(page, "buy:thieves-tools");
     assert.match(await preview.innerText(), /not proficient.*tool checks/i);
     assert.doesNotMatch(await preview.innerText(), /until equipped/);
-    await offers.selectOption("buy:chain-shirt");
+    await inspectOffer(page, "buy:chain-shirt");
     assert.ok(await confirm.isDisabled());
     assert.match(await preview.innerText(), /need 24 gp more/);
-    await offers.selectOption("sell:dagger");
+    await inspectOffer(page, "sell:dagger");
     assert.equal(await confirm.innerText(), "Sell for 1 gp");
     await confirm.click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Sold Dagger" })
       .waitFor();
-    await page.locator("#visit-town").click();
-    await offers.waitFor();
     assert.equal(
-      await offers.locator('option[value="sell:quarterstaff"]').count(),
+      await offers.locator('[data-offer="sell:quarterstaff"]').count(),
       0,
     );
-    await offers.selectOption("buy:light-crossbow");
+    await inspectOffer(page, "buy:light-crossbow");
     assert.match(await preview.innerText(), /no bolts/i);
-    await offers.selectOption("buy:light-crossbow+bolts");
+    await inspectOffer(page, "buy:light-crossbow+bolts");
     assert.doesNotMatch(await preview.innerText(), /no bolts/i);
     assert.match(await preview.innerText(), /1 gp · Carrying 10.5 lb/);
     await confirm.click();
@@ -405,6 +475,7 @@ test(
       .locator("#feedback")
       .filter({ hasText: "Bought Light crossbow" })
       .waitFor();
+    await leaveTown(page);
     await page.reload();
     await page.locator("#visit-town").waitFor();
     assert.equal(await page.locator("#sheet-purse").innerText(), "1 gp");
@@ -463,22 +534,36 @@ test(
     t.after(() => browser.close());
     const page = await browser.newPage({
       viewport: { width: 390, height: 840 },
+      isMobile: true,
+      hasTouch: true,
     });
     await page.goto(server.url);
     await page.locator(".open-character").click();
     const visit = page.locator("#visit-town");
-    const offers = page.locator("#market-offers");
     const confirm = page.locator("#market-confirm");
     const preview = page.locator("#market-preview");
     await visit.click();
-    await preview.waitFor();
+    await page.getByRole("button", { name: /Shortbow \+ Arrows \(20\)/ }).tap();
     assert.ok(await confirm.isDisabled());
-    await offers.selectOption("trade:" + gem);
+    await page.getByRole("button", { name: "Back to stock" }).tap();
+    assert.ok(
+      await page
+        .getByRole("button", {
+          name: /Shortbow \+ Arrows \(20\)/,
+          pressed: true,
+        })
+        .isVisible(),
+    );
+    assert.match(
+      await page.locator("#town-market").innerText(),
+      /Unsold treasure 37 gp 5 sp/,
+    );
+    await inspectOffer(page, "trade:" + gem);
     assert.match(await preview.innerText(), /37 gp 5 sp/);
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await leaveTown(page);
     assert.deepEqual(await read(), sheet);
     await visit.click();
-    await offers.selectOption("trade:" + gem);
+    await inspectOffer(page, "trade:" + gem);
     await confirm.click();
     await page
       .locator("#feedback")
@@ -486,8 +571,7 @@ test(
       .waitFor();
     assert.deepEqual((await read()).finds, [gem]);
     assert.deepEqual((await read()).treasure, []);
-    await visit.click();
-    await offers.selectOption("buy:shortbow+arrows");
+    await inspectOffer(page, "buy:shortbow+arrows");
     assert.match(await preview.innerText(), /11 gp 5 sp/);
     assert.match(await preview.innerText(), /proficient/);
     assert.match(await preview.innerText(), /Total purchase weight: 3 lb/);
@@ -521,6 +605,7 @@ test(
     assert.equal(bought.purse, 1150);
     assert.equal(bought.ammunition.arrows, 20);
     assert.deepEqual(bought.stowed, ["shortbow"]);
+    await leaveTown(page);
     await page.reload();
     await visit.waitFor();
     await startAdventure(page, findsYard.id);
@@ -570,7 +655,7 @@ test(
     t.after(() => browser.close());
     const page = await browser.newPage();
     const visit = page.locator("#visit-town");
-    const offers = page.getByLabel("Market offers");
+    const offers = page.locator("#town-market");
     const preview = page.locator("#market-preview");
     const confirm = page.locator("#market-confirm");
     const open = async (name) => {
@@ -580,13 +665,12 @@ test(
       await offers.waitFor();
     };
     const compare = async (id) => {
-      await offers.selectOption("buy:" + id);
+      await inspectOffer(page, "buy:" + id);
       return preview.innerText();
     };
     const buy = async (price) => {
-      assert.equal(await confirm.innerText(), "Buy for " + price);
-      await confirm.click();
-      await offers.waitFor({ state: "hidden" });
+      await tradeInTown(page, "Buy for " + price);
+      await leaveTown(page);
     };
     const wear = async (id, expected) => {
       await startAdventure(page, packedBarrow.id);
@@ -600,7 +684,7 @@ test(
       await visit.click();
       await offers.waitFor();
       assert.equal(
-        await offers.locator('option[value="sell:' + id + '"]').count(),
+        await offers.locator('[data-offer="sell:' + id + '"]').count(),
         0,
       );
     };
@@ -660,10 +744,9 @@ test(
     assert.match(await compare("chain-mail"), /Your AC would stay at 16/);
     await page.keyboard.press("Escape");
     await wear("leather", /AC 15.*leather armour/);
-    await offers.selectOption("sell:studded-leather");
-    assert.equal(await confirm.innerText(), "Sell for 22 gp 5 sp");
-    await confirm.click();
-    await offers.waitFor({ state: "hidden" });
+    await inspectOffer(page, "sell:studded-leather");
+    await tradeInTown(page, "Sell for 22 gp 5 sp");
+    await leaveTown(page);
     await page.reload();
     await visit.waitFor();
     assert.equal(await page.locator("#sheet-purse").innerText(), "22 gp 5 sp");
@@ -729,7 +812,7 @@ test(
     const page = await browser.newPage({
       viewport: { width: 320, height: 720 },
     });
-    const offers = page.getByLabel("Market offers");
+    const offers = page.locator("#town-market");
     const preview = page.locator("#market-preview");
     const confirm = page.locator("#market-confirm");
     const visit = page.locator("#visit-town");
@@ -741,36 +824,36 @@ test(
     };
     await open("Bea");
     assert.match(
-      await offers.locator('[value="buy:longbow+arrows"]').innerText(),
-      /Level 2.*Longbow.*51 gp/,
+      await offers.locator('[data-offer="buy:longbow+arrows"]').textContent(),
+      /Longbow.*level 2.*51 gp/,
     );
     for (const [item, price] of [
       ["studded-leather", "45 gp"],
       ["chain-mail", "75 gp"],
     ]) {
-      await offers.selectOption("buy:" + item);
+      await inspectOffer(page, "buy:" + item);
       assert.match(await preview.innerText(), /Available from level 3/);
       assert.ok((await preview.innerText()).includes(price));
       assert.ok(await confirm.isDisabled());
     }
-    await offers.selectOption("buy:greatsword");
+    await inspectOffer(page, "buy:greatsword");
     assert.match(await preview.innerText(), /Available from level 2/);
     assert.ok(await confirm.isDisabled());
-    await offers.selectOption("buy:shield");
+    await inspectOffer(page, "buy:shield");
     assert.ok(await confirm.isEnabled());
     await page.keyboard.press("Escape");
     await open("Ada");
-    await offers.selectOption("buy:longbow+arrows");
+    await inspectOffer(page, "buy:longbow+arrows");
     assert.match(await preview.innerText(), /need 1 gp more/);
-    await offers.selectOption("buy:light-crossbow+bolts");
+    await inspectOffer(page, "buy:light-crossbow+bolts");
     assert.match(await preview.innerText(), /Loading.*one shot.*Extra Attack/);
     assert.match(await preview.innerText(), /0 bolts.*20 bolts/);
-    await offers.selectOption("buy:longsword");
+    await inspectOffer(page, "buy:longsword");
     assert.match(
       await preview.innerText(),
       /Longsword \+7 to hit, 1d8 \+ 4 slashing, Sap/,
     );
-    await offers.selectOption("buy:greatsword");
+    await inspectOffer(page, "buy:greatsword");
     const quote = await preview.innerText();
     assert.match(quote, /[Uu]nequip.*shield.*lose 2 AC/);
     assert.match(quote, /Now: Mace \+7 to hit/);
@@ -787,15 +870,16 @@ test(
         .locator("#town-market")
         .evaluate((el) => el.scrollWidth <= el.clientWidth),
     );
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await leaveTown(page);
     assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
     await visit.click();
-    await offers.selectOption("buy:greatsword");
+    await inspectOffer(page, "buy:greatsword");
     await confirm.click();
     await page
       .locator("#feedback")
       .filter({ hasText: "Bought Greatsword" })
       .waitFor();
+    await leaveTown(page);
     await page.reload();
     await visit.waitFor();
     assert.match(
@@ -838,9 +922,7 @@ test(
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
-    await page
-      .getByLabel("Market offers")
-      .selectOption("buy:scroll-guiding-bolt");
+    await inspectOffer(page, "buy:scroll-guiding-bolt");
     const preview = await page.locator("#market-preview").innerText();
     assert.match(preview, /4d6 radiant/);
     assert.match(preview, /no slot/);
@@ -889,30 +971,29 @@ test(
     const { page } = await openTown(t, libraryPath);
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
-    const offers = page.getByLabel("Market offers");
-    await offers.selectOption("buy:longbow");
+    await inspectOffer(page, "buy:longbow");
     assert.match(
       await preview.innerText(),
       /If wielded: Longbow[\s\S]*No Sneak Attack.*disadvantage/,
     );
-    await offers.selectOption("buy:club");
+    await inspectOffer(page, "buy:club");
     assert.match(
       await preview.innerText(),
       /If equipped: Dagger [\s\S]*Sneak Attack possible with advantage.*Dagger/,
     );
-    await offers.selectOption("buy:shortsword");
+    await inspectOffer(page, "buy:shortsword");
     assert.match(await preview.innerText(), /If wielded: Shortsword/);
     assert.match(
       await preview.innerText(),
       /If equipped: Dagger .*; Shortsword .*as an extra attack/,
     );
-    await offers.selectOption("buy:dagger");
+    await inspectOffer(page, "buy:dagger");
     assert.match(
       await preview.innerText(),
       /If equipped: Dagger .*; Dagger .*Nick as an extra attack/,
     );
-    await page.locator("#market-confirm").click();
-    await offers.waitFor({ state: "hidden" });
+    await tradeInTown(page, "Buy for 2 gp");
+    await leaveTown(page);
     await startAdventure(page, potionCellar.id);
     await clickAction(page, "equip", "dagger");
     assert.match(

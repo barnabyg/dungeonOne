@@ -106,9 +106,12 @@ is equipped.
 
 From the character library, open a living character with no adventure in
 progress and choose **Visit town**. Starting an adventure directly is always
-free. Choose an offer to see the price, purse and load after trading. Review
-training and equipment comparisons before buying. Cancel or press Escape to
-leave without trading.
+free. Browse **All stock** or choose a category. Select an item to check
+training, compare equipment and see the price, purse and load after trading.
+Each purchase or sale saves immediately and leaves you in town. Choose
+**Leave town** to return to the updated sheet. On a phone, switch between
+**Stock** and **Your possessions** or press Escape to return from an item
+to its list.
 
 Each character sees later offers with their required level and current price.
 Earlier stock remains on sale. Town unlocks are independent of starting

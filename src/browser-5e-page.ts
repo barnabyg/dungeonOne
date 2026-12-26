@@ -269,6 +269,7 @@
 // result; it is never saved. Confirmations go to
 // #feedback, a polite live region that show() moves under the current panel's
 // heading and route() clears on every navigation.
+import { TOWN_HTML, TOWN_CSS, TOWN_SCRIPT } from "./browser-town-5e.js";
 import { BACKDROP_ART, BACKDROPS } from "./backdrops-5e.js";
 import { diceRenderer, diceSequence } from "./dice-5e.js";
 import { FEATURE_USES_RULE } from "./class-5e.js";
@@ -395,6 +396,7 @@ ${SETTINGS_SOUND(sound)}
 <div class="controls"><button id="export-character" type="button" class="secondary">Save to file</button><button id="delete-character" type="button" class="danger">Delete character</button></div>
 <p id="export-status" class="hint" role="status"></p>
 </section>
+${TOWN_HTML}
 <section id="adventure" class="panel" aria-labelledby="adventure-title" hidden>
 <h2 id="adventure-title" class="visually-hidden" tabindex="-1"></h2>
 <div id="session-layout">
@@ -405,7 +407,7 @@ ${SETTINGS_SOUND(sound)}
 <div id="rest-group" hidden><h3 id="rest-title">Rest</h3><div id="rest-fight" hidden><p class="rest-line">Not during a fight</p><p id="rest-counts" class="reason"></p></div><div id="short-rest"><p id="rest-summary" class="rest-line"></p><div id="rest-controls" class="controls rest-panel"></div></div><div id="long-rest"><p id="long-rest-summary" class="rest-line"></p><div id="long-rest-controls" class="controls rest-panel"></div></div><details id="rest-rules"><summary>How resting works</summary><p id="rest-rules-text" class="hint">You have one hit die per level, its size set by your class. A short rest spends hit dice: each heals its roll + your Constitution modifier, and you stop spending them at full HP. It also brings back the feature uses that return on a short rest, but no hit dice. Short rests are counted per adventure, or per region in a long module, and the Settings page sets how many. A long rest, only at a safe place to rest, restores every hit point, hit die and feature use. You can rest only where no foes are left. Each new adventure starts with everything restored.</p></details></div>
 </section>
 <div id="session-scene">
-<section id="session-actions" aria-label="Actions"><p id="adventure-error" class="error" role="alert"></p><section id="ending" aria-labelledby="ending-title" hidden><h3 id="ending-title" tabindex="-1"></h3><p id="ending-kind" class="tag"></p><p id="ending-text"></p><p id="ending-consequence"></p><div id="ending-rewards"></div><div class="controls" id="ending-links"><button id="ending-next" type="button" class="primary"></button><button id="ending-choices" type="button" class="secondary" hidden>Finish level choices</button><button id="ending-review" type="button" class="secondary" hidden></button><button id="ending-town" type="button" class="secondary" aria-haspopup="dialog">Visit town</button></div></section><div id="action-bar"><div id="attack-controls" class="controls"></div><div id="feature-controls" class="controls"></div></div></section>
+<section id="session-actions" aria-label="Actions"><p id="adventure-error" class="error" role="alert"></p><section id="ending" aria-labelledby="ending-title" hidden><h3 id="ending-title" tabindex="-1"></h3><p id="ending-kind" class="tag"></p><p id="ending-text"></p><p id="ending-consequence"></p><div id="ending-rewards"></div><div class="controls" id="ending-links"><button id="ending-next" type="button" class="primary"></button><button id="ending-choices" type="button" class="secondary" hidden>Finish level choices</button><button id="ending-review" type="button" class="secondary" hidden></button><button id="ending-town" type="button" class="secondary">Visit town</button></div></section><div id="action-bar"><div id="attack-controls" class="controls"></div><div id="feature-controls" class="controls"></div></div></section>
 <section id="encounter" class="fight-panel" aria-labelledby="encounter-title" hidden><div id="fight-top"><h3 id="encounter-title">Fight</h3><p id="turn-order"></p><div id="matchup-bar" role="meter" aria-label="How well matched" aria-valuemin="0" aria-valuemax="100" hidden><span id="matchup-you"></span><span id="matchup-foes"></span></div></div>
 <div id="fight-sides"><section id="fight-you" class="fight-side" aria-labelledby="fight-you-title"><h4 id="fight-you-title">You</h4><div id="you-card" class="fight-card"></div><div id="attack-chooser" hidden><div id="chooser-chips" role="radiogroup" aria-label="Attack with"></div><p id="chooser-detail"></p></div><div id="strike-control" class="controls"></div></section><section id="fight-foes" class="fight-side" aria-labelledby="fight-foes-title"><h4 id="fight-foes-title">Enemies</h4><ul id="foe-cards" aria-labelledby="fight-foes-title"></ul><div id="area-cast" class="controls"></div></section></div>
 <div id="fight-foot"><div id="flee-control" hidden><button id="flee-toggle" type="button" class="danger" aria-expanded="false" aria-controls="flee-menu" aria-label="Flee"><span>Flee ▾</span></button><div id="flee-menu" hidden><p id="flee-attacks"></p><div id="flee-ways" role="group" aria-labelledby="flee-attacks"></div></div><span id="flee-reason" class="reason"></span></div><ul id="turn-resources" class="resources" aria-label="This turn"></ul><div id="end-controls"></div></div>
@@ -448,7 +450,6 @@ ${SETTINGS_SOUND(sound)}
 </section>
 </main>
 <dialog id="guild-ferry" aria-label="Guild ferry"></dialog>
-<dialog id="town-market" aria-label="Town market"></dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
 <form id="delete-form" novalidate>
 <h2 id="delete-title">Delete <span id="delete-name"></span>?</h2>
@@ -544,9 +545,8 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .masthead #open-settings{order:2;display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}#open-settings svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.masthead #open-settings:hover{background:var(--color-night-light)}.masthead:not(:has(#sound-controls)) #open-settings{margin-left:auto}#settings-list{display:grid;gap:var(--space-3);margin-bottom:var(--space-3)}.setting{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-2) var(--space-3);margin:0}.setting legend{font:600 var(--text-md) var(--font-sans);padding:0 var(--space-1)}.setting .hint{margin:0 0 var(--space-2)}.setting-choices{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font:var(--text-sm) var(--font-sans)}.setting-choices label{display:flex;align-items:center;gap:6px}.setting-choices input{width:auto;margin:0;accent-color:var(--color-ink)}.setting-choices .tag{color:var(--color-text-muted)}.setting-choices select{width:auto;min-width:14rem}#settings-sound-volume{width:10rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-ink);vertical-align:middle}#settings-sound-volume-value{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}#settings-in-progress{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-sm) var(--font-sans)}
 .masthead #open-map{margin-left:var(--space-2);padding:2px 14px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #open-map:hover{background:var(--color-night-light)}
 #sound-controls{order:1;display:flex;align-items:center;gap:var(--space-2);margin-left:auto}.masthead:has(#adventure-meta:not([hidden])) #sound-controls{margin-left:0}.masthead #sound-mute{display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #sound-mute:hover{background:var(--color-night-light)}#sound-mute svg{width:20px;height:20px;fill:currentColor}#sound-mute :is(.waves,.cross){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound-mute .cross,#sound-mute[aria-pressed=true] .waves{display:none}#sound-mute[aria-pressed=true] .cross{display:inline}#sound-volume{width:4rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-gold)}
-#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market{width:min(650px,calc(100vw - 24px));padding:clamp(var(--space-3),3vw,var(--space-5))}#town-market h2{margin:0}#town-market p{margin:var(--space-1) 0 var(--space-2)}#town-market .controls{margin:var(--space-3) 0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
-#market-preview{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-3);font:var(--text-sm)/1.45 var(--font-sans)}#market-preview h3{font:600 var(--text-lg) var(--font-serif);margin:0 0 var(--space-1)}#market-preview .item-stats{margin:var(--space-2) 0 0;line-height:1.45}
-.market-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--space-2);margin:var(--space-2) 0}.market-kit{border-top:2px solid var(--color-panel-border);padding-top:var(--space-1)}.market-kit+.market-kit{border-color:var(--color-gold)}.market-kit small{display:block;font-size:var(--text-xs);color:var(--color-text-muted)}.market-warning{color:var(--color-warning);font-weight:600}
+#visit-town{margin:0 0 var(--space-3)}#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}
+${TOWN_CSS}
 #map-dialog{width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-height:none;padding:var(--space-4)}#map-dialog[open]{display:flex;flex-direction:column}
 #inline-map{flex:1;min-height:0;padding-top:var(--space-2)}
 #map-panel{height:100%;min-height:0;display:flex;flex-direction:column}
@@ -922,7 +922,14 @@ let shownTrail = [];
 function show(id, title, trail) {
   if (id !== "adventure") skipDice();
   shownTrail = trail;
-  for (const panel of ["library", "settings", "creation", "sheet", "adventure"]) element(panel).hidden = panel !== id;
+  // Town reflows below the game's desktop minimum. Keep the other views at their original scale.
+  if (id === "town-market") {
+    const viewport = make("meta");
+    viewport.name = "viewport";
+    viewport.content = "width=device-width, initial-scale=1";
+    document.head.append(viewport);
+  } else document.querySelector('meta[name="viewport"]')?.remove();
+  for (const panel of ["library", "settings", "creation", "sheet", "town-market", "adventure"]) element(panel).hidden = panel !== id;
   // The adventure's levels, difficulty and room share the header bar (#430).
   element("adventure-meta").hidden = id !== "adventure";
   element("open-map").hidden = id !== "adventure";
@@ -965,7 +972,7 @@ function go(hash, replace, state = null) {
 /** Shows the view the URL names; one that no longer exists falls back to the library. */
 function route(focus) {
   const ticket = ++routeTicket;
-  if (marketDialog.open) marketDialog.close();
+  town = undefined;
   if (ferryDialog.open) ferryDialog.close();
   feedback("");
   if (element("delete-dialog").open) {
@@ -1441,7 +1448,6 @@ function styleUseNode(use) {
 
 const findEntry = (id) => library.characters.find(({ sheet }) => sheet.id === id);
 
-const marketDialog = element("town-market");
 const visitTown = element("visit-town");
 const marketPath = "/api/5e/characters/market";
 
@@ -1543,102 +1549,7 @@ function marketKits({ current, proposed, equipped, action, advice }) {
   return [comparison, ...(advice ? [make("p", advice, "market-warning")] : [])];
 }
 
-visitTown.addEventListener("click", async () => {
-  const characterId = shownSheetId;
-  const ticket = routeTicket;
-  const entry = findEntry(characterId);
-  const requestKey = { characterId, revision: library.revision };
-  setBusy(visitTown, "Opening…");
-  try {
-    const { terms, offers, carrying } = await request(marketPath, requestKey);
-    if (ticket !== routeTicket) return;
-    const chooser = make("select");
-    chooser.id = "market-offers";
-    for (const [label, items] of Map.groupBy(offers, offer => offer.group)) {
-      const group = make("optgroup");
-      group.label = label;
-      for (const offer of items) {
-        const action = offer.level > entry.sheet.level ? "Level " + offer.level : offer.id.startsWith("buy:") ? "Buy" : "Sell";
-        const option = make("option", action + " · " + offer.name + " · " + offer.price);
-        option.value = offer.id;
-        group.append(option);
-      }
-      chooser.append(group);
-    }
-    const preview = make("div");
-    preview.id = "market-preview";
-    preview.setAttribute("aria-live", "polite");
-    const confirm = make("button", undefined, "primary");
-    confirm.id = "market-confirm";
-    const cancel = make("button", "Cancel", "secondary");
-    cancel.addEventListener("click", () => marketDialog.close());
-    const controls = make("div", undefined, "controls");
-    controls.append(confirm, cancel);
-    const label = make("label", "Market offers");
-    label.htmlFor = chooser.id;
-    const kit = entry.profile.equipment.map(item => item.name).concat(entry.stowed, entry.ammunition);
-    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · Level " + entry.sheet.level + " · " + entry.purse),
-      make("p", carryingText(carrying) + " Kit: " + kit.join(", "), "hint"), label, chooser, preview, controls,
-      make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
-    if (library.ferry) {
-      if (entry.ferryCharter) {
-        marketDialog.append(make("p", "Guild ferry · Permanent charter held. Cross free from level " + library.ferry.level + "."));
-      } else {
-        const ferry = make("button", "Guild ferry", "secondary");
-        ferry.addEventListener("click", () => {
-          marketDialog.close();
-          openFerry(entry);
-        });
-        marketDialog.append(ferry);
-        confirm.addEventListener("click", () => { ferry.disabled = true; });
-      }
-    }
-    const selected = () => offers.find(item => item.id === chooser.value);
-    function showOffer() {
-      const offer = selected();
-      const buying = offer.id.startsWith("buy:");
-      confirm.textContent = (buying ? "Buy for " : "Sell for ") + offer.price;
-      confirm.disabled = Boolean(offer.reason);
-      preview.replaceChildren(
-        make("h3", offer.name + " · " + offer.price),
-        offer.reason ? make("p", offer.reason, offer.level > entry.sheet.level ? "market-warning" : "error") : make("strong", "After trade: " + offer.purse + " · " + carryingText(offer.carrying)),
-        ...(offer.comparison ? marketKits(offer.comparison) : []),
-        ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
-        make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
-        ...(offer.stats ? statsNodes(offer.stats) : [])
-      );
-    }
-    chooser.addEventListener("change", showOffer);
-    showOffer();
-    confirm.addEventListener("click", async () => {
-      const offer = selected();
-      setBusy(confirm, "Trading…");
-      chooser.disabled = cancel.disabled = true;
-      try {
-        library = await request(marketPath, { ...requestKey, terms, offer: offer.id, price: offer.price });
-        if (ticket !== routeTicket) return;
-        marketDialog.close();
-        openSheet(characterId);
-        feedback((offer.id.startsWith("buy:") ? "Bought " : "Sold ") + offer.name + " for " + offer.price + ". Purse: " + offer.purse + ".");
-        visitTown.focus();
-      } catch (error) {
-        if (ticket !== routeTicket) return;
-        clearBusy(confirm);
-        cancel.disabled = false;
-        preview.replaceChildren(make("p", error.message, "error"));
-      }
-    });
-    marketDialog.showModal();
-  } catch (error) {
-    if (ticket === routeTicket) feedback(error.message);
-  } finally {
-    clearBusy(visitTown);
-    visitTown.disabled = false;
-  }
-});
-marketDialog.addEventListener("cancel", event => {
-  if (isBusy(element("market-confirm"))) event.preventDefault();
-});
+${TOWN_SCRIPT}
 
 // Every outstanding choice has a fieldset on the sheet. Keep the links
 // and the ending's first step in the order they can be completed.
@@ -6681,9 +6592,6 @@ document.addEventListener("keydown", (event) => {
 element("ending-town").addEventListener("click", () => {
   go("#character-" + session.characterId);
   visitTown.click();
-});
-marketDialog.addEventListener("close", () => {
-  if (!element("sheet").hidden && !ferryDialog.open) visitTown.focus();
 });
 element("ending-next").addEventListener("click", () => go(findEntry(session.characterId) ? "#character-" + session.characterId : ""));
 element("confirm-leave").addEventListener("click", leaveAdventure);

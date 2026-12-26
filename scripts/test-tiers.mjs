@@ -86,6 +86,7 @@ export function selectForChanges(paths, contentTests = CONTENT_TESTS) {
       reasons.push(`${path}: the tests on fixtures`);
     } else if (
       path === "src/browser-5e-page.ts" ||
+      path === "src/browser-town-5e.ts" ||
       path === "src/browser-5e-server.ts"
     ) {
       tiers.add("quick").add("browser");

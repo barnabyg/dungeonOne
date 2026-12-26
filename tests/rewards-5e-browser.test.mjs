@@ -1,3 +1,4 @@
+import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { copyFile, mkdtemp, readFile, rename, rm } from "node:fs/promises";
@@ -70,18 +71,22 @@ test(
       assert.equal(await purse.innerText(), "75 gp");
       assert.match(await page.locator("#sheet-body").innerText(), /Third Bell/);
       await page.locator("#visit-town").click();
-      const offers = page.locator("#market-offers");
+      const offers = page.locator("#pack-items");
       await offers.waitFor();
       assert.doesNotMatch(
         await page.locator("#town-market").innerText(),
         /ferry/i,
       );
-      assert.deepEqual(
-        await offers.getByRole("option", { name: /^Sell/ }).allTextContents(),
-        ["Sell · Blue gem · 25 gp"],
-      );
-      await offers.selectOption("trade:old-cache/gem");
+      const sales = offers.getByRole("button", { name: /Sell/ });
+      assert.equal(await sales.count(), 1);
+      assert.match(await sales.innerText(), /Blue gem.*25 gp/s);
+      await inspectOffer(page, "trade:old-cache/gem");
       await page.locator("#market-confirm").click();
+      await page
+        .locator("#feedback")
+        .filter({ hasText: "Sold Blue gem" })
+        .waitFor();
+      await leaveTown(page);
       await purse.filter({ hasText: "100 gp" }).waitFor();
       const starting = page.waitForResponse((res) =>
         res.url().endsWith("/adventures/start"),

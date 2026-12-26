@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+
+/** One item can have several offers (a bundle, a standalone item and a sale). */
+export async function inspectOffer(page, id) {
+  await page.getByRole("heading", { name: "Town market" }).waitFor();
+  const offer = page.locator(`button[data-offer="${id}"]`);
+  if (!(await offer.isVisible())) {
+    const name = id.startsWith("buy:") ? "Stock" : "Your possessions";
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await offer.click();
+}
+
+/** Wait for the saved quote, including the updated purse on repeated purchases. */
+export async function tradeInTown(page, expected) {
+  const action = page.locator("#market-confirm");
+  assert.equal(await action.innerText(), expected);
+  const receipt = page
+    .locator("#town-market")
+    .getByRole("status", { includeHidden: true });
+  const previous = await receipt.textContent();
+  await action.click();
+  await receipt
+    .filter({
+      hasText: /^(Bought|Sold) /,
+      ...(previous && { hasNotText: previous }),
+    })
+    .waitFor();
+}
+
+export async function leaveTown(page) {
+  await page.getByRole("button", { name: "Leave town" }).click();
+  await page.locator("#visit-town:focus").waitFor();
+}
