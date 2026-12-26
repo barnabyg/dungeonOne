@@ -4,8 +4,8 @@
 // roll group in the history, and every die matches an engine run on the seed.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadFifthAdventure } from "../dist/adventure-5e.js";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { playPlaque } from "./fixtures/plaque-journey.mjs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -317,8 +317,6 @@ test(
 // #732. Reuse the test-owned plaque and its image. The alarm flag is
 // deliberately unrelated to learning what the plaque says.
 async function checkedPlaque(t, { failureReveals = false } = {}) {
-  const directory = await mkdtemp(join(tmpdir(), "checked-plaque-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
   const module = JSON.parse(
     await readFile("tests/fixtures/plaque-hall.json", "utf8"),
   );
@@ -361,76 +359,16 @@ async function checkedPlaque(t, { failureReveals = false } = {}) {
     const { failure, success } = plaque.check.bands;
     failure.effects = [success.effects.shift()];
   }
-  const path = join(directory, "plaque-hall.json");
-  await cp("tests/fixtures/plaque-hall", join(directory, "plaque-hall"), {
-    recursive: true,
-  });
-  await writeFile(path, JSON.stringify(module));
-  const adventure = await loadFifthAdventure(path);
-  const options = {
-    libraryPath: join(directory, "characters.json"),
-    adventures: [adventure],
-    qualifies: () => true,
-  };
   // Perception 3 on the die, then 4 damage and a 20 on a paid retry.
-  const server = await startFifthBrowserServer({ ...options, seed: 4 });
-  let resumed;
-  const currentServer = () => resumed ?? server;
-  t.after(() => currentServer().close());
-  const browser = await launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage();
-  const viewer = page.getByRole("dialog", {
-    name: /Wall plaque.*Gallery of Deeds/,
-  });
-  const examine = actionButton(page, "examine", "plaque").filter({
-    hasNotText: "Try again",
-  });
-  const retry = page.getByRole("button", {
-    name: /Try again: Examine Wall plaque/i,
-  });
-  const saved = () => sessionFile(directory);
-  const opened = page.waitForResponse((r) =>
-    r.url().endsWith("/api/5e/adventures/start"),
-  );
-  await createAndStart(page, server.url, adventure.id);
-  const initial = await (await opened).json();
-  const status = async () =>
-    (
-      await page.request.get(
-        `${currentServer().url}/api/5e/handouts/${initial.session.id}/plaque`,
-      )
-    ).status();
-  const hidden = async (response) => {
-    assert.equal(await viewer.count(), 0);
-    assert.equal(await page.locator("#open-journal").isVisible(), false);
-    assert.deepEqual(response.session.handouts, []);
-    assert.doesNotMatch(
-      JSON.stringify(response),
-      /KEEP THE WATCH|watch\.png|Bronze watch plaque|\/handouts\//u,
-    );
-    assert.equal(await status(), 404);
-  };
-  await hidden(initial);
-
-  const restart = async () => {
-    await server.close();
-    resumed = await startFifthBrowserServer({ ...options, seed: 9 });
-    await page.goto(resumed.url + "/#adventure-" + initial.session.id);
-    await examine.waitFor();
-  };
+  const game = await playPlaque(t, { module, seed: 4 });
   delete plaque.handout;
-  const textOnly = validateModule(module);
   return {
-    page,
-    viewer,
-    saved,
-    status,
-    examine,
-    retry,
-    hidden,
-    restart,
-    textOnly,
+    ...game,
+    examine: game.opener,
+    retry: game.page.getByRole("button", {
+      name: /Try again: Examine Wall plaque/i,
+    }),
+    textOnly: validateModule(module),
   };
 }
 
@@ -467,6 +405,7 @@ for (const paid of [true, false]) {
     async (t) => {
       const {
         viewer,
+        picture,
         saved,
         status,
         retry,
@@ -507,7 +446,7 @@ for (const paid of [true, false]) {
         await settled(page, () => examine.click());
         actions.push({ type: "examine", targetId: "procession" }, look);
       }
-      const picture = viewer.getByRole("img", { name: /Bronze watch plaque/ });
+
       assert.ok(await viewer.isVisible());
       await picture.evaluate((img) => img.decode());
       assert.equal(await status(), 200);
@@ -544,11 +483,12 @@ test(
   "a failure that reveals the plaque earns it even if a later success reveals only an item",
   { timeout: 120000 },
   async (t) => {
-    const { page, viewer, status, retry, examine } = await checkedPlaque(t, {
-      failureReveals: true,
-    });
+    const { page, viewer, picture, status, retry, examine } =
+      await checkedPlaque(t, {
+        failureReveals: true,
+      });
     await settled(page, () => examine.click());
-    const picture = viewer.getByRole("img", { name: /Bronze watch plaque/ });
+
     assert.ok(await viewer.isVisible());
     await picture.evaluate((img) => img.decode());
     await page.keyboard.press("Escape");
