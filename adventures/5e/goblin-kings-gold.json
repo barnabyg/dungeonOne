@@ -470,7 +470,11 @@
           "id": "winch",
           "name": "Drawbridge winch",
           "description": "A sentry has scratched, “A loose clapper on the turning drum calls the footbridge watch.”",
-          "discovery": "A carving shows two level leaves and a bound bell.",
+          "discovery": "On the left of the carving, the two leaves of a drawbridge meet level over the chasm. Their lifting ropes hang slack. On the right, below the lip of a bell, a thick rope coils tightly round the clapper and ends in a knot just above the ball.",
+          "handout": {
+            "file": "drawbridge-winch.png",
+            "label": "Stone carving of a drawbridge beside a bell"
+          },
           "changed": [
             {
               "when": "watch-called",
@@ -878,7 +882,11 @@
           "id": "hollow-plinth",
           "name": "Hollow plinth",
           "description": "One statue stands on a plinth that rings hollow underfoot.",
-          "discovery": "A dusty handprint inside the plinth points to the brass head of the third pin. Below it a mason has drawn a stair that skirts the Hall of Pillars."
+          "discovery": "Five round pin heads stand out in a row inside the plinth. A dusty handprint points straight down at the bright brass head of the third pin, with two dark iron heads on either side. Below the row, a mason has sketched a stair in chalk. It climbs round the outside of the Hall of Pillars.",
+          "handout": {
+            "file": "hollow-plinth.png",
+            "label": "Dusty handprint, row of pins and a mason’s sketch inside the plinth"
+          }
         },
         {
           "id": "stair-pin",

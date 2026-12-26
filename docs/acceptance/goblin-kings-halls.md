@@ -27,11 +27,14 @@ with the mace and end the turn after each attack unless directed otherwise.
 
 ## Beat Grubnak and leave empty-handed
 
-1. Examine the hollow plinth, then the stair pin. Take the masons' stair
-   straight to the Royal Doors. Before examining the seal or turning a
-   disc, read the inscription beside the controls. Choose an emblem for
-   each carving and explain why. Match the discs to the figures and press
-   the seal. The bolt should draw back on the first try.
+1. Examine the Hollow plinth. Count the row, note what the print singles
+   out and trace the route in the sketch. Compare **Read description**
+   with the picture and close it. Examine the Stair pin. Expect **No roll
+   needed** and a new route to the Royal Doors. Take the masons' stair.
+   Before examining the seal or turning a disc, read the inscription
+   beside the controls. Choose an emblem for each carving and explain
+   why. Match the discs to the figures and press the seal. The bolt
+   should draw back on the first try.
 2. Enter the Throne Room and defeat Grubnak. The adventure continues
    with the treasury lock still shut. Examine his body, take the treasury key and unlock the door. The
    objective is still in progress.
@@ -50,7 +53,7 @@ rerun the same command and continue the adventure at the new URL.
 - **Seed 0, compare the reliefs.** Examine the Carved procession. Study
   the stone carving first. Record the inscription and what distinguishes
   each figure from left to right. Choose **Read description** to compare,
-  then **Close**. Examine the hollow plinth and stair pin and take the
+  then **Close**. Examine the plinth, close it, inspect the pin and take the
   masons' stair. Turn one disc, note all three settings and examine the
   Royal seal. Match each figure to its counterpart in the gallery. Which
   emblem would you try under each one, and why? Check the description
@@ -58,7 +61,8 @@ rerun the same command and continue the adventure at the new URL.
   press the seal and finish as above.
 - **Seed 0, sneak and retreat.** Skip the procession again. Try Investigation
   on the stair pin before examining the plinth. After the miss, examine
-  the plinth and pin in order to open the stair without another roll.
+  the plinth, close its picture and try the pin again. The stair opens
+  without another roll.
   Turn only the left disc back. Examine the Royal seal. Look for the
   top of a riveted housing beneath each figure. Close and check that
   the discs still show hammer, crown and hammer. Click **Press the seal**.
@@ -101,7 +105,17 @@ rerun the same command and continue the adventure at the new URL.
   shows 350 XP and 40 gp. Repeat once more. The gold and crown stay gone,
   the horn is still available and leaving without it adds no XP or coin.
 
-## Checking the two illustrations
+## Checking the plinth and the royal reliefs
+
+The seed 0 Fighter saw all five pins at once inside the plinth at
+1100 × 850. Counting from either end, the dusty fingertip picked out
+the third pin even without its brass colour. After zooming, panning down
+and right showed the stair turning round the outside of the pillars.
+The description gave the same count, position and route. Trying the pin
+first with Investigation failed, then the handprint allowed a retry
+without a roll.
+
+### Comparing the two reliefs
 
 On a seed 0 Fighter run, both pictures fit the 1100 × 850 browser window.
 At that size and at the full 1536 × 1024 export, the gold lettering stood

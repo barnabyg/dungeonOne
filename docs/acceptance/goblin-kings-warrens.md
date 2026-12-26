@@ -6,7 +6,7 @@ repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-warrens-725/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-winch-735/characters.json --seed 0
 ```
 
 Open the printed URL, create a default Fighter and start **The Goblin King's
@@ -26,10 +26,15 @@ walk to the Loading Bay. Add two baskets, try the brake and descend.
    Great Chasm. You can skip the pens and farm. Look for the last crown
    pointing at the bronze gate. Find a Potion of Healing in the first-aid
    tin or leave it for later.
-3. Read the warning and examine the winch. Lower the left and right levers,
-   leaving the middle up. Try the winch. Cross to the defaced Dwarven Gate
-   and return without resetting the bridge. From the Warrens take the flue
-   back to the landing for rest, departure or a lift back up to the mine.
+3. Read the sentry's warning and examine the Drawbridge winch. Before
+   testing it, record what each part of the carving shows and which
+   settings you would try. Zoom in, then choose **Read description**.
+   Compare the two accounts and close the picture.
+4. Lower the left and right levers, leaving the middle up. Try the winch.
+   The bridge locks level without a sound from the watch. Cross to the
+   defaced Dwarven Gate and descend to the [Hall of Kings](goblin-kings-halls.md#beat-grubnak-and-leave-empty-handed)
+   to study the Hollow plinth. Alternatively, return without resetting
+   the bridge and take the flue back to the landing.
 
 ## Call the watch
 
@@ -37,13 +42,15 @@ On a fresh run, follow steps 1–2. Lower only the middle lever. You can still
 reach the rope bridge quietly. Return to the Warrens and come back. Wait for
 the reply to finish and input to be enabled, press Ctrl+C in PowerShell, rerun
 the same command and reopen the adventure at the printed URL. The middle
-lever is still down.
+lever is still down. Examine the Drawbridge winch and check the rope on
+the bell. Close the picture. The live clapper still hangs loose, the
+warning is visible and the watch has yet to stir.
 
 Try the winch. Footsteps answer on the rope bridge. Restart as above and
 try again. The clapper still strikes, but no second sentry comes. Either
 avoid the bridge or go there to fight a Goblin Warrior. After a win the
 footfalls stop and another wrong test cannot bring the warrior back.
-Raise the middle lever and follow step 3. Restart after success to check
+Raise the middle lever and follow step 4. Restart after success to check
 that the crossing stays open.
 
 ## Choose a detour
@@ -78,6 +85,14 @@ each turn after attacking.
   at the landing earns 50 XP and 5 gp.
 
 ## Author checks
+
+In a 1100 × 850 browser on seed 0 the carving showed two leaves meeting
+level, with the lifting ropes slack. Zooming and panning down and right
+showed a separate rope knotted round the clapper below the bell's rim.
+**Read description** distinguished all three ropes. The carving showed
+no lever settings. The sentry's warning was still visible after closing,
+even with the middle lever down. This was a design check. The owner's
+first playthrough of the picture is pending.
 
 The [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
 use the real server and an isolated library. The [design](../goblin-kings-gold.md)
