@@ -1,0 +1,48 @@
+{
+  "kind": "dungeon-one-5e-map-sketch",
+  "formatVersion": 1,
+  "id": "smugglers-lantern",
+  "title": "The Smugglers’ Lantern",
+  "startRoomId": "jetty",
+  "regions": [
+    {"id": "caves", "name": "Reef Caves"},
+    {"id": "beacon", "name": "False Beacon"}
+  ],
+  "rooms": [
+    {"id": "jetty", "name": "Launch Jetty", "at": [0, 2], "region": "caves", "exit": true},
+    {"id": "beach", "name": "Sheltered Beach", "at": [1, 2], "region": "caves"},
+    {"id": "boats", "name": "Boathouse", "at": [2, 2], "region": "caves"},
+    {"id": "line", "name": "Mooring Line", "at": [1, 1], "region": "caves"},
+    {"id": "locker", "name": "Sail Loft", "at": [2, 1], "region": "caves"},
+    {"id": "flour", "name": "Flour Bench", "at": [3, 2], "region": "caves"},
+    {"id": "rung", "name": "Split Rung", "at": [3, 3], "region": "caves"},
+    {"id": "lookout", "name": "Old Lookout", "at": [3, 4], "region": "caves"},
+    {"id": "stores", "name": "Provision Store", "at": [4, 1], "region": "caves"},
+    {"id": "arch", "name": "Rock Arch", "at": [4, 3], "region": "caves"},
+    {"id": "gallery", "name": "Shutter Gallery", "at": [5, 2], "region": "caves"},
+    {"id": "wick", "name": "Wick Room", "at": [5, 2], "floor": 1, "region": "beacon"},
+    {"id": "bluff", "name": "Cliff Path", "at": [5, 1], "floor": 1, "region": "beacon", "exit": true},
+    {"id": "bucket", "name": "Bucket Walk", "at": [4, 2], "floor": 1, "region": "beacon"},
+    {"id": "keeper", "name": "Keeper’s Rail", "at": [3, 2], "floor": 1, "region": "beacon"},
+    {"id": "lens", "name": "Ruby Lantern", "at": [2, 2], "floor": 1, "region": "beacon"}
+  ],
+  "passages": [
+    {"id": "sand", "between": ["jetty", "beach"]},
+    {"id": "beam", "between": ["beach", "boats"]},
+    {"id": "rope", "between": ["beach", "line"]},
+    {"id": "mooring", "between": ["line", "locker"]},
+    {"id": "loft", "between": ["boats", "locker"]},
+    {"id": "sacks", "between": ["boats", "flour"]},
+    {"id": "rail", "between": ["flour", "rung"]},
+    {"id": "rung", "between": ["rung", "lookout"], "trap": {}},
+    {"id": "paw", "between": ["flour", "stores"]},
+    {"id": "flour", "between": ["stores", "gallery"]},
+    {"id": "stripe", "between": ["flour", "arch"]},
+    {"id": "echo", "between": ["arch", "gallery"]},
+    {"id": "ladder", "between": ["gallery", "wick"], "vertical": "ladder", "openWhen": "aligned"},
+    {"id": "trail", "between": ["wick", "bluff"]},
+    {"id": "glow", "between": ["wick", "bucket"]},
+    {"id": "wick", "between": ["bucket", "keeper"]},
+    {"id": "brass", "between": ["keeper", "lens"], "openWhen": "keeper-beaten"}
+  ]
+}
