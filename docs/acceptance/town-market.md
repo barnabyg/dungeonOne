@@ -71,14 +71,18 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
 2. Reopen town and expect 100 gp. Buy the light crossbow bundle. Expect a
    receipt, a stowed crossbow and 20 bolts. Stay in town for the next trades.
 3. Select **Turquoise** under **Your possessions** and sell it for 10 gp.
-   Expect 84 gp. Buy a dagger for 2 gp and sell it for 1 gp. Choose **Leave town**
-   and refresh. Check the purse holds 83 gp and the sheet shows one stowed
-   crossbow, 20 bolts and an equipped mace, with no turquoise or dagger.
+   Expect 84 gp. Buy a dagger for 2 gp and sell it for 1 gp. Press browser
+   Back once. Check focus returns to **Visit town** on Ada's sheet. Expect
+   83 gp, one stowed crossbow, 20 bolts and an equipped mace, with no turquoise
+   or dagger. Press Forward, then refresh. Town still shows 83 gp and the same
+   possessions. Choose **Leave town**.
 4. Start **The Goblin King's Gold**. In **You carry**, wield the light crossbow.
    Expect its attack in place of the mace. Use browser Back to return to
    Ada. Town is unavailable while the adventure is active. Abandon and
    confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
-   and 20 bolts still held.
+   and 20 bolts still held. You can start again without shopping. Leave
+   alive, choose **Visit town** from the ending, then **Leave town**.
+   Expect Ada's sheet with focus on **Visit town**.
 
 ## Armourer
 

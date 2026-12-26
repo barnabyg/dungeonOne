@@ -77,16 +77,16 @@ test(
       adventureId: BELL_TWICE,
     });
     assert.match(locked.error, /ferry charter/);
+    const market = page.getByRole("region", { name: "Town market" });
+    const ferry = market.getByRole("button", { name: "Guild ferry" });
     await visit.click();
-    await page
-      .locator("#town-market")
-      .getByRole("button", { name: "Guild ferry" })
-      .click();
+    await ferry.click();
     await buy.click();
     assert.match(await dialog.innerText(), /25 gp/);
     await dialog.getByRole("button", { name: "Return to sheet" }).click();
     assert.deepEqual(await read(), data);
-    await charter.click();
+    await page.goForward();
+    await ferry.click();
     await buy.click();
     const request = page.waitForRequest((req) =>
       req.url().endsWith("/characters/ferry"),
@@ -104,6 +104,11 @@ test(
     assert.equal(saved.characters[0].ferryCharter, "paid");
     assert.equal(saved.characters[0].sheet.purse, 2500);
     assert.deepEqual(saved.characters[1], poor);
+    await page.goForward();
+    await market.waitFor();
+    assert.match(await market.innerText(), /Purse 25 gp/);
+    assert.match(await market.innerText(), /Permanent charter held/);
+    await page.goBack();
     await page.reload();
     await startAdventure(page, island.id);
     await page.goBack();
@@ -121,6 +126,10 @@ test(
     await page.goto(server.url);
     await page.locator(".open-character").nth(1).click();
     await charter.click();
+    await page.keyboard.press("Escape");
+    await visit.click();
+    await ferry.click();
+    await dialog.waitFor();
     assert.ok(await buy.isDisabled());
     await page.locator("#ferry-repair").click();
     assert.match(await dialog.innerText(), /Landing diagram/);
@@ -132,6 +141,10 @@ test(
     await splice.click();
     await cross.waitFor();
     assert.equal(await cross.innerText(), "Cross free");
+    await visit.click();
+    await market.waitFor();
+    assert.match(await market.innerText(), /Permanent charter held/);
+    await page.goBack();
     const repaired = await read();
     assert.equal(repaired.characters[1].ferryCharter, "repaired");
     assert.deepEqual(repaired.characters[1].sheet, poor.sheet);

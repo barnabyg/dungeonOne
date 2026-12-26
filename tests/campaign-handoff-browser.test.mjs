@@ -145,6 +145,7 @@ test(
       "Buy for 75 gp",
     );
     await page.keyboard.press("Escape");
+    await page.locator("#visit-town:focus").waitFor();
     await page.reload();
     assert.equal(await page.locator("#sheet-purse").innerText(), "115 gp");
     await startAdventure(page, "goblin-kings-gold");
@@ -272,6 +273,7 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Level 2 Cleric.*350 XP/u,
     );
+    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
     await prepareOwedSpell(page, "shield-of-faith");
     await buyScroll(page, "cure-wounds");
     assert.ok(await page.locator("#prepared-shield-of-faith").isChecked());
@@ -295,7 +297,6 @@ test(
 );
 
 async function buyScroll(page, spell) {
-  await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
   await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
   assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
   await market(page, "buy:scroll-" + spell, "Buy for 50 gp");
@@ -327,6 +328,8 @@ test(
       await page.locator("#spellbook-card").innerText(),
       /write 2 spells/iu,
     );
+    await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
+    assert.equal(await page.locator(".start-adventure").count(), 0);
     await trainWizard(page);
     await buyScroll(page, "magic-missile");
     assert.ok(await page.locator("#prepared-ice-knife").isChecked());
