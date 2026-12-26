@@ -36,6 +36,7 @@ import {
   type WeaponId,
   type WeaponProperty,
 } from "./equipment-5e.js";
+import { gearArt } from "./market-art-5e.js";
 
 export type ItemStats = Readonly<{
   /** What the item is, a fact a line. */
@@ -261,6 +262,7 @@ export function loadout(profile: CharacterProfile) {
     .map(itemName);
   return {
     attack: attacksLine(profile),
+    art: gearArt(...equipment),
     details: [
       "AC " + profile.armorClass + armourCosts(profile, equipment),
       hands.length === 2

@@ -60,7 +60,15 @@ test(
     const data = JSON.parse(
       await readFile("tests/fixtures/libraries/level-5-ada.json", "utf8"),
     );
-    data.characters[0].sheet.purse = 10000;
+    const hero = data.characters[0].sheet;
+    hero.purse = 10000;
+    hero.finds = ["goblin-kings-gold/crown", "iron-maw/cap"];
+    hero.treasure = hero.finds.map((id, index) => ({
+      id,
+      name: index ? "Gold tooth cap" : "Grubnak's crown",
+      description: "A trophy.",
+      value: 2500,
+    }));
     await writeFile(libraryPath, JSON.stringify(data));
     const { page, restart } = await openTown(t, libraryPath);
     await page.getByRole("button", { name: "Visit town" }).click();
@@ -76,6 +84,25 @@ test(
       assert.equal(await image.getAttribute("src"), "/market/" + key + ".webp");
     }
     await picture(market.getByRole("img", { name: /shopkeeper/i }), "stall");
+    const crown = market.getByRole("button", { name: /Grubnak's crown/ });
+    const cap = market.getByRole("button", { name: /Gold tooth cap/ });
+    await picture(crown.locator("img"), "crown");
+    await picture(cap.locator("img"), "cap");
+    assert.equal(
+      await market.locator('img[src="/market/horn.webp"]').count(),
+      0,
+    );
+    await cap.click();
+    await picture(
+      market.getByRole("heading", { name: /Gold tooth cap/ }).locator("img"),
+      "cap",
+    );
+    await tradeInTown(page, "Sell for 25 gp");
+    assert.equal(
+      await market.locator('img[src="/market/cap.webp"]').count(),
+      0,
+    );
+    await picture(crown.locator("img"), "crown");
     for (const [key, name, price] of [
       ["shield", /^Shield\b/, "10 gp"],
       ["potion-of-healing", /^Potion of Healing\b/, "50 gp"],
@@ -90,6 +117,12 @@ test(
         detail.getByRole("heading", { name }).locator("img[alt='']"),
         key,
       );
+      if (key === "shield") {
+        const current = detail.getByText(/^Now: Mace/);
+        const proposed = detail.getByText(/^With shield: Mace/);
+        await picture(current.locator("img[src$='/mace.webp']"), "mace");
+        await picture(proposed.locator("img[src$='/shield.webp']"), "shield");
+      }
       await tradeInTown(page, "Buy for " + price);
       await picture(
         pack.getByRole("button", { name }).locator("img[alt='']"),
@@ -105,7 +138,7 @@ test(
     await market.getByRole("heading", { name: /^Dagger.*2 gp/ }).waitFor();
     await tradeInTown(page, "Buy for 2 gp");
     await leaveTown(page);
-    assert.equal(await page.locator("#sheet-purse").innerText(), "38 gp");
+    assert.equal(await page.locator("#sheet-purse").innerText(), "63 gp");
     assert.match(
       await page.locator("#sheet-body").innerText(),
       /Carried: Shield, Dagger/,

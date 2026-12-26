@@ -34,7 +34,12 @@ import {
   type CatalogueId,
 } from "./equipment-5e.js";
 import { POTIONS } from "./treasure-5e.js";
-import { marketArt } from "./market-art-5e.js";
+import {
+  gearArt,
+  magicItemArt,
+  marketArt,
+  treasureArt,
+} from "./market-art-5e.js";
 import {
   copyCost,
   heldItemName,
@@ -383,7 +388,7 @@ export function marketHoldings(
       ...sale,
       id,
       item,
-      art: marketArt(item),
+      art: gearArt(item),
       count,
       group,
       name: ammo ? ammunitionCount(item, count) : itemName(item),
@@ -437,6 +442,7 @@ export function marketHoldings(
         count: 1,
         quantity: 1,
         source: t.id,
+        art: treasureArt(t.id),
         note: t.description + " " + TREASURE_WEIGHT + " lb.",
         reason: sale ? undefined : "Story property. This find cannot be sold.",
       };
@@ -447,7 +453,7 @@ export function marketHoldings(
       group: item.id.startsWith("town:") ? "Town supplies" : "Magic items",
       name: heldItemName(item),
       scroll: item.scroll,
-      art: marketArt(item.potion ?? "scroll-" + item.scroll),
+      art: magicItemArt(item),
       note:
         heldItemText(item, attuned.get(item.id)) +
         " " +
