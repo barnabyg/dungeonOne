@@ -55,8 +55,9 @@ const entries = [
   ],
   [
     "tests/smugglers-lantern.test.mjs",
-    "Lantern routes, keeper, rewards and replay",
+    "Lantern routes, keeper, rewards, replay and preparation for the Maw",
     "smugglers-lantern",
+    "iron-maw",
   ],
   [
     "tests/smugglers-lantern-browser.test.mjs",

@@ -414,7 +414,12 @@ export function comparePreparation(
       e.opponents.some((o) => o.boss),
     );
     const guardian =
-      requested.guardian ?? (bosses.length === 1 ? bosses[0]!.id : undefined);
+      requested.guardian ??
+      (adventure.id === "smugglers-lantern"
+        ? "keeper-watch"
+        : bosses.length === 1
+          ? bosses[0]!.id
+          : undefined);
     if (
       guardian !== undefined &&
       !adventure.encounters.some((f) => f.id === guardian)

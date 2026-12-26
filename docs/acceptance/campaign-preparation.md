@@ -49,8 +49,9 @@ not make detours safe.
 Every cell gives **departure victories / arrivals**. Divide its numerator
 by 200 for success per original starter. A dash means nobody arrived.
 Every default victory coincided with winning the guardian fight. No escapes or
-progression stalls on these itineraries. For the Lantern count the
-`keeper-watch` fight in the JSON records because there is no boss tag.
+progression stalls on these itineraries. The comparison counts `keeper-watch`
+as the Lantern guardian even when the Lantern opens the career. The
+JSON records each win in `guardianWin` and totals them in `guardianWins`.
 Direct deaths are the difference in each A and B cell, in throne, gaol,
 altar, trencher, watch, keeper, cabin or den according to adventure.
 C deaths are split by location. A death on the main path can still be a

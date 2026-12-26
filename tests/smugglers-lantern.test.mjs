@@ -13,6 +13,7 @@ import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
+import { reports } from "../scripts/compare-preparation-5e.mjs";
 import { expedition } from "./fixtures/gold-expedition.mjs";
 
 const lantern = await loadFifthAdventure(
@@ -20,6 +21,23 @@ const lantern = await loadFifthAdventure(
 );
 const clockwise = "Turn shutter forward to chip top right, hole at top";
 const cast = "Cast the shadow";
+
+test("preparation counts the keeper when the Lantern opens a career before the Maw", async () => {
+  const [report] = await reports([
+    "--class",
+    "fighter",
+    "--seeds",
+    "0",
+    "adventures/5e/smugglers-lantern.json",
+    "adventures/5e/iron-maw.json",
+  ]);
+  const [opening, maw] = report.stages;
+  assert.equal(opening.career.B.victories, 1);
+  assert.equal(maw.career.B.arrivals, 1);
+  assert.equal(opening.guardian, "keeper-watch");
+  assert.equal(opening.career.B.runs[0].guardianWin, true);
+  assert.equal(opening.career.B.guardianWins, 1);
+});
 
 function climb(game) {
   game.move("beach", "boats", "flour", "arch", "gallery");
