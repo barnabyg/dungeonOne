@@ -93,24 +93,25 @@ test(
       libraryPath,
       restart,
     } = await atBand(t);
-    const read = async () => {
-      const viewer = page.getByRole("dialog", {
-        name: /Jaw casting.*Iron Band/u,
-      });
-      const image = viewer.getByRole("img", { name: /wolf’s jaws/u });
+    const read = async (name, label, evidence) => {
+      const viewer = page.getByRole("dialog", { name });
+      const image = viewer.getByRole("img", { name: label });
       await image.waitFor();
       await image.evaluate((img) => img.decode());
       await viewer
         .getByRole("button", { name: "Read description" })
         .press("Enter");
-      assert.match(
-        await viewer.innerText(),
-        /left ear shines.*weight.*bell.*underside of the right ear shines.*RIGHT TAKES FIRST STRAIN\./isu,
-      );
+      assert.match(await viewer.innerText(), evidence);
       await page.keyboard.press("Escape");
     };
+    const readCasting = () =>
+      read(
+        /Jaw casting.*Iron Band/u,
+        /wolf’s jaws/u,
+        /left ear shines.*weight.*bell.*underside of the right ear shines.*RIGHT TAKES FIRST STRAIN\./isu,
+      );
     await click("examine", "jaw-casting");
-    await read();
+    await readCasting();
     await walk("catches");
     assert.match(
       await room.innerText(),
@@ -129,7 +130,7 @@ test(
     const count = await page.locator("#log li").count();
     await page.getByRole("button", { name: /^Journal$/u }).press("Enter");
     await page.getByRole("button", { name: /Jaw casting/u }).press("Enter");
-    await read();
+    await readCasting();
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#log li").count(), count);
     assert.match(await room.innerText(), pins);
@@ -147,6 +148,12 @@ test(
     await press("Test the winch");
     await walk("stair", "head");
     assert.match(await room.innerText(), /longsword.*both hands/iu);
+    await click("examine", "slit-sketch");
+    await read(
+      /Guard’s slit sketch.*Span Head/u,
+      /span and bell rope/u,
+      /deck.*trough.*right.*left.*bell.*ON THE LONG PEAL, REPORT TO FAR WATCH\./isu,
+    );
     await walk("trough", "landing", "cistern");
     await take("tin", "medic-potion");
     await walk("bend");
@@ -172,6 +179,13 @@ test(
     await take("belt", "belt-silver");
     await walk("fang");
     assert.ok(await page.locator("#ending").isHidden());
+    assert.match(await room.innerText(), /ransom money.*down.*no payment/isu);
+    await click("examine", "mounting");
+    await read(
+      /Tooth mounting.*Hollow Fang/u,
+      /upright fang/u,
+      /slot.*slopes.*hollow.*chain.*three.*notches.*RANSOMS\./isu,
+    );
     await take("bags", "ransom");
     await take("drawrod", "cap");
     await walk("gaol", "bend", "cistern", "overflow");
@@ -250,5 +264,99 @@ test(
       await page.locator("#ending-xp").innerText(),
       /600 XP/u,
     );
+  },
+);
+
+test(
+  "return after the fight for the cap, then for the money, without earning any award twice",
+  { timeout: 300000 },
+  async (t) => {
+    const { page, walk, click, press, restart, take, libraryPath } =
+      await atBand(t);
+    async function beatWatch() {
+      await walk("catches");
+      await press("Lower right pin");
+      await press("Raise left pin");
+      await press("Test the winch");
+      await walk(
+        "stair",
+        "head",
+        "trough",
+        "landing",
+        "cistern",
+        "bend",
+        "gaol",
+      );
+      await fight(page);
+    }
+    async function depart(won) {
+      await walk("bend", "cistern", "overflow");
+      await page.locator("#leave-controls button").click();
+      assert.equal(await page.locator("#leave-warning").isHidden(), won);
+      await page.locator("#confirm-leave").click();
+      await page.locator("#ending").waitFor();
+      assert.match(
+        await page.locator("#ending").innerText(),
+        won ? /Out of the jaws/u : /A lighter toll/u,
+      );
+      await page.locator("#ending-next").click();
+      await page.locator("#sheet-name").waitFor();
+      return JSON.parse(await readFile(libraryPath, "utf8")).characters[0]
+        .sheet;
+    }
+    await beatWatch();
+    await take("belt", "belt-silver");
+    const early = await depart(false);
+    assert.equal(early.xp, 375);
+    assert.equal(early.purse, 100);
+
+    await startAdventure(page, "iron-maw");
+    await walk("shelter", "band");
+    await beatWatch();
+    await click("examine", "belt");
+    assert.equal(await actionButton(page, "take", "belt-silver").count(), 0);
+    await walk("fang");
+    await click("examine", "bags");
+    await take("drawrod", "cap");
+    await restart();
+    assert.equal(await actionButton(page, "take", "ransom").count(), 1);
+    await walk("gaol");
+    const partial = await depart(true);
+    assert.equal(partial.xp, 975);
+    assert.equal(partial.level, 3);
+    assert.equal(partial.purse, 100);
+    assert.deepEqual(
+      partial.treasure.map((item) => item.name),
+      ["Gold tooth cap"],
+    );
+
+    await startAdventure(page, "iron-maw");
+    await walk("shelter", "band");
+    await beatWatch();
+    await walk("fang");
+    await click("examine", "drawrod");
+    assert.equal(await actionButton(page, "take", "cap").count(), 0);
+    await take("bags", "ransom");
+    await walk("gaol");
+    const complete = await depart(true);
+    assert.equal(complete.xp, 975);
+    assert.deepEqual(complete.xpAwards, partial.xpAwards);
+    assert.deepEqual(complete.treasure, partial.treasure);
+    assert.equal(complete.purse, 7500);
+
+    await page.locator("#visit-town").click();
+    await page.locator("#market-offers").selectOption("trade:iron-maw/cap");
+    assert.match(
+      await page.locator("#market-preview").innerText(),
+      /After trade: 100 gp/u,
+    );
+    await page.locator("#market-confirm").click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "Sold Gold tooth cap" })
+      .waitFor();
+    await page.reload();
+    await page.locator("#sheet-name").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
   },
 );
