@@ -16,6 +16,77 @@ import {
 } from "./fixtures/browser-journey.mjs";
 
 test(
+  "Mira takes Greater Healing and Aid into play and keeps only the unused town potion",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-aid-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+    );
+    Object.assign(data.characters[0].sheet, { hp: 1, purse: 60000 });
+    await writeFile(libraryPath, JSON.stringify(data));
+    const server = await startFifthBrowserServer({
+      libraryPath,
+      seed: 0,
+      adventures: [packedBarrow],
+      qualifies: () => true,
+    });
+    t.after(() => server.close());
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(server.url);
+    await page.locator(".open-character").click();
+    const visit = page.locator("#visit-town");
+    const offers = page.getByLabel("Market offers");
+    const potion = "buy:potion-of-greater-healing";
+    for (const id of [potion, "buy:scroll-aid", potion]) {
+      await visit.click();
+      await offers.selectOption(id);
+      assert.match(
+        await page.locator("#market-preview").innerText(),
+        id === potion
+          ? /0\.5 lb.*4d4 \+ 4/
+          : /\+5 maximum and current hit points/,
+      );
+      await page.getByRole("button", { name: "Buy for 200 gp" }).click();
+      await offers.waitFor({ state: "hidden" });
+    }
+    assert.equal(
+      await page.locator("#magic-items button[data-scroll]").count(),
+      0,
+    );
+    await startAdventure(page, packedBarrow.id);
+    await clickAction(page, "examine", "scratched-lintel");
+    await clickAction(page, "take", "healing-potion-1");
+    await clickAction(page, "read", "town:2");
+    const hp = page.locator("#character-hp");
+    assert.match(await hp.textContent(), /HP 6\/29/);
+    await clickAction(page, "use", "town:1");
+    await page.reload();
+    await page.locator("#log li").first().waitFor();
+    assert.match(await hp.textContent(), /HP (1[4-9]|2[0-6])\/29/);
+    const pack = await page.locator("#inventory").innerText();
+    assert.match(pack, /Potion of Healing/);
+    assert.match(pack, /Potion of Greater Healing \(town\)/);
+    assert.doesNotMatch(pack, /Spell Scroll/);
+    await page.locator("#leave-controls button").click();
+    await page.locator("#confirm-leave").click();
+    await page.locator("#ending-next").click();
+    await visit.waitFor();
+    const { sheet } = JSON.parse(await readFile(libraryPath, "utf8"))
+      .characters[0];
+    assert.deepEqual(sheet.magicItems, [
+      { id: "town:3", potion: "potion-of-greater-healing" },
+    ]);
+    assert.equal(sheet.purse, 0);
+    assert.deepEqual(sheet.finds, []);
+  },
+);
+
+test(
   "Mira spends a potion and a Cure Wounds scroll, keeping only unused town supplies on escape",
   { timeout: 180000 },
   async (t) => {
@@ -110,6 +181,125 @@ test(
     assert.deepEqual(settled.magicItems, [spare, spareScroll]);
     assert.deepEqual(settled.finds, []);
     assert.equal(settled.purse, 0);
+  },
+);
+
+test(
+  "Vela can buy two Mirror Image scrolls, copy one for 100 gp and prepare it after a restart",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "town-mirror-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    const data = JSON.parse(
+      await readFile("tests/fixtures/libraries/level-3-vela.json", "utf8"),
+    );
+    data.characters[0].sheet.purse = 50000;
+    await writeFile(libraryPath, JSON.stringify(data));
+    const start = () =>
+      startFifthBrowserServer({
+        libraryPath,
+        seed: 0,
+        adventures: [potionCellar],
+        qualifies: () => true,
+      });
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const open = async (url) => {
+      await page.goto(url);
+      await page.locator(".open-character").click();
+      await page.locator("#visit-town").waitFor();
+    };
+    const choose = async () => {
+      await page.locator("#visit-town").click();
+      await page
+        .getByLabel("Market offers")
+        .selectOption("buy:scroll-mirror-image");
+      return page.locator("#market-preview").innerText();
+    };
+    const server = await start();
+    try {
+      await open(server.url);
+      for (let i = 0; i < 2; i++) {
+        const preview = await choose();
+        assert.match(preview, /no slot/);
+        assert.match(preview, /copy.*100 gp.*300 gp total/i);
+        await page.getByRole("button", { name: "Buy for 200 gp" }).click();
+        await page.locator("#market-offers").waitFor({ state: "hidden" });
+      }
+    } finally {
+      await server.close();
+    }
+    const restarted = await start();
+    t.after(() => restarted.close());
+    await open(restarted.url);
+    const copy = page.getByRole("button", {
+      name: /Copy .*Mirror Image.*100 gp/,
+    });
+    assert.equal(await copy.count(), 2);
+    assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
+    await copy.first().click();
+    await page.locator("#prepared-mirror-image").waitFor();
+    assert.ok(await copy.isDisabled());
+    const current = JSON.parse(await readFile(libraryPath, "utf8"));
+    for (const [scrollId, reason] of [
+      ["town:1", /no such spell scroll/],
+      ["town:2", /spellbook already/],
+    ]) {
+      const result = await page.request.post(
+        restarted.url + "/api/5e/characters/copy-scroll",
+        {
+          headers: { Origin: restarted.url },
+          data: {
+            revision: current.revision,
+            characterId: current.characters[0].sheet.id,
+            scrollId,
+          },
+        },
+      );
+      assert.match((await result.json()).error, reason);
+    }
+    assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), current);
+    assert.match(
+      await page.locator("#magic-items").innerText(),
+      /in the spellbook already/,
+    );
+    const known = await choose();
+    assert.match(known, /already in your spellbook/i);
+    assert.doesNotMatch(known, /300 gp total/);
+    await page.keyboard.press("Escape");
+    await page.locator("#prepared-shield").uncheck();
+    await page.locator("#prepared-mirror-image").check();
+    await page.locator("#save-prepared").click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "prepared spells are changed" })
+      .waitFor();
+    const { sheet } = JSON.parse(await readFile(libraryPath, "utf8"))
+      .characters[0];
+    assert.deepEqual(sheet.copiedSpells, ["mirror-image"]);
+    assert.ok(sheet.spells.prepared.includes("mirror-image"));
+    assert.deepEqual(sheet.magicItems, [
+      { id: "town:2", scroll: "mirror-image" },
+    ]);
+    assert.equal(sheet.purse, 0);
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "move", "cellar");
+    await clickAction(page, "cast-item");
+    assert.match(
+      await page.locator("#log").innerText(),
+      /Spell Scroll \(Mirror Image\).*used up/,
+    );
+    assert.equal(await page.locator("#item-cast-spell").count(), 0);
+    await page.goBack();
+    await page.locator("#abandon-adventure").click();
+    await page.locator("#confirm-abandon").click();
+    await page.locator("#visit-town").waitFor();
+    assert.deepEqual(
+      JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet,
+      sheet,
+    );
   },
 );
 

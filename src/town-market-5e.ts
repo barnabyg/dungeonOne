@@ -3,6 +3,7 @@ import {
   classOf,
   isRetiredQuestItem,
   packWeight,
+  spellbookOf,
   MAX_AMMUNITION,
   toolProficiency,
   validateCharacter,
@@ -28,10 +29,13 @@ import {
 } from "./equipment-5e.js";
 import { POTIONS } from "./treasure-5e.js";
 import {
+  copyCost,
   heldItemName,
+  type HeldMagicItem,
   heldItemText,
   nextTownItemId,
   scrollValue,
+  TOWN_POTIONS,
   TOWN_SCROLLS,
 } from "./magic-items-5e.js";
 import { SPELLS } from "./spells-5e.js";
@@ -78,6 +82,34 @@ export type Market = Readonly<{
   settings: GameSettings;
   questItems: ReadonlySet<string>;
 }>;
+
+const supplyStock = [...TOWN_POTIONS, ...TOWN_SCROLLS];
+
+function supplyNote(sheet: CharacterSheet, item: HeldMagicItem, price: number) {
+  const note = heldItemText(item);
+  const book = spellbookOf(sheet);
+  if (
+    !item.scroll ||
+    !book ||
+    !classOf(sheet).spellcasting?.list.includes(item.scroll)
+  ) {
+    return note;
+  }
+  if (book.includes(item.scroll)) {
+    return note + " This spell is already in your spellbook.";
+  }
+  const cost = copyCost(item.scroll);
+  const total = price + cost;
+  const shortfall =
+    sheet.purse < total
+      ? ` You need ${formatCoins(total - sheet.purse)} more to do both.`
+      : "";
+  return (
+    note +
+    ` You can instead copy it into your spellbook between adventures for ${formatCoins(cost)} more (${formatCoins(total)} total). Copying uses up the scroll. Prepare the spell separately.` +
+    shortfall
+  );
+}
 
 // Generate the very same exchanges at preview and inside the library write.
 // The browser receives only the quote, never a sheet to submit back.
@@ -171,10 +203,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       },
     }));
   const itemId = nextTownItemId(sheet.magicItems);
-  const supplies = [
-    { potion: "potion-of-healing", level: 1 } as const,
-    ...TOWN_SCROLLS,
-  ].map(({ level, ...supply }) => {
+  const supplies = supplyStock.map(({ level, ...supply }) => {
     const item = { id: itemId ?? "", ...supply };
     const potion = "potion" in supply ? POTIONS[supply.potion] : undefined;
     const value =
@@ -191,7 +220,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       name: heldItemName(item),
       price,
       weight: potion?.weight ?? 0,
-      note: heldItemText(item),
+      note: supplyNote(sheet, item, price),
       scroll: "scroll" in supply ? supply.scroll : undefined,
     };
     const reason = locked(level);

@@ -140,13 +140,28 @@ preview for your actual attack bonus, mastery, hands and Fighting Style.
 The AC shown for a two-handed weapon assumes you first unequip your shield.
 The shield stays equipped until you take it off yourself.
 
+**Level 3 supplies** cost 200 gp each at default prices.
+
+| Item | Who can use it | Effect |
+| --- | --- | --- |
+| Potion of Greater Healing | Any class | Recover 4d4 + 4 HP. Each bottle weighs ½ lb. |
+| Spell Scroll (Aid) | Cleric | Raise current and maximum HP by 5 until a long rest. |
+| Spell Scroll (Mirror Image) | Wizard | Create three duplicates in a fight. A duplicate can take a hit for you. |
+
 A scroll requires the spell on your class list to buy or read. You need no
 prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
 when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.
 Drinking a potion in combat spends your bonus action, or your reaction
 during Last Stand.
 
-Look for **Potion of Healing (town)** on the adventure. A victory or escape
+A Wizard can also copy an unknown spell into the spellbook between
+adventures if they have slots of that level. Copying consumes the scroll.
+The fee is always 50 gp per spell level, even if merchant prices change.
+For example, buying Mirror Image costs 200 gp by default and copying it
+costs a further 100 gp, for 300 gp total. Prepare the spell on your sheet
+to cast it with a slot. Copying leaves any level-up choices outstanding.
+
+Look for **(town)** after the potion name on the adventure. A victory or escape
 keeps unused town supplies. Potions found in the dungeon stay behind.
 Abandonment restores the supplies you started with. You can hold up to
 1,000 town supplies at a time, separate from items you find.

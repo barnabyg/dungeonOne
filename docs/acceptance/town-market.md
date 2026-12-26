@@ -80,3 +80,44 @@ Rerun the block to restore the original test balances.
    remains. Start another expedition to check the spent scroll stays gone.
    Abandon and confirm. Mira keeps the potion. Open Ada and verify she
    received none of Mira's purchases.
+
+## Level 3 supplies
+
+Use this independent check from the repository root in PowerShell 7 with
+Node 24 and dependencies installed. The command creates a fresh library
+with two level-3 characters and test funds. Buttons work offline.
+Set `OPENAI_API_KEY` for live narration.
+
+```powershell
+. {
+  $dir = New-Item -ItemType Directory -Path (Join-Path .scratch ("supplies-" + [guid]::NewGuid())) -Force
+  $path = Join-Path $dir.FullName 'characters.json'
+  $data = Get-Content -Raw tests/fixtures/libraries/level-3-vela.json | ConvertFrom-Json
+  $data.characters[0].sheet.purse = 50000
+  $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $mira.sheet.purse = 60000
+  $mira.sheet.hp = 1
+  $data.characters += $mira
+  $data | ConvertTo-Json -Depth 40 | Set-Content -Encoding utf8NoBOM $path
+  npm.cmd run build
+  if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
+}
+```
+
+1. Open Vela and **Visit town** at default prices. Aid is unavailable to
+   Wizards. Mirror Image costs 200 gp. Copying adds 100 gp, for 300 gp
+   total. Buy two Mirror Image scrolls. Expect 100 gp left.
+2. Wait for both purchases to appear. Press Ctrl+C and run
+   `npm.cmd run browser -- --seed 0 --characters $path` in the same shell.
+   Copy one scroll on Vela's sheet. Expect no coin and one scroll remaining,
+   with copying disabled because she already knows the spell. Replace
+   Shield with Mirror Image and save the preparation.
+3. Start **The Goblin King's Gold**. Move to the Sorting Shed and then Cart
+   Tracks. In the fight use the scroll from **Items**. Expect three duplicates
+   and no scroll left. Use browser Back, abandon and confirm. The purse is
+   still empty. The scroll returns and Mirror Image stays prepared.
+4. Open Mira. Expect 600 gp and no purchases. Buy two Potions of Greater
+   Healing and one Aid scroll. Start Gold. At the entrance, read Aid to
+   raise HP from 1/24 to 6/29, then drink one **Potion of Greater Healing
+   (town)**. Expect 23/29 HP on seed 0. Refresh, leave and confirm. Expect just one
+   unused town potion on Mira's sheet and no coin.
