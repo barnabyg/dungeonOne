@@ -78,6 +78,7 @@ test("every catalogue item weighs what SRD 5.2 says", () => {
     "light-crossbow": 5,
     longbow: 2,
     leather: 10,
+    "studded-leather": 13,
     "chain-shirt": 20,
     "chain-mail": 55,
     plate: 65,

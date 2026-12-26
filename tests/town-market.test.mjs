@@ -131,6 +131,58 @@ test("a purchased potion uses the bonus action, and its id cannot spend the dung
   assert.match(second.rejection.reason, /bonus action/i);
 });
 
+test("level-three armour uses the current price, capacity and resale settings", async () => {
+  const junior = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  ).characters[0].sheet;
+  for (const [id, price] of [
+    ["studded-leather", "45 gp"],
+    ["chain-mail", "75 gp"],
+  ]) {
+    assert.throws(
+      () =>
+        makeMarketTrade({ ...junior, purse: 7500 }, town, "buy:" + id, price),
+      /Available from level 3/,
+    );
+  }
+  const bargain = {
+    ...town,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      merchantPrices: 0.5,
+      merchantBuyBack: 25,
+      carryingCapacity: 5,
+    },
+  };
+  // At Strength 18, the 14 lb kit, a 20 lb shirt and 55 lb of mail fit by 1 lb.
+  const buyer = { ...sheet, purse: 3750, stowed: ["chain-shirt"] };
+  assert.throws(
+    () =>
+      makeMarketTrade(
+        { ...buyer, stowed: [...buyer.stowed, "club"] },
+        bargain,
+        "buy:chain-mail",
+        "37 gp 5 sp",
+      ),
+    /Strength/,
+  );
+  const bought = makeMarketTrade(
+    buyer,
+    bargain,
+    "buy:chain-mail",
+    "37 gp 5 sp",
+  );
+  assert.equal(bought.purse, 0);
+  const sold = makeMarketTrade(
+    bought,
+    bargain,
+    "sell:chain-mail",
+    "18 gp 7 sp 5 cp",
+  );
+  assert.equal(sold.purse, 1875);
+  assert.deepEqual(sold.stowed, buyer.stowed);
+});
+
 test("the load after payment includes every potion in later trades", () => {
   const market = {
     ...town,

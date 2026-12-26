@@ -2,8 +2,9 @@
 
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
-level-5 Fighter with 100 gp and a previously found gem, and Mira, a level-3
-Cleric with 150 gp. Mira starts at 1 HP so she can test both kinds of healing
+level-5 Fighter with 100 gp and a previously found gem, Vex, a level-3 Rogue
+with 45 gp, and Mira, a level-3 Cleric with 150 gp.
+Mira starts at 1 HP so she can test both kinds of healing
 at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play.
 
 ```powershell
@@ -11,6 +12,9 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   $dir = New-Item -ItemType Directory -Path (Join-Path .scratch ("market-" + [guid]::NewGuid())) -Force
   $path = Join-Path $dir.FullName 'characters.json'
   $data = Get-Content -Raw tests/fixtures/libraries/level-5-ada.json | ConvertFrom-Json
+  $vex = (Get-Content -Raw tests/fixtures/libraries/level-3-vex.json | ConvertFrom-Json).characters[0]
+  $vex.sheet.purse = 4500
+  $data.characters += $vex
   $sheet = $data.characters[0].sheet
   $sheet.purse = 10000
   $sheet.finds = @('goblin-kings-gold/turquoise')
@@ -24,6 +28,23 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
 }
 ```
+
+## Level-three armour
+
+1. Open Vex, the level-3 Rogue with 45 gp. In **Visit town**, compare chain
+   mail with studded leather armour. Vex lacks heavy armour training and
+   has Strength 9. Expect Stealth disadvantage and a 30 gp shortfall for
+   the mail. Studded leather uses all of Vex's +4 Dexterity bonus.
+2. Buy studded leather for 45 gp. Refresh and check that it is stowed.
+   Start **The Goblin King's Gold**, equip it at the entrance and check
+   AC 16. Refresh, check the armour again, then leave and confirm.
+3. Revisit town. Ordinary leather would cost 1 AC. Only the stowed suit
+   can be sold. To sell the studded leather, start Gold again, equip the
+   ordinary leather, leave and confirm. Back in town, sell the studded
+   leather. Refresh and expect 22 gp 5 sp.
+4. Open Mira, a Protector. In town, buy chain mail for 75 gp. Start Gold
+   and equip it. Expect AC 18 with her shield, Stealth disadvantage and
+   no Strength penalty. Rerun the block to restore her starting purse.
 
 ## Equipment
 

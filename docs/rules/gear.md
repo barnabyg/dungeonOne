@@ -140,6 +140,21 @@ preview for your actual attack bonus, mastery, hands and Fighting Style.
 The AC shown for a two-handed weapon assumes you first unequip your shield.
 The shield stays equipped until you take it off yourself.
 
+**From level 3** the armourer adds two suits at default prices.
+
+| Armour | Price | Weight | What to compare |
+| --- | --- | --- | --- |
+| Studded leather | 45 gp | 13 lb | Light. AC 12 plus your full Dexterity modifier. A Rogue gains 1 AC over ordinary leather with no Stealth penalty. |
+| Chain mail | 75 gp | 55 lb | Heavy. AC 16 regardless of Dexterity. Stealth has disadvantage. Below Strength 13, the sheet records a 10 ft speed penalty. Fighters and Protector Clerics have heavy armour training. Thaumaturges lack it. |
+
+Both suits leave a shield in place. Allow room for both suits until you
+sell or drop the spare. Compare AC before buying, especially if your
+current armour is magical.
+
+These are ordinary suits from the [SRD 5.2.1 armour table, page 92](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=92).
+Neither has a magic rarity. The game gives both the uncommon availability
+tier for dungeon merchants and treasure.
+
 A scroll requires the spell on your class list to buy or read. You need no
 prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
 when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.

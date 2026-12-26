@@ -349,6 +349,15 @@ const MUNDANE_ARMOUR = {
     stealthDisadvantage: false,
     tier: "common",
   },
+  "studded-leather": {
+    name: "Studded leather armour",
+    price: 4500,
+    weight: 13,
+    category: "light",
+    armorClass: 12,
+    stealthDisadvantage: false,
+    tier: "uncommon",
+  },
   "chain-shirt": {
     name: "Chain shirt",
     price: 5000,
