@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { launch } from "./fixtures/session-layout.mjs";
 import { playMechanism } from "./fixtures/mechanism-journey.mjs";
 import { clickAction } from "./fixtures/browser-journey.mjs";
 
@@ -11,6 +12,7 @@ for (const typed of [false, true]) {
     async (t) => {
       const { page, requests, button, press, restart } = await playMechanism(
         t,
+        await launch(),
         "freight-lift",
         typed,
       );

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { launch } from "./fixtures/session-layout.mjs";
 import { playMechanism } from "./fixtures/mechanism-journey.mjs";
 import { clickAction, settled } from "./fixtures/browser-journey.mjs";
 
@@ -10,7 +11,7 @@ for (const typed of [false, true]) {
     { timeout: 120000 },
     async (t) => {
       const { page, requests, button, press, restart, room, log } =
-        await playMechanism(t, "drawbridge", typed);
+        await playMechanism(t, await launch(), "drawbridge", typed);
       await clickAction(page, "move", "chasm");
       assert.match(
         await room(),

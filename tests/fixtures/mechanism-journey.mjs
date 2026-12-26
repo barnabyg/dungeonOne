@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startMechanism } from "./play-mechanism.mjs";
 import { createAndStart, settled } from "./browser-journey.mjs";
-import { launch } from "./session-layout.mjs";
 
 // Read button labels only from the operations the DM is offered.
 function labelDm(requests) {
@@ -31,7 +30,7 @@ function labelDm(requests) {
   };
 }
 
-export async function playMechanism(t, id, typed, makeDm = labelDm) {
+export async function playMechanism(t, browser, id, typed, makeDm = labelDm) {
   const directory = await mkdtemp(join(tmpdir(), id + "-"));
   const requests = [];
   const dm = typed ? makeDm(requests) : undefined;
@@ -42,14 +41,13 @@ export async function playMechanism(t, id, typed, makeDm = labelDm) {
       0,
       dm,
     );
-  let server, browser;
+  let server;
   t.after(async () => {
-    await browser?.close();
+    await browser.close();
     await server?.close();
     await rm(directory, { recursive: true, force: true });
   });
   server = await start();
-  browser = await launch();
   const page = await browser.newPage({ viewport: { width: 900, height: 844 } });
   page.setDefaultTimeout(12000);
   await createAndStart(page, server.url, id);

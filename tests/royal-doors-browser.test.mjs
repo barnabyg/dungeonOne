@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { launch } from "./fixtures/session-layout.mjs";
 import { playMechanism } from "./fixtures/mechanism-journey.mjs";
 import { clickAction } from "./fixtures/browser-journey.mjs";
 
@@ -46,7 +47,7 @@ for (const typed of [false, true]) {
     { timeout: 120000 },
     async (t) => {
       const { page, requests, button, press, restart, room } =
-        await playMechanism(t, "royal-doors", typed, discDm);
+        await playMechanism(t, await launch(), "royal-doors", typed, discDm);
       await clickAction(page, "examine", "procession");
       assert.match(
         await page.locator("#log li").last().innerText(),
