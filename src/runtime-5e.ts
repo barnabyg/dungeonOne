@@ -7463,12 +7463,11 @@ export function createFifthRuntime(
     site: CheckSite,
   ): boolean => {
     const known = check?.noRollWhen;
+    if (known === undefined || !holds(state, known)) {
+      return false;
+    }
     const last = outcomeAt(state, site);
-    return (
-      known !== undefined &&
-      holds(state, known) &&
-      (last === undefined || !isSuccess(last.band))
-    );
+    return last === undefined || !isSuccess(last.band);
   };
   /**
    * Whether an action at `site` may make its check (#284): with `retry`, only
@@ -12260,9 +12259,13 @@ export function createFifthRuntime(
       } else if (
         action.type === "examine" &&
         (state.examinedFeatureIds.includes(action.targetId) ||
-          state.examinedItemIds.includes(action.targetId))
+          state.examinedItemIds.includes(action.targetId)) &&
+        !waived(state, featureById.get(action.targetId)?.check, {
+          kind: "examine",
+          id: action.targetId,
+        })
       ) {
-        // An Examine already made says so (#491); another try does not.
+        // Mark a repeat look, but leave a newly decisive clue actionable.
         entry.examined = true;
       }
       if (

@@ -152,11 +152,21 @@ test(
     await clickAction(page, "move", "office");
     await inspect(page, "false-bottom", "investigation");
     assert.equal(await actionButton(page, "take", "office-potion").count(), 0);
+    const bottom = actionButton(page, "examine", "false-bottom");
+    assert.equal(await bottom.innerText(), "✓ Examined");
     await inspect(page, "desk");
     assert.match(await latest.innerText(), /false bottom/iu);
+    assert.equal(await bottom.innerText(), "Examine");
     await clickAction(page, "take", "savings");
-    await inspect(page, "false-bottom");
+    await clickAction(page, "move", "sorting-shed");
+    await clickAction(page, "move", "office");
+    const search = page.getByRole("button", {
+      name: "Examine False bottom",
+      exact: true,
+    });
+    await settled(page, () => search.click());
     assert.match(await latest.innerText(), /No roll needed/iu);
+    assert.equal(await bottom.innerText(), "✓ Examined");
     await clickAction(page, "take", "office-potion");
     await clickAction(page, "move", "sorting-shed");
     await clickAction(page, "move", "mine-entrance");
@@ -497,7 +507,20 @@ test(
     await clickAction(page, "move", "farm");
     await inspect(page, "bitter-cap", "nature");
     assert.match(await latest.innerText(), /The bitter cap deals .*4 poison/iu);
-    assert.equal(await actionButton(page, "take", "cap-potion").count(), 0);
+    const potion = actionButton(page, "take", "cap-potion");
+    assert.equal(await potion.count(), 0);
+    const hp = page.locator("#character-hp");
+    const hurt = await hp.textContent();
+    await inspect(page, "bowls");
+    const cap = actionButton(page, "examine", "bitter-cap");
+    assert.equal(await cap.innerText(), "Examine");
+    await inspect(page, "bitter-cap");
+    assert.match(await latest.innerText(), /No roll needed/iu);
+    await clickAction(page, "take", "cap-potion");
+    await inspect(page, "bitter-cap");
+    assert.doesNotMatch(await latest.innerText(), /No roll needed/iu);
+    assert.equal(await potion.count(), 0);
+    assert.equal(await hp.textContent(), hurt);
     await inspect(page, "drying-rack");
     await clickAction(page, "take", "rack-potion");
     await clickAction(page, "move", "warrens-crossing");
