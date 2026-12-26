@@ -20,23 +20,29 @@ async function openTown(t, libraryPath) {
   const browser = await launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  let server;
-  t.after(() => server?.close());
-  const restart = async () => {
-    await server?.close();
-    server = await startFifthBrowserServer({
+  const start = async () => {
+    const server = await startFifthBrowserServer({
       libraryPath,
       seed: 0,
       adventures: [potionCellar],
       qualifies: () => true,
     });
+    let closing;
+    const close = () => (closing ??= server.close());
+    t.after(close);
     await page.goto(server.url);
     await page.locator(".open-character").click();
     await page.locator("#visit-town").waitFor();
-    return server;
+    return { url: server.url, close };
   };
-  await restart();
-  return { page, restart };
+  const first = await start();
+  return {
+    page,
+    async restart() {
+      await first.close();
+      return start();
+    },
+  };
 }
 
 test(
