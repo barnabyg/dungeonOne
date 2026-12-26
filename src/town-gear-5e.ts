@@ -5,6 +5,7 @@ import {
 } from "./character-5e.js";
 import {
   equipItem,
+  isArmourId,
   isShieldId,
   isWeaponId,
   itemName,
@@ -18,7 +19,7 @@ function gearChange(sheet: CharacterSheet, action: string, item: string) {
   if (action === "wield" && isWeaponId(item)) {
     return swapWeapon(sheet, item);
   }
-  if (isShieldId(item) || isWeaponId(item)) {
+  if (isArmourId(item) || isWeaponId(item)) {
     if (action === "equip") {
       return equipItem(sheet, item);
     }
@@ -48,10 +49,10 @@ export function townGearActions(
   item: CatalogueId,
   equipped: boolean,
 ) {
-  if (!isShieldId(item) && !isWeaponId(item)) {
+  if (!isArmourId(item) && !isWeaponId(item)) {
     return [];
   }
-  const current = loadout(characterProfile(sheet));
+  const current = loadout(characterProfile(sheet), item);
   function preview(action: "wield" | "equip" | "unequip") {
     const change = gearChange(sheet, action, item);
     const base = { item, name: itemName(item), action };
@@ -70,7 +71,7 @@ export function townGearActions(
       stowed: equipped ? [itemName(item)] : change.replaced.map(itemName),
       comparison: {
         current,
-        proposed: loadout(characterProfile({ ...sheet, ...change.gear })),
+        proposed: loadout(characterProfile({ ...sheet, ...change.gear }), item),
         action:
           action === "wield"
             ? "If wielded"
@@ -84,7 +85,7 @@ export function townGearActions(
     return [preview("unequip")];
   }
   const equip = preview("equip");
-  if (isShieldId(item)) {
+  if (isArmourId(item)) {
     return [equip];
   }
   const wield = preview("wield");

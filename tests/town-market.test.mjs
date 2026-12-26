@@ -239,6 +239,63 @@ test("level-three armour uses the current price, capacity and resale settings", 
   assert.deepEqual(sold.stowed, buyer.stowed);
 });
 
+test("town compares found armour, keeps the shield and protects worn and magic suits", () => {
+  const hero = {
+    ...sheet,
+    equipment: ["leather", "shield", "mace"],
+    stowed: ["chain-shirt-plus-1"],
+    finds: ["yard/mail"],
+  };
+  const inspect = (owner, id) =>
+    marketHoldings(owner, marketOffers(owner, town)).find(
+      (row) => row.id === id,
+    );
+  const found = inspect(hero, "sell:chain-shirt-plus-1");
+  assert.match(found.reason, /magic/);
+  assert.deepEqual(
+    found.gear.map((choice) => choice.action),
+    ["equip"],
+  );
+  const [change] = found.gear;
+  assert.deepEqual(change.stowed, ["Leather armour"]);
+  assert.match(
+    change.comparison.proposed.details.join(" "),
+    /AC 19.*\+1 Chain shirt.*Dexterity modifier \(max 2\)/,
+  );
+  assert.throws(() => changeTownGear(hero, "wield", found.item), /Invalid/);
+  const worn = changeTownGear(hero, "equip", found.item);
+  assert.deepEqual(worn.equipment, ["chain-shirt-plus-1", "shield", "mace"]);
+  assert.deepEqual(worn.stowed, ["leather"]);
+  const stock = marketOffers(worn, town).find(
+    (row) => row.id === "buy:chain-mail",
+  );
+  assert.match(
+    stock.comparison.current.details.join(" "),
+    /AC 19.*\+1 Chain shirt/,
+  );
+  assert.match(
+    stock.comparison.proposed.details.join(" "),
+    /AC 19.*Stealth disadvantage.*Chain mail.*no Dexterity/,
+  );
+  assert.throws(
+    () => makeMarketTrade(hero, town, "sell:leather", "5 gp"),
+    /changed/,
+  );
+  const bare = changeTownGear(worn, "unequip", found.item);
+  assert.deepEqual(bare.equipment, ["shield", "mace"]);
+  assert.deepEqual(bare.stowed, ["leather", found.item]);
+  const inspected = inspect(bare, "sell:leather");
+  assert.match(
+    inspected.gear[0].comparison.current.details.join(" "),
+    /AC 14.*Defense inactive/,
+  );
+  assert.throws(
+    () => makeMarketTrade(bare, town, found.id, "25 gp"),
+    /changed/,
+  );
+  assert.deepEqual(bare.finds, hero.finds);
+});
+
 test("the load after payment includes every potion in later trades", () => {
   const market = {
     ...town,

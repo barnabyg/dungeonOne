@@ -45,21 +45,25 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    mail with studded leather armour. Vex lacks heavy armour training and
    has Strength 9. Expect Stealth disadvantage and a 30 gp shortfall for
    the mail. Studded leather uses all of Vex's +4 Dexterity bonus.
-2. Buy studded leather for 45 gp. Refresh and check that it is stowed.
-   Start **The Goblin King's Gold**, equip it at the entrance and check
-   AC 16. Refresh, check the armour again, then leave and confirm.
-3. Revisit town. Ordinary leather would cost 1 AC. Only the stowed suit
-   can be sold. To sell the studded leather, start Gold again, equip the
-   ordinary leather, leave and confirm. Back in town, sell the studded
-   leather. Refresh and expect 22 gp 5 sp.
-4. Open Mira, a Protector. In town, buy chain mail for 75 gp. Start Gold
-   and equip it. Expect AC 18 with her shield, Stealth disadvantage and
-   no Strength penalty. Guidance should be available.
+2. Buy studded leather for 45 gp. Expect an empty purse, AC 15 and a
+   stowed suit. Choose **Equip Studded leather armour** from the same
+   preview. Expect AC 16. The worn suit has no sale action.
+3. Under **Your possessions**, select the stowed leather armour. Check
+   that equipping it would stow the studded leather and lower AC to 15.
+   Equip it, then select the stowed studded leather and confirm its sale
+   for 22 gp 5 sp. Refresh and check the purse, AC 15 and the remaining
+   ordinary leather. Vex has stayed in town throughout.
+4. Open Mira, a Protector. Buy chain mail for 75 gp and equip it in town.
+   Expect AC 18 with her shield, Stealth disadvantage and no Strength
+   penalty. Start **The Goblin King's Gold** and check the same figures.
+   Cast **Guidance** and check **What happened** for the successful cast.
 5. Open Ivy, a Thaumaturge. Preview chain mail and check that it warns
-   she can't cast spells. Buy it, start Gold and equip it. Refresh and
-   check for AC 18 and a disabled **Cast** with **Untrained armour**.
-   Unequip the chain mail and cast **Guidance**. Check **What happened**
-   for the successful cast. Rerun the block to restore both purses.
+   she can't cast spells. Buy it and equip it in town. Start Gold and
+   check for AC 18, Stealth disadvantage and a disabled **Cast** with
+   **Untrained armour**. Use browser Back, abandon the adventure and
+   confirm. Revisit town, select the equipped chain mail and choose
+   **Unequip Chain mail**. Expect AC 13 with the shield. Start Gold again
+   and cast **Guidance**. Rerun the block to restore both purses.
 
 ## Equipment
 

@@ -118,6 +118,15 @@ function weaponFacts(
   return facts;
 }
 
+function armourDexterity(armour: ArmourData) {
+  if (armour.category === "heavy") {
+    return "no Dexterity";
+  }
+  return armour.dexterityCap === undefined
+    ? "Dexterity modifier"
+    : `Dexterity modifier (max ${armour.dexterityCap})`;
+}
+
 function armourFacts(
   id: ItemId & keyof typeof ARMOUR,
   character: CharacterSheet | undefined,
@@ -131,8 +140,8 @@ function armourFacts(
     armour.category === "shield"
       ? `+${base} AC`
       : armour.category === "heavy"
-        ? `AC ${base} (no Dexterity)`
-        : `AC ${base} + Dexterity modifier${armour.dexterityCap === undefined ? "" : ` (max ${armour.dexterityCap})`}`,
+        ? `AC ${base} (${armourDexterity(armour)})`
+        : `AC ${base} + ${armourDexterity(armour)}`,
   ];
   if (armour.strength !== undefined) {
     const short =
@@ -253,9 +262,21 @@ function sneakAttackLine({ attack, lightAttack }: CharacterProfile) {
 }
 
 /** A market preview keeps the actual hand and armour changes beside the attacks. */
-export function loadout(profile: CharacterProfile) {
+export function loadout(profile: CharacterProfile, item: CatalogueId) {
   const { attack, fightingStyle, attacksPerAction } = profile;
   const equipment = profile.equipment.map((item) => item.id);
+  const armour: string[] = [];
+  if (isBodyArmourId(item)) {
+    const body = equipment.find(isBodyArmourId);
+    armour.push(
+      body
+        ? itemName(body) + " · " + armourDexterity(ARMOUR[body])
+        : "Unarmoured",
+    );
+    if (profile.spellcasting && !profile.untrainedArmour) {
+      armour.push("Can cast spells");
+    }
+  }
   const hands = equipment
     .filter((id) => isWeaponId(id) || isShieldId(id))
     .map(itemName);
@@ -267,6 +288,7 @@ export function loadout(profile: CharacterProfile) {
         ? hands.join(" + ")
         : hands[0] +
           (attack.grip === "two-handed" ? " in both hands" : " + free hand"),
+      ...armour,
       ...(fightingStyle
         ? [
             fightingStyle.name +
@@ -298,7 +320,7 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
     return undefined;
   }
   const now = characterProfile(character);
-  const current = loadout(now);
+  const current = loadout(now, id);
   const gear = {
     equipment: character.equipment,
     stowed: [...character.stowed, id],
@@ -306,7 +328,7 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   const weapon = isWeaponId(id);
   const second = weapon ? equipItem(gear, id).gear : undefined;
   const equipped =
-    second && loadout(characterProfile({ ...character, ...second }));
+    second && loadout(characterProfile({ ...character, ...second }), id);
   if (!weapon && character.equipment.includes(id)) {
     return {
       current,
@@ -347,7 +369,7 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
   }
   return {
     current,
-    proposed: loadout(then),
+    proposed: loadout(then, id),
     equipped,
     action: removeShield
       ? "If wielded without shield"
