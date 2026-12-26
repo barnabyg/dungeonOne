@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  link,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
@@ -81,6 +88,17 @@ test("the module loader identifies the feature and refuses missing, corrupt, uns
       ),
     );
   }
+});
+
+test("the module loader refuses a hard link to a picture outside the module folder", async (t) => {
+  const { path, image } = await moduleCopy(t);
+  const external = path + ".png";
+  await writeFile(external, png());
+  await link(external, image);
+  await assert.rejects(
+    loadFifthAdventure(path),
+    /plaque-hall\.json.*feature plaque.*watch\.png.*link/iu,
+  );
 });
 
 test("handout references must be module-local files and have both a short label and a discovery", async (t) => {

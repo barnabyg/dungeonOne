@@ -61,6 +61,9 @@ export async function loadHandouts(adventure: FifthAdventure, path: string) {
         if (!entry?.isFile()) {
           fail(site + " is missing or is not a regular file.");
         }
+        if (entry.nlink !== 1) {
+          fail(site + " must not be a hard link.");
+        }
         if (entry.size > 12 * 1024 * 1024) {
           fail(site + " exceeds 12 MiB.");
         }
