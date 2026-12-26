@@ -12,16 +12,19 @@ const entries = [
     "tests/fixtures/campaign-handoff.mjs",
     "the Gold and Iron Maw campaign routes",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/campaign-handoff-browser.test.mjs",
     "four classes go from Gold through town into the Iron Maw",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/fixtures/gold-expedition.mjs",
-    "plays the Gold route for journey tests and qualification",
+    "plays traced adventures in both sets of journey tests and qualification",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/fixtures/measure-gold.mjs",
@@ -29,14 +32,41 @@ const entries = [
     "goblin-kings-gold",
   ],
   [
+    "tests/fixtures/iron-maw.mjs",
+    "starts The Iron Maw with a level-two character",
+    "iron-maw",
+  ],
+  [
+    "tests/fixtures/measure-iron-maw.mjs",
+    "measures Iron Maw hazards and combat",
+    "iron-maw",
+  ],
+  [
+    "tests/iron-maw.test.mjs",
+    "Iron Maw routes, recovery, fights and replay",
+    "iron-maw",
+  ],
+  [
+    "tests/iron-maw-browser.test.mjs",
+    "Iron Maw discoveries, restart and victory",
+    "iron-maw",
+  ],
+  [
+    "tests/iron-maw-detours-browser.test.mjs",
+    "Iron Maw detours and rescue",
+    "iron-maw",
+  ],
+  [
     "tests/fixtures/measure-maw-purchases.mjs",
     "paired shopping diagnostics with real arrivals from Gold",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/iron-maw-detours.test.mjs",
     "the explorer’s detours after returning from Gold",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/goblin-kings-gold.test.mjs",
@@ -52,6 +82,7 @@ const entries = [
     "tests/fixtures/goblin-kings-journey.mjs",
     "starts Gold from the built-in adventure list",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/fixtures/content-tests.mjs",
@@ -75,8 +106,9 @@ const entries = [
   ],
   [
     "tests/default-launch-browser.test.mjs",
-    "Gold in the real launcher from creation through restart and victory",
+    "the real launcher from creation through Gold victory and the Iron Maw offer",
     "goblin-kings-gold",
+    "iron-maw",
   ],
   [
     "tests/gold-dm.test.mjs",

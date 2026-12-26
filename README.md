@@ -4,7 +4,8 @@ Dungeon One is a TypeScript dungeon game played in a local desktop browser
 with an AI Dungeon Master, using the 2024 fifth-edition rules in SRD 5.2
 ([ADR 0005](docs/adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)).
 Players keep Fighters, Rogues, Clerics and Wizards in a character library and
-can take a new character from level 1 to 2 in The Goblin King's Gold.
+can take one character from level 1 to 3 through The Goblin King's Gold
+and The Iron Maw.
 Character rules support levels 1–5. The engine rolls every
 die and decides every result; the AI Dungeon Master interprets what the player
 types, chooses only among the actions the engine offers, and never invents an
@@ -28,7 +29,7 @@ with multiple tracked targets, the first completion reveals the count
 and the names of completed objectives. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
-In **The Goblin King's Gold**, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
+In either adventure, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
 
 - Use **+** or **−** to zoom. Drag, swipe or use the arrow keys to move around. **Fit** or **0** restores the whole picture.
 - **Read description** gives the full account, including any inscription. Choose **Show picture** to go back. If the picture fails to load, the description opens automatically.
@@ -52,7 +53,7 @@ The ending shows XP, level changes and new abilities. **Purse** is spendable coi
 
 **Finish level choices** takes you to the first decision you owe. The buttons under **Before setting out** jump to each remaining choice. The game saves each confirmed choice. If you restart, reopen the sheet and finish the rest before starting an adventure. A jump past level 4 still requires that level’s Ability Score Improvement and, for a Fighter, a fourth weapon mastery.
 
-**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. This release has only Gold. After a first victory at default settings there is no level-2 adventure yet.
+**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. A first win in Gold at default settings prepares you for **The Iron Maw**.
 
 ### Launching the game
 
@@ -76,7 +77,7 @@ Options, which `run.bat` passes through:
   the same on the Settings page, that the browser remembers.
 
 ```powershell
-.\run --seed 8 --characters .\.scratch\gold-review-751\characters.json
+.\run --seed 0 --characters .\.scratch\maw-review-765\characters.json
 ```
 
 To play, create a character (choose a class, place its rolled abilities and
@@ -98,9 +99,19 @@ On a character sheet, expand a feature to read its full rules or **Ability rolls
 
 **Level 1 · Medium** · [Adventure file](adventures/5e/goblin-kings-gold.json)
 
-Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. Leave alive to earn level 2. You can [visit town](docs/acceptance/town-market.md) to buy equipment, potions and scrolls, or revisit the mine to look for treasure you missed. The rebuilt campaign currently ends here. There is no level-two destination yet.
+Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. Leave alive to earn level 2. You can [visit town](docs/acceptance/town-market.md) to buy equipment, potions and scrolls, or revisit the mine to look for treasure you missed.
 
 [Start a fresh expedition](docs/acceptance/goblin-kings-gold.md) for a blind playtest or a spoiler-marked walkthrough.
+
+## The Iron Maw
+
+**Level 2 · Hard** · [Adventure file](adventures/5e/iron-maw.json)
+
+Follow the chain down the throat of a wolf fortress. A gaoler and his Wolf stand between you and a hollow gold fang full of ransom money. Four illustrated discoveries reward a closer look. Check your gear when you arrive. A shield in the pack won’t stop a bite.
+
+Win both adventures and leave alive to reach level 3 at default settings. The town market then offers new armour and stronger healing. You can revisit either dungeon for missed finds. There is no third adventure yet.
+
+[Try both dungeons](docs/acceptance/iron-maw-handoff.md) with a fresh character. The solutions are marked separately.
 
 ## Returning from the eight-adventure build
 
@@ -195,7 +206,8 @@ set `VERIFY_DASHBOARD=0` to turn it off or `VERIFY_DASHBOARD=1` to force it.
 `AGENTS.md` ("Choosing tests") says which tests to run while you work.
 
 The manual test recipe is the
-[Gold release walkthrough](docs/acceptance/goblin-kings-gold.md).
+[two-adventure walkthrough](docs/acceptance/iron-maw-handoff.md). See the
+[release checks](docs/acceptance/iron-maw-release.md) for the package and balance evidence.
 
 ## SRD 5.2 attribution
 

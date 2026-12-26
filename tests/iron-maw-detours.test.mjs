@@ -7,7 +7,7 @@ import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
 
-const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
+const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
 const play = (seed) => expedition(maw, seed, { sheet: testFighterAt(2) });
 
 test("the explorer clears all four detours with the patrol withdrawn, paired trials keep the trough (#764)", async () => {

@@ -14,7 +14,7 @@ import { createFifthRuntime } from "../../dist/runtime-5e.js";
 import { expedition } from "./gold-expedition.mjs";
 import { testFighterAt } from "../../dist/test-fighter-5e.js";
 
-const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
+const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
 
 function play(runtime, seed, depleted, target, approach) {
   let first, remaining, spent, fresh;

@@ -1,9 +1,4 @@
 import assert from "node:assert/strict";
-import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
-import {
-  loadBuiltInFifthAdventures,
-  loadFifthAdventure,
-} from "../../dist/adventure-5e.js";
 import { clickAction } from "./browser-journey.mjs";
 import {
   startGold,
@@ -13,26 +8,8 @@ import {
 } from "./goblin-kings-journey.mjs";
 import { mawActions } from "./iron-maw.mjs";
 
-// #765 replaces the staged offer with the built-in catalogue.
-const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
-if (import.meta.main) {
-  const [libraryPath, seed] = process.argv.slice(2);
-  assert.ok(
-    libraryPath && seed,
-    "Supply a disposable character path and seed.",
-  );
-  const server = await startFifthBrowserServer({
-    libraryPath,
-    seed: Number(seed),
-    adventures: [...(await loadBuiltInFifthAdventures()), maw],
-    qualifies: () => true,
-  });
-  console.log("Open " + server.url);
-  process.once("SIGINT", () => server.close());
-}
-
 export async function startCampaign(t, browser, seed, classId, choices) {
-  return startGold(t, browser, seed, classId, [maw], choices);
+  return startGold(t, browser, seed, classId, [], choices);
 }
 
 export async function bringHoardToExit(page, spell) {

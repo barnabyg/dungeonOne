@@ -153,6 +153,10 @@ async function verifyReturn(page, { purse, load, owed }) {
     assert.match(await page.locator("#adventure-choices").innerText(), owed);
     assert.equal(await page.locator(".start-adventure").count(), 0);
   } else {
+    assert.match(
+      await page.locator("#sheet-adventures").innerText(),
+      /No adventure is recommended for level 3 or higher.*visit town.*revisit/isu,
+    );
     assert.equal(
       await page.getByText("Objective credited", { exact: true }).count(),
       2,

@@ -306,12 +306,12 @@ finds and tactics. Keep the established gate independent.
 ## Reproduce offline
 
 From the repository root in PowerShell 7 with Node 24 and dependencies
-installed. Use the candidate path until the adventure joins the catalogue.
+installed. Use the shipped modules in career order.
 These commands read no player library.
 
 ```powershell
 $gold = 'adventures/5e/goblin-kings-gold.json'
-$maw = 'adventures/candidates/iron-maw.json'
+$maw = 'adventures/5e/iron-maw.json'
 npm.cmd run balance -- --classes fighter --styles cautious --percentiles 5 $gold $maw
 foreach ($class in 'fighter','rogue','cleric','wizard') {
   node scripts/career-5e.mjs --required-level 3 --class $class $gold $maw

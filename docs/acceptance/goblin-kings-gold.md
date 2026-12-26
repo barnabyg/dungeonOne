@@ -2,7 +2,7 @@
 
 **Medium, level 1.** The mine has 26 rooms across three floors. A first
 victory takes a fresh adventurer to level 2. You can trade and revisit
-the mine. There is no new destination for level 2 yet.
+the mine or take the same character to [The Iron Maw](iron-maw-handoff.md).
 
 ## Play from the character sheet
 

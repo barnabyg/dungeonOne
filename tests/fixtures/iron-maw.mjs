@@ -1,7 +1,7 @@
 import { mkdtemp, rm, copyFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startMechanism } from "./play-mechanism.mjs";
+import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 import { clickAction, settled, startAdventure } from "./browser-journey.mjs";
 
@@ -12,11 +12,7 @@ export async function atBand(t, browser, seed = 0) {
   await copyFile("tests/fixtures/libraries/level-2-ada.json", libraryPath);
   let server;
   async function start() {
-    server = await startMechanism(
-      "adventures/candidates/iron-maw.json",
-      libraryPath,
-      seed,
-    );
+    server = await startFifthBrowserServer({ libraryPath, seed });
   }
   t.after(async () => {
     try {

@@ -11,12 +11,11 @@ PowerShell 7, with Node 24 and dependencies installed, run
 $d = New-Item -ItemType Directory -Path (Join-Path .scratch ('maw-761-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-2-ada.json $p
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs adventures/candidates/iron-maw.json $p 3
+npm.cmd run build && npm.cmd run browser -- --seed 3 --characters $p
 ```
 
-Open the printed URL, open Ada and start The Iron Maw. This candidate
-launcher uses offline buttons only. Live typed play in the normal game
-requires `OPENAI_API_KEY`. At each fork ask what leads deeper and what
+Open the printed URL, open Ada and start The Iron Maw. Buttons work
+offline. Live typed play requires `OPENAI_API_KEY`. At each fork ask what leads deeper and what
 might be worth a detour. At a discovery, ask what the player sees and
 expects before acting. For a restart wait for enabled controls, stop
 with Ctrl+C and rerun only the last line with the same `$p`.

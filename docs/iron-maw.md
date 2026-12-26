@@ -483,7 +483,10 @@ armour, and either caster can take a second 50 gp supply and save the
 rest. Recalculate at changed treasure, availability, load and price
 settings.
 
-## Stage 5 approval and remaining checks
+## Stage 5 approval and planned checks
+
+The list below records the scope agreed before the pilot. See the
+[release report](acceptance/iron-maw-release.md) for results and exceptions.
 
 1. The owner approved the 20-room map, four detours, four handout briefs,
    free trough and reversible winch. Keep the deliberate toggle at M

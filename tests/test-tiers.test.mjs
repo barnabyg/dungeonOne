@@ -306,7 +306,7 @@ test("a CI part runs the files that start no browser, every other browser file, 
 test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", async () => {
   const files = testFiles();
   const shares = await shippedGateShares();
-  assert.deepEqual(shares, [["goblin-kings-gold"]]);
+  assert.deepEqual(shares, [["goblin-kings-gold", "iron-maw"]]);
   const runs = new Map();
   for (const name of CI_PARTS) {
     for (const path of plan(
@@ -396,28 +396,21 @@ test("the browser parts, and only they, run in the Playwright image of the versi
 
 test("one adventure, picture or owned test selects its journeys, shared checks and gate", () => {
   const files = testFiles();
-  // Keep a second independent candidate even during the one-adventure release.
-  const content = new Map(CONTENT_TESTS);
-  for (const path of ["tests/river.test.mjs", "tests/river-browser.test.mjs"]) {
-    content.set(path, { modules: ["lost-river"] });
-    files.push({ path, tiers: ["content"] });
-  }
-  for (const [id, topic, unrelated] of [
-    ["goblin-kings-gold", "goblin-kings-gold", "tests/river-browser.test.mjs"],
-    ["lost-river", "river", "tests/goblin-kings-gold-browser.test.mjs"],
+  for (const [id, image, unrelated] of [
+    ["goblin-kings-gold", "royal-seal", "tests/iron-maw-browser.test.mjs"],
+    ["iron-maw", "jaw-casting", "tests/goblin-kings-gold-browser.test.mjs"],
   ]) {
     const focused = planLocal(
       parseArguments(["--modules", id]),
       files,
       undefined,
-      content,
+      CONTENT_TESTS,
     );
-    const journeys = [
-      `tests/${topic}.test.mjs`,
-      `tests/${topic}-browser.test.mjs`,
-    ];
+    const journeys = [`tests/${id}.test.mjs`, `tests/${id}-browser.test.mjs`];
     for (const path of [
       ...journeys,
+      "tests/campaign-handoff-browser.test.mjs",
+      "tests/iron-maw-detours.test.mjs",
       "tests/shipped-modules.test.mjs",
       "tests/scarce-items-content.test.mjs",
       "tests/fixture-separation.test.mjs",
@@ -427,14 +420,14 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
     assert.ok(!focused.files.includes(unrelated));
     for (const path of [
       `adventures/5e/${id}.json`,
-      `adventures/5e/${id}/royal-seal.png`,
+      `adventures/5e/${id}/${image}.png`,
       ...journeys,
     ]) {
       const changed = planLocal(
         parseArguments(["--changed"]),
         files,
         () => [path],
-        content,
+        CONTENT_TESTS,
       );
       assert.deepEqual(changed.files, focused.files, path);
       assert.deepEqual(changed.modules, [id], path);
@@ -442,11 +435,12 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
   }
 });
 
-test("a Gold expedition fixture edit selects the Gold journey and gate", () => {
+test("a shared expedition fixture edit selects both journeys and gates", () => {
   const selected = plan(parseArguments(["--changed"]), testFiles(), () => [
     "tests/fixtures/gold-expedition.mjs",
   ]);
-  assert.deepEqual(selected.modules, ["goblin-kings-gold"]);
+  assert.deepEqual(selected.modules, ["goblin-kings-gold", "iron-maw"]);
+  assert.ok(selected.files.includes("tests/iron-maw.test.mjs"));
   assert.ok(selected.files.includes("tests/goblin-kings-gold.test.mjs"));
   assert.ok(selected.files.includes("tests/shipped-modules.test.mjs"));
 });

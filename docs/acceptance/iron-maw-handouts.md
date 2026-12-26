@@ -5,7 +5,7 @@
 
 ## Fresh start
 
-These results use the 20-room candidate with both optional potion
+These results use the 20-room adventure with both optional potion
 finds from [#764](https://github.com/barnabyg/dungeonOne/issues/764).
 
 From the repository root in PowerShell 7 with Node 24 and dependencies
@@ -15,12 +15,11 @@ installed (`npm.cmd ci`), use a fresh copy of level-two Fighter Ada.
 $d = New-Item -ItemType Directory -Path (Join-Path .scratch ('maw-762-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-2-ada.json $p
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs adventures/candidates/iron-maw.json $p 3
+npm.cmd run build && npm.cmd run browser -- --seed 3 --characters $p
 ```
 
-Open the printed URL, open Ada and start The Iron Maw. This launcher
-offers the candidate alone and uses offline buttons. Live typed play
-in the normal game needs `OPENAI_API_KEY`.
+Open the printed URL, open Ada and start The Iron Maw. Buttons
+work offline. Live typed play needs `OPENAI_API_KEY`.
 
 Before each choice, say what you see, where you would go and why. At
 an obstacle predict a mistake and how you would recover. Give a second
@@ -189,8 +188,8 @@ under `adventures/5e` and allowed the module and each PNG explicitly in
 (38,757,116 unpacked). All five files matched their sources on extraction.
 The extracted server and loader with the candidate selected reproduced
 the same 84-transition button run, save and replay. This preview excludes
-release catalogue and offer qualification. [#765](https://github.com/barnabyg/dungeonOne/issues/765)
-checks the actual release package.
+release catalogue and offer qualification. The [release report](iron-maw-release.md)
+covers the final archive and public launcher.
 
 The focused tests cover the two warnings, slips, restarts, browser
 routes, image faults, typed retry, replay and loader limits. The full

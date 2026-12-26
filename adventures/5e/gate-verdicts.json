@@ -4,6 +4,10 @@
     "goblin-kings-gold": {
       "hash": "d29cb20bb4d0d195acbc8b7eee1a93c23a7d3aa93de3a9144f720912cb096ef7",
       "qualified": true
+    },
+    "iron-maw": {
+      "hash": "c4487fb437bcf9f91aebec94bc2849a1df61e84966b564b72e764911622e1cfd",
+      "qualified": true
     }
   }
 }

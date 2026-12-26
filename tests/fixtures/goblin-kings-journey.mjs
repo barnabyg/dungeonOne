@@ -34,7 +34,12 @@ export async function startGold(
       libraryPath,
       seed,
       ...(extra.length && {
-        adventures: [...(await loadBuiltInFifthAdventures()), ...extra],
+        adventures: [
+          ...(await loadBuiltInFifthAdventures()).filter(
+            ({ id }) => id === "goblin-kings-gold",
+          ),
+          ...extra,
+        ],
         qualifies: () => true,
       }),
     });
@@ -76,7 +81,9 @@ export async function startGold(
       .evaluateAll((buttons) =>
         buttons.map((button) => button.dataset.adventure),
       ),
-    ["goblin-kings-gold", ...extra.map(({ id }) => id)],
+    extra.length
+      ? ["goblin-kings-gold", ...extra.map(({ id }) => id)]
+      : ["goblin-kings-gold", "iron-maw"],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {

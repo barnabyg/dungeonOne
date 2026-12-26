@@ -17,7 +17,7 @@ import { createFifthRuntime } from "../../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../../dist/settings-5e.js";
 import { makeMarketTrade, marketOffers } from "../../dist/town-market-5e.js";
 
-const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
+const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
 const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
 
 function report(pairs) {

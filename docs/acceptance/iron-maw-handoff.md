@@ -5,16 +5,17 @@
 ## Try it without a guide
 
 Use PowerShell 7 at the repository root, Node 24 and dependencies installed
-with `npm.cmd ci`. This offline launcher adds the candidate to Gold on the
-normal browser server. It uses a new persistent library. Buttons need no
-key. Live typed play in the normal launcher requires `OPENAI_API_KEY`.
+with `npm.cmd ci`. Both expeditions use the same character library. Leave
+`OPENAI_API_KEY` unset for offline buttons. Only live typed play and AI
+descriptions need the key. Start with a fresh library.
 
 ```powershell
-$p = Join-Path .scratch ("maw-763-" + [guid]::NewGuid() + "/characters.json")
-npm.cmd run build && node tests/fixtures/campaign-handoff.mjs $p 0
+$p = Join-Path .scratch ("maw-765-" + [guid]::NewGuid() + "/characters.json")
+npm.cmd run build && npm.cmd run browser -- --seed 0 --characters $p
 ```
 
-1. Open the printed URL. Create a Fighter with the defaults. Start
+1. Create a Fighter with the defaults. Check for Gold (level 1,
+   Medium) and The Iron Maw (level 2, Hard). Start
    The Goblin King's Gold. Pick your own route and try to bring something
    back. Before leaving, say what you expect to keep.
 2. Before opening town, write down what you want to buy, what you would
@@ -30,6 +31,10 @@ Ctrl+C, rerun only the last line with the same `$p` and select Continue
 at the new URL. For another independent run repeat the whole block.
 
 **Stop here until you have recorded your answers.**
+
+For a separate first look at level two use the [handout exercise](iron-maw-handouts.md)
+or the [detour exercise](iron-maw-detours.md). The [release report](iron-maw-release.md)
+includes outcomes and spoilers.
 
 ## Answers and evidence
 

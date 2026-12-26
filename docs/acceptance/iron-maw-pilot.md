@@ -2,9 +2,13 @@
 
 [Design](../iron-maw.md) · [#759](https://github.com/barnabyg/dungeonOne/issues/759)
 
+**Historical trial.** The paths and measurements below refer to
+[38da8f4](https://github.com/barnabyg/dungeonOne/tree/38da8f478f16c90135b5790f9f33f6b2e724676f).
+For the current build use the [two-adventure walkthrough](iron-maw-handoff.md).
+
 This is the 16-room pilot before the four other rooms and three more
 pictures. It uses the real browser server, a fresh copy of level-two
-Fighter Ada and only this candidate. The normal catalogue still offers Gold.
+Fighter Ada and only this candidate. At the time, the normal catalogue offered Gold alone.
 
 ## Blind play first
 
@@ -99,7 +103,7 @@ before the gaol and win without taking the cap or the money.
 
 ## Gate and separate experiments
 
-The [candidate](../../adventures/candidates/iron-maw.json) passed the loader
+The [candidate](https://github.com/barnabyg/dungeonOne/blob/38da8f478f16c90135b5790f9f33f6b2e724676f/adventures/candidates/iron-maw.json) passed the loader
 and map checks. The 17 passages and 16 rooms retain the sketch’s IDs.
 The ladder from the shelter was the shortest theoretical route and was
 locked from the other end. The planner now tries another route when it

@@ -167,9 +167,14 @@ test(
         /^Level 2 Fighter · 350 XP/,
       );
       const offers = page.locator("#sheet-adventures");
+      assert.ok(
+        await offers
+          .getByRole("button", { name: "Start The Iron Maw" })
+          .isEnabled(),
+      );
       assert.match(
         await offers.innerText(),
-        /No adventure is recommended for level 2 or higher.*visit town.*revisit/isu,
+        /Recommended next.*The Iron Maw.*Level 2.*Hard/isu,
       );
       assert.equal(
         await offers

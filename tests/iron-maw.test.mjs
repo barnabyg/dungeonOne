@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { readMapLayout } from "../dist/map-tool-5e.js";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   characterAtLevel,
@@ -13,7 +15,22 @@ import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
-const maw = await loadFifthAdventure("adventures/candidates/iron-maw.json");
+const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
+
+test("the released map matches the approved Iron Maw sketch", async () => {
+  const layout = async (file) =>
+    readMapLayout(JSON.parse(await readFile(file, "utf8")));
+  const approved = await layout("docs/iron-maw.sketch.json");
+  const released = await layout("adventures/5e/iron-maw.json");
+  // The sketch omits backdrop art and the passage descriptions.
+  const rooms = (map) =>
+    map.rooms.map((room) => ({ ...room, backdrop: undefined }));
+  const passages = (map) =>
+    map.passages.map((passage) => ({ ...passage, description: undefined }));
+  assert.equal(released.startRoomId, approved.startRoomId);
+  assert.deepEqual(rooms(released), rooms(approved));
+  assert.deepEqual(passages(released), passages(approved));
+});
 
 test("the sure descent takes the free trough and only wins on departure", () => {
   const direct = requiredPath(maw);

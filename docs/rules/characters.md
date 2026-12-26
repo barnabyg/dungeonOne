@@ -116,8 +116,9 @@ with each discarded die struck through.
   scaled numbers. The balance gate, harness and career simulation play at × 1.
 - **Levels.** Levels 1–5 follow the 5e XP table; XP above level 5's 6,500 is
   kept. At the default XP rate, a first victory in The Goblin King’s Gold
-  takes a new character to level 2. There is no level-2 destination in this
-  release. Visit town or return to the mine for missed treasure.
+  takes a new character to level 2. A first victory in The Iron Maw
+  then earns another 600 XP plus encounter awards, enough for level 3.
+  Neither a purchase nor a repeat visit is required.
   The level follows the XP at once when the adventure settles, with its
   hit points and feature uses. Maximum HP is always derived from the current
   Constitution modifier, so a Constitution increase raises every level's.

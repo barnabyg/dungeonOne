@@ -1,5 +1,8 @@
 # Optional town market
 
+To spend money earned on the road, start with the [two-adventure walkthrough](iron-maw-handoff.md).
+The separate exercises below supply experienced characters to try the stock immediately.
+
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
 level-5 Fighter with 100 gp and a previously found gem, Vex, a level-3 Rogue
