@@ -113,7 +113,9 @@ warrior to the rope bridge. A second attempt calls no more.
 
 ### What reaches town
 
-At default rates the [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
+The [Iron Maw handoff](iron-maw-handoff.md) continues these four characters into the sequel.
+The following Gold-only results record the retirement release.
+At default rates the [browser journeys](https://github.com/barnabyg/dungeonOne/blob/cccec0c/tests/goblin-kings-gold-browser.test.mjs)
 use a fresh library for each class. They take all three shortcuts and
 skip the side rooms. Defeating Grubnak earns 50 XP. Entering the treasury then
 leaving alive pays another 300 XP once, even if you take nothing.

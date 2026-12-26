@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
+import { launch } from "./fixtures/session-layout.mjs";
 import { atBand } from "./fixtures/iron-maw.mjs";
 import {
   actionButton,
@@ -23,7 +24,7 @@ test(
       take,
       libraryPath,
       restart,
-    } = await atBand(t);
+    } = await atBand(t, await launch());
     const read = async (name, label, evidence) => {
       const viewer = page.getByRole("dialog", { name });
       const image = viewer.getByRole("img", { name: label });
@@ -140,7 +141,10 @@ test(
   "missing the casting still leaves fair warning, one bell and a way past the patrol",
   { timeout: 180000 },
   async (t) => {
-    const { page, room, recent, press, click, walk, take } = await atBand(t);
+    const { page, room, recent, press, click, walk, take } = await atBand(
+      t,
+      await launch(),
+    );
     await walk("catches");
     const recovery =
       /move either pin back and forth.*jam leaves both pins where you put them/isu;
@@ -207,7 +211,7 @@ test(
   { timeout: 300000 },
   async (t) => {
     const { page, walk, click, press, restart, take, libraryPath } =
-      await atBand(t);
+      await atBand(t, await launch());
     async function beatWatch() {
       await walk("catches");
       await press("Lower right pin");

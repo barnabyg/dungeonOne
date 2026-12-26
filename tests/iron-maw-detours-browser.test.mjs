@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
+import { launch } from "./fixtures/session-layout.mjs";
 import { atBand } from "./fixtures/iron-maw.mjs";
 import { actionButton, fight } from "./fixtures/browser-journey.mjs";
 import { inspect, readHandout } from "./fixtures/goblin-kings-journey.mjs";
@@ -19,7 +20,7 @@ test(
       recent,
       restart,
       libraryPath,
-    } = await atBand(t, 3);
+    } = await atBand(t, await launch(), 3);
     const health = async (hp) =>
       assert.match(
         await page.locator("#character-hp").innerText(),

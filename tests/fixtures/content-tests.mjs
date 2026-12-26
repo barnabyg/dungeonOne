@@ -9,6 +9,16 @@
  */
 const entries = [
   [
+    "tests/fixtures/campaign-handoff.mjs",
+    "the Gold and Iron Maw campaign routes",
+    "goblin-kings-gold",
+  ],
+  [
+    "tests/campaign-handoff-browser.test.mjs",
+    "four classes go from Gold through town into the Iron Maw",
+    "goblin-kings-gold",
+  ],
+  [
     "tests/fixtures/gold-expedition.mjs",
     "plays the Gold route for journey tests and qualification",
     "goblin-kings-gold",
