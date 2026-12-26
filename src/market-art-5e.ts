@@ -1,7 +1,7 @@
 /** Original local illustrations. See market/README.md for provenance. */
 import { readFile } from "node:fs/promises";
 import { magicOf, type CatalogueId } from "./equipment-5e.js";
-import type { HeldMagicItem } from "./magic-items-5e.js";
+import { supplyKey, type HeldMagicItem } from "./magic-items-5e.js";
 
 // Only match the full find ID. A similarly named object in another dungeon
 // must never stand in for a trophy the player hasn't brought home.
@@ -58,12 +58,9 @@ export function gearArt(...ids: CatalogueId[]) {
 }
 
 export function magicItemArt(item: HeldMagicItem) {
-  if (item.potion) {
-    return marketArt(item.potion);
-  }
-  if (item.scroll) {
-    const art = marketArt("scroll-" + item.scroll);
-    return art.length ? art : marketArt("scroll");
+  if (item.potion || item.scroll) {
+    const art = marketArt(supplyKey(item));
+    return item.scroll && !art.length ? marketArt("scroll") : art;
   }
   return marketArt(
     item.casterItem === "pearl-of-power" ? item.casterItem : "wand",

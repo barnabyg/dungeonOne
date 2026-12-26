@@ -54,6 +54,7 @@ import {
   nextTownItemId,
   scrollCasting,
   scrollValue,
+  supplyKey,
   TOWN_POTIONS,
   TOWN_SCROLLS,
 } from "./magic-items-5e.js";
@@ -268,14 +269,11 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
         ? scrollValue(supply.scroll)
         : POTIONS[supply.potion].value;
     const price = adjustedPrice(value, merchantPrices);
+    const key = supplyKey(item);
     const offer = {
-      id:
-        "buy:" +
-        ("scroll" in supply ? "scroll-" + supply.scroll : supply.potion),
+      id: "buy:" + key,
       group: potion ? "Healing supplies" : "Spell scrolls",
-      art: marketArt(
-        "scroll" in supply ? "scroll-" + supply.scroll : supply.potion,
-      ),
+      art: marketArt(key),
       level,
       name: heldItemName(item),
       price,
@@ -458,9 +456,10 @@ export function marketHoldings(
   const attuned = attunement(sheet);
   const magic = new Map<string, { item: HeldMagicItem; count: number }>();
   for (const item of sheet.magicItems) {
-    const key = item.id.startsWith("town:")
-      ? "town:" + (item.potion ?? "scroll-" + item.scroll)
-      : item.id;
+    const key =
+      item.id.startsWith("town:") && (item.potion || item.scroll)
+        ? "town:" + supplyKey(item)
+        : item.id;
     const stack = magic.get(key);
     if (stack) {
       stack.count++;

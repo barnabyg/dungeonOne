@@ -55,6 +55,13 @@ export const TOWN_SCROLLS = [
 ] as const;
 export const MAX_TOWN_ITEMS = 1000;
 
+/** Shared identity of a supply across stock, illustrations and collected stacks. */
+export function supplyKey(
+  item: Extract<HeldMagicItem, { potion: string } | { scroll: string }>,
+) {
+  return item.potion ?? "scroll-" + item.scroll;
+}
+
 export function nextTownItemId(
   held: readonly HeldMagicItem[],
 ): string | undefined {
