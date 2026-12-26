@@ -27,6 +27,7 @@
     "gate-held",
     "bell-struck",
     "ladder-down",
+    "freed",
     "gaoler-beaten",
     "fang-reached"
   ],
@@ -68,7 +69,7 @@
       "name": "Iron Band",
       "at": [2, 1],
       "region": "jaws",
-      "description": "The three notches in the iron band are deep enough to catch a boot. Where the chain passes under the band a smith has cast a little model of the gate ahead.",
+      "description": "Three deep notches bite into the band. The chain runs east under a little iron model of the throat gate. Beside a gnawed boot, white arrow flights trail north up a slope of loose stone.",
       "features": [
         {
           "id": "jaw-casting",
@@ -84,11 +85,56 @@
       "items": []
     },
     {
+      "id": "scree",
+      "name": "Scree Lip",
+      "at": [2, 0],
+      "region": "jaws",
+      "description": "Small stones start to roll as soon as you put a foot on the lip. A pack with a quiver trimmed in white feathers lies beyond the loose slope. You can still turn back towards the iron band.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "scout",
+      "name": "Scout’s Ledge",
+      "at": [3, 0],
+      "region": "jaws",
+      "description": "White feathers cling to the ledge where the wind has stripped them from arrows. A chute of loose stones drops away to the west, but the steps south to the winch are cut straight into the rock.",
+      "features": [
+        {
+          "id": "pack",
+          "name": "Scout’s pack",
+          "description": "A leather pack and a quiver share a single shoulder strap.",
+          "discovery": "You unbuckle the strap and feel inside the pack. The scout stitched a deep pocket into the lining."
+        }
+      ],
+      "items": [
+        {
+          "id": "scout-purse",
+          "name": "Scout’s purse",
+          "description": "A leather thong holds the silver tight against the bottom of the purse.",
+          "kind": "coin",
+          "coins": {
+            "sp": 150
+          },
+          "hiddenIn": "pack"
+        },
+        {
+          "id": "scout-arrows",
+          "name": "White-fletched arrows",
+          "description": "Twenty arrows lie snug in a sheepskin lining.",
+          "kind": "gear",
+          "gear": "arrows",
+          "hiddenIn": "pack"
+        }
+      ],
+      "encounterId": "mastiff"
+    },
+    {
       "id": "catches",
       "name": "Opposing Catches",
       "at": [3, 1],
       "region": "jaws",
-      "description": "The chain passes through the bars of the throat gate. A winch is set in the wall beneath it.",
+      "description": "The chain runs east through the bars of the throat gate, above a winch set in the wall. A flight of stone steps climbs north towards a ledge.",
       "features": [
         {
           "id": "winch",
@@ -290,8 +336,14 @@
         {
           "id": "tin",
           "name": "Medic’s tin",
-          "description": "A strip of red linen marks the tin at the head of the bed.",
-          "discovery": "The lid lifts easily. Someone has lined the tin with a little nest of rushes."
+          "description": "A strip of red linen marks the tin at the head of the bed. From the mouth of the drain beside it comes a steady tapping, followed by the sharp snap of a spring.",
+          "discovery": "The lid lifts easily. Someone has lined the tin with a little nest of rushes.",
+          "changed": [
+            {
+              "when": "freed",
+              "description": "A strip of red linen marks the tin at the head of the bed. The tapping in the drain has stopped."
+            }
+          ]
         }
       ],
       "items": [
@@ -317,6 +369,98 @@
       "items": []
     },
     {
+      "id": "bars",
+      "name": "Prison Bars",
+      "at": [4, 4],
+      "floor": -1,
+      "region": "throat",
+      "description": "The drain ends at a row of bars across a low arch. Two wrist irons hang on the corridor side, one above the other. A shield is scratched into the brick between them.",
+      "features": [
+        {
+          "id": "shackle",
+          "name": "Filed shackle",
+          "description": "An old shackle hangs empty from a hook above the lower cuff. Something glints under its pin.",
+          "discovery": "From the corridor you see an empty shackle hanging outside the bars. Its hinge is on the left. A round pin projects to the right, with a bright flat filed along its underside. A crescent scar cuts across the iron just above an exposed coil spring.",
+          "handout": {
+            "file": "filed-shackle.png",
+            "label": "An empty iron shackle hanging on the corridor side of the bars"
+          }
+        },
+        {
+          "id": "pin",
+          "name": "Spring pin",
+          "description": "A spring holds the lower cuff tight around the prisoner’s wrist. Examining this pin will spring the cuff and free her, but the sharp edge could cut you when it kicks upwards.",
+          "changed": [
+            {
+              "when": "freed",
+              "description": "The lower cuff hangs open. The prisoner’s parting words are still clear. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
+            }
+          ],
+          "sets": "freed",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 11,
+                "advantage": [
+                  {
+                    "type": "discovered",
+                    "feature": "shackle",
+                    "name": "the flat on the filed shackle"
+                  }
+                ]
+              },
+              {
+                "ability": "dexterity",
+                "dc": 11,
+                "advantage": [
+                  {
+                    "type": "discovered",
+                    "feature": "shackle",
+                    "name": "the flat on the filed shackle"
+                  }
+                ]
+              }
+            ],
+            "bands": {
+              "success": {
+                "text": "You keep your hand clear as the pin kicks upwards. The prisoner rubs her wrist and whispers as she slips past you towards daylight. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
+              },
+              "failure": {
+                "text": "The pin kicks upwards and slices your hand as the cuff flies open. The prisoner whispers as she slips past you towards daylight. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 4,
+                    "modifier": 0,
+                    "damageType": "slashing",
+                    "defeatEndingId": "fallen"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "creatures": [
+        {
+          "id": "prisoner",
+          "name": "Prisoner",
+          "description": "A woman in a torn blue smock taps a stone against the bars and points to the sketch of a shield.",
+          "presentUntil": "freed",
+          "topics": [
+            {
+              "id": "shield-mark",
+              "name": "the shield mark",
+              "reply": "“I hid things from the gaoler when I swept the armoury. Get me out of this cuff and I’ll tell you where. Mind your fingers. You can see what happened to the old one.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "bend",
       "name": "Last Bend",
       "at": [2, 3],
@@ -340,6 +484,120 @@
           "hiddenIn": "dressing-case"
         }
       ]
+    },
+    {
+      "id": "rack",
+      "name": "Weapons Rack",
+      "at": [2, 4],
+      "floor": -1,
+      "region": "throat",
+      "backdrop": "hall",
+      "description": "A black oak rack with a row of pegs covers one wall. A grille in the north wall opens onto the bend in the chain.",
+      "features": [
+        {
+          "id": "weapons",
+          "name": "Rack",
+          "description": "A length of sailcloth covers the lower hooks.",
+          "discovery": "You roll the cloth up and tuck it behind the pegs. A faint smell of bow wax lingers on the hooks."
+        },
+        {
+          "id": "box",
+          "name": "Seizure box",
+          "description": "The lock has been knocked off a strongbox under the rack.",
+          "discovery": "You lift the lid. The gaoler used a piece of blue cloth to muffle whatever went into this box."
+        },
+        {
+          "id": "rim-scores",
+          "name": "Rim scores",
+          "description": "Curved scrapes on the boards behind the rack are about the width of a shield. One arc breaks off halfway across.",
+          "changed": [
+            {
+              "when": "freed",
+              "description": "The prisoner told you how to follow the curved scores behind the rack. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
+            }
+          ],
+          "discovery": "The third peg from the left lifts a panel. A round recess lies behind it, just the size of a shield.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "freed",
+              "name": "the prisoner’s directions"
+            },
+            "bands": {
+              "failure": {
+                "text": "You trace the scratches with a fingertip, but the boards seem solid."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "rim-scores"
+                  },
+                  {
+                    "type": "item",
+                    "item": "rack-shield"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "rack-dagger",
+          "name": "Dagger",
+          "kind": "gear",
+          "gear": "dagger",
+          "hiddenIn": "weapons",
+          "description": "A loop of tarnished wire guards the fingers."
+        },
+        {
+          "id": "rack-shortbow",
+          "name": "Shortbow",
+          "kind": "gear",
+          "gear": "shortbow",
+          "hiddenIn": "weapons",
+          "description": "The waxed string still hums at a touch."
+        },
+        {
+          "id": "seizure-silver",
+          "name": "Seized silver",
+          "kind": "coin",
+          "coins": {
+            "sp": 50
+          },
+          "hiddenIn": "box",
+          "description": "A thin strip of blue cloth binds these coins into a roll."
+        },
+        {
+          "id": "bracer",
+          "name": "Engraved silver bracer",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "box",
+          "description": "A row of hounds chases a hare around the silver band."
+        },
+        {
+          "id": "rack-shield",
+          "name": "Shield",
+          "kind": "gear",
+          "gear": "shield",
+          "hiddenIn": "rim-scores",
+          "description": "A chipped iron rim protects the oak face."
+        }
+      ],
+      "encounterId": "armourer"
     },
     {
       "id": "gaol",
@@ -490,9 +748,65 @@
       "description": "A row of iron teeth shelters the path beneath the jaw."
     },
     {
+      "id": "flakes",
+      "between": ["band", "scree"],
+      "description": "Above a gnawed boot, white arrow flights mark a path up to the loose scree."
+    },
+    {
+      "id": "slide",
+      "between": ["scree", "scout"],
+      "description": "The path to the pack crosses a chute of loose stone. A broken helm lies half buried in the rubble.",
+      "presence": {
+        "encounter": "mastiff",
+        "text": "A mastiff growls over the pack on the ledge."
+      },
+      "trap": {
+        "id": "rockfall",
+        "name": "Scree slide",
+        "description": "A wedge of slate marks the lip of the slide.",
+        "find": {
+          "dc": 10
+        },
+        "disarm": {
+          "approaches": [
+            {
+              "ability": "dexterity",
+              "tool": "thieves-tools",
+              "dc": 10
+            },
+            {
+              "ability": "dexterity",
+              "dc": 10
+            }
+          ]
+        },
+        "trigger": "The slate slips and a shower of stones rattles down around you.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 10
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 4,
+          "modifier": 0,
+          "type": "bludgeoning"
+        },
+        "defeatEndingId": "fallen"
+      }
+    },
+    {
+      "id": "stone-steps",
+      "between": ["scout", "catches"],
+      "description": "Steady stone steps lead up to a leather pack on the ledge, well clear of the scree.",
+      "presence": {
+        "encounter": "mastiff",
+        "text": "A mastiff growls over the pack on the ledge."
+      }
+    },
+    {
       "id": "strain",
       "between": ["band", "catches"],
-      "description": "Twin grooves run between the band and the throat winch."
+      "description": "The chain runs in a deep groove between the band and the throat winch."
     },
     {
       "id": "throat-gate",
@@ -599,9 +913,23 @@
       "description": "A spillway leads from the cistern to daylight."
     },
     {
+      "id": "drain",
+      "between": ["cistern", "bars"],
+      "description": "A shield scratched into the brick points down the drain towards a row of prison bars."
+    },
+    {
       "id": "taut-links",
       "between": ["cistern", "bend"],
       "description": "The chain is taut along this stretch of wall."
+    },
+    {
+      "id": "grille",
+      "between": ["bend", "rack"],
+      "description": "Through an open grille you can see the glint of steel above a strongbox and a rack for seized weapons.",
+      "presence": {
+        "encounter": "armourer",
+        "text": "A bandit draws a scimitar with a long scrape of steel on iron."
+      }
     },
     {
       "id": "rivets",
@@ -620,6 +948,17 @@
     }
   ],
   "encounters": [
+    {
+      "id": "mastiff",
+      "opponents": [
+        {
+          "id": "hound",
+          "monster": "mastiff",
+          "description": "A brindled mastiff bares its teeth and springs from the pack."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
     {
       "id": "patrol",
       "presentUntil": "ladder-down",
@@ -640,6 +979,17 @@
           "id": "runner",
           "monster": "bandit",
           "description": "A bandit bars the way to the knot with a scimitar."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "armourer",
+      "opponents": [
+        {
+          "id": "warder",
+          "monster": "bandit",
+          "description": "A bandit swings a scimitar at you from behind the grille."
         }
       ],
       "defeatEndingId": "fallen"
