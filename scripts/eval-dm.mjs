@@ -20,34 +20,76 @@ import {
   loadFifthWanderingEvaluationAdventure,
   FIFTH_MEMORY_DM_CASES,
   loadFifthMemoryEvaluationAdventure,
-  FIFTH_WEIRGATE_DM_CASES,
-  FIFTH_WEIRGATE_DM_CHARACTER,
-  loadFifthWeirgateEvaluationAdventure,
   loadFifthParleyEvaluationAdventure,
   loadFifthReactionEvaluationAdventure,
   runFifthDmEvaluation,
 } from "../dist/dm-evaluation-5e.js";
 import { createOpenAiDmModel } from "../dist/openai-dm-model.js";
 
+const DEFAULT_SUITE = "gold";
+const SUITES = {
+  gold: {
+    description: "goblin-kings-gold cases",
+    cases: FIFTH_DM_CASES,
+  },
+  approaches: {
+    description: "obstacle-yard approach selection",
+    cases: FIFTH_APPROACH_DM_CASES,
+    load: loadFifthApproachEvaluationAdventure,
+  },
+  reactions: {
+    description: "wary-cellar reactions",
+    cases: FIFTH_REACTION_DM_CASES,
+    load: loadFifthReactionEvaluationAdventure,
+  },
+  parley: {
+    description: "bandit-toll parley and tolls",
+    cases: FIFTH_PARLEY_DM_CASES,
+    load: loadFifthParleyEvaluationAdventure,
+  },
+  flags: {
+    description: "winch-tunnels flags",
+    cases: FIFTH_FLAG_DM_CASES,
+    load: loadFifthFlagEvaluationAdventure,
+  },
+  items: {
+    description: "snake-door items",
+    cases: FIFTH_ITEM_DM_CASES,
+    load: loadFifthItemEvaluationAdventure,
+  },
+  room: {
+    description: "statue-cellar fight actions",
+    cases: FIFTH_FIGHT_ACTION_DM_CASES,
+    load: loadFifthFightActionEvaluationAdventure,
+  },
+  alarm: {
+    description: "alarm-tunnels alarms",
+    cases: FIFTH_ALARM_DM_CASES,
+    load: loadFifthAlarmEvaluationAdventure,
+  },
+  wandering: {
+    description: "wandering-tunnels encounters",
+    cases: FIFTH_WANDERING_DM_CASES,
+    load: loadFifthWanderingEvaluationAdventure,
+  },
+  memory: {
+    description: "memory-tunnels known rooms",
+    cases: FIFTH_MEMORY_DM_CASES,
+    load: loadFifthMemoryEvaluationAdventure,
+  },
+};
+
 const USAGE = [
   "Usage: npm run eval:dm -- --model <model-id> --live",
   "       [--repetitions <count>] [--judgments <path>] [--output <path>]",
   "       [--max-calls <count>]",
-  "       [--suite delve|approaches|reactions|parley|flags|items|room|alarm|wandering|memory|weirgate]",
-  "       Runs the abandoned-delve cases, with --suite approaches the",
-  "       obstacle-yard approach-selection cases, or with --suite reactions",
-  "       the wary-cellar reaction cases, or with --suite parley the",
-  "       bandit-toll parley and toll cases, or with --suite flags the",
-  "       winch-tunnels flag cases, or with --suite items the",
-  "       snake-door item cases, or with --suite room the",
-  "       statue-cellar fight action cases, or with --suite alarm the",
-  "       alarm-tunnels alarm cases, or with --suite wandering the",
-  "       wandering-tunnels wandering encounter cases, or with --suite memory",
-  "       the memory-tunnels known rooms cases, or with --suite weirgate",
-  "       the release module cases on the coldwater-weirgate, played at",
-  "       level 3. It calls the live provider",
-  "       only with --live, within --max-calls provider calls",
-  "       (default: four per case and repetition).",
+  `       [--suite ${Object.keys(SUITES).join("|")}]`,
+  ...Object.entries(SUITES).map(([name, { description }]) => {
+    const label = name === DEFAULT_SUITE ? name + " (default)" : name;
+    return `       ${label} - ${description}`;
+  }),
+  "       Calls the live provider only with --live, within --max-calls",
+  "       provider calls (default: four per case and repetition).",
 ].join("\n");
 
 function argumentValue(args, index) {
@@ -59,7 +101,7 @@ function argumentValue(args, index) {
 }
 
 function parseArguments(args) {
-  const parsed = { repetitions: 3, suite: "delve" };
+  const parsed = { repetitions: 3, suite: DEFAULT_SUITE };
   const seen = new Set();
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
@@ -93,22 +135,7 @@ function parseArguments(args) {
       parsed.outputPath = value;
     } else if (name === "--max-calls") {
       parsed.maxCalls = Number(value);
-    } else if (
-      name === "--suite" &&
-      [
-        "delve",
-        "approaches",
-        "reactions",
-        "parley",
-        "flags",
-        "items",
-        "room",
-        "alarm",
-        "wandering",
-        "memory",
-        "weirgate",
-      ].includes(value)
-    ) {
+    } else if (name === "--suite" && Object.hasOwn(SUITES, value)) {
       parsed.suite = value;
     } else {
       throw new Error(USAGE);
@@ -193,54 +220,7 @@ const outputPath = configuration.outputPath;
 try {
   const live = (model) =>
     createOpenAiDmModel({ apiKey: process.env.OPENAI_API_KEY, model });
-  // The approach (#283), reaction (#304), parley (#305) and flag (#397)
-  // cases play their own modules.
-  const suites = {
-    delve: { cases: FIFTH_DM_CASES },
-    approaches: {
-      cases: FIFTH_APPROACH_DM_CASES,
-      load: loadFifthApproachEvaluationAdventure,
-    },
-    reactions: {
-      cases: FIFTH_REACTION_DM_CASES,
-      load: loadFifthReactionEvaluationAdventure,
-    },
-    parley: {
-      cases: FIFTH_PARLEY_DM_CASES,
-      load: loadFifthParleyEvaluationAdventure,
-    },
-    flags: {
-      cases: FIFTH_FLAG_DM_CASES,
-      load: loadFifthFlagEvaluationAdventure,
-    },
-    items: {
-      cases: FIFTH_ITEM_DM_CASES,
-      load: loadFifthItemEvaluationAdventure,
-    },
-    room: {
-      cases: FIFTH_FIGHT_ACTION_DM_CASES,
-      load: loadFifthFightActionEvaluationAdventure,
-    },
-    alarm: {
-      cases: FIFTH_ALARM_DM_CASES,
-      load: loadFifthAlarmEvaluationAdventure,
-    },
-    wandering: {
-      cases: FIFTH_WANDERING_DM_CASES,
-      load: loadFifthWanderingEvaluationAdventure,
-    },
-    memory: {
-      cases: FIFTH_MEMORY_DM_CASES,
-      load: loadFifthMemoryEvaluationAdventure,
-    },
-    // The release module (#413) is for level 3 only.
-    weirgate: {
-      cases: FIFTH_WEIRGATE_DM_CASES,
-      load: loadFifthWeirgateEvaluationAdventure,
-      character: FIFTH_WEIRGATE_DM_CHARACTER,
-    },
-  };
-  const suite = suites[configuration.suite];
+  const suite = SUITES[configuration.suite];
   const cases = suite.cases;
   // Every case, every repetition, at most four model responses each.
   const maxCalls =
@@ -256,7 +236,6 @@ try {
     ...(suite.load === undefined
       ? {}
       : { cases, adventure: await suite.load() }),
-    ...(suite.character === undefined ? {} : { character: suite.character }),
     ...(manualJudgments === undefined ? {} : { manualJudgments }),
     createModel: () => live(configuration.model),
   });

@@ -34,8 +34,10 @@ Pick by what you changed:
 - **Anything, while you edit:** `npm.cmd test -- tests/x.test.mjs`, optionally with `--test-name-pattern "<pattern>"`.
 - **Rules, engine, harness or server code:** `npm.cmd test -- --tier quick`. Add `--tier content` when the change can move the balance gate's numbers.
 - **The browser page or launcher:** `npm.cmd test -- --tier quick,browser`.
-- **One shipped module:** `npm.cmd test -- --modules <id>`. If the recorded verdicts test fails, run `npm.cmd run gate:verdicts` and commit the file.
-- **Not sure:** `npm.cmd test -- --changed` runs the tiers that cover the changes since `origin/main`, or everything for a change it can't place.
+- **One shipped module:** `npm.cmd test -- --modules goblin-kings-gold` (substitute your id). This runs its journeys, Scarce simulations and full class gate alongside shared catalogue, career and fixture checks. If the recorded verdicts test fails, run `npm.cmd run gate:verdicts` and commit the file.
+- **Not sure:** `npm.cmd test -- --changed` runs the tiers that cover the changes since `origin/main`, or everything for a change it can't place. A module JSON file, a picture in its directory or an owned content test selects the same checks as `--modules`. Shared rules and bestiary changes run every tier.
+
+In `tests/fixtures/content-tests.mjs`, append the adventure ids a journey covers after its reason. Leave the ids off checks shared by all adventures. CI rejects an empty job and stops on the first failure. Local runs report failures across batches.
 
 Before a commit, run at least the tiers that cover it; before a push, `npm.cmd run verify`.
 

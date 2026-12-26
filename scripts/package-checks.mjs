@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -59,34 +66,41 @@ const packagedFiles = new Set(manifest.files.map((entry) => entry.path));
 
 // 5e adventure modules, the bestiary they name and the gate's recorded
 // verdicts on them: the browser loads them at startup.
-const { FIFTH_ADVENTURE_FILES, loadFifthAdventure } =
-  await import("../dist/adventure-5e.js");
-const { FIFTH_BESTIARY_FILE, loadFifthBestiary } =
-  await import("../dist/bestiary-5e.js");
-const { SOUNDS, soundUrl } = await import("../dist/sounds-5e.js");
-const fifthBestiary = `adventures/5e/${FIFTH_BESTIARY_FILE}`;
-const bestiary = await loadFifthBestiary(fifthBestiary);
-const fifthAdventures = Object.values(FIFTH_ADVENTURE_FILES).map(
-  (file) => `adventures/5e/${file}`,
-);
-const handouts = new Set();
-for (const file of fifthAdventures) {
-  const adventure = await loadFifthAdventure(file, bestiary);
-  for (const { features } of adventure.rooms) {
-    for (const { handout } of features) {
-      if (handout) {
-        handouts.add(`adventures/5e/${adventure.id}/${handout.file}`);
-      }
-    }
-  }
-}
+const gold = "goblin-kings-gold";
+const pictures = [
+  "carved-procession",
+  "drawbridge-winch",
+  "hollow-plinth",
+  "knights-effigy",
+  "royal-seal",
+  "stained-bowls",
+].map((name) => "adventures/5e/" + gold + "/" + name + ".png");
+const content = new Set([
+  "adventures/5e/bestiary.json",
+  "adventures/5e/gate-verdicts.json",
+  "adventures/5e/" + gold + ".json",
+  ...pictures,
+]);
 assert.deepEqual(
-  new Set(
-    [...packagedFiles].filter((file) => /^adventures\/5e\/[^/]+\//u.test(file)),
-  ),
-  handouts,
-  "Package module folders must contain exactly the handouts referenced by shipped adventures.",
+  new Set([...packagedFiles].filter((file) => file.startsWith("adventures/"))),
+  content,
+  "Expected only Gold, its six handouts, bestiary and gate verdicts.",
 );
+const { loadBuiltInFifthAdventures } = await import("../dist/adventure-5e.js");
+const adventures = await loadBuiltInFifthAdventures();
+assert.deepEqual(
+  adventures.map(({ id }) => id),
+  [gold],
+);
+const references = adventures.flatMap(({ id, rooms }) =>
+  rooms.flatMap(({ features }) =>
+    features.flatMap(({ handout }) =>
+      handout ? ["adventures/5e/" + id + "/" + handout.file] : [],
+    ),
+  ),
+);
+assert.deepEqual(references.sort(), pictures);
+const { SOUNDS, soundUrl } = await import("../dist/sounds-5e.js");
 
 for (const required of [
   "dist/cli-5e.js",
@@ -94,9 +108,6 @@ for (const required of [
   "dist/browser-launch.js",
   "dist/openai-dm-model.js",
   "dist/browser-5e-server.js",
-  ...fifthAdventures,
-  fifthBestiary,
-  "adventures/5e/gate-verdicts.json",
   // The browser serves its sounds from the installed package (#480).
   ...Object.values(SOUNDS).map(({ file }) => `sounds/${file}`),
   "package.json",
@@ -106,10 +117,6 @@ for (const required of [
     throw new Error(`Package validation failed: ${required} is missing`);
   }
 }
-
-process.stdout.write(
-  `Clean build and package validation passed (${manifest.entryCount} files, ${manifest.size} bytes).\n`,
-);
 
 const temporary = mkdtempSync(path.join(tmpdir(), "dungeon one package "));
 try {
@@ -146,21 +153,31 @@ try {
       recursive: true,
     },
   );
-  // The browser server loads its adventure modules from the installed package.
-  const { startFifthBrowserServer } = await import(
-    pathToFileURL(path.join(installed, "dist", "browser-5e-server.js")).href
-  );
-  const fifthServer = await startFifthBrowserServer({
-    libraryPath: path.join(caller, "characters.json"),
-    seed: 42,
-  });
-  for (const sound of Object.values(SOUNDS)) {
-    const served = await fetch(`${fifthServer.url}${soundUrl(sound)}`);
-    if (served.status !== 200) {
-      throw new Error(`Extracted package did not serve ${soundUrl(sound)}.`);
-    }
+  // Startup validates all six pictures. Check them against the source files
+  // and earn a picture through the same API a player uses.
+  for (const file of content) {
+    assert.ok(
+      readFileSync(path.join(installed, file)).equals(readFileSync(file)),
+      file + " differs from source",
+    );
   }
-  await fifthServer.close();
+  const installedModule = (name) =>
+    import(pathToFileURL(path.join(installed, "dist", name + ".js")).href);
+  const { startFifthBrowserServer } =
+    await installedModule("browser-5e-server");
+  const { libraryAt } = await installedModule("test-fighter-5e");
+  const libraryPath = path.join(caller, "characters.json");
+  writeFileSync(libraryPath, JSON.stringify(libraryAt(1)));
+  const fifthServer = await startFifthBrowserServer({ libraryPath, seed: 42 });
+  try {
+    for (const sound of Object.values(SOUNDS)) {
+      const served = await fetch(fifthServer.url + soundUrl(sound));
+      assert.equal(served.status, 200, soundUrl(sound));
+    }
+    await checkGold(fifthServer.url);
+  } finally {
+    await fifthServer.close();
+  }
   // The CLI test adapter plays and replays a built-in module from the
   // installed package, run from another directory.
   const cli = path.join(installed, "dist", "cli-5e.js");
@@ -176,12 +193,82 @@ try {
     }
     return result.stdout;
   };
-  const trace = path.join(caller, "delve trace.json");
+  const trace = path.join(caller, "gold trace.json");
   runExtracted(["--seed", "0", "--trace", trace], "1\nquit\n");
-  if (JSON.parse(readFileSync(trace, "utf8")).kind !== "dungeon-one-5e-trace") {
-    throw new Error("Extracted package did not write a 5e trace.");
-  }
+  const recorded = JSON.parse(readFileSync(trace, "utf8"));
+  assert.equal(recorded.kind, "dungeon-one-5e-trace");
+  assert.equal(recorded.adventure.id, gold);
   runExtracted(["--replay", trace]);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
+}
+
+process.stdout.write(
+  `Clean build and package validation passed (${manifest.entryCount} files, ${manifest.size} bytes).\n`,
+);
+
+async function checkGold(url) {
+  const library = await (await fetch(url + "/api/5e/library")).json();
+  assert.deepEqual(
+    library.adventures.map(({ id }) => id),
+    [gold],
+  );
+  assert.equal(library.ferry, undefined);
+  let cookie;
+  async function play(endpoint, body) {
+    const response = await fetch(url + "/api/5e/" + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: url },
+      body: JSON.stringify(body),
+    });
+    const { session, error } = await response.json();
+    assert.equal(response.status, 200, error);
+    cookie = response.headers.get("set-cookie").split(";")[0];
+    return session;
+  }
+  let session = await play("adventures/start", {
+    revision: library.revision,
+    characterId: library.characters[0].sheet.id,
+    adventureId: gold,
+  });
+  assert.equal(session.room.id, "mine-entrance");
+  for (const [action, name] of [
+    ["move", "sorting-shed"],
+    ["examine", "sorting-table"],
+    ["examine", "inspection-latch"],
+    ["move", "loading-bay"],
+    ["operate", "Add a basket"],
+    ["operate", "Add a basket"],
+    ["operate", "Try the brake"],
+    ["move", "landing"],
+    ["examine", "draught-cloth"],
+    ["examine", "flue-catch"],
+    ["move", "warrens-crossing"],
+    ["move", "chasm"],
+    ["examine", "winch"],
+  ]) {
+    const target =
+      action === "operate"
+        ? session.actions.find(
+            (entry) => entry.action === action && entry.target.name === name,
+          )?.target.id
+        : name;
+    assert.ok(target, name);
+    session = await play("session/explore", {
+      sessionId: session.id,
+      sequence: session.sequence,
+      action,
+      target,
+    });
+  }
+  const handout = session.handouts.find(({ id }) => id === "winch");
+  assert.ok(handout, "The winch should show its illustration");
+  const image = await fetch(url + handout.url, { headers: { Cookie: cookie } });
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("content-type"), "image/png");
+  assert.ok(
+    Buffer.from(await image.arrayBuffer()).equals(
+      readFileSync("adventures/5e/goblin-kings-gold/drawbridge-winch.png"),
+    ),
+  );
 }

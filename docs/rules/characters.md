@@ -87,23 +87,25 @@ with each discarded die struck through.
   or surrendered, and any XP its module awards for sparing one; see
   [talk-and-stealth.md](talk-and-stealth.md)) and from the ending's XP. A defeat
   or an abandoned adventure credits nothing.
-- **Naming opponents.** XP lines, cards and refusals name creatures with no
-  article ("Defeated Kennel Mastiff; drove off Hesk's Hound"). Doors, traps,
+- **Naming opponents.** XP lines, cards and refusals name creatures without
+  an article ("Defeated King Grubnak the Magnificent"). Doors, traps,
   features and rooms keep "the".
 - **Treasure.** Treasure is an item found by examining a feature, by searching
   an opponent's body once its fight is won, or offered by a surrendered
   opponent, and carried out alive. A fled opponent leaves no body, and what it
   carried leaves with it. A surrendered one keeps what it carried unless its
-  module has it hand something over.
+  module has it hand something over. Retiring an adventure leaves the
+  character's possessions and ledger intact. The Pell Christening Cup
+  and Hollow moon remain protected from sale in town and on adventures.
 - **The ledger.** Each XP award and each find (treasure, coin or gear) is earned
   once per character. The sheet's ledger records them apart from what the
   character holds, and a find in the ledger is not there to find on a later
   visit, even once the character no longer holds it. A feature's words may
   still describe it, so examining the feature that hid it says the find is gone
-  and why ("The Lost Purse is gone: you carried it off on an earlier visit."),
+  and why ("The Drinking horn is gone: you carried it off on an earlier visit."),
   as does a check's band that would have revealed it. A body says nothing of it.
 - **Taken on this visit.** Once every find a feature's words revealed has been
-  taken, its words are followed by "You have taken the Garrison Badge." in the
+  taken, its words are followed by "You have taken the Drinking horn." in the
   examine result, on its card and in the line on coming back. A feature with a
   find still there says nothing of the sort.
 - **XP rate.** Every award credited when the adventure settles (encounters,
@@ -113,7 +115,10 @@ with each discarded die struck through.
   restart, and the leave confirmation, the XP lines and the level-up show the
   scaled numbers. The balance gate, harness and career simulation play at × 1.
 - **Levels.** Levels 1–5 follow the 5e XP table; XP above level 5's 6,500 is
-  kept. The level follows the XP at once when the adventure settles, with its
+  kept. At the default XP rate, a first victory in The Goblin King’s Gold
+  takes a new character to level 2. There is no level-2 destination in this
+  release. Visit town or return to the mine for missed treasure.
+  The level follows the XP at once when the adventure settles, with its
   hit points and feature uses. Maximum HP is always derived from the current
   Constitution modifier, so a Constitution increase raises every level's.
 - **Level-up choices.** A new level's choices are made on the character's sheet
@@ -165,23 +170,10 @@ with each discarded die struck through.
   Only the town catalogue accepts these ids. Finds use `adventure/item`
   and are credited separately. A potion found on an adventure expires on
   departure. An unused town potion stays with its owner.
-- **Guild ferry.** For The Bell That Rang Twice a living character between
-  adventures may buy a permanent charter for 75 gp at the guild ferry or
-  repair the cable for free. Both routes are available from town and the
-  expedition card. Match the winch markings using the landing diagram.
-  A mismatch costs nothing and may be retried without limit. Repair needs
-  no equipment, finds or rolls and gives no XP or coin. A character may earn
-  the charter before level 2, but boarding requires level 2. Other adventures
-  stay free. See the [seeded playthrough](../acceptance/ferry-charter.md).
-- **Charter settlement.** The library checks the chosen splice or the purse,
-  character and revision under its write lock. It saves a single permanent
-  `ferryCharter` on the character record (`paid` or `repaired`) alongside
-  any payment. Cancel before confirming to keep the money. Returns and
-  further crossings are free regardless of the public channel's condition.
-  Abandonment and defeat never refund a share. Defeat still bars departure.
-  The charter stays with its character, including in a saved copy, and cannot
-  be sold or given to another character. The ledger still controls repeat
-  rewards. Library and exported character format **31** refuse earlier
+- **Guild ferry.** While there is no island expedition, the ferry is closed.
+  You cannot buy a share, repair the cable or board. A previously earned
+  `ferryCharter` (`paid` or `repaired`) stays with its owner, including in a
+  saved copy. Library and exported character format **31** refuse earlier
   versions unchanged under [ADR 0005](../adr/0005-start-afresh-on-5e-and-suspend-compatibility.md).
 - **Settling.** An adventure starts holding the character's possessions: its
   equipment, the treasure it holds and its purse. Settling a victory or an
@@ -189,12 +181,18 @@ with each discarded die struck through.
   end, adds its new finds and XP awards to the ledger, and rests it to full
   health. A defeat or an abandonment leaves the possessions, the ledger and the
   XP exactly as at the start, so coin and gear gained in an adventure are kept
-  only if the character survives it. A character at 0 HP is defeated at once;
-  there are no death saving throws (house rule), though a potion may save it as
-  Last Stand (see [combat.md](combat.md)). Settling happens once, in the same
-  library write that frees the character, so an interruption between the session
-  save and the library write is settled on the next request without duplicating
-  or losing anything.
+  only if the character survives it. Defeat at 0 HP is permanent unless
+  [Last Stand](combat.md) saves the character. Settling happens once, in the
+  same library write that frees the character. After an interruption, use
+  Continue to finish settlement.
+- **Unavailable adventures.** If a save is missing or its adventure has changed
+  or been retired, stop the game. Back up the library and its sibling
+  `<library>-adventures/` directory together. Use a separate complete copy
+  with the matching game build to finish and settle the adventure. Restore a
+  missing file from a matching backup of both. Abandoning on the character
+  sheet forfeits pending rewards, even for an adventure already won. Other
+  characters can keep playing.
+
 - **Rest between adventures.** A rest between adventures restores every hit
   point, feature use (spell slots included) and hit die, so each adventure
   starts with all of them.

@@ -4,7 +4,9 @@
 !package.json
 !adventures/
 !adventures/5e/
-!adventures/5e/*.json
+!adventures/5e/bestiary.json
+!adventures/5e/gate-verdicts.json
+!adventures/5e/goblin-kings-gold.json
 !adventures/5e/goblin-kings-gold/
 !adventures/5e/goblin-kings-gold/carved-procession.png
 !adventures/5e/goblin-kings-gold/drawbridge-winch.png

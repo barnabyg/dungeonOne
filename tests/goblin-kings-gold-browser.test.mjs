@@ -15,6 +15,12 @@ import {
   inspect,
   startGold,
   operate,
+  crossChasm,
+  reachGallery,
+  takeStair,
+  readHandout,
+  openDoors,
+  correctSeal,
   descendMine,
   followFlue,
 } from "./fixtures/goblin-kings-journey.mjs";
@@ -545,7 +551,7 @@ test(
     await clickAction(page, "take", "cap-potion");
     const turns = page.locator("#log li");
     const count = await turns.count();
-    await page.getByRole("button", { name: "Journal", exact: true }).click();
+    await page.getByRole("button", { name: /^Journal \(\d+\)$/u }).click();
     await page
       .getByRole("button", { name: /Stained bowls.*Mushroom Farm/u })
       .click();
@@ -640,47 +646,6 @@ test(
   },
 );
 
-async function crossChasm(page) {
-  await clickAction(page, "move", "chasm");
-  await operate(page, "Lower left lever");
-  await operate(page, "Lower right lever");
-  await operate(page, "Try the winch");
-  await clickAction(page, "move", "gate");
-  await clickAction(page, "move", "gallery");
-}
-
-async function reachGallery(page) {
-  await descendMine(page);
-  await followFlue(page);
-  await crossChasm(page);
-}
-
-async function takeStair(page) {
-  await inspect(page, "hollow-plinth");
-  await readHandout(
-    page,
-    /Hollow plinth.*Hall of Kings/u,
-    /handprint/iu,
-    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
-  );
-  await inspect(page, "stair-pin");
-  assert.match(
-    await page.locator("#log li").last().innerText(),
-    /No roll needed/iu,
-  );
-  await clickAction(page, "move", "royal-doors");
-}
-
-async function readHandout(page, title, label, evidence) {
-  const viewer = page.getByRole("dialog", { name: title });
-  const image = viewer.getByRole("img", { name: label });
-  await image.waitFor();
-  await image.evaluate((picture) => picture.decode());
-  await viewer.getByRole("button", { name: "Read description" }).click();
-  assert.match(await viewer.innerText(), evidence);
-  await viewer.getByRole("button", { name: "Close", exact: true }).click();
-}
-
 const procession = /Carved procession.*Hall of Kings/u;
 const wrongSeal =
   /bolt scrapes.*doors stay shut.*line of gold.*each disc.*figure above.*Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./su;
@@ -692,17 +657,6 @@ async function readProcession(page) {
     /stone relief/iu,
     /At the royal seal, give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
   );
-}
-
-async function openDoors(page) {
-  await operate(page, "Turn left disc back to hammer");
-  await correctSeal(page);
-}
-
-async function correctSeal(page) {
-  await operate(page, "Turn centre disc back to pick");
-  await operate(page, "Turn right disc back to crown");
-  await operate(page, "Press the seal");
 }
 
 test(
@@ -734,7 +688,7 @@ test(
     const turns = page.locator("#log li");
     const count = await turns.count();
     await page
-      .getByRole("button", { name: "Journal", exact: true })
+      .getByRole("button", { name: /^Journal \(\d+\)$/u })
       .press("Enter");
     const entry = page.getByRole("button", { name: procession });
     await entry.press("Enter");
@@ -1109,12 +1063,7 @@ test(
     await enterTreasury(page);
     await inspect(page, "chest");
     await clickAction(page, "take", "caravan-gold");
-    await page.goBack();
-    await page.locator("#abandon-adventure").click();
-    await page.locator("#confirm-abandon").click();
-    await page.locator("#visit-town").waitFor();
-    await page.reload();
-    await page.locator("#sheet-name").waitFor();
+    await abandonVisit(page);
     assert.match(
       await page.locator("#sheet").innerText(),
       /\b0 XP\b[\s\S]*Purse\s+No coin yet/iu,
@@ -1145,6 +1094,15 @@ test(
   },
 );
 
+async function abandonVisit(page) {
+  await page.goBack();
+  await page.locator("#abandon-adventure").click();
+  await page.locator("#confirm-abandon").click();
+  await page.locator("#visit-town").waitFor();
+  await page.reload();
+  await page.locator("#sheet-name").waitFor();
+}
+
 async function bringHoardToExit(page, spell) {
   await defeatKing(page, spell);
   await takeHoard(page);
@@ -1154,7 +1112,7 @@ async function bringHoardToExit(page, spell) {
 }
 
 test(
-  "a Fighter keeps the crown after an interrupted victory and equips a town shield in the Delve",
+  "a Fighter keeps the crown after an interrupted victory and uses a town shield on returning to Gold",
   { timeout: 180000 },
   async (t) => {
     const { page, restart, libraryPath } = await startGold(
@@ -1202,15 +1160,33 @@ test(
       "Grubnak's crown (25 gp).",
       "Turquoise (10 gp).",
     ]);
-    await startAdventure(page, "abandoned-delve");
+    await startAdventure(page, "goblin-kings-gold");
+    assert.match(await page.locator("#gear-numbers").innerText(), /AC 13/u);
     await clickAction(page, "equip", "shield");
     assert.match(await page.locator("#gear-numbers").innerText(), /AC 15/u);
+    await confrontSentry(page);
+    await clickAction(page, "end-turn");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /against AC 15/u,
+    );
+    await abandonVisit(page);
+    assert.equal(await page.locator("#sheet-purse").innerText(), "5 gp");
+    assert.match(
+      await page.locator("#sheet-body").innerText(),
+      /350 XP.*Shield Carried/su,
+    );
     await library.click();
     await page.locator(".open-character").filter({ hasText: "Bea" }).click();
     await page.locator("#sheet-name").filter({ hasText: "Bea" }).waitFor();
     assert.equal(await page.locator("#sheet-body").innerText(), bea);
   },
 );
+
+async function confrontSentry(page) {
+  await clickAction(page, "move", "sorting-shed");
+  await clickAction(page, "move", "cart-tracks");
+}
 
 async function market(page, offer, price) {
   await page.locator("#visit-town").click();
@@ -1223,7 +1199,7 @@ async function market(page, offer, price) {
 }
 
 test(
-  "a Rogue sells the crown and equips a shortbow with twenty arrows in the Delve",
+  "a Rogue sells the crown and uses a town shortbow and ammunition on a return to Gold",
   { timeout: 180000 },
   async (t) => {
     const { page } = await startGold(t, await launch(), 0, "rogue");
@@ -1242,17 +1218,23 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Grubnak's crown/u,
     );
-    await startAdventure(page, "abandoned-delve");
+    await startAdventure(page, "goblin-kings-gold");
     await clickAction(page, "swap", "shortbow");
     assert.match(
       await page.locator("#gear-numbers").innerText(),
       /Shortbow.*20 arrows/u,
     );
+    await confrontSentry(page);
+    await clickAction(page, "attack", "track-sentry");
+    assert.match(
+      await page.locator("#gear-numbers").textContent(),
+      /Shortbow.*19 arrows/u,
+    );
   },
 );
 
 test(
-  "a Cleric prepares another spell and spends a Cure Wounds scroll in the Delve",
+  "a Cleric prepares another spell and uses a Cure Wounds scroll on returning to Gold",
   { timeout: 180000 },
   async (t) => {
     const { page } = await startGold(t, await launch(), 1, "cleric");
@@ -1262,28 +1244,38 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Level 2 Cleric.*350 XP/u,
     );
-    await page.locator("#prepared-shield-of-faith").check();
-    await page.locator("#save-prepared").click();
+    await prepareOwedSpell(page, "shield-of-faith");
     await buyScroll(page, "cure-wounds");
     assert.ok(await page.locator("#prepared-shield-of-faith").isChecked());
-    await startAdventure(page, "abandoned-delve");
-    await clickAction(page, "move", "gate-hall");
-    await clickAction(page, "move", "guard-post");
+    await startAdventure(page, "goblin-kings-gold");
+    await confrontSentry(page);
+    // Let the sentry wound the Cleric before attacking.
+    await clickAction(page, "end-turn");
     await fight(page);
     await clickAction(page, "read");
     assert.match(
       await page.locator("#log li").last().innerText(),
-      /regain [1-9]/u,
+      /Cure Wounds.*Spell Scroll.*used up.*regain [1-9]/su,
     );
-    await clickAction(page, "move", "gate-hall");
     await returnWithoutScroll(page);
   },
 );
 
+async function prepareOwedSpell(page, spell) {
+  const start = page.locator(
+    '.start-adventure[data-adventure="goblin-kings-gold"]',
+  );
+  assert.match(
+    await page.locator("#prepare-owed").innerText(),
+    /prepare 1 more/u,
+  );
+  assert.equal(await start.count(), 0);
+  await page.locator("#prepared-" + spell).check();
+  await page.locator("#save-prepared").click();
+  await start.waitFor();
+}
+
 async function buyScroll(page, spell) {
-  await page
-    .locator('.start-adventure[data-adventure="abandoned-delve"]')
-    .waitFor();
   await market(page, "trade:goblin-kings-gold/turquoise", "Sell for 10 gp");
   await market(page, "trade:goblin-kings-gold/horn", "Sell for 25 gp");
   assert.equal(await page.locator("#sheet-purse").innerText(), "50 gp");
@@ -1299,7 +1291,7 @@ async function buyScroll(page, spell) {
 }
 
 test(
-  "a Wizard writes two spells, gains Expertise and spends a Magic Missile scroll in the Delve",
+  "a Wizard writes two spells, gains Expertise and uses a Magic Missile scroll on returning to Gold",
   { timeout: 180000 },
   async (t) => {
     const { page } = await startGold(t, await launch(), 1, "wizard");
@@ -1309,6 +1301,11 @@ test(
       await page.locator("#sheet-body").innerText(),
       /Level 2 Wizard.*350 XP/u,
     );
+    await page.reload();
+    assert.match(
+      await page.locator("#spellbook-card").innerText(),
+      /write 2 spells/iu,
+    );
     await page.locator("#expertise-arcana").check();
     await page.locator("#save-expertise").click();
     await page.locator("#expertise-card").waitFor({ state: "detached" });
@@ -1316,22 +1313,20 @@ test(
     await page.getByRole("checkbox", { name: /^Ice Knife/u }).check();
     await page.locator("#save-spellbook").click();
     await page.locator("#spellbook-card").waitFor({ state: "detached" });
-    await page.locator("#prepared-ice-knife").check();
-    await page.locator("#save-prepared").click();
+    await prepareOwedSpell(page, "ice-knife");
     await buyScroll(page, "magic-missile");
     assert.ok(await page.locator("#prepared-ice-knife").isChecked());
     assert.match(
       await page.locator("#sheet-body").innerText(),
       /Arcana \+\d+ \(Expertise\)/u,
     );
-    await startAdventure(page, "abandoned-delve");
+    await startAdventure(page, "goblin-kings-gold");
     const scroll = page
       .locator("#inventory li[data-id]")
       .filter({ hasText: "Magic Missile" });
     const item = await scroll.getAttribute("data-id");
-    await clickAction(page, "move", "gate-hall");
-    await clickAction(page, "move", "guard-post");
-    await castAt(page, "magic-missile", "zombie", { item });
+    await confrontSentry(page);
+    await castAt(page, "magic-missile", "track-sentry", { item });
     assert.match(
       await page.locator("#log li").last().innerText(),
       /Magic Missile.*Spell Scroll.*used up.*force/su,
@@ -1339,22 +1334,24 @@ test(
     await page.reload();
     await page.locator("#log li").first().waitFor();
     assert.equal(await scroll.count(), 0);
-    await settled(page, () =>
-      page.getByRole("button", { name: "Take the hit" }).click(),
-    );
+    // The sentry dies to the scroll. Check the unspent slots in the next fight.
+    await clickAction(page, "move", "shaft");
+    await clickAction(page, "move", "nest");
     assert.match(await page.locator("#chooser-chips").innerText(), /3 left/u);
-    await castAt(page, "magic-missile", "zombie");
+    await castAt(page, "magic-missile", "pack-spider");
     assert.equal(
       await page.locator("#turn").textContent(),
       "The fight is over.",
     );
-    await clickAction(page, "move", "gate-hall");
+    await clickAction(page, "move", "shaft");
+    await clickAction(page, "move", "cart-tracks");
     await returnWithoutScroll(page);
   },
 );
 
 async function returnWithoutScroll(page) {
-  await clickAction(page, "move", "broken-gate");
+  await clickAction(page, "move", "sorting-shed");
+  await clickAction(page, "move", "mine-entrance");
   await page.locator("#leave-controls button").click();
   await settle(page);
   await page.reload();

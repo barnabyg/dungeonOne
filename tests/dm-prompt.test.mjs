@@ -1,16 +1,8 @@
-// #425: the AI DM failed three cases of the delve evaluation suite on main.
-// Asked to take an item in the guard post, or to sneak up on whoever is at
-// the broken gate, it moved there, and asked to slip past a fight it had
-// already joined, it fled. The prompt (v43) says a move is made only when
-// the player asks to go, that a sneak with no fight to sneak up on moves
-// nowhere in its place, and that slipping past a fight is not fleeing. The
-// clear attack case names the test Fighter's mace, not a sword she lacks.
+// A request about another room must not trigger an unrequested move.
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { FIFTH_DM_CASES } from "../dist/dm-evaluation-5e.js";
 import { FIFTH_DM_SYSTEM_PROMPT } from "../dist/runtime-5e.js";
-import { TEST_FIGHTER_CHOICES } from "../dist/test-fighter-5e.js";
 
 test("a request to do something in another room is not a move", () => {
   assert.match(
@@ -37,8 +29,13 @@ test("slipping past a fight is not fleeing", () => {
   );
 });
 
-test("the clear attack names the test Fighter's own weapon, her mace", () => {
-  const sample = FIFTH_DM_CASES.find(({ id }) => id === "clear-attack");
-  assert.equal(sample.playerInput, "Attack the zombie with my mace.");
-  assert.equal(TEST_FIGHTER_CHOICES.kit, "mace");
+test("the DM prompt says a wrong item, or fleeing untouched, calls no tool (#413)", () => {
+  assert.match(
+    FIFTH_DM_SYSTEM_PROMPT,
+    /without calling a tool: not examine on the feature, nor use_on with another item, in its place/u,
+  );
+  assert.match(
+    FIFTH_DM_SYSTEM_PROMPT,
+    /If the player makes getting away untouched part of the request .*, don't call flee: say which opponents will attack as the character goes, and ask whether it still flees/u,
+  );
 });

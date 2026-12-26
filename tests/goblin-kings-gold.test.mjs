@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
+import { startFifthAdventure } from "../dist/session-5e.js";
+import { withLibrary } from "./fixtures/library.mjs";
+import { lintelBarrow, ratlessTunnels } from "./fixtures/modules.mjs";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   playAdventure,
@@ -9,10 +14,116 @@ import {
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
-import { TEST_FIGHTER } from "../dist/test-fighter-5e.js";
+import { TEST_FIGHTER, TEST_FIGHTER_CHOICES } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 
 const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
+
+test("the built-in browser refuses every retired start without changing the library", async () => {
+  await withLibrary(async (library, ada, revision) => {
+    const before = await readFile(library.path);
+    const server = await startFifthBrowserServer({
+      libraryPath: library.path,
+      seed: 7,
+    });
+    try {
+      for (const adventureId of [
+        "abandoned-delve",
+        "bell-twice",
+        "bramblecote-cider-house",
+        "coldwater-weirgate",
+        "last-shift-at-cinder-mint",
+        "thornwood-lodge",
+        "well-of-the-hollow-moon",
+      ]) {
+        const response = await fetch(server.url + "/api/5e/adventures/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: server.url },
+          body: JSON.stringify({ revision, characterId: ada.id, adventureId }),
+        });
+        assert.equal(response.status, 409, adventureId);
+        assert.match(
+          (await response.json()).error,
+          /no such adventure/iu,
+          adventureId,
+        );
+      }
+      assert.deepEqual(await readFile(library.path), before);
+    } finally {
+      await server.close();
+    }
+  });
+});
+
+test("a missing or changed adventure cannot displace another character's unchanged Gold session (#746)", async () => {
+  await withLibrary(async (library, ada, revision) => {
+    const start = async (name, adventure) => {
+      const draft = await library.startCreation();
+      const created = await library.create(
+        name,
+        TEST_FIGHTER_CHOICES,
+        draft.revision,
+      );
+      return startFifthAdventure(
+        library,
+        7,
+        created.characters.at(-1).sheet.id,
+        adventure,
+        created.revision,
+      );
+    };
+    const missing = await startFifthAdventure(
+      library,
+      7,
+      ada.id,
+      lintelBarrow,
+      revision,
+    );
+    const changed = await start("Bea", ratlessTunnels);
+    const active = await start("Cal", gold);
+    active.act({ type: "move", destinationId: "sorting-shed" }, "click");
+    await active.persist();
+    const copies = () =>
+      Promise.all(
+        [library.path, missing.path, changed.path, active.path].map((path) =>
+          readFile(path),
+        ),
+      );
+    const before = await copies();
+    const server = await startFifthBrowserServer({
+      libraryPath: library.path,
+      seed: 7,
+      adventures: [gold, { ...ratlessTunnels, title: "Changed Tunnels" }],
+      qualifies: () => true,
+    });
+    try {
+      const resume = async (save) =>
+        (
+          await fetch(server.url + "/api/5e/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Origin: server.url },
+            body: JSON.stringify({ sessionId: save.id }),
+          })
+        ).json();
+      for (const [save, reason] of [
+        [missing, /does not have/],
+        [changed, /different version of Changed Tunnels/],
+      ]) {
+        const { error } = await resume(save);
+        assert.match(error, reason);
+        assert.ok(error.includes(save.path));
+        assert.ok(error.includes(save.adventure.id));
+        assert.match(error, /matching build.*Move it aside.*pending rewards/);
+      }
+      const { session } = await resume(active);
+      assert.equal(session.id, active.id);
+      assert.equal(session.room.id, "sorting-shed");
+      assert.deepEqual(await copies(), before);
+    } finally {
+      await server.close();
+    }
+  });
+});
 
 test("the shortest descent, watched road and every sweep plan a treasury victory", () => {
   const [road] = gold.routes;

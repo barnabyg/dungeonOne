@@ -10,9 +10,9 @@
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "name": "Ada",
         "class": "fighter",
-        "level": 4,
-        "xp": 4100,
-        "hp": 36,
+        "level": 5,
+        "xp": 6500,
+        "hp": 44,
         "abilityRolls": {
           "strength": [5, 5, 5, 1],
           "dexterity": [5, 5, 4, 1],
@@ -48,12 +48,44 @@
           "arrows": 0,
           "bolts": 0
         },
-        "treasure": [],
-        "purse": 0,
-        "magicItems": [],
-        "finds": [],
-        "xpAwards": []
+        "treasure": [
+          {
+            "id": "bramblecote-cider-house/christening-cup",
+            "name": "Pell Christening Cup",
+            "description": "A silver cup.",
+            "value": 2500
+          },
+          {
+            "id": "well-of-the-hollow-moon/hollow-moon",
+            "name": "Hollow moon",
+            "description": "A silver float.",
+            "value": 25000
+          },
+          {
+            "id": "old-cache/gem",
+            "name": "Blue gem",
+            "description": "A polished stone.",
+            "value": 2500
+          }
+        ],
+        "purse": 7500,
+        "magicItems": [
+          {
+            "id": "last-shift-at-cinder-mint/foremans-wand",
+            "wand": "third-bell",
+            "charges": 7
+          }
+        ],
+        "finds": [
+          "last-shift-at-cinder-mint/foremans-wand",
+          "bramblecote-cider-house/christening-cup",
+          "well-of-the-hollow-moon/hollow-moon",
+          "well-of-the-hollow-moon/harcourt",
+          "old-cache/gem"
+        ],
+        "xpAwards": ["well-of-the-hollow-moon/ending/the-moon-at-the-rim"]
       },
+      "ferryCharter": "paid",
       "revision": 1
     }
   ]

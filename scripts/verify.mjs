@@ -50,7 +50,7 @@ async function defaultRunGate(gate, report, output) {
     try {
       child = spawn(gate.command, gate.args, {
         cwd: process.cwd(),
-        env: { ...process.env, CI: "1", VERIFY_DASHBOARD: "0" },
+        env: { ...process.env, VERIFY_DASHBOARD: "0" },
         shell: false,
       });
     } catch (error) {

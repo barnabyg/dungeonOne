@@ -102,26 +102,3 @@ export function libraryAt(level: Level): FifthLibraryData {
 export function levelThreeLibrary(): FifthLibraryData {
   return libraryAt(3);
 }
-
-/**
- * A character library holding only Ada at level 4 with 4,100 XP, her
- * level-4 choices made (#291): about what a career held after the modules
- * below level 4 before the four-module plan (about 2,950 on its path,
- * #437), so the Thornwood Lodge takes her to level 5. Its release runs and
- * tests/fixtures/libraries/level-4-ada-4100-xp.json start from it.
- */
-export function levelFourCareerLibrary(): FifthLibraryData {
-  const library = libraryAt(4);
-  const sheet = testFighterAt(4);
-  return {
-    ...library,
-    characters: [
-      {
-        sheet: validateCharacter(
-          applyLevelChoice({ ...sheet, xp: 4100 }, TEST_FIGHTER_LEVEL_CHOICE),
-        ),
-        revision: 1,
-      },
-    ],
-  };
-}

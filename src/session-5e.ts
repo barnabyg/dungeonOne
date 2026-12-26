@@ -1,4 +1,3 @@
-import { MINT, RELIEF_COST } from "./cinder-mint-5e.js";
 /**
  * A 5e adventure session and its save file (format version 72).
  *
@@ -111,6 +110,9 @@ export function sessionSeed(seed: number, number: number): number {
     .digest()
     .readUInt32LE(0);
 }
+
+const RECOVERY =
+  "The file has not been changed. Stop the game and copy the character library and its adventure directory together. On the matching build with the original adventure, continue the copy to finish and settle any pending rewards. Move it aside only after making the copy. Abandoning from the character sheet forfeits pending rewards.";
 
 function invalid(path: string): Error {
   return new Error(`Invalid adventure session ${path}.`);
@@ -736,12 +738,12 @@ export class FifthSession {
     const adventure = adventures.find(({ id }) => id === file.adventure.id);
     if (adventure === undefined) {
       throw new Error(
-        `${path} is an adventure in ${String(file.adventure.id)}, which this build does not have. Move it aside; the file has not been changed.`,
+        `${path} is an adventure in ${String(file.adventure.id)}, which this build does not have. ${RECOVERY}`,
       );
     }
     if (adventureDigest(adventure) !== file.adventure.digest) {
       throw new Error(
-        `${path} was started in a different version of ${adventure.title}, so this build cannot continue it. Move it aside; the file has not been changed.`,
+        `${path} was started in a different version of ${adventure.title} (${adventure.id}), so this build cannot continue it. ${RECOVERY}`,
       );
     }
     let character: CharacterSheet;
@@ -850,29 +852,14 @@ export async function startFifthAdventure(
  * Settles an ended session's character in the library: after a victory or an
  * escape the character holds what the session held at the end and is
  * credited what it earned; after a defeat it is recorded defeated. Call it
- * after the session is saved. Only a signed payment changes the baseline
- * during play. Once the library no longer names the session (settled or
- * abandoned), a retry after an interruption never settles twice.
+ * after the session is saved. Once the library no longer names the session
+ * (settled or abandoned), a retry after an interruption never settles twice.
  */
 export async function settleFifthSession(
   library: FifthCharacterLibrary,
   session: FifthSession,
 ): Promise<FifthLibraryData> {
   const { status } = session.state;
-  if (
-    session.adventure.id === MINT &&
-    session.state.flags.includes("relief-funded")
-  ) {
-    const data = await library.commitPayment(
-      session.character.id,
-      session.id,
-      session.character.purse,
-      RELIEF_COST,
-    );
-    if (status === "playing") {
-      return data;
-    }
-  }
   if (status === "playing") {
     return library.read();
   }

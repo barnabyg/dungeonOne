@@ -16,19 +16,21 @@ import {
   settled,
 } from "./fixtures/browser-journey.mjs";
 import { validateModule } from "./fixtures/bestiary.mjs";
-import {
-  ratTunnels,
-  room,
-  snakeDoor,
-  snakeDoorFile,
-} from "./fixtures/modules.mjs";
+import { ratTunnels, room, snakeDoorFile } from "./fixtures/modules.mjs";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 
 test("Ada carries the stone snake to the door, fits it, and the way stays open after a reload", async () => {
+  // Item and feature IDs are local to the adventure. Reusing a pair
+  // from an old adventure must not change either button label (#749).
+  const local = structuredClone(snakeDoorFile);
+  room(local, "alcove").items.at(-1).id = "bronze-key";
+  const door = room(local, "stair-foot").features.at(-1);
+  door.id = "door-grille";
+  door.uses[0].item = "bronze-key";
   const directory = await mkdtemp(join(tmpdir(), "item-uses-browser-"));
   const server = await startFifthBrowserServer({
-    adventures: [snakeDoor, ratTunnels],
+    adventures: [validateModule(local), ratTunnels],
     // Fixtures are engine material, not gated content.
     qualifies: () => true,
     libraryPath: join(directory, "characters.json"),
@@ -39,7 +41,7 @@ test("Ada carries the stone snake to the door, fits it, and the way stays open a
     viewport: { width: 1280, height: 850 },
   });
   page.setDefaultTimeout(5000);
-  const use = actionButton(page, "use-on", "stone-door");
+  const use = actionButton(page, "use-on", "door-grille");
   const vault = page.locator('#exits li[data-id="vault"]');
   try {
     await createAndStart(page, server.url, "snake-door");
@@ -48,10 +50,10 @@ test("Ada carries the stone snake to the door, fits it, and the way stays open a
     assert.equal(await vault.count(), 0);
 
     await clickAction(page, "move", "alcove");
-    await clickAction(page, "take", "stone-snake");
+    await clickAction(page, "take", "bronze-key");
     await clickAction(page, "move", "stair-foot");
     // The door's card offers the snake, by name, beside Examine (#520).
-    const row = page.locator('#features li[data-id="stone-door"]');
+    const row = page.locator('#features li[data-id="door-grille"]');
     assert.deepEqual(
       (await row.locator("button.act").allTextContents()).sort(),
       ["Examine", "Use Stone Snake"],
@@ -74,9 +76,9 @@ test("Ada carries the stone snake to the door, fits it, and the way stays open a
     );
     const saved = (await sessionFile(directory)).state;
     assert.deepEqual(saved.featureUses, [
-      { featureId: "stone-door", itemId: "stone-snake" },
+      { featureId: "door-grille", itemId: "bronze-key" },
     ]);
-    assert.equal(saved.inventory.includes("stone-snake"), false);
+    assert.equal(saved.inventory.includes("bronze-key"), false);
 
     // A reload keeps the way open, and Ada goes through.
     await page.reload();

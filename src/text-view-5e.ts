@@ -1,5 +1,3 @@
-import { endingText } from "./adventure-ending-5e.js";
-import { reliefOffer } from "./cinder-mint-5e.js";
 /**
  * The game as text: what the command-line adapter prints and what a blind
  * player is shown. A card is one history entry; the view is the room as it
@@ -153,7 +151,6 @@ export function renderView(
   const room = runtime.projectRoom(state);
   const fight = runtime.projectFight(state).encounter;
   const actions = runtime.projectActions(state);
-  const relief = reliefOffer(session);
   return [
     `== ${room.name} == ${session.character.name} HP ${room.character.hp}/${room.character.maxHp} (${room.character.health})`,
     // Once raised, the alarm (#401).
@@ -172,7 +169,6 @@ export function renderView(
       ? []
       : [`Carrying: ${room.inventory.map(({ name }) => name).join(", ")}`]),
     ...(room.purse === undefined ? [] : [`Purse: ${room.purse}`]),
-    ...(relief ? [relief.text + " Sign only in the browser."] : []),
     "Actions:",
     ...actions.map(
       (view, index) =>
@@ -189,8 +185,6 @@ export function renderEnding(session: FifthSession): string {
     `The adventure is over: ${session.state.status}.`,
     ...(ending === undefined
       ? []
-      : [
-          `${ending.title} (${ending.kind}). ${endingText(session.adventure.id, session.state, ending, session.character.finds)}`,
-        ]),
+      : [`${ending.title} (${ending.kind}). ${ending.text}`]),
   ].join("\n");
 }

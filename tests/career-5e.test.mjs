@@ -4,11 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  CAREER_REQUIRED_LEVEL,
-  renderCareerResult,
-  simulateCareer,
-} from "../dist/career-5e.js";
+import { renderCareerResult, simulateCareer } from "../dist/career-5e.js";
 import { main, parseArguments } from "../scripts/career-5e.mjs";
 import { validateModule } from "./fixtures/bestiary.mjs";
 import {
@@ -30,8 +26,10 @@ function barrowGiving(id, xp) {
   return validateModule(module);
 }
 
-test("the required level is 5, the top level, since the level 4–5 module shipped (#291)", () => {
-  assert.equal(CAREER_REQUIRED_LEVEL, 5);
+test("the default target stays at level 2 even when no modules load", () => {
+  const report = simulateCareer([], { seeds: [0] });
+  assert.equal(report.requiredLevel, 2);
+  assert.equal(report.ok, false);
 });
 
 test("a career plays the modules in the browser's order, each once its level is reached, carrying its XP", () => {
@@ -169,7 +167,7 @@ test("the report names each module played, its XP and its survival", () => {
 test("the career script reads its options and fails on a set that can't reach the level", async () => {
   assert.deepEqual(parseArguments([]), {
     seeds: 200,
-    requiredLevel: 5,
+    requiredLevel: 2,
     classId: "fighter",
     json: false,
     paths: [],
@@ -179,14 +177,14 @@ test("the career script reads its options and fails on a set that can't reach th
       "--seeds",
       "5",
       "--required-level",
-      "2",
+      "5",
       "--class",
       "rogue",
       "a.json",
     ]),
     {
       seeds: 5,
-      requiredLevel: 2,
+      requiredLevel: 5,
       classId: "rogue",
       json: false,
       paths: ["a.json"],

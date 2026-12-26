@@ -1,9 +1,8 @@
 # The Goblin King's Gold
 
-**Medium, level 1.** This 26-room alternative to Bramblecote leads from
-the abandoned mine to Grubnak's treasury. Defeat him, enter the treasury
-and leave alive. You choose what to take. The game keeps the original
-automatic career through Bramblecote.
+**Medium, level 1.** The mine has 26 rooms across three floors. A first
+victory takes a fresh adventurer to level 2. You can trade and revisit
+the mine. There is no new destination for level 2 yet.
 
 ## Play from the character sheet
 
@@ -12,12 +11,11 @@ installed. The buttons work without an API key. Set `OPENAI_API_KEY`
 only for an AI Dungeon Master. Start with a fresh library.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-738-review/characters.json
+npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-751-review/characters.json
 ```
 
-Open the local URL and create a Fighter with the defaults. The first two
-choices should be **The Bramblecote Cider House** and **The Goblin King's
-Gold**. Pick Gold. Use a different unused directory for each independent
+Open the local URL and create a Fighter with the defaults. Start **The Goblin King's Gold**.
+Expect the Mine Entrance and a dwarven haulage sign. Use a different unused directory for each independent
 run. Keep the same path to continue. Changes to the adventure or its
 pictures require a fresh start.
 
@@ -38,11 +36,16 @@ Keep their notes separate.
   Record any guess, missing detail or point where you needed a hint.
   Stop here until everyone has finished.
 
+### Spoilers ahead
+
+The rest of this page includes solutions, expected combat outcomes and rewards.
+
 ### A direct win with buttons
 
 1. In the [mine](goblin-kings-mine.md), follow the rails to the Sorting
    Shed. Examine the sorting table, then the inspection latch. Take the
-   inspection walk straight to the Loading Bay.
+   inspection walk straight to the Loading Bay. Open **Journal** to
+   see how the plate explained the latch. Close it before continuing.
 2. Examine the brake. Add one basket and try it. The needle is still
    too high. After the reply finishes and input is enabled, press Ctrl+C,
    repeat the same command and select **Continue** at the new URL. The pan
@@ -70,8 +73,8 @@ Keep their notes separate.
    A potion found on the expedition lasts only for this visit.
 7. Return to the same sheet and **Visit town**. Preview a shield for 10 gp,
    cancel and check that the purse still holds 15 gp. Confirm the purchase
-   and reload. Expect 5 gp and the shield. Start **The Abandoned Delve**,
-   equip the shield alongside the mace and check that AC rises from 14 to 16.
+   and reload. Expect 5 gp and the shield. Start Gold again, equip
+   the shield alongside the mace and check that AC rises from 14 to 16.
 
 ### Optional route through all six handouts
 
@@ -115,17 +118,21 @@ use a fresh library for each class. They take all three shortcuts and
 skip the side rooms. Defeating Grubnak earns 50 XP. Entering the treasury then
 leaving alive pays another 300 XP once, even if you take nothing.
 
-| Class and seed | Sales to supplement the chest’s 15 gp | Confirmed purchase | In the Delve after reloading |
+| Class and seed | Sales to supplement the chest’s 15 gp | Confirmed purchase | On a return to Gold |
 | --- | --- | --- | --- |
 | Fighter 0 | Keep all three valuables | Shield, 10 gp | 5 gp left. Equip it for AC 15. |
-| Rogue 0 | Sell the crown for 25 gp | Shortbow and 20 arrows, 26 gp | 14 gp left. Wield the bow with 20 arrows ready. |
-| Cleric 1 | Sell the turquoise and horn for 35 gp | Cure Wounds scroll, 50 gp | No coin left. Heal after fighting the Zombie at the Guard Post. |
-| Wizard 1 | Sell the turquoise and horn for 35 gp | Magic Missile scroll, 50 gp | No coin left. Hit the Zombie for 12 force damage with all three spell slots left. |
+| Rogue 0 | Sell the crown for 25 gp | Shortbow and 20 arrows, 26 gp | 14 gp left. Wield the bow. The first shot at the Cart Tracks leaves 19 arrows. |
+| Cleric 1 | Sell the turquoise and horn for 35 gp | Cure Wounds scroll, 50 gp | No coin left. Heal from 10 to 19 HP after fighting the Goblin Minion at the Cart Tracks. |
+| Wizard 1 | Sell the turquoise and horn for 35 gp | Magic Missile scroll, 50 gp | No coin left. Hit the Goblin Minion at the Cart Tracks for 12 force damage with all three spell slots left. |
 
 The Cleric prepares Shield of Faith. The Wizard chooses Arcana Expertise,
 writes Ray of Sickness and Ice Knife into the spellbook and prepares Ice
-Knife. Both keep the crown and both scrolls stay spent after returning
-to the Broken Gate, escaping and reloading.
+Knife. Both keep the crown. At the Cart Tracks, the Cleric ends the first
+turn to take a hit, attacks with the mace, ends the turn and attacks
+again. Read the scroll after the fight. The Wizard uses the scroll
+in combat, reloads and uses a spell slot against the Spider in the
+nest beyond the Abandoned Shaft. Walk back to the Mine Entrance to
+leave. Both scrolls stay spent after returning and reloading.
 
 **Other routes.** On seed 1 the Fighter who escapes with the foreman's
 savings banks 2 gp and 25 XP. On seed 8 the Fighter who raids the
@@ -146,6 +153,38 @@ Run the journeys and the market checks without an AI service.
 ```powershell
 npm.cmd test -- tests/goblin-kings-gold-browser.test.mjs tests/goblin-kings-gold.test.mjs tests/town-market-browser.test.mjs tests/town-market.test.mjs
 ```
+
+## Reproduce the release checks
+
+From the root after installation, run these offline in PowerShell 7.
+The first command builds and checks all three floors. Expect no map
+errors or warnings. The second opens the command-line test adapter
+at the Mine Entrance as Ada. Type **quit** to continue.
+
+```powershell
+npm.cmd run map -- goblin-kings-gold
+npm.cmd run cli -- --seed 8
+npm.cmd test -- tests/default-launch-browser.test.mjs tests/gold-dm.test.mjs tests/release-run.test.mjs tests/journal-browser.test.mjs tests/objectives-browser.test.mjs tests/handouts-browser.test.mjs
+```
+
+The launcher journey restarts during the fight and checks the settled
+sheet. The release run uses a scripted DM to read the haulage sign,
+then checks the button fallback when the DM repeats that examination
+instead of moving. A separate typed request to inspect the drawbridge
+winch adds its handout only after the examination. A generated route reaches victory even if every
+typed request needs a fallback. The scripted evaluation checks enabled
+actions, refusal, interpretation and narration against the engine.
+The handout tests cover failed searches, typed retries and recall.
+
+For a report with deliberately incorrect narration, run
+`node scripts/qualify-gold-live.mjs --dry-run` or
+`node scripts/qualify-release-live.mjs --dry-run` after building.
+These reports under `.verify-artifacts/` exercise the review flags and
+call limits. They supply no evidence of live model accuracy.
+Live play and live evaluation require `OPENAI_API_KEY` and can incur charges.
+For a live check, try “Read the dwarven haulage sign” at the entrance,
+then “Go to the Sorting Shed”. The sign should reveal the cart route.
+Only the second request should move you. No live run was made for #747.
 
 ## Why the encounters changed
 
@@ -278,11 +317,8 @@ these losses, including the cost of arriving at the king depleted.
 | Grubnak | 23 | 35 | 55 | 64 |
 
 The Wizard is especially vulnerable after spending spells on optional
-fights. Rest at the gallery before entering the throne room. The
-[career simulation](../../tests/shipped-modules.test.mjs) uses default
-kits and conserves spells. Replacing only Bramblecote gave 174, 193,
-147 and 153 level-two arrivals at the Delve and 163, 171, 119 and 90
-careers reaching level five. The normal career still starts in Bramblecote.
+fights. Rest at the gallery before entering the throne room. The [career simulation](../../tests/shipped-modules.test.mjs)
+checks progression on default kits separately from these optional detours.
 
 To reproduce the shipped checks and the optional comparisons, run
 
@@ -342,8 +378,7 @@ all six discoveries after replay.
 
 The [browser tests](../../tests/handouts-browser.test.mjs) compare
 typed examination through a scripted DM with the button and exercise
-a failed download and decode. The Gold journeys continue into the
-text-only Abandoned Delve. The package preview initially omitted the
+a failed download and decode. The original package preview omitted the
 bowls and effigy. After allowing both files individually, all six
 1536 × 1024 PNGs were present, 20,260,270 bytes together and at most
 3,668,678 each, within the [module limits](../rules/modules.md).

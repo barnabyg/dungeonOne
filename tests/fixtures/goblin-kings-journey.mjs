@@ -10,6 +10,7 @@ import {
   startAdventure,
   settled,
 } from "./browser-journey.mjs";
+import { withRestartDiagnostics } from "./restart-diagnostics.mjs";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 /** Start a new character with the class defaults. A restart reopens the adventure on disk. */
@@ -49,20 +50,29 @@ export async function startGold(t, browser, seed, classId = "fighter") {
     await page
       .locator(".start-adventure:enabled")
       .evaluateAll((buttons) =>
-        buttons.slice(0, 2).map((button) => button.dataset.adventure),
+        buttons.map((button) => button.dataset.adventure),
       ),
-    ["bramblecote-cider-house", "goblin-kings-gold"],
+    ["goblin-kings-gold"],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {
     page,
     libraryPath,
     async restart() {
-      const hash = new URL(page.url()).hash;
-      await server.close();
-      await start();
-      await page.goto(server.url + "/" + hash);
-      await page.locator("#adventure").waitFor();
+      await withRestartDiagnostics(
+        {
+          page,
+          directory,
+          report: (path) => t.diagnostic("Restart diagnostics: " + path),
+        },
+        async () => {
+          const hash = new URL(page.url()).hash;
+          await server.close();
+          await start();
+          await page.goto(server.url + "/" + hash);
+          await page.locator("#adventure").waitFor();
+        },
+      );
     },
   };
 }
@@ -103,4 +113,56 @@ export async function followFlue(page) {
   await inspect(page, "draught-cloth");
   await inspect(page, "flue-catch");
   await clickAction(page, "move", "warrens-crossing");
+}
+
+export async function crossChasm(page) {
+  await clickAction(page, "move", "chasm");
+  await operate(page, "Lower left lever");
+  await operate(page, "Lower right lever");
+  await operate(page, "Try the winch");
+  await clickAction(page, "move", "gate");
+  await clickAction(page, "move", "gallery");
+}
+
+export async function reachGallery(page) {
+  await descendMine(page);
+  await followFlue(page);
+  await crossChasm(page);
+}
+
+export async function takeStair(page) {
+  await inspect(page, "hollow-plinth");
+  await readHandout(
+    page,
+    /Hollow plinth.*Hall of Kings/u,
+    /handprint/iu,
+    /five.*handprint.*points.*brass.*third.*stair.*outside.*Hall of Pillars/isu,
+  );
+  await inspect(page, "stair-pin");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /No roll needed/iu,
+  );
+  await clickAction(page, "move", "royal-doors");
+}
+
+export async function readHandout(page, title, label, evidence) {
+  const viewer = page.getByRole("dialog", { name: title });
+  const image = viewer.getByRole("img", { name: label });
+  await image.waitFor();
+  await image.evaluate((picture) => picture.decode());
+  await viewer.getByRole("button", { name: "Read description" }).click();
+  assert.match(await viewer.innerText(), evidence);
+  await viewer.getByRole("button", { name: "Close", exact: true }).click();
+}
+
+export async function openDoors(page) {
+  await operate(page, "Turn left disc back to hammer");
+  await correctSeal(page);
+}
+
+export async function correctSeal(page) {
+  await operate(page, "Turn centre disc back to pick");
+  await operate(page, "Turn right disc back to crown");
+  await operate(page, "Press the seal");
 }

@@ -42,8 +42,7 @@ options say.
   it), or a use of an item on a feature that sets it. The item must lie in
   plain sight or in a feature with no check, or a guaranteed reusable key
   must reveal it there for free without a flag prerequisite. In that last
-  case the plan visits the key first, as at the Lodge where the kennel key
-  opens the Captain's Strongbox. The final use must cost no coin.
+  case the plan visits the key first. The final use must cost no coin.
   The plan counts on such a use only while the flags it has set offer it. A
   use offered once a flag is set sends the plan first to a room that sets that
   flag for sure. Every run aims the same way, using the item once it stands
@@ -141,13 +140,12 @@ options say.
 ## Career simulation
 
 `npm.cmd run career` (`src/career-5e.ts`) asks whether a new character can reach
-level 5 by playing the shipped modules. By default it starts at Bramblecote and skips
-The Bell That Rang Twice, so no career depends on obtaining a ferry charter.
-The town study uses the same six adventures. The island and the alternative
-opener [The Goblin King's Gold](../acceptance/goblin-kings-gold.md) each
-get their own balance gate. The shipped module tests also play careers
-with Gold in place of Bramblecote. To simulate a custom itinerary,
-pass module file paths to the career command. The simulation assumes access to those modules.
+level 2 by completing [The Goblin King's Gold](../acceptance/goblin-kings-gold.md).
+Gold is the only adventure in this release. The required level stays at 2
+even if no adventure loads. Characters can still reach level 5 under the rules.
+To check another target, pass `--required-level` and a number from 1 to 5.
+To simulate a custom itinerary, pass module file paths to the career command.
+The simulation assumes access to those modules.
 
 Each seed starts the gate's weakest character of a class at level 1 with 0 XP,
 the class's default choices and kit, and the _conserve_ policy for a caster. It plays the modules in

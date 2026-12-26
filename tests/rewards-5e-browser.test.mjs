@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -8,7 +8,16 @@ import { settleCharacter } from "../dist/character-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
-import { lintelBarrow as barrow, room } from "./fixtures/modules.mjs";
+import {
+  withLibrary,
+  playSession,
+  WIN_THE_BURIAL_HALL,
+} from "./fixtures/library.mjs";
+import {
+  lintelBarrow as barrow,
+  ratlessTunnels,
+  room,
+} from "./fixtures/modules.mjs";
 import {
   createFighter,
   fight,
@@ -20,6 +29,199 @@ import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 import { formatCoins } from "../dist/equipment-5e.js";
 import { rolledBarrow } from "./fixtures/rolled-barrow.mjs";
+
+test(
+  "a charter holder keeps protected property and the proceeds of a town sale through abandonment and restart (#750)",
+  { timeout: 180000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "veteran-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const libraryPath = join(dir, "characters.json");
+    await copyFile(
+      "tests/fixtures/libraries/retired-veteran.json",
+      libraryPath,
+    );
+    const launchServer = () =>
+      startFifthBrowserServer({
+        libraryPath,
+        seed: 7,
+        adventures: [barrow],
+        qualifies: () => true,
+      });
+    const browser = await launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const openSheet = async (url) => {
+      await page.goto(url);
+      await page.locator(".open-character").click();
+      await page.locator("#visit-town").waitFor();
+      assert.doesNotMatch(
+        await page.locator("#sheet").innerText(),
+        /ferry|cross free/i,
+      );
+    };
+    const purse = page.locator("#sheet-purse");
+    const initial = await readAda(libraryPath);
+    const server = await launchServer();
+    try {
+      await openSheet(server.url);
+      assert.equal(await purse.innerText(), "75 gp");
+      assert.match(await page.locator("#sheet-body").innerText(), /Third Bell/);
+      await page.locator("#visit-town").click();
+      const offers = page.locator("#market-offers");
+      await offers.waitFor();
+      assert.doesNotMatch(
+        await page.locator("#town-market").innerText(),
+        /ferry/i,
+      );
+      assert.deepEqual(
+        await offers.getByRole("option", { name: /^Sell/ }).allTextContents(),
+        ["Sell · Blue gem · 25 gp"],
+      );
+      await offers.selectOption("trade:old-cache/gem");
+      await page.locator("#market-confirm").click();
+      await purse.filter({ hasText: "100 gp" }).waitFor();
+      const starting = page.waitForResponse((res) =>
+        res.url().endsWith("/adventures/start"),
+      );
+      await startAdventure(page, barrow.id);
+      const { session } = await (await starting).json();
+      const obsolete = await page.request.post(
+        server.url + "/api/5e/session/sign-relief",
+        {
+          headers: { Origin: server.url },
+          data: {
+            sessionId: session.id,
+            sequence: session.sequence,
+            confirm: true,
+          },
+        },
+      );
+      assert.equal(obsolete.status(), 404);
+      await page.goBack();
+      await page.locator("#abandon-adventure").click();
+      assert.doesNotMatch(
+        await page.locator("#abandon-question").innerText(),
+        /signed payments/i,
+      );
+      await page.locator("#confirm-abandon").click();
+      await page.locator("#visit-town").waitFor();
+    } finally {
+      await server.close();
+    }
+
+    const restarted = await launchServer();
+    t.after(() => restarted.close());
+    await openSheet(restarted.url);
+    assert.equal(await purse.innerText(), "100 gp");
+    const held = await page.locator("#treasure").innerText();
+    assert.match(held, /Pell Christening Cup/);
+    assert.match(held, /Hollow moon/);
+    assert.doesNotMatch(held, /Blue gem/);
+    const after = await readAda(libraryPath);
+    assert.equal(after.ferryCharter, "paid");
+    assert.deepEqual(after.sheet, {
+      ...initial.sheet,
+      treasure: initial.sheet.treasure.slice(0, 2),
+      purse: 10000,
+    });
+  },
+);
+
+async function continueWithoutBarrow(library, check) {
+  const server = await startFifthBrowserServer({
+    libraryPath: library.path,
+    seed: 7,
+    adventures: [ratlessTunnels],
+    qualifies: () => true,
+  });
+  try {
+    const browser = await launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(server.url);
+      await page.locator(".continue-adventure").click();
+      const feedback = page.locator("#feedback");
+      await feedback.filter({ hasText: barrow.id }).waitFor();
+      await check(await feedback.innerText(), page);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await server.close();
+  }
+}
+
+test(
+  "Continue names the missing save and the recorded adventure without replacing either (#746)",
+  { timeout: 180000 },
+  async () => {
+    await withLibrary(async (library) => {
+      const active = await playSession(library, barrow, []);
+      const before = await readFile(library.path);
+      const saved = await readFile(active.path);
+      const backup = active.path + ".bak";
+      await rename(active.path, backup);
+      await continueWithoutBarrow(library, async (message) => {
+        assert.match(message, /missing/i);
+        assert.ok(message.includes(active.path));
+        assert.match(message, /lintel-barrow/);
+        assert.match(message, /restore.*backup.*matching build/i);
+        assert.match(message, /abandon.*pending rewards/i);
+        assert.deepEqual(await readFile(library.path), before);
+        await assert.rejects(readFile(active.path), { code: "ENOENT" });
+        assert.deepEqual(await readFile(backup), saved);
+      });
+    });
+  },
+);
+
+test(
+  "an ended expedition missing from this build can be kept for recovery or explicitly abandoned (#746)",
+  { timeout: 180000 },
+  async () => {
+    await withLibrary(async (library, ada) => {
+      const ended = await playSession(library, barrow, [
+        WIN_THE_BURIAL_HALL,
+        { type: "examine", targetId: "stone-bier" },
+        { type: "take", itemId: "silver-torc" },
+        { type: "move", destinationId: "barrow-mouth" },
+        { type: "leave", roomId: "barrow-mouth" },
+      ]);
+      await ended.persist(); // Interrupted before the library write.
+      const before = await readFile(library.path);
+      const saved = await readFile(ended.path);
+      await continueWithoutBarrow(library, async (message, page) => {
+        assert.ok(message.includes(ended.path));
+        assert.match(message, /Move it aside/);
+        assert.match(
+          message,
+          /copy.*library.*adventure directory.*matching build.*settle/i,
+        );
+        await page.locator(".open-character").click();
+        await page.locator("#abandon-adventure").click();
+        assert.match(
+          await page.locator("#abandon-question").innerText(),
+          /lintel-barrow.*pending rewards/i,
+        );
+        await page.locator("#cancel-abandon").click();
+        assert.deepEqual(await readFile(library.path), before);
+        assert.deepEqual(await readFile(ended.path), saved);
+        await page.locator("#abandon-adventure").click();
+        await page.locator("#confirm-abandon").click();
+        await page.locator(".start-adventure").waitFor();
+        assert.match(
+          await page.locator("#visited-adventures").textContent(),
+          /lintel-barrow/,
+        );
+        const [record] = (await library.read()).characters;
+        assert.equal(record.session, undefined);
+        assert.deepEqual(record.sheet, ada);
+        assert.deepEqual(await readFile(ended.path), saved);
+      });
+    });
+  },
+);
 
 const fightStep = (runtime, state) =>
   runtime.attackTargets(state).length > 0

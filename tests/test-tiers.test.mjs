@@ -2,16 +2,32 @@
 // (scripts/run-tests.mjs): which tier each test file falls in, what a
 // change calls for, what each command line runs, and how CI splits the files.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  readFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   CI_PARTS,
   parseArguments,
   plan,
+  planCiPart,
+  planLocal,
+  shippedGateShares,
   testFiles,
 } from "../scripts/run-tests.mjs";
 import { selectForChanges, tiersOf } from "../scripts/test-tiers.mjs";
-import { CONTENT_TESTS } from "./fixtures/content-tests.mjs";
+import {
+  CONTENT_TESTS,
+  selectedAdventures,
+} from "./fixtures/content-tests.mjs";
 import { gateShares } from "./fixtures/gate-workers.mjs";
 
 const NONE = new Map();
@@ -59,18 +75,18 @@ test("every browser test file is in the browser tier, and every content test in 
 });
 
 test("a change picks the tiers it can break, and anything else runs every test", () => {
-  assert.deepEqual(selectForChanges(["adventures/5e/thornwood-lodge.json"]), {
+  assert.deepEqual(selectForChanges(["adventures/5e/lost-river.json"]), {
     full: false,
     tiers: ["content"],
     files: [],
-    modules: ["thornwood-lodge"],
+    modules: ["lost-river"],
     reasons: [
-      "adventures/5e/thornwood-lodge.json: the content tests, gating thornwood-lodge",
+      "adventures/5e/lost-river.json: the content tests, gating lost-river",
     ],
   });
   const bestiary = selectForChanges([
     "adventures/5e/bestiary.json",
-    "adventures/5e/abandoned-delve.json",
+    "adventures/5e/goblin-kings-gold.json",
   ]);
   assert.deepEqual(bestiary.tiers, ["quick", "browser", "content"]);
   assert.deepEqual(bestiary.modules, []);
@@ -103,10 +119,7 @@ test("a change picks the tiers it can break, and anything else runs every test",
     "scripts/balance-5e.mjs",
     "adventures/eval/obstacle-yard.json",
   ]) {
-    const selected = selectForChanges([
-      "adventures/5e/thornwood-lodge.json",
-      path,
-    ]);
+    const selected = selectForChanges(["adventures/5e/lost-river.json", path]);
     assert.equal(selected.full, true, path);
     assert.deepEqual(selected.modules, [], path);
     assert.equal(selected.reasons[1], `${path}: may break any test`);
@@ -152,7 +165,7 @@ test("the command line names tiers, modules, files or a base to compare with", (
   );
   // Modules alone ask for their content tests.
   assert.deepEqual(parseArguments(["--modules", "a,b"]).tiers, ["content"]);
-  assert.equal(parseArguments(["--ci-part", "gate-2"]).ciPart, "gate-2");
+  assert.equal(parseArguments(["--ci-part", "gate-1"]).ciPart, "gate-1");
   assert.equal(parseArguments(["--changed"]).changed, "origin/main");
   assert.equal(parseArguments(["--changed", "main"]).changed, "main");
   for (const args of [
@@ -260,8 +273,14 @@ test("a CI part runs the files that start no browser, every other browser file, 
     { path: "tests/shipped-modules.test.mjs", tiers: ["content"] },
   ];
   const shares = [["x", "z"], ["y"]];
-  const part = (name) =>
-    plan(parseArguments(["--ci-part", name]), files, undefined, shares);
+  const part = (name, jobs = shares) =>
+    planCiPart(name, files, jobs, [
+      "checks",
+      "browser-1",
+      "browser-2",
+      "gate-1",
+      "gate-2",
+    ]);
   assert.deepEqual(part("checks"), {
     files: ["tests/a.test.mjs", "tests/d.test.mjs"],
     modules: [],
@@ -279,15 +298,15 @@ test("a CI part runs the files that start no browser, every other browser file, 
   });
   // A gate part with no share would gate every module, so it fails.
   assert.throws(
-    () =>
-      plan(parseArguments(["--ci-part", "gate-2"]), files, undefined, [["x"]]),
+    () => part("gate-2", [["x"]]),
     /^Error: CI part gate-2 has no shipped modules to gate\.$/u,
   );
 });
 
-test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", () => {
+test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", async () => {
   const files = testFiles();
-  const shares = [["a"], ["b"]];
+  const shares = await shippedGateShares();
+  assert.deepEqual(shares, [["goblin-kings-gold"]]);
   const runs = new Map();
   for (const name of CI_PARTS) {
     for (const path of plan(
@@ -307,7 +326,7 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
     assert.deepEqual(
       parts,
       path === "tests/shipped-modules.test.mjs"
-        ? ["gate-1", "gate-2"]
+        ? CI_PARTS.filter((part) => part.startsWith("gate-"))
         : [parts[0]],
       path,
     );
@@ -337,7 +356,10 @@ test("the gate's shares split the modules by gating, heaviest first onto the lig
 test("the workflow runs every CI part, and its verify check passes only when all of them pass", () => {
   const workflow = readFileSync(".github/workflows/verify.yml", "utf8");
   const parts = /^ {8}part: \[([^\]]*)\]$/mu.exec(workflow)?.[1];
+  assert.deepEqual(CI_PARTS, ["checks", "browser-1", "browser-2", "gate-1"]);
   assert.deepEqual(parts?.split(", "), [...CI_PARTS]);
+  assert.ok(workflow.includes(".verify-artifacts/restart-*/**"));
+  assert.match(workflow, /^ {6}fail-fast: true$/mu);
   assert.match(workflow, /run: npm run verify -- --ci-part checks\n/u);
   assert.match(
     workflow,
@@ -370,4 +392,181 @@ test("the browser parts, and only they, run in the Playwright image of the versi
     workflow,
     /\n {4}container:\n {6}image: \$\{\{ matrix\.image \}\}\n/u,
   );
+});
+
+test("one adventure, picture or owned test selects its journeys, shared checks and gate", () => {
+  const files = testFiles();
+  // Keep a second independent candidate even during the one-adventure release.
+  const content = new Map(CONTENT_TESTS);
+  for (const path of ["tests/river.test.mjs", "tests/river-browser.test.mjs"]) {
+    content.set(path, { modules: ["lost-river"] });
+    files.push({ path, tiers: ["content"] });
+  }
+  for (const [id, topic, unrelated] of [
+    ["goblin-kings-gold", "goblin-kings-gold", "tests/river-browser.test.mjs"],
+    ["lost-river", "river", "tests/goblin-kings-gold-browser.test.mjs"],
+  ]) {
+    const focused = planLocal(
+      parseArguments(["--modules", id]),
+      files,
+      undefined,
+      content,
+    );
+    const journeys = [
+      `tests/${topic}.test.mjs`,
+      `tests/${topic}-browser.test.mjs`,
+    ];
+    for (const path of [
+      ...journeys,
+      "tests/shipped-modules.test.mjs",
+      "tests/scarce-items-content.test.mjs",
+      "tests/fixture-separation.test.mjs",
+    ]) {
+      assert.ok(focused.files.includes(path), path);
+    }
+    assert.ok(!focused.files.includes(unrelated));
+    for (const path of [
+      `adventures/5e/${id}.json`,
+      `adventures/5e/${id}/royal-seal.png`,
+      ...journeys,
+    ]) {
+      const changed = planLocal(
+        parseArguments(["--changed"]),
+        files,
+        () => [path],
+        content,
+      );
+      assert.deepEqual(changed.files, focused.files, path);
+      assert.deepEqual(changed.modules, [id], path);
+    }
+  }
+});
+
+test("a Gold expedition fixture edit selects the Gold journey and gate", () => {
+  const selected = plan(parseArguments(["--changed"]), testFiles(), () => [
+    "tests/fixtures/gold-expedition.mjs",
+  ]);
+  assert.deepEqual(selected.modules, ["goblin-kings-gold"]);
+  assert.ok(selected.files.includes("tests/goblin-kings-gold.test.mjs"));
+  assert.ok(selected.files.includes("tests/shipped-modules.test.mjs"));
+});
+
+test("one gate runner takes the complete adventure, and no CI job can be empty", () => {
+  const files = testFiles();
+  const gold = "goblin-kings-gold";
+  const shares = gateShares(
+    [{ id: gold, encounters: [{}], recommendedLevels: { min: 1, max: 1 } }],
+    1,
+  );
+  const single = (part, tests, jobs) =>
+    planCiPart(part, tests, jobs, [
+      "checks",
+      "browser-1",
+      "browser-2",
+      "gate-1",
+    ]);
+  const gate = single("gate-1", files, shares);
+  assert.deepEqual(gate.modules, [gold]);
+  assert.deepEqual(gate.files, ["tests/shipped-modules.test.mjs"]);
+  for (const missing of [[], [[]]]) {
+    assert.throws(
+      () => single("gate-1", files, missing),
+      /no shipped modules/u,
+    );
+  }
+  for (const part of ["checks", "browser-1", "browser-2", "gate-1"]) {
+    assert.throws(() => single(part, [], shares), /no test files/u);
+  }
+  assert.throws(
+    () =>
+      parseArguments(["--ci-part", "checks", "--test-name-pattern", "nothing"]),
+    /Usage/u,
+  );
+});
+
+test("a focused simulation refuses missing modules, including a partial match", () => {
+  const gold = { id: "goblin-kings-gold" };
+  const other = { id: "second" };
+  assert.deepEqual(selectedAdventures([gold, other], gold.id), [gold]);
+  assert.deepEqual(selectedAdventures([gold, other], ""), [gold, other]);
+  assert.throws(
+    () => selectedAdventures([gold], gold.id + ",missing"),
+    /missing is not a shipped module/u,
+  );
+});
+
+function fixtureDirectory(t) {
+  const cwd = mkdtempSync(join(tmpdir(), "dungeon-selector-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  mkdirSync(join(cwd, "tests"));
+  return cwd;
+}
+
+function runFixture(cwd, ci) {
+  const env = { ...process.env, CI: ci };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL("../scripts/run-tests.mjs", import.meta.url))],
+    { env, cwd, encoding: "utf8", timeout: 60_000 },
+  );
+  assert.ifError(result.error);
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
+test("CI interrupts an earlier file when a parallel file fails", (t) => {
+  if (availableParallelism() < 4) {
+    return t.skip("the runner runs one file at a time on this host");
+  }
+  const cwd = fixtureDirectory(t);
+  // A hang guard lets a broken runner finish. Check cancellation, not elapsed time.
+  writeFileSync(
+    join(cwd, "tests", "a.test.mjs"),
+    `import test from "node:test";
+     import { setTimeout } from "node:timers/promises";
+     test("unfinished", () => setTimeout(15_000));`,
+  );
+  writeFileSync(
+    join(cwd, "tests", "b.test.mjs"),
+    `import test from "node:test";
+     test("failure", () => { throw Error("parallel failure"); });`,
+  );
+  const { status, output } = runFixture(cwd, "true");
+  assert.equal(status, 1, output);
+  assert.match(output, /parallel failure/u);
+  assert.match(output, /cancelled 1/u);
+});
+
+test("a failing TODO does not fail CI or cancel the gate", (t) => {
+  const cwd = fixtureDirectory(t);
+  writeFileSync(
+    join(cwd, "tests", "a.test.mjs"),
+    `import test from "node:test"; test.todo("later", () => { throw Error("pending"); });`,
+  );
+  writeFileSync(
+    join(cwd, "tests", "shipped-modules.test.mjs"),
+    `import test from "node:test"; test("ran gate", () => {});`,
+  );
+  const { status, output } = runFixture(cwd, "true");
+  assert.equal(status, 0, output);
+  assert.match(output, /ran gate/u);
+});
+
+test("CI stops after a failure, local runs still report failures in the next batch", (t) => {
+  const cwd = fixtureDirectory(t);
+  for (const [name, message] of [
+    ["a", "first failure"],
+    ["shipped-modules", "gate failure"],
+  ]) {
+    writeFileSync(
+      join(cwd, "tests", name + ".test.mjs"),
+      `import test from "node:test"; test("example", () => { throw Error("${message}"); });`,
+    );
+  }
+  for (const ci of ["", "true"]) {
+    const { status, output } = runFixture(cwd, ci);
+    assert.equal(status, 1, output);
+    assert.match(output, /first failure/u);
+    assert.equal(output.includes("gate failure"), !ci, output);
+  }
 });

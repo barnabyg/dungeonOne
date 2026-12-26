@@ -171,3 +171,23 @@ test("verification waits for the dashboard to observe its final result", async (
 
   assert.deepEqual(lifecycle, ["finish:passed", "observed"]);
 });
+
+test("verification passes the caller's CI setting through to the test runner", async () => {
+  assert.equal(
+    await runVerification({
+      dashboardEnabled: false,
+      gates: [
+        {
+          name: "automated tests",
+          command: process.execPath,
+          args: [
+            "-e",
+            `require("node:assert/strict").equal(process.env.CI, ${JSON.stringify(process.env.CI)})`,
+          ],
+        },
+      ],
+      output: { write() {} },
+    }),
+    0,
+  );
+});

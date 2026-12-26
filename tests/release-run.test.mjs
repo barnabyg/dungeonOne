@@ -1,9 +1,4 @@
-// #140: the release run plays The Abandoned Delve from start to an ending
-// through the browser server, typing every step to the AI DM and pressing
-// the step's button only when the DM's turn left it undone; the live script
-// keeps to its stated call budget and records each turn for review. Since
-// the Delve's expansion (#442) its route is generated from the harness's
-// cautious run (#409), played by a saved level-2 Ada.
+// Gold through the real CLI, browser server, saved library and DM tools.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -14,7 +9,9 @@ import { fileURLToPath } from "node:url";
 import { loadBuiltInFifthAdventures } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import {
-  startDelveOverHttp,
+  FIFTH_DM_CASES,
+  scriptedCaseModel,
+  startAdventureOverHttp,
   startSavedAdventureOverHttp,
 } from "../dist/dm-evaluation-5e.js";
 import {
@@ -25,26 +22,20 @@ import {
 import { libraryAt } from "../dist/test-fighter-5e.js";
 import { narratingDm } from "./fixtures/session-layout.mjs";
 
-/**
- * The seed the release run is qualified on: Ada escapes with loot. On it
- * she fails to force the storeroom door, so she finds no garrison badge
- * and fights the guard post's zombie (#601: with a badge the generated run
- * meets no fight; seed 2 before).
- */
-const RELEASE_SEED = 13;
-const delve = (await loadBuiltInFifthAdventures()).find(
-  ({ id }) => id === "abandoned-delve",
+const RELEASE_SEED = 0;
+const gold = (await loadBuiltInFifthAdventures()).find(
+  ({ id }) => id === "goblin-kings-gold",
 );
 const script = fileURLToPath(
   new URL("../scripts/qualify-release-live.mjs", import.meta.url),
 );
 
-/** With `saved`, the library starts holding level-2 Ada, already saved. */
+/** With `saved`, the library starts holding level-1 Ada, already saved. */
 const withServer = async (dmModel, work, { saved = false } = {}) => {
-  const directory = await mkdtemp(join(tmpdir(), "issue-140-"));
+  const directory = await mkdtemp(join(tmpdir(), "gold-release-"));
   const libraryPath = join(directory, "characters.json");
   if (saved) {
-    await writeFile(libraryPath, JSON.stringify(libraryAt(2)));
+    await writeFile(libraryPath, JSON.stringify(libraryAt(1)));
   }
   const server = await startFifthBrowserServer({
     libraryPath,
@@ -61,18 +52,18 @@ const withServer = async (dmModel, work, { saved = false } = {}) => {
   }
 };
 
-test("the release run plays the delve's generated route and climbs out with the loot, by button when the DM only narrates", () =>
+test("the release run plays Gold’s generated route to victory, by button when the DM only narrates", () =>
   withServer(
     narratingDm(),
     async (url, libraryPath) => {
-      const [{ sheet }] = libraryAt(2).characters;
+      const [{ sheet }] = libraryAt(1).characters;
       const { session, turns } = await playReleaseRun({
         url,
-        session: await startSavedAdventureOverHttp(url, "abandoned-delve"),
-        ...generateReleaseRun(delve, sheet, { seed: RELEASE_SEED }),
+        session: await startSavedAdventureOverHttp(url, "goblin-kings-gold"),
+        ...generateReleaseRun(gold, sheet, { seed: RELEASE_SEED }),
       });
-      assert.equal(session.status, "escaped");
-      assert.equal(session.ending.kind, "escape-with-loot");
+      assert.equal(session.status, "victory");
+      assert.equal(session.ending.kind, "victory");
       assert.deepEqual(
         turns.filter(({ skipped }) => skipped !== undefined),
         [],
@@ -84,15 +75,13 @@ test("the release run plays the delve's generated route and climbs out with the 
       const leave = turns.at(-1);
       assert.equal(leave.message, undefined);
       assert.match(leave.intent, /^leave /u);
-      // The guard post's zombie at least, and the ending's 600 XP take Ada
-      // from 300 XP to level 3.
       assert.ok(turns.some(({ phase }) => phase === "fight"));
-      assert.ok(session.ending.rewards.totalXp >= 300 + 50 + 600);
-      assert.equal(session.ending.rewards.level, 3);
+      assert.equal(session.ending.rewards.totalXp, 350);
+      assert.equal(session.ending.rewards.level, 2);
       // The library on disk credits them and frees Ada.
       const library = JSON.parse(await readFile(libraryPath, "utf8"));
       const [ada] = library.characters;
-      assert.equal(ada.sheet.level, 3);
+      assert.equal(ada.sheet.level, 2);
       assert.equal(ada.sheet.xp, session.ending.rewards.totalXp);
       assert.equal(ada.session, undefined);
     },
@@ -102,8 +91,8 @@ test("the release run plays the delve's generated route and climbs out with the 
 test("a step the DM's turn did is not pressed again; one it left undone is", () =>
   withServer(
     {
-      // Always reads the chalk marks: right for the first step, and a
-      // wasted re-read for the second, which leaves Ada at the gate.
+      // Always reads the sign: right for the first step, and a
+      // wasted re-read for the second, which leaves Ada at the entrance.
       async respond(request) {
         return request.toolResults.length > 0
           ? { text: "So it is." }
@@ -112,7 +101,7 @@ test("a step the DM's turn did is not pressed again; one it left undone is", () 
                 {
                   id: "call",
                   name: "examine",
-                  argumentsJson: JSON.stringify({ target: "chalk-marks" }),
+                  argumentsJson: JSON.stringify({ target: "haulage-sign" }),
                 },
               ],
             };
@@ -121,17 +110,17 @@ test("a step the DM's turn did is not pressed again; one it left undone is", () 
     async (url) => {
       const { session, turns } = await playReleaseRun({
         url,
-        session: await startDelveOverHttp(url),
+        session: await startAdventureOverHttp(url, gold.id),
         route: [
           {
             action: "examine",
-            target: "chalk-marks",
-            say: "Read the chalk marks on the gatepost.",
+            target: "haulage-sign",
+            say: "Read the dwarven sign.",
           },
           {
             action: "move",
-            target: "gate-hall",
-            say: "Head through the gate into the hall.",
+            target: "sorting-shed",
+            say: "Follow the rails to the shed.",
           },
         ],
       });
@@ -146,10 +135,53 @@ test("a step the DM's turn did is not pressed again; one it left undone is", () 
           { committed: true, matched: false, fallback: true },
         ],
       );
-      assert.equal(session.room.id, "gate-hall");
-      assert.match(turns[0].reply, /Chalk Marks/);
+      assert.equal(session.room.id, "sorting-shed");
+      assert.match(turns[0].reply, /haulage sign/iu);
     },
   ));
+
+test("the Gold DM's typed examination earns only the winch handout after arrival", async () => {
+  const sample = FIFTH_DM_CASES.find(({ id }) => id === "examine-winch");
+  assert.ok(sample);
+  const script = scriptedCaseModel(sample);
+  const narrator = narratingDm();
+  await withServer(
+    {
+      respond(request) {
+        return request.playerInput === sample.playerInput
+          ? script.respond(request)
+          : narrator.respond(request);
+      },
+    },
+    async (url) => {
+      const [{ sheet }] = libraryAt(1).characters;
+      const { route } = generateReleaseRun(gold, sheet, { seed: RELEASE_SEED });
+      const index = route.findIndex(
+        (step) => step.action === "examine" && step.target === "winch",
+      );
+      assert.ok(index > 0);
+      const before = await playReleaseRun({
+        url,
+        session: await startSavedAdventureOverHttp(url, gold.id),
+        route: route.slice(0, index),
+      });
+      assert.equal(before.session.room.id, "chasm");
+      assert.ok(!before.session.handouts.some(({ id }) => id === "winch"));
+      const after = await playReleaseRun({
+        url,
+        session: before.session,
+        route: [{ ...route[index], say: sample.playerInput }],
+      });
+      assert.equal(after.turns[0].matched, true);
+      assert.equal(after.turns[0].fallback, false);
+      assert.deepEqual(
+        after.session.handouts.map(({ id }) => id).sort(),
+        [...before.session.handouts.map(({ id }) => id), "winch"].sort(),
+      );
+    },
+    { saved: true },
+  );
+});
 
 test("a fight heals at half HP or less, otherwise attacks, and ends the turn when nothing else is left", () => {
   const action = (kind, available = true, target) => ({
@@ -221,7 +253,7 @@ test("the live release script needs --live or --dry-run, and a dry run records e
   assert.equal(noKey.status, 2);
   assert.match(noKey.stderr, /OPENAI_API_KEY is required for --live/);
 
-  const directory = await mkdtemp(join(tmpdir(), "issue-140-script-"));
+  const directory = await mkdtemp(join(tmpdir(), "gold-release-script-"));
   try {
     const output = join(directory, "report.json");
     // Run from the empty directory: a live run keeps its saves under
@@ -240,14 +272,14 @@ test("the live release script needs --live or --dry-run, and a dry run records e
     assert.deepEqual(await readdir(directory), ["report.json"]);
     const report = JSON.parse(await readFile(output, "utf8"));
     assert.equal(report.runDirectory, undefined);
-    assert.equal(report.issue, 140);
+    assert.equal(report.adventureId, gold.id);
     assert.equal(report.generated, true);
     assert.equal(report.mode, "dry-run");
     assert.equal(report.seed, RELEASE_SEED);
     assert.equal(report.maxProviderCalls, 20);
     // The budget ran out part-way; the run still reached its ending.
     assert.equal(report.providerCalls, 20);
-    assert.equal(report.ending.kind, "escape-with-loot");
+    assert.equal(report.ending.kind, "victory");
     assert.ok(report.turns.length > 40);
     assert.ok(report.turns[0].calls.length > 0);
     assert.deepEqual(report.turns.at(-1).calls, []);
@@ -267,4 +299,19 @@ test("the live release script refuses an unknown module", () => {
   );
   assert.equal(unknown.status, 2);
   assert.match(unknown.stderr, /\[--adventure <id>\]/);
+});
+
+test("the CLI starts Gold with no adventure argument", () => {
+  const result = spawnSync(
+    process.execPath,
+    ["dist/cli-5e.js", "--seed", "8"],
+    {
+      encoding: "utf8",
+      input: "quit\n",
+      timeout: 30000,
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /The Goblin King's Gold\. Seed 8\./u);
+  assert.match(result.stdout, /Mine Entrance/u);
 });

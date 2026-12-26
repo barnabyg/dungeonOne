@@ -24,10 +24,9 @@ jobs:
     # A hung step should fail, not hold the PR for the 6-hour default.
     timeout-minutes: 20
     strategy:
-      # Every part reports, so one failure doesn't hide another.
-      fail-fast: false
+      fail-fast: true
       matrix:
-        part: [checks, browser-1, browser-2, gate-1, gate-2]
+        part: [checks, browser-1, browser-2, gate-1]
         # The browser parts run in Playwright's image, which has Chromium and
         # its system packages: installing them from the Ubuntu mirror timed
         # out on #265 and #549. The tag is package.json's playwright version,
@@ -62,7 +61,7 @@ jobs:
         with:
           name: browser-diagnostics-${{ matrix.part }}
           path: |
-            .verify-artifacts/cinder-mint-*/**
+            .verify-artifacts/restart-*/**
             .verify-artifacts/navigation-*/navigation.json
           include-hidden-files: true
           if-no-files-found: ignore

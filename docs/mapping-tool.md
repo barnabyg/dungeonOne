@@ -1,15 +1,18 @@
 # The mapping tool
 
 ```powershell
-npm.cmd run map -- <module-id | path to a module or a layout sketch>
+npm.cmd run map -- goblin-kings-gold
 ```
 
 The command builds the project, then draws and checks one layout: a shipped
-module by id (`abandoned-delve`), or a module or sketch file by path. It prints
+module by id (`goblin-kings-gold`), or a module or sketch file by path. It prints
 a text grid of each floor and writes an SVG to `.scratch/maps/<id>.svg`. It
 lists every layout error and warning, and exits 1 on any error (0 if there are
 only warnings). For a module, it also runs the full module validator and lists
 the validator's first problem that isn't a layout one.
+
+For Gold, expect three floors, no layout errors or warnings and an SVG at
+`.scratch/maps/goblin-kings-gold.svg`. Substitute a file path to check your own sketch.
 
 ## Reading the text grid
 

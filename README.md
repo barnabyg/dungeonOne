@@ -4,13 +4,14 @@ Dungeon One is a TypeScript dungeon game played in a local desktop browser
 with an AI Dungeon Master, using the 2024 fifth-edition rules in SRD 5.2
 ([ADR 0005](docs/adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)).
 Players keep Fighters, Rogues, Clerics and Wizards in a character library and
-take them through adventure modules from level 1 to 5. The engine rolls every
+can take a new character from level 1 to 2 in The Goblin King's Gold.
+Character rules support levels 1–5. The engine rolls every
 die and decides every result; the AI Dungeon Master interprets what the player
 types, chooses only among the actions the engine offers, and never invents an
 outcome. The [rules document](docs/rules/README.md) records the rules in use,
 the house rules and the rules left out.
 
-![A level-1 Fighter at the Lane Gate of The Bramblecote Cider House: the character's HP and features, the people and things in the room, the ways on, the box for typing to the Dungeon Master, and the history of what happened](docs/images/play-screen.png)
+![A Fighter at the Sorting Shed in The Goblin King's Gold. The inspection latch offers Investigation or Perception. The map shows the way back and two unexplored rooms.](docs/images/play-screen.png)
 
 ## Requirements
 
@@ -24,8 +25,7 @@ the house rules and the rules left out.
 
 **Objectives in progress** appears under the room name. For adventures
 with multiple tracked targets, the first completion reveals the count
-and the names of completed objectives. In Bramblecote, one family treasure
-is enough to meet the goal. Hover over a shortened line to see the full text.
+and the names of completed objectives. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
 In **The Goblin King's Gold**, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
@@ -36,7 +36,7 @@ In **The Goblin King's Gold**, choose **Examine** on a feature or ask the DM to 
 
 Open **Journal** beside **What happened** and choose a feature and room under **Handouts**. You can look again from another room without taking a turn or changing any controls. Each discovery appears once, even if you examine it again. Continuing the adventure keeps your handouts. A new adventure starts empty.
 
-In Bramblecote and Cinder Mint, the journal also records conclusions and their evidence as clues fit together. The number beside **Journal** counts conclusions only.
+When two discoveries fit together, the journal can explain why one lets you make the other without a roll. The number beside **Journal** counts conclusions only.
 
 By default, **Key rolls** animates only your first check, attack or saving throw per action. Advantage and disadvantage dice appear together, and an attack shows its damage alongside the result. Click the dice or press Space to skip. The full record stays in **What happened**.
 
@@ -66,12 +66,11 @@ Options, which `run.bat` passes through:
   the same on the Settings page, that the browser remembers.
 
 ```powershell
-$env:OPENAI_API_KEY = "<your key>"
-.\run --seed 0 --characters .\.scratch\play\characters.json
+.\run --seed 8 --characters .\.scratch\gold-review-751\characters.json
 ```
 
 To play, create a character (choose a class, place its rolled abilities and
-make its class's choices), then start one of the modules its sheet offers. In
+make its class's choices), then start **The Goblin King's Gold** on the sheet. In
 an adventure, click the actions the engine offers or type what you want to do
 to the Dungeon Master. The AI Dungeon Master uses the OpenAI model and thinking
 level the Settings page chooses (default `gpt-6-luna` at the model's own
@@ -85,30 +84,33 @@ The character sheet marks adventures that character has started as **Visited**. 
 
 On a character sheet, expand a feature to read its full rules or **Ability rolls** to see the original dice. A caster’s **Spellcasting** section lists its spells. Between adventures, change the ticked spells there and select **Prepare spells** to save the new selection.
 
-## Adventure modules
+## The Goblin King's Gold
 
-| Module                      | File                                           | Levels | Difficulty |
-| --------------------------- | ---------------------------------------------- | ------ | ---------- |
-| The Bramblecote Cider House | `adventures/5e/bramblecote-cider-house.json`   | 1      | Medium     |
-| The Goblin King's Gold      | `adventures/5e/goblin-kings-gold.json`         | 1      | Medium     |
-| The Bell That Rang Twice    | `adventures/5e/bell-twice.json`                | 2      | Easy       |
-| The Abandoned Delve         | `adventures/5e/abandoned-delve.json`           | 2      | Medium     |
-| The Coldwater Weirgate      | `adventures/5e/coldwater-weirgate.json`        | 3–4    | Medium     |
-| The Thornwood Lodge         | `adventures/5e/thornwood-lodge.json`           | 4–5    | Easy       |
-| Last Shift at Cinder Mint   | `adventures/5e/last-shift-at-cinder-mint.json` | 5      | Medium     |
-| The Well of the Hollow Moon | `adventures/5e/well-of-the-hollow-moon.json`   | 5      | Medium     |
+**Level 1 · Medium** · [Adventure file](adventures/5e/goblin-kings-gold.json)
 
-A sheet offers only the modules that pass the balance gate.
+Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. Leave alive to earn level 2. You can [visit town](docs/acceptance/town-market.md) to buy equipment, potions and scrolls, or revisit the mine to look for treasure you missed. The rebuilt campaign currently ends here. There is no level-two destination yet.
 
-**The Goblin King's Gold** is a level-one alternative to Bramblecote. Descend through three floors of a dwarven mine, defeat Grubnak and reach his treasury. Get out alive to earn level two and spend your winnings in town. [Play with buttons and a fresh character](docs/acceptance/goblin-kings-gold.md).
+[Start a fresh expedition](docs/acceptance/goblin-kings-gold.md) for a blind playtest or a spoiler-marked walkthrough.
 
-**The Bell That Rang Twice** is an optional island expedition. From **Guild ferry**, buy a permanent charter for 75 gp or help repair the towline for free. Cross from level 2. [Try both routes with a fresh library](docs/acceptance/ferry-charter.md).
+## Returning from the eight-adventure build
 
-[Visit town](docs/acceptance/town-market.md) to buy equipment, healing potions and scrolls for your class. Library and exported character files now use format 31. Keep older files separate.
+**Before updating**, stop the game and back up `characters.json` and the
+whole `characters-adventures/` folder together. For a custom library, copy
+the JSON and its matching `-adventures/` folder. Keep an untouched backup.
+A single exported character cannot restore a session.
 
-In the optional 28-room Cinder Mint capstone, follow the false payroll to a public hearing or steal the prison barge. Both routes lead to Third Bell, the night foreman's seven-charge Wand of Magic Missiles. Some choices require a separate confirmation in the browser. Signed payments remain spent even on defeat or abandonment. [Play the level-5 capstone](docs/acceptance/cinder-mint.md).
+Gold continues unchanged. If **Continue** reports a missing file, retired
+adventure or different version, keep the named file intact. Restore a
+complete matching backup in a separate folder. Open that copy on the
+build that wrote it (the last eight-adventure revision was
+[c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b)).
+Continue there, even if the adventure already ended. Check the rewards
+on the character sheet, then stop the game before opening the settled
+copy on this build.
 
-In The Well of the Hollow Moon, meet a family building their first home, then descend four floors to recover a landowner’s silver heirloom. [Play the 28-room expedition](docs/acceptance/hollow-moon.md).
+Other characters stay available. **Abandon** frees the affected character
+and keeps earlier earnings, but forfeits all pending XP and finds.
+Moving a file aside does not free the character. Make the backup first.
 
 ## Saved files
 
@@ -128,28 +130,26 @@ older format with a message naming it and asking you to move it aside.
 These are for development, not play. Run each with `--help` for its options.
 
 - `npm.cmd run cli` plays a module on the command line with Ada, a fixed
-  level-1 Fighter; it records and replays traces.
+  level-1 Fighter. It defaults to Gold and can record and replay traces.
 - `npm.cmd run balance` runs the balance harness and gate over every module
   (see [balance](docs/rules/balance-gate.md)).
 - `npm.cmd run gate:verdicts` (no options) records the gate's verdicts in
   `adventures/5e/gate-verdicts.json`; run it after changing a shipped module.
-- `npm.cmd run career` plays a new level-1 character through the six adventures available without a charter.
+- `npm.cmd run career` checks how a new level-1 character progresses through the available adventures.
 - `npm.cmd run estimate` estimates a fight from bestiary ids before you write
   it.
 - `npm.cmd run loot` rolls monster loot into a module file (see
   [gear](docs/rules/gear.md)).
-- `npm.cmd run map` draws a module's or a layout sketch's map and lists layout
+- `npm.cmd run map -- goblin-kings-gold` draws a module's or a layout sketch's map and lists layout
   errors (see [module authoring](docs/module-authoring.md)).
-- `npm.cmd run eval:dm` evaluates the live AI DM on scripted cases.
+- `npm.cmd run eval:dm` evaluates the live AI DM on fixed scenarios. The default suite is `gold`.
 - `npm.cmd run smoke:ai` asks the live AI DM one question.
 - `npm.cmd run blind-play` has a live model play a module as a first-time
   player and keep a journal (see
   [blind play](docs/rules/balance-harness.md#blind-play)). It runs only when
   asked for.
-- `node scripts/qualify-delve-live.mjs` and
-  `node scripts/qualify-release-live.mjs` play a module through the browser
-  server with the live AI DM, or offline with `--dry-run`, and write a report
-  under `.verify-artifacts/`.
+- `node scripts/qualify-gold-live.mjs` and
+  `node scripts/qualify-release-live.mjs` exercise short typed turns and a generated Gold route through the browser server. Use `--dry-run` offline to check reporting and button fallback. Reports go under `.verify-artifacts/`. Only `--live` with `OPENAI_API_KEY` tests a provider and can incur charges.
 
 ## Architecture
 
@@ -179,7 +179,7 @@ set `VERIFY_DASHBOARD=0` to turn it off or `VERIFY_DASHBOARD=1` to force it.
 `AGENTS.md` ("Choosing tests") says which tests to run while you work.
 
 The manual test recipe is the
-[four-module release handoff](docs/acceptance/four-module-release.md).
+[Gold release walkthrough](docs/acceptance/goblin-kings-gold.md).
 
 ## SRD 5.2 attribution
 

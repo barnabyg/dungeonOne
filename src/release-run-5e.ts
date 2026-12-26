@@ -1,8 +1,6 @@
 /**
  * The release runs: a module played from start to an ending through a
  * browser server's API, every turn typed to the AI DM as a player would.
- * The #140 run plays The Abandoned Delve on a generated route (#442), and
- * the #291 run The Thornwood Lodge (#445).
  *
  * Each route step names the action-bar action it wants and the words a
  * player would type for it. When the AI DM's turn leaves that action still
@@ -95,8 +93,7 @@ export type ReleaseTurn = Readonly<{
 }>;
 
 /**
- * A generated release run's turn cap, per room of its module (#409): the
- * hand-written runs' 400 turns over the ten rooms the Delve had then.
+ * The maximum number of turns per room in a generated release run (#409).
  */
 export const RELEASE_TURNS_PER_ROOM = 40;
 

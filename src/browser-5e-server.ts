@@ -1,6 +1,3 @@
-import { endingText } from "./adventure-ending-5e.js";
-import { WELL, wellReturn } from "./hollow-moon-5e.js";
-import { signature, reliefOffer, MINT, RELIEF_COST } from "./cinder-mint-5e.js";
 /**
  * The browser server: 5e is the browser's only mode (#137).
  *
@@ -223,15 +220,11 @@ function playerMessage(error: unknown, fallback: string): string {
     : fallback;
 }
 
-function adventureView(
-  adventure: FifthAdventure,
-  finds: readonly string[] = [],
-) {
-  const notice = adventure.id === WELL ? wellReturn(finds) : undefined;
+function adventureView(adventure: FifthAdventure) {
   return {
     id: adventure.id,
     title: adventure.title,
-    objective: notice ?? adventure.objective,
+    objective: adventure.objective,
     difficulty: adventure.difficulty,
     recommendedLevels: adventure.recommendedLevels,
   };
@@ -311,7 +304,7 @@ function sessionView(session: FifthSession) {
     id: session.id,
     characterId: session.character.id,
     sequence: session.transitions.length,
-    adventure: adventureView(adventure, session.character.finds),
+    adventure: adventureView(adventure),
     room: runtime.projectRoom(state),
     journal: journalView(session),
     handouts: earnedHandouts(session).map(({ handout, ...entry }) => ({
@@ -319,7 +312,6 @@ function sessionView(session: FifthSession) {
       label: handout.label,
       url: `/api/5e/handouts/${session.id}/${entry.id}`,
     })),
-    relief: reliefOffer(session),
     objectiveProgress: objectiveView(session),
     // The known rooms (#405), by region, each visited one with its record.
     knownRooms: runtime.projectKnownRooms(state),
@@ -332,12 +324,7 @@ function sessionView(session: FifthSession) {
           ending: {
             kind: ending.kind,
             title: ending.title,
-            text: endingText(
-              adventure.id,
-              state,
-              ending,
-              session.character.finds,
-            ),
+            text: ending.text,
             // Whether it meets the module's objective, for its sound (#487).
             objective:
               ending.kind === "victory" ||
@@ -366,7 +353,7 @@ function libraryView(
   const pending = data.pendingCreation;
   return {
     revision: data.revision,
-    adventures: adventures.map((adventure) => adventureView(adventure)),
+    adventures: adventures.map(adventureView),
     ...(adventures.some((a) => a.id === BELL_TWICE) && {
       ferry: { island: BELL_TWICE, price: CHARTER_PRICE, level: CHARTER_LEVEL },
     }),
@@ -445,7 +432,6 @@ function libraryView(
         }),
     characters: data.characters.map((record) => {
       const { sheet, session, defeated, ferryCharter } = record;
-      const returnNotice = wellReturn(sheet.finds);
       const visited = new Set(visits.get(sheet.id));
       if (session) {
         visited.add(session.adventureId);
@@ -456,7 +442,6 @@ function libraryView(
       const attuned = attunement(sheet);
       return {
         sheet,
-        ...(returnNotice && { adventureNotes: { [WELL]: returnNotice } }),
         ...(ferryCharter && { ferryCharter }),
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))
@@ -1000,15 +985,28 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
     const record = (await library.read()).characters.find(
       ({ session }) => session !== undefined && session.id === sessionId,
     );
-    if (record === undefined || typeof sessionId !== "string") {
+    if (record?.session === undefined || typeof sessionId !== "string") {
       return undefined;
     }
     let session = sessions.get(sessionId);
     if (session === undefined) {
-      session = await FifthSession.load(
-        library.sessionPath(sessionId),
-        adventures,
-      );
+      const path = library.sessionPath(sessionId);
+      try {
+        session = await FifthSession.load(path, adventures);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "ENOENT" &&
+          "path" in error &&
+          error.path === path
+        ) {
+          throw new Error(
+            `The session file for ${record.session.adventureId} is missing: ${path}. Stop the game. Restore the character library and its adventure directory together from a matching backup into a separate folder. Continue that copy on the matching build to finish and settle the adventure. Abandoning from the character sheet forfeits pending rewards.`,
+          );
+        }
+        throw error;
+      }
       if (session.character.id !== record.sheet.id) {
         throw new Error("There is no such adventure in progress.");
       }
@@ -1169,25 +1167,10 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   };
 
   /** Resolves a clicked action; a refusal changes, draws and saves nothing. */
-  const click = (
-    body: Record<string, unknown>,
-    action: FifthAction,
-    signing = false,
-  ) =>
+  const click = (body: Record<string, unknown>, action: FifthAction) =>
     serialized(async () => {
       const session = await openSession(body.sessionId);
       requireCurrent(session, body.sequence);
-      if (
-        signing
-          ? !reliefOffer(session)?.eligible
-          : session.adventure.id === MINT &&
-            action.type === "use-on" &&
-            action.featureId === signature.featureId
-      ) {
-        throw new Error(
-          "A personal payment requires an eligible signed account.",
-        );
-      }
       const previouslyVisited = session.state.visitedRoomIds.length;
       const { result, rolls } = session.act(action, "click");
       if (result.rejection !== undefined) {
@@ -1250,13 +1233,10 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           // A session that ended before its character was settled (a crash
           // between the two saves) has its ending recorded, never discarded.
           let ended: FifthSession | undefined;
-          let active: FifthSession | undefined;
           if (before?.session !== undefined) {
             try {
               const session = await openSession(before.session.id);
-              if (session.state.status === "playing") {
-                active = session;
-              } else {
+              if (session.state.status !== "playing") {
                 ended = session;
               }
             } catch {
@@ -1272,10 +1252,6 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           const data = await library.abandonSession(
             body.characterId as string,
             body.revision as string,
-            active?.adventure.id === MINT &&
-              active.state.flags.includes("relief-funded")
-              ? active.character.purse - RELIEF_COST
-              : undefined,
           );
           // The abandoned session takes no more actions.
           if (before?.session !== undefined) {
@@ -1479,15 +1455,6 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           throw new Error("Invalid long rest request.");
         }
         return click(body, { type: "long-rest" });
-      case "/api/5e/session/sign-relief": {
-        if (
-          !hasExactKeys(body, ["sessionId", "sequence", "confirm"]) ||
-          body.confirm !== true
-        ) {
-          throw new Error("Confirm the payment first.");
-        }
-        return click(body, signature, true);
-      }
       case "/api/5e/session/explore": {
         // A check's approach (#283) and a retry (#284) come with the
         // actions that make checks.
