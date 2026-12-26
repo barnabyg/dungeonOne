@@ -417,6 +417,32 @@ test("a town shield stays stowed until the Fighter equips it before the fight (#
   );
 });
 
+test("the Rogue switches to melee after firing the last arrow in a fight", () => {
+  const { settled } = playProfileAdventure(gold, starter("rogue"), 1, "B");
+  const { sheet } = prepareForAdventure(settled, "B");
+  const { events } = playProfileAdventure(
+    ratlessTunnels,
+    { ...sheet, ammunition: { ...sheet.ammunition, arrows: 1 } },
+    3,
+    "B",
+  );
+  const shot = events.findIndex(
+    (e) =>
+      e.type === "attack" && e.weapon === "Shortbow" && e.ammunition.left === 0,
+  );
+  assert.ok(shot >= 0);
+  const rest = events.slice(shot + 1);
+  assert.ok(
+    rest.some(
+      (e) =>
+        e.type === "gear" && e.change === "swap" && e.item === "shortsword",
+    ),
+  );
+  assert.ok(
+    rest.some((e) => e.type === "attack" && e.weapon === "Shortsword" && e.hit),
+  );
+});
+
 test("the Rogue fires the bow and the casters read their town scrolls, spending no slot (#757)", () => {
   for (const [classId, seed, offer, price] of [
     ["rogue", 1, "buy:shortbow+arrows", "26 gp"],

@@ -256,9 +256,13 @@ export function playProfileAdventure(
             .projectActions(state, new Set(["equip"]))
             .find((view) => view.available && view.target?.id === "shield");
         }
+        const player =
+          state.encounter?.outcome === "ongoing"
+            ? combatant(state.encounter, PLAYER_ID)
+            : undefined;
         if (sheet.class === "rogue") {
           const weapon =
-            ammunition.arrows > 0
+            (player?.ammunition ?? ammunition).arrows > 0
               ? "shortbow"
               : equipment.includes("shortbow")
                 ? stowed.find(isWeaponId)
@@ -278,13 +282,11 @@ export function playProfileAdventure(
               );
           }
         }
-        const fight =
-          state.encounter?.outcome === "ongoing" ? state.encounter : undefined;
-        const hp = fight ? combatant(fight, PLAYER_ID).hp : state.character.hp;
+        const hp = player?.hp ?? state.character.hp;
         const spell =
           sheet.class === "cleric" && hp * 2 <= maxHp
             ? "cure-wounds"
-            : sheet.class === "wizard" && fight
+            : sheet.class === "wizard" && player
               ? "magic-missile"
               : undefined;
         if (spell && magicItems.some((i) => i.scroll === spell)) {
