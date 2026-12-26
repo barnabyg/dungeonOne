@@ -1,0 +1,889 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "last-furnace",
+  "title": "The Last Furnace",
+  "startRoomId": "slide",
+  "regions": [
+    {
+      "id": "forge",
+      "name": "Buried Forge",
+      "backdrop": "ruin"
+    },
+    {
+      "id": "watch",
+      "name": "Last Watch",
+      "backdrop": "hall"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "slide",
+      "name": "Slag Slide",
+      "at": [0, 2],
+      "region": "forge",
+      "exit": true,
+      "description": "Snow hisses down the slag slide behind you. Between your boots a glowing line of metal outlines the pommel of a sword. It runs east under an arch of ash.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "ash",
+      "name": "Ash Shelter",
+      "at": [1, 2],
+      "region": "forge",
+      "description": "The heat has baked the ash into a shell. You could sleep in its warm lee, where twin lines of light run east.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "runner",
+      "name": "Sword Runner",
+      "at": [2, 2],
+      "region": "forge",
+      "description": "A sword takes shape beneath the grating, its point aimed east at a pair of runners. From the north a spring hammer taps out the rhythm of the muster.",
+      "features": [
+        {
+          "id": "section",
+          "name": "Runner section",
+          "description": "A pair of brass channels crosses a plan of the stair.",
+          "discovery": "Seen from above, “FURNACE” is at the top and “SAND” at the bottom. The channel marked “STAIR” runs across the drawing. Dashed lines follow it under a stone arch on the left. Both raised edges of the left runner cross the arch and end above a gap on the sand side. On the right a flared chute ends in the stair channel.",
+          "handout": {
+            "file": "section.png",
+            "label": "Overhead plan of the two runners and the stair"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "stamp",
+      "name": "Stamping Shed",
+      "at": [2, 1],
+      "region": "forge",
+      "description": "Someone has struck a sunburst into every other tile in the shed. Beyond a screen to the north a tiny spring hammer taps against a heavy press beside a torn strip of apron.",
+      "features": [
+        {
+          "id": "sun",
+          "name": "Armourer’s stamp",
+          "description": "A copper print shows the mark on a bow limb.",
+          "discovery": "A gold sunburst covers the red wooden limb of a bow. The lowest ray curls round the silver head of a pin. The words below read “RETURN TO THE SUN.”",
+          "handout": {
+            "file": "stamp.png",
+            "label": "The armourer’s sunburst on a bow"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "pin",
+      "name": "Broken Pin",
+      "at": [2, 0],
+      "region": "forge",
+      "description": "A screw press fills the shed from floor to roof. The hammer on its spring has worn a dent in the steel bed.",
+      "features": [
+        {
+          "id": "fulcrum",
+          "name": "Broken pin",
+          "description": "The press has slipped off its pin, trapping the smith by her leather apron. A jack could lift the press a finger’s breadth.",
+          "uses": [
+            {
+              "item": "jack",
+              "consumes": true,
+              "offeredUntil": "smith-free",
+              "text": "The screw bites and the smith wriggles free. Before she leaves she stamps a sun in the clay and presses your finger to the lowest ray. “At the rack, push the pin inside that curl.”",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "smith-free"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "smith-free",
+              "description": "The jack holds the press up. In the clay beside it a deep fingerprint marks the lowest ray of a sun, where the smith showed you how to release the rack."
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "jack",
+          "kind": "tool",
+          "name": "Screw jack",
+          "description": "The foot of the jack fits the slot under the press."
+        }
+      ],
+      "creatures": [
+        {
+          "id": "smith",
+          "name": "The smith",
+          "description": "A woman with a silver punch behind one ear taps the bed of the press with her knuckle.",
+          "presentUntil": "smith-free",
+          "topics": [
+            {
+              "id": "punch",
+              "name": "the sunburst stamp",
+              "reply": "“I put that sun on every bow in the rack below. Get me out and I’ll show you what else the punch does.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pour",
+      "name": "Pouring Floor",
+      "at": [3, 2],
+      "region": "forge",
+      "description": "A furnace towers over a trench across the stair. A bypass runs towards a bed of sand. Its left channel crosses the stair on a stone saddle, both raised edges unbroken. The right chute drops straight into the stair trench above a steam whistle pipe. Gold flickers to the south beyond a wet seam.",
+      "features": [
+        {
+          "id": "plaque",
+          "name": "Pouring plate",
+          "description": "A cutaway in beaten brass shows the two runners and the broken channel.",
+          "discovery": "Seen from above, “FURNACE” is at the top and “SAND” at the bottom. The channel marked “STAIR” runs across the drawing. Dashed lines follow it under a stone arch on the left. Both raised edges of the left runner cross the arch and end above a gap on the sand side. On the right a flared chute ends in the stair channel. A steam whistle with three rays on each side sits below that chute. An enlarged view of the gap shows two sockets with a ridge between them and a catch tray below. Two spout templates at that scale sit side by side. “THUMB” has a single central lug. “FORK” has two outer lugs, one on either side of the centre.",
+          "handout": {
+            "file": "plate.png",
+            "label": "The two runners, the whistle and the spout templates"
+          },
+          "changed": [
+            {
+              "when": "whistle",
+              "description": "Steam has pitted the rim of the plate. Its brass cutaway still shows the runners and the broken channel."
+            }
+          ]
+        },
+        {
+          "id": "lip",
+          "name": "Test lip",
+          "description": "The furnace feeds the stair trench. Send a bead to the sand to trip the latch and divert the pour. Beyond the left arch the channel breaks over a tray. Lugs secure a spout flush across the break. Two sockets flank a central ridge. The thumb has one central lug and the fork two outer lugs. A bead in the stair trench will sound the whistle and call a wolf to the gold spill.",
+          "changed": [
+            {
+              "when": "diverted",
+              "description": "The lip is locked over the sand bed. The trench has drained and the casting stair is clear."
+            },
+            {
+              "when": "whistle",
+              "description": "Steam has pitted the plate and blown the whistle apart. To divert the pour, send a bead to the sand. Beyond the left arch lugs secure a spout flush over two sockets flanking a ridge. The thumb has one central lug and the fork two outer lugs."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "slide",
+                "positions": [
+                  "Test lip on the right.",
+                  "Test lip on the left."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Slide left",
+                "backward": "Slide right"
+              },
+              {
+                "id": "spout",
+                "positions": ["Thumb fitted.", "Fork fitted."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Fit the fork",
+                "backward": "Fit the thumb"
+              }
+            ],
+            "attempt": "Test a bead",
+            "failure": "The thumb rocks on the ridge between the two sockets. A bead skips over the arch and drops through the break into the tray.",
+            "success": "Both lugs slip home. The bead crosses the arch, runs down the spout and dimples the sand. The latch trips and the full pour follows it, leaving the stair clear.",
+            "sets": "diverted",
+            "disturbance": {
+              "control": "slide",
+              "position": 0,
+              "sets": "whistle",
+              "failure": "The bead hisses in the stair trench before it can reach either spout.",
+              "text": "A shriek of steam pits the plate and blows the whistle apart. A wolf answers from the gold spill."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "cradle",
+      "name": "Crucible Cradle",
+      "at": [3, 3],
+      "region": "forge",
+      "description": "Condensation beads on the cradle of an enormous crucible. The scorched tread leads south towards a golden glimmer.",
+      "features": [
+        {
+          "id": "pot",
+          "name": "Cracked crucible",
+          "description": "A line of white light splits the pot from lip to base.",
+          "discovery": "The suspended pot has split down the middle. A white-hot crack runs right through the lower iron band to a wet pipe seam. Water drips onto the tread below.",
+          "handout": {
+            "file": "crucible.png",
+            "label": "A cracked pot above a wet pipe joint"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "gold",
+      "name": "Gold Spill",
+      "at": [3, 4],
+      "region": "forge",
+      "description": "A spill of glassy black slag fills a hollow below the crucible. Half-melted coins gleam in its surface.",
+      "features": [
+        {
+          "id": "slag",
+          "name": "Gold spill",
+          "description": "The slag sounds hollow under your heel.",
+          "discovery": "A thin crust snaps off to reveal the print of a mint sack in the cinders."
+        }
+      ],
+      "items": [
+        {
+          "id": "spill",
+          "kind": "coin",
+          "name": "Mint gold",
+          "description": "The coins are singed but still good.",
+          "coins": {
+            "gp": 100
+          },
+          "hiddenIn": "slag"
+        }
+      ],
+      "encounterId": "wolf"
+    },
+    {
+      "id": "stair",
+      "name": "Casting Stair",
+      "at": [4, 2],
+      "region": "forge",
+      "description": "The glow has gone out of the trench. The stair coils around a brass shaft that hums like a drum.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "bank",
+      "name": "Bridgehead",
+      "at": [4, 2],
+      "floor": -1,
+      "region": "watch",
+      "description": "The stair ends at the lip of a chasm. A sword scratched on a pipe points down to a walk under the bridge, where a red cross shines at the bend.",
+      "features": [
+        {
+          "id": "rail",
+          "name": "Broken parapet",
+          "description": "A polished stretch of iron rail catches the furnace light.",
+          "discovery": "Two diagonal cuts slice through the rails, framing a long exposed span. Below it on the left, a walk beside two pipes curves towards a red cross on the rock at the bend.",
+          "handout": {
+            "file": "parapet.png",
+            "label": "The cuts in the rails and a lower walk along the pipes"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "span",
+      "name": "Open Span",
+      "at": [3, 2],
+      "floor": -1,
+      "region": "watch",
+      "description": "The grating shakes with every footstep. A row of iron links binds a heavy chest to the centre of the bridge.",
+      "features": [
+        {
+          "id": "chest",
+          "name": "Pay chest",
+          "description": "A link hangs loose where the lock used to be.",
+          "discovery": "You ease the chain back through the staples and tip up the heavy lid."
+        }
+      ],
+      "items": [
+        {
+          "id": "pay",
+          "name": "Bridge pay",
+          "kind": "coin",
+          "coins": {
+            "gp": 200
+          },
+          "hiddenIn": "chest",
+          "description": "A bundle of sealed pay packets bears the stamp of the bridge guard."
+        }
+      ],
+      "avoidable": true,
+      "encounterId": "veteran"
+    },
+    {
+      "id": "pipes",
+      "name": "Cooling Pipes",
+      "at": [4, 3],
+      "floor": -1,
+      "region": "watch",
+      "description": "Water drums on the iron just above your head. Beneath the shelter of the span, a red cross marks a recess to the west.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "station",
+      "name": "Casualty Station",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "watch",
+      "description": "Under the cross, clean bandages flutter from a row of nails. A cool wind draws them west towards a fan.",
+      "features": [
+        {
+          "id": "case",
+          "name": "Orderly’s case",
+          "description": "A faded cross marks a leather case.",
+          "discovery": "Inside you find two loops of wool sewn with red thread, each just wide enough for a bottle."
+        }
+      ],
+      "items": [
+        {
+          "id": "balm",
+          "name": "Potion of Greater Healing",
+          "kind": "potion-of-greater-healing",
+          "hiddenIn": "case",
+          "description": "Red liquid swirls in a bottle with a wax seal."
+        },
+        {
+          "id": "tonic",
+          "name": "Potion of Greater Healing",
+          "kind": "potion-of-greater-healing",
+          "hiddenIn": "case",
+          "description": "A red draught sparkles in a bottle stopped with cork."
+        }
+      ],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "fan",
+      "name": "Fan House",
+      "at": [2, 3],
+      "floor": -1,
+      "region": "watch",
+      "description": "Each blade is a beaten sword. With every turn a patch of lamplight sweeps out from a shelter to the north.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "shelter",
+      "name": "Lower Shelter",
+      "at": [2, 2],
+      "floor": -1,
+      "region": "watch",
+      "description": "You could rest on the folded blankets by the fan. A glowing sword runs west to the foot of a drum, while the freight lift to the southwest smells of fresh snow.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "freight",
+      "name": "Freight Lift",
+      "at": [1, 3],
+      "floor": -1,
+      "region": "watch",
+      "exit": true,
+      "description": "A basket big enough for a dozen swords hangs under a square of pale sky. One pull on the chain will send you home.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "rack",
+      "name": "Guarded Rack",
+      "at": [2, 1],
+      "floor": -1,
+      "region": "watch",
+      "description": "A sunburst in brass gleams against the wood of a bow rack. Each of its rays ends in a little pin.",
+      "features": [
+        {
+          "id": "socket",
+          "name": "Die socket",
+          "description": "The rays of the sun meet in a shallow socket where a punch might fit. One ray curls like the mark of the armourer.",
+          "changed": [
+            {
+              "when": "smith-free",
+              "description": "The smith’s impression matches the socket exactly. You remember her finger on the lowest ray, where the tip curls round a pin."
+            }
+          ],
+          "discovery": "The lowest pin slides in and the rack swings away from the wall. The smith has cut her name deep into the back of the wood. It reads “LINN OF THE SLIDE”.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 13
+              },
+              {
+                "skill": "perception",
+                "dc": 13
+              }
+            ],
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "smith-free",
+              "name": "The smith’s impression"
+            },
+            "bands": {
+              "failure": {
+                "text": "You can feel a spring behind the brass, but the pins stick fast."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "socket"
+                  },
+                  {
+                    "type": "item",
+                    "item": "sun-bow"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "quiver",
+          "name": "Quiver",
+          "description": "A roll of stitched leather hangs beside the rack.",
+          "discovery": "You unbuckle the strap and unfold a row of twenty little sleeves."
+        }
+      ],
+      "items": [
+        {
+          "id": "sun-bow",
+          "name": "+1 Shortbow",
+          "kind": "gear",
+          "gear": "shortbow-plus-1",
+          "description": "The tips glow like the first rays of the sun. A tiny golden curl marks the upper limb.",
+          "hiddenIn": "socket"
+        },
+        {
+          "id": "sheaf",
+          "name": "Twenty arrows",
+          "kind": "gear",
+          "gear": "arrows",
+          "description": "A twist of brass wire binds the flights.",
+          "hiddenIn": "quiver"
+        }
+      ],
+      "encounterId": "keeper"
+    },
+    {
+      "id": "drum",
+      "name": "Drum Walk",
+      "at": [1, 2],
+      "floor": -1,
+      "region": "watch",
+      "description": "Something the size of a gauntlet has beaten a hollow in the brass drum. Beyond it, a heavy moulding ram rides in an oak frame with a single release pin.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "watch",
+      "name": "Muster Yard",
+      "at": [0, 2],
+      "floor": -1,
+      "region": "watch",
+      "description": "An oak frame straddles a sword of light where the runner narrows to a thread under the mould door.",
+      "features": [
+        {
+          "id": "ram",
+          "name": "Moulding ram",
+          "description": "A single pin holds the ram before it drops. You can force it or work out which way it slides. Even a glancing blow will hurt one foe, but there is no way to raise the ram again.",
+          "fightAction": {
+            "once": "adventure",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 12
+                },
+                {
+                  "skill": "investigation",
+                  "dc": 12
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The pin shears across and the ram catches your foe a glancing blow.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              "success": {
+                "text": "The ram falls squarely on your foe, shaking the yard.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 4,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "encounterId": "guardian"
+    },
+    {
+      "id": "mould",
+      "name": "Blade Mould",
+      "at": [0, 1],
+      "floor": -1,
+      "region": "watch",
+      "description": "The mould crumbles along the seam under your boots. Beneath the broken clay a sword has left a hollow as long as your arm. Fine dust settles on the payroll bench.",
+      "features": [
+        {
+          "id": "dedication",
+          "name": "Blade dedication",
+          "description": "Letters show through the dust around the blade.",
+          "discovery": "Inside the hollow left by the blade a line of marching boot prints fades from left to right. Near the point a single paw print lies below a handprint. The words underneath read “UNTIL THE LAST OF US COMES HOME.”",
+          "handout": {
+            "file": "dedication.png",
+            "label": "Footprints and a dedication in the broken mould"
+          }
+        },
+        {
+          "id": "wages",
+          "name": "Wage box",
+          "description": "Chalk names run down the lid of the box.",
+          "discovery": "You slide back the lid and find a column of unpaid wages written in the same hand."
+        },
+        {
+          "id": "red",
+          "name": "Armourer’s seal",
+          "description": "An anvil has left a deep impression in the wax.",
+          "discovery": "The seal unscrews to reveal a hollow just the size of a signet stone."
+        },
+        {
+          "id": "white",
+          "name": "Kennel seal",
+          "description": "A paw stamp lies in a scattering of straw.",
+          "discovery": "Under the stamp you find a silk purse sewn in the shape of a hound."
+        },
+        {
+          "id": "grip",
+          "name": "Hilt recess",
+          "description": "A gold stain marks the clay where the grip should sit.",
+          "discovery": "You brush out the recess with your sleeve, tracing a pair of folded wings in the dust."
+        }
+      ],
+      "items": [
+        {
+          "id": "gold-hilt",
+          "name": "Gold hilt",
+          "description": "Two gold wings sweep back from the guard to shelter a grip of twisted gold wire.",
+          "kind": "treasure",
+          "treasure": "art-250gp",
+          "hiddenIn": "grip"
+        },
+        {
+          "id": "payroll",
+          "name": "Unpaid wages",
+          "description": "Gold coins are stacked in rows by regiment.",
+          "kind": "coin",
+          "coins": {
+            "gp": 450
+          },
+          "hiddenIn": "wages"
+        },
+        {
+          "id": "seal-garnet",
+          "name": "Seal garnet",
+          "description": "A little anvil is cut into the face of the red garnet.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "red"
+        },
+        {
+          "id": "seal-pearl",
+          "name": "Seal pearl",
+          "description": "A tiny paw print marks the pearl’s milky surface.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "white"
+        }
+      ],
+      "sets": "mould-broken"
+    }
+  ],
+  "passages": [
+    {
+      "id": "rungs",
+      "between": ["slide", "ash"],
+      "description": "Rungs go up the slide towards the snow."
+    },
+    {
+      "id": "cinders",
+      "between": ["ash", "runner"],
+      "description": "The sword’s grip glows under a crust of ash."
+    },
+    {
+      "id": "echo",
+      "between": ["runner", "stamp"],
+      "description": "Sunbursts mark the way to a smith’s press."
+    },
+    {
+      "id": "jack",
+      "between": ["stamp", "pin"],
+      "description": "A heavy press looms behind the screen."
+    },
+    {
+      "id": "sword",
+      "between": ["runner", "pour"],
+      "description": "The glowing point ends at the pouring floor."
+    },
+    {
+      "id": "steam",
+      "between": ["pour", "cradle"],
+      "description": "Gold glitters beyond a steam joint at the crucible."
+    },
+    {
+      "id": "crack",
+      "between": ["cradle", "gold"],
+      "trap": {
+        "id": "joint",
+        "name": "Steam joint",
+        "description": "An unsteady joint vents scalding steam across the tread.",
+        "find": {
+          "dc": 12
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 12
+        },
+        "trigger": "Steam bursts across the tread until the pressure drops.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 12
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 6,
+          "modifier": 0,
+          "type": "fire"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "Scald marks stripe the tread under a wet seam on the way to the spill. A charged joint can spit steam all the way across.",
+      "presence": {
+        "encounter": "wolf",
+        "text": "An enormous wolf’s shadow falls across the spill."
+      }
+    },
+    {
+      "id": "trench",
+      "between": ["pour", "stair"],
+      "openWhen": "diverted",
+      "description": "A trench divides the casting stair from the pouring floor."
+    },
+    {
+      "id": "flight",
+      "between": ["stair", "bank"],
+      "vertical": "stairs",
+      "description": "Stone steps spiral down to a bridgehead."
+    },
+    {
+      "id": "parapet",
+      "between": ["bank", "span"],
+      "description": "The pay chest stands on the open span. The pipe walk below is free of guards and leads past the first aid station.",
+      "presence": {
+        "encounter": "veteran",
+        "text": "A Veteran swings a greatsword twice before a severed link hits the deck. Fighting here is more dangerous than facing the last watch. A duel in the open is likely to kill you."
+      }
+    },
+    {
+      "id": "pay",
+      "between": ["span", "shelter"],
+      "description": "The pay chest stands on the open span. The pipe walk below is free of guards and leads past the first aid station.",
+      "presence": {
+        "encounter": "veteran",
+        "text": "A Veteran swings a greatsword twice before a severed link hits the deck. Fighting here is more dangerous than facing the last watch. A duel in the open is likely to kill you."
+      }
+    },
+    {
+      "id": "pipes",
+      "between": ["bank", "pipes"],
+      "description": "The sword mark runs down to a sheltered pipe walk."
+    },
+    {
+      "id": "bend",
+      "between": ["pipes", "station"],
+      "description": "The red cross marks a first aid station at the bend."
+    },
+    {
+      "id": "blades",
+      "between": ["station", "fan"],
+      "description": "A breeze blows from the fan house."
+    },
+    {
+      "id": "baffle",
+      "between": ["fan", "shelter"],
+      "description": "Thick blankets hang in the shelter by the fan."
+    },
+    {
+      "id": "lift",
+      "between": ["shelter", "freight"],
+      "description": "The freight lift runs straight up to daylight."
+    },
+    {
+      "id": "stamp",
+      "between": ["shelter", "rack"],
+      "description": "A sunburst over a quiver marks the bow rack.",
+      "presence": {
+        "encounter": "keeper",
+        "text": "A bugbear rings a light hammer against the rack beneath a carving of a bow with glowing tips."
+      }
+    },
+    {
+      "id": "muster",
+      "between": ["shelter", "drum"],
+      "description": "A sword of light points towards a brass drum."
+    },
+    {
+      "id": "ram",
+      "between": ["drum", "watch"],
+      "description": "The yard with its moulding ram lies just beyond the drum.",
+      "presence": {
+        "encounter": "guardian",
+        "text": "Deep bite marks scar the door beneath a row of fresh scimitar cuts. The last watch stands between you and the mould."
+      }
+    },
+    {
+      "id": "seal",
+      "between": ["watch", "mould"],
+      "openWhen": "watch-beaten",
+      "description": "A ribbon of red clay marks the way to the blade mould."
+    }
+  ],
+  "objective": "The war ended before the last sword cooled, yet a gauntlet still beats the muster under the mountain. Follow the glowing runners of the buried forge. Divert the metal, defeat the Bandit Captain and hound and break the blade mould. Get home alive. The gold hilt alone would buy a farm.",
+  "recommendedLevels": {
+    "min": 5,
+    "max": 5
+  },
+  "difficulty": "medium",
+  "long": true,
+  "flags": [
+    "diverted",
+    "whistle",
+    "watch-beaten",
+    "mould-broken",
+    "smith-free"
+  ],
+  "routes": [
+    {
+      "id": "cool",
+      "name": "Along the pipes",
+      "rooms": ["pour", "bank", "pipes", "station", "shelter", "watch"]
+    },
+    {
+      "id": "rescue",
+      "name": "By the press",
+      "rooms": ["pin", "pour", "bank", "pipes", "station", "shelter", "watch"]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "guardian",
+      "sets": {
+        "won": "watch-beaten"
+      },
+      "opponents": [
+        {
+          "id": "captain",
+          "monster": "bandit-captain",
+          "name": "Captain Marr",
+          "boss": true,
+          "description": "The Bandit Captain pulls a steel gauntlet tight with his teeth. His scimitar has been sharpened down to a sliver."
+        },
+        {
+          "id": "dog",
+          "monster": "mastiff",
+          "name": "Hearth",
+          "description": "A Mastiff with a grey muzzle drops low, ready to spring at your knees."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "wolf",
+      "presentWhile": "whistle",
+      "opponents": [
+        {
+          "id": "grey",
+          "monster": "dire-wolf",
+          "description": "A Dire Wolf with a white streak of ash on its back bounds over the slag."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "keeper",
+      "opponents": [
+        {
+          "id": "guard",
+          "monster": "bugbear-warrior",
+          "description": "A bugbear in a hide apron swings a light hammer at your head."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "veteran",
+      "opponents": [
+        {
+          "id": "soldier",
+          "monster": "warrior-veteran",
+          "description": "A Warrior Veteran in battered mail steps across the span, greatsword poised for a second cut."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "mould-broken",
+      "objective": true,
+      "title": "The last sword",
+      "text": "When you get home, every hammer in the valley has fallen silent. For the first time in years you can hear the little bell on the milk cart."
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "A long echo",
+      "text": "You bring home only the sound of the muster. You can still beat out the rhythm on your knee."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "The price of a sword",
+      "text": "You take your haul home. Under the mountain the mould still waits for the next pour."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "Another name on the roll",
+      "text": "The heat takes you. A shower of sparks blows over your boots and goes out."
+    }
+  ]
+}

@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/last-furnace.test.mjs",
+    "Furnace detours, preparation, departure and replay",
+    "last-furnace",
+  ],
+  [
+    "tests/last-furnace-browser.test.mjs",
+    "Furnace handouts, restart and repeat rewards",
+    "last-furnace",
+  ],
+  [
+    "tests/fixtures/measure-last-furnace.mjs",
+    "compares the moulding ram and hazards of the bridge and spill",
+    "last-furnace",
+  ],
+  [
     "tests/drowned-cathedral.test.mjs",
     "Cathedral detours, sluice, rewards and replay",
     "drowned-cathedral",
