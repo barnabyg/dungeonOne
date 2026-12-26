@@ -114,7 +114,9 @@ const entries = [
   ],
   [
     "tests/campaign-handoff-browser.test.mjs",
-    "four classes reach level five through the four main adventures and town",
+    "four classes reach level five and the Fighter wins both finale orders",
+    "last-furnace",
+    "starless-menagerie",
     "goblin-kings-gold",
     "iron-maw",
     "drowned-cathedral",

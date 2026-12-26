@@ -1,3 +1,6 @@
+import { copyFile, mkdtemp } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import {
   inspectOffer,
   picture,
@@ -21,6 +24,7 @@ import {
   actionButton,
   settled,
   castAt,
+  castArea,
   clickAction,
   createFighter,
   fight,
@@ -34,8 +38,8 @@ import {
 
 describe("Four victories to level 5", { concurrency: 4 }, () => {
   test(
-    "a Fighter recovers interrupted credit, keeps the crown and masters a longsword",
-    { timeout: 300000 },
+    "a Fighter recovers interrupted credit, keeps the crown and wins both finales in either order",
+    { timeout: 600000 },
     fighterCareer,
   );
   test(
@@ -49,7 +53,7 @@ describe("Four victories to level 5", { concurrency: 4 }, () => {
     clericCareer,
   );
   test(
-    "a Wizard writes spells, drinks Greater Healing and uses the Pearl of Power",
+    "a Wizard uses the Pearl of Power and spends savings on a scroll for the Furnace",
     { timeout: 300000 },
     wizardCareer,
   );
@@ -209,6 +213,7 @@ describe("Four victories to level 5", { concurrency: 4 }, () => {
     await page.locator("#sheet-name").filter({ hasText: "Ada" }).waitFor();
     await throughCathedral(page, restart, "fighter");
     await throughBanquet(page, restart, "fighter");
+    await bothFinales(page, libraryPath, restart);
   }
 
   async function confrontSentry(page) {
@@ -420,6 +425,28 @@ describe("Four victories to level 5", { concurrency: 4 }, () => {
     });
     await throughCathedral(page, restart, "wizard");
     await throughBanquet(page, restart, "wizard");
+    await market(page, "buy:scroll-lightning-bolt", "Buy for 200 gp");
+    await restart();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "775 gp");
+    await furnace(page, async () => {
+      // Shield cannot stop the opening hit of 24.
+      await clickAction(page, "take-hit");
+      const item = await page
+        .locator("#inventory li[data-id]")
+        .filter({ hasText: "Lightning Bolt" })
+        .getAttribute("data-id");
+      await castArea(page, "lightning-bolt", ["captain", "dog"], { item });
+      assert.match(
+        await page.locator("#log li").last().innerText(),
+        /Lightning Bolt.*used up.*Hearth is defeated.*Captain Marr flees/su,
+      );
+    });
+    await restart();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "1225 gp");
+    assert.doesNotMatch(
+      await page.locator("#magic-items").innerText(),
+      /Spell Scroll/u,
+    );
   }
 });
 
@@ -668,4 +695,108 @@ async function throughBanquet(page, restart, hero) {
     await page.locator("#sheet-purse").innerText(),
     expected[hero] + " gp",
   );
+}
+
+// Fork the settled level-five library before either finale. The original
+// journey owns the temporary directory, including this idle character copy.
+async function bothFinales(page, libraryPath, restart) {
+  const directory = await mkdtemp(join(dirname(libraryPath), "reverse-"));
+  const copy = join(directory, "characters.json");
+  await copyFile(libraryPath, copy);
+  const reverse = await page.context().browser().newPage();
+  const other = await startFifthBrowserServer({ libraryPath: copy, seed: 0 });
+  try {
+    await reverse.goto(other.url);
+    await reverse.locator(".open-character").filter({ hasText: "Ada" }).click();
+    await reverse.locator("#sheet-name").waitFor();
+    for (const sheet of [page, reverse]) {
+      assert.match(
+        await sheet.locator("#sheet-body").innerText(),
+        /Level 5 Fighter · 6845 XP/u,
+      );
+      assert.equal(await sheet.locator("#sheet-purse").innerText(), "1125 gp");
+      for (const id of ["last-furnace", "starless-menagerie"]) {
+        assert.ok(
+          await sheet
+            .locator('.start-adventure[data-adventure="' + id + '"]')
+            .isEnabled(),
+        );
+      }
+    }
+    await Promise.all([furnace(page), menagerie(reverse)]);
+    await restart();
+    await reverse.reload();
+    await reverse.locator("#sheet-name").waitFor();
+    assert.match(await page.locator("#treasure").innerText(), /Gold hilt/u);
+    assert.match(
+      await reverse.locator("#treasure").innerText(),
+      /Star sapphire/u,
+    );
+    await Promise.all([menagerie(page), furnace(reverse)]);
+    for (const sheet of [page, reverse]) {
+      assert.match(
+        await sheet.locator("#sheet-body").innerText(),
+        /Level 5 Fighter · 7570 XP/u,
+      );
+      assert.equal(await sheet.locator("#sheet-purse").innerText(), "2025 gp");
+      const treasure = await sheet.locator("#treasure").innerText();
+      assert.match(treasure, /Grubnak's crown/u);
+      assert.match(treasure, /Star sapphire/u);
+      assert.match(treasure, /Gold hilt/u);
+    }
+    await market(reverse, "trade:last-furnace/gold-hilt", "Sell for 250 gp");
+    assert.equal(await reverse.locator("#sheet-purse").innerText(), "2275 gp");
+    assert.doesNotMatch(
+      await reverse.locator("#treasure").innerText(),
+      /Gold hilt/u,
+    );
+  } finally {
+    await Promise.all([reverse.close(), other.close()]);
+  }
+}
+
+async function furnace(page, engage = () => fight(page)) {
+  const { walk, press, take } = mawActions(page);
+  await startAdventure(page, "last-furnace");
+  await walk("ash", "runner", "pour");
+  await press("Fit the fork");
+  await press("Slide left");
+  await press("Test a bead");
+  await walk(
+    "stair",
+    "bank",
+    "pipes",
+    "station",
+    "fan",
+    "shelter",
+    "drum",
+    "watch",
+  );
+  await engage();
+  await walk("mould");
+  await take("grip", "gold-hilt");
+  await take("wages", "payroll");
+  await walk("watch", "drum", "shelter", "freight");
+  await page.locator("#leave-controls button").click();
+  await settle(page);
+}
+
+async function menagerie(page) {
+  const { walk, press, take, click } = mawActions(page);
+  await startAdventure(page, "starless-menagerie");
+  await walk("canopy", "rail", "cast", "tracks");
+  await press("Lower to Foot");
+  await press("Slide to Reed");
+  await press("Test the screen");
+  await walk("stair", "landing", "straw", "bed", "door", "lodge", "arc", "den");
+  await fight(page);
+  await walk("nest");
+  await click("examine", "setting");
+  await page.locator("#handout-dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await click("take", "sapphire");
+  await take("till", "receipts");
+  await walk("den", "arc", "lodge", "drain");
+  await page.locator("#leave-controls button").click();
+  await settle(page);
 }
