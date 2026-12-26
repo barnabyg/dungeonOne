@@ -5279,6 +5279,7 @@ export const FIFTH_ADVENTURE_FILES = {
   "giants-banquet": "giants-banquet.json",
   "last-furnace": "last-furnace.json",
   "smugglers-lantern": "smugglers-lantern.json",
+  [FERRY_ISLAND]: "golden-eel.json",
 } as const;
 export type FifthAdventureId = keyof typeof FIFTH_ADVENTURE_FILES;
 

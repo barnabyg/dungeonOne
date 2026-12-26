@@ -312,6 +312,7 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
       "drowned-cathedral",
       "giants-banquet",
       "goblin-kings-gold",
+      "golden-eel",
       "iron-maw",
       "last-furnace",
       "smugglers-lantern",

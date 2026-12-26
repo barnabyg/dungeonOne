@@ -79,6 +79,7 @@ test("The release dungeons ship with recorded gate verdicts", () => {
     "giants-banquet",
     "last-furnace",
     "smugglers-lantern",
+    "golden-eel",
   ];
   assert.deepEqual(
     shipped.map(({ id }) => id),
@@ -116,6 +117,9 @@ test("leaving any shipped module at its start warns of the unmet objective and a
       "Objective not met: A false lighthouse paints a bright road straight onto the teeth of the reef. Follow its beam through the caves, match a shutter to its shadow and defeat the Bandit who tends the lamp. Snuff the lantern and get home alive. Its ruby lens is worth more than your boat.",
       "A break in the dark",
       300,
+    ],
+    "golden-eel": [
+      "Objective not met: The Eel lies belly up on the cliff, her anchor higher than her mast. Enter through the keel and read the lockers upside down. Defeat the Wolf in the dry cabin, reach the chart chest and get out alive. The captain swore his gold compass pointed home. Bring it back to see.",
     ],
   };
   for (const module of shipped) {
@@ -682,6 +686,57 @@ const QUOTED_FIGURES = {
       ],
     },
   },
+  // The Wreck of the Golden Eel · docs/acceptance/golden-eel.md
+  "golden-eel": {
+    fighter: {
+      survival: [2, "mace", 0.99],
+      alwaysFail: [2, 0.985],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "mace", 0.99],
+        ["rescue", 2, "mace", 0.99],
+      ],
+      sweeps: [],
+    },
+    rogue: {
+      survival: [2, "shortsword", 0.915],
+      alwaysFail: [2, 0.87],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "shortsword", 0.915],
+        ["rescue", 2, "shortsword", 0.915],
+      ],
+      sweeps: [],
+    },
+    cleric: {
+      survival: [2, "mace-and-shield", 0.93],
+      alwaysFail: [2, 0.915],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "mace-and-shield", 0.93],
+        ["rescue", 2, "mace-and-shield", 0.93],
+      ],
+      sweeps: [],
+    },
+    wizard: {
+      survival: [2, "quarterstaff-and-dagger", 0.845],
+      alwaysFail: [2, 0.835],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "quarterstaff-and-dagger", 0.845],
+        ["rescue", 2, "quarterstaff-and-dagger", 0.845],
+      ],
+      sweeps: [],
+    },
+  },
 };
 
 test("the gate gives each released module the figures its proposal quotes (#291, #410, #412, #440, #442, #443, #445)", () => {
@@ -916,6 +971,7 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     [
       ["goblin-kings-gold", "1–1", "medium"],
       ["smugglers-lantern", "1–1", "medium"],
+      ["golden-eel", "2–2", "medium"],
 
       ["iron-maw", "2–2", "hard"],
       ["drowned-cathedral", "3–4", "hard"],

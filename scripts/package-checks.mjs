@@ -94,6 +94,7 @@ const handouts = {
     "stamp",
   ],
   "smugglers-lantern": ["ruby", "sample", "study", "tracks"],
+  "golden-eel": ["bank", "case", "stamp"],
 };
 const expected = Object.keys(handouts);
 const pictures = expected.flatMap((id) =>
@@ -273,13 +274,18 @@ async function checkGold(url) {
     [
       "goblin-kings-gold",
       "smugglers-lantern",
+      "golden-eel",
       "iron-maw",
       "drowned-cathedral",
       "giants-banquet",
       "last-furnace",
     ],
   );
-  assert.equal(library.ferry, undefined);
+  assert.deepEqual(library.ferry, {
+    island: "golden-eel",
+    price: 7500,
+    level: 2,
+  });
   const market = await fetch(url + "/api/5e/characters/market", {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: url },
