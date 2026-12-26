@@ -37,8 +37,10 @@ attacks from what is equipped. Prices are stored in copper.
   trained with gives disadvantage on every D20 Test using Strength or Dexterity:
   weapon attacks, Strength and Dexterity checks and skills (sneaking's Stealth
   included), Strength and Dexterity saves, and initiative. The roll names the
-  armour as its source ("Chain mail (untrained)"). An untrained shield adds no
-  AC. The Fighter is trained with all armour and shields.
+  armour as its source ("Chain mail (untrained)"). The wearer also
+  [cannot cast spells](spells.md), even from a scroll or wand. An untrained
+  shield adds no AC and does not prevent casting. The Fighter is trained
+  with all armour and shields.
 - **Strength and Dexterity requirements.** Heavy armour below its Strength score
   costs 10 feet of speed in SRD 5.2; without positions the shortfall is recorded
   and nothing changes, so equipping it is allowed. A heavy melee weapon attacks

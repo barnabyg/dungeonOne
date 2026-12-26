@@ -109,7 +109,13 @@ whole `characters-adventures/` folder together. For a custom library, copy
 the JSON and its matching `-adventures/` folder. Keep an untouched backup.
 A single exported character cannot restore a session.
 
-Gold continues unchanged. If **Continue** reports a missing file, retired
+Gold’s rooms and rewards are unchanged. A spell cast or a Shield reaction
+prompt while wearing untrained body armour on an older build can prevent
+replay. If you see **Invalid adventure session** after such a turn, use the
+matching build and backup procedure below. Verify affected traces on
+the build that recorded them.
+
+If **Continue** reports a missing file, retired
 adventure or different version, keep the named file intact. Restore a
 complete matching backup in a separate folder. Open that copy on the
 build that wrote it (the last eight-adventure revision was

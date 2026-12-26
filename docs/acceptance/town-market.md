@@ -3,7 +3,7 @@
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
 level-5 Fighter with 100 gp and a previously found gem, Vex, a level-3 Rogue
-with 45 gp, and Mira, a level-3 Cleric with 150 gp.
+with 45 gp, and two level-3 Clerics, Mira with 150 gp and Ivy with 75 gp.
 Mira starts at 1 HP so she can test both kinds of healing
 at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play.
 
@@ -20,6 +20,13 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   $sheet.finds = @('goblin-kings-gold/turquoise')
   $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Turquoise'; description = 'A blue stone.'; value = 1000 })
   $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $ivy = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $ivy.sheet.id = 'd' * 32
+  $ivy.sheet.name = 'Ivy'
+  $ivy.sheet.divineOrder = 'thaumaturge'
+  $ivy.sheet.spells.cantrips += 'thaumaturgy'
+  $ivy.sheet.purse = 7500
+  $data.characters += $ivy
   $mira.sheet.purse = 15000
   $mira.sheet.hp = 1
   $data.characters += $mira
@@ -44,7 +51,12 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    leather. Refresh and expect 22 gp 5 sp.
 4. Open Mira, a Protector. In town, buy chain mail for 75 gp. Start Gold
    and equip it. Expect AC 18 with her shield, Stealth disadvantage and
-   no Strength penalty. Rerun the block to restore her starting purse.
+   no Strength penalty. Guidance should be available.
+5. Open Ivy, a Thaumaturge. Preview chain mail and check that it warns
+   she can't cast spells. Buy it, start Gold and equip it. Refresh and
+   check for AC 18 and a disabled **Cast** with **Untrained armour**.
+   Unequip the chain mail and cast **Guidance**. Check **What happened**
+   for the successful cast. Rerun the block to restore both purses.
 
 ## Equipment
 

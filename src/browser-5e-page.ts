@@ -1103,11 +1103,11 @@ function attackText(attack) {
 }
 
 /**
- * "; disadvantage on Strength and Dexterity rolls (untrained in chain mail);
+ * "; disadvantage on Strength and Dexterity rolls (untrained in chain mail), can't cast spells;
  * the shield adds no AC (untrained)" for armour or a shield worn without the
  * class's training (SRD 5.2), or "".
  */
-const untrainedText = (gear) => (gear.untrainedArmour ? "; disadvantage on Strength and Dexterity rolls (untrained in " + gear.untrainedArmour.toLowerCase() + ")" : "") + (gear.untrainedShield ? "; the shield adds no AC (untrained)" : "");
+const untrainedText = (gear) => (gear.untrainedArmour ? "; disadvantage on Strength and Dexterity rolls (untrained in " + gear.untrainedArmour.toLowerCase() + "), can't cast spells" : "") + (gear.untrainedShield ? "; the shield adds no AC (untrained)" : "");
 
 /** "17 arrows", "1 bolt". */
 const ammunitionText = ({ id, count }) => count + " " + (count === 1 ? id.slice(0, -1) : id);

@@ -596,8 +596,32 @@ test(
       );
     };
     await open("Ivy");
-    assert.match(await compare("chain-mail"), /not trained with heavy armour/);
-    await page.keyboard.press("Escape");
+    const untrained = await compare("chain-mail");
+    assert.match(untrained, /not trained with heavy armour/);
+    assert.match(untrained, /If worn:[\s\S]*AC 18.*can't cast spells/);
+    await buy("75 gp");
+    await startAdventure(page, packedBarrow.id);
+    await clickAction(page, "equip", "chain-mail");
+    await page.reload();
+    await page.locator("#log li").first().waitFor();
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /can't cast spells/,
+    );
+    const cast = page.locator("button.act[data-action=cast]");
+    assert.ok(await cast.isDisabled());
+    assert.match(
+      await page.locator("#cast-spell").innerText(),
+      /Untrained armour/,
+    );
+    await clickAction(page, "unequip", "chain-mail");
+    assert.ok(await cast.isEnabled());
+    await page.locator("#cast-spell").selectOption({ label: "Guidance" });
+    await clickAction(page, "cast");
+    assert.match(
+      await page.locator("#log li.newest").innerText(),
+      /You cast Guidance/,
+    );
     await open("Vex");
     const heavy = await compare("chain-mail");
     assert.match(

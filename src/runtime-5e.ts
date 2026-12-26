@@ -5583,6 +5583,7 @@ export const SHORT_REASONS: Readonly<Record<FifthRefusalCode, string>> = {
   "self-target": "On yourself only",
   "effect-active": "Already on",
   "wearing-armour": "Wearing armour",
+  "untrained-armour": "Untrained armour",
   "fight-only": "In a fight only",
   "damage-type": "Choose a damage type",
   curse: "Choose a curse",

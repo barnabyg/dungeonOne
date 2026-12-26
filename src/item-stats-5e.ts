@@ -150,13 +150,16 @@ function armourFacts(
     );
     const kind =
       armour.category === "shield" ? "shields" : `${armour.category} armour`;
-    facts.push(
-      armourTraining.includes(armour.category)
-        ? `You are trained with ${kind}.`
-        : armour.category === "shield"
-          ? "You are not trained with shields: it adds no AC."
-          : `You are not trained with ${kind}: disadvantage on Strength and Dexterity rolls, attacks among them.`,
-    );
+    if (armourTraining.includes(armour.category)) {
+      facts.push(`You are trained with ${kind}.`);
+    } else if (armour.category === "shield") {
+      facts.push("You are not trained with shields: it adds no AC.");
+    } else {
+      facts.push(
+        `You are not trained with ${kind}: disadvantage on Strength and Dexterity rolls, attacks among them.`,
+        "You can't cast spells while wearing it, even from scrolls or wands.",
+      );
+    }
   }
   if (armour.category !== "shield") {
     const { don, doff } = DONNING_MINUTES[armour.category];
@@ -198,7 +201,9 @@ function armourCosts(
       : []),
     ...(profile.untrainedArmour === undefined
       ? []
-      : ["disadvantage on Strength and Dexterity rolls (untrained)"]),
+      : [
+          "disadvantage on Strength and Dexterity rolls (untrained); can't cast spells",
+        ]),
     ...(profile.untrainedShield === true
       ? ["the shield adds no AC (untrained)"]
       : []),
