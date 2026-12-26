@@ -5,6 +5,17 @@ import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 import { clickAction, settled, startAdventure } from "./browser-journey.mjs";
 
+export function reachHead({ move, operate }, ring = false) {
+  move("shelter", "band", "catches");
+  if (ring) {
+    operate("Test the winch");
+  }
+  operate("Lower right pin");
+  operate("Raise left pin");
+  operate("Test the winch");
+  move("stair", "head");
+}
+
 export async function atBand(t, browser, seed = 0) {
   const directory = await mkdtemp(join(tmpdir(), "iron-maw-"));
   const libraryPath = join(directory, "characters.json");

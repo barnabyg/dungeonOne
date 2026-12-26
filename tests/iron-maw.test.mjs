@@ -15,6 +15,7 @@ import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
+import { reachHead } from "./fixtures/iron-maw.mjs";
 const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
 
 test("the released map matches the approved Iron Maw sketch", async () => {
@@ -60,16 +61,6 @@ test("the sure descent takes the free trough and only wins on departure", () => 
 
 // Session checks use the same sheet as the disposable browser library.
 const play = (seed = 1) => expedition(maw, seed, { sheet: testFighterAt(2) });
-function reachHead({ move, operate }, ring = false) {
-  move("shelter", "band", "catches");
-  if (ring) {
-    operate("Test the winch");
-  }
-  operate("Lower right pin");
-  operate("Raise left pin");
-  operate("Test the winch");
-  move("stair", "head");
-}
 
 test("a long peal leaves the watch in place once it has been met, even by sneaking", async () => {
   const game = play();

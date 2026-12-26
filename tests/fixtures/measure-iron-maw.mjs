@@ -12,6 +12,7 @@ import {
 import { createFifthRuntime } from "../../dist/runtime-5e.js";
 
 import { expedition } from "./gold-expedition.mjs";
+import { reachHead } from "./iron-maw.mjs";
 import { testFighterAt } from "../../dist/test-fighter-5e.js";
 
 const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
@@ -142,20 +143,11 @@ for (const ring of [false, true]) {
   const result = { unhurt: 0, wounded: 0, defeated: 0 };
   const sheet = testFighterAt(2);
   for (let seed = 0; seed < DEFAULT_SEED_COUNT; seed++) {
-    const { run, move, operate, fight } = expedition(maw, seed, {
-      sheet,
-      allowDefeat: true,
-    });
-    move("shelter", "band", "catches");
-    if (ring) {
-      operate("Test the winch");
-    }
-    operate("Lower right pin");
-    operate("Raise left pin");
-    operate("Test the winch");
-    move("stair", "head", "gallery");
-    fight("rope");
-    const { status, character } = run.session.state;
+    const game = expedition(maw, seed, { sheet, allowDefeat: true });
+    reachHead(game, ring);
+    game.move("gallery");
+    game.fight("rope");
+    const { status, character } = game.run.session.state;
     if (status === "defeat") {
       result.defeated++;
     } else if (character.hp < sheet.hp) {

@@ -6,6 +6,7 @@ import { findableValue, loadFifthAdventure } from "../dist/adventure-5e.js";
 import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
+import { reachHead } from "./fixtures/iron-maw.mjs";
 
 const maw = await loadFifthAdventure("adventures/5e/iron-maw.json");
 const play = (seed) => expedition(maw, seed, { sheet: testFighterAt(2) });
@@ -58,15 +59,6 @@ test("the stone steps let a scout slip past the mastiff without earning the pack
   ]);
   assert.deepEqual(replay.state, run.session.state);
 });
-
-function reachHead(game) {
-  const { move, operate } = game;
-  move("shelter", "band", "catches");
-  operate("Lower right pin");
-  operate("Raise left pin");
-  operate("Test the winch");
-  move("stair", "head");
-}
 
 function reachCistern(game) {
   reachHead(game);
