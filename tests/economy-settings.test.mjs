@@ -29,9 +29,15 @@ import {
   scarceCandidateIds,
   scarceItemIds,
 } from "../dist/runtime-5e.js";
+import {
+  FifthTraceRun,
+  writeFifthTrace,
+  verifyFifthTraceFile,
+} from "../dist/trace-5e.js";
 import { FifthSession } from "../dist/session-5e.js";
 import {
   DEFAULT_SETTINGS,
+  FifthSettingsStore,
   SETTING_IDS,
   SETTINGS,
 } from "../dist/settings-5e.js";
@@ -634,5 +640,49 @@ test("an older character library is refused with the move-aside message", async 
     assert.equal(await readFile(path, "utf8"), bytes);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("fractional XP rates and merchant prices survive settings reload, restart and replay", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "armourer-prices-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, "session.json");
+  const trace = join(dir, "trace.json");
+  const store = new FifthSettingsStore(join(dir, "settings.json"));
+  for (const [merchantPrices, xpRate] of [
+    [0.5, 1.5],
+    [0.75, 0.5],
+    [1.5, 0.5],
+  ]) {
+    await store.change("merchantPrices", merchantPrices);
+    await store.change("xpRate", xpRate);
+    const settings = await store.read();
+    assert.deepEqual(settings, withSettings({ merchantPrices, xpRate }));
+    const session = await FifthSession.create(
+      path,
+      "e".repeat(32),
+      0,
+      findsYard,
+      BEA,
+      settings,
+    );
+    const run = new FifthTraceRun(session);
+    run.click({ type: "examine", targetId: "woodpile" });
+    await session.persist();
+    await writeFifthTrace(trace, run.trace);
+    const saved = await FifthSession.load(path, [findsYard]);
+    assert.deepEqual(saved.settings, settings);
+    assert.deepEqual(
+      (await verifyFifthTraceFile(trace, [findsYard])).state,
+      saved.state,
+    );
+    await writeFifthTrace(trace, {
+      ...run.trace,
+      settings: { ...settings, merchantPrices: 0.3 },
+    });
+    await assert.rejects(
+      verifyFifthTraceFile(trace, [findsYard]),
+      /not a valid 5e trace/,
+    );
   }
 });

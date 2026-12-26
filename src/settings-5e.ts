@@ -323,6 +323,25 @@ export function readSettings(
   return { ...DEFAULT_SETTINGS, ...value } as GameSettings;
 }
 
+/** Prices and XP rates may be fractional in settings and their session and trace snapshots.
+ * All other numbers retain the bounded reader's safe-integer check. */
+export function parseWithSettings(
+  bytes: Uint8Array,
+  byteLimit: number,
+  depth: number,
+): unknown {
+  return parseBoundedJson(
+    bytes,
+    byteLimit,
+    depth,
+    true,
+    (path, value) =>
+      (path === "/settings/merchantPrices" &&
+        isSettingValue("merchantPrices", value)) ||
+      (path === "/settings/xpRate" && isSettingValue("xpRate", value)),
+  );
+}
+
 /** The settings file for the character library at `libraryPath`. */
 export function settingsPathFor(libraryPath: string): string {
   return join(dirname(libraryPath), "settings.json");
@@ -360,7 +379,7 @@ export class FifthSettingsStore {
     }
     let data: unknown;
     try {
-      data = parseBoundedJson(bytes, MAX_SETTINGS_BYTES, 8);
+      data = parseWithSettings(bytes, MAX_SETTINGS_BYTES, 8);
     } catch {
       throw this.refused("it is not valid JSON");
     }

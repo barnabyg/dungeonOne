@@ -155,7 +155,7 @@
 //   and colour), the title and text, a defeat's permanence, #ending-rewards
 //   (the XP, treasure and coin a surviving ending earned, #ending-coin, and a
 //   level-up card, #133, #208)
-//   and #ending-next back to the character sheet. Focus moves to
+//   and #ending-links to the sheet, pending choices, next adventure and town. Focus moves to
 //   #ending-title when the ending appears or is opened again.
 // - #open-journal opens earned handouts, conclusions and supporting observations.
 //   #revelation announces only additions in the current action.
@@ -382,6 +382,7 @@ ${SETTINGS_SOUND(sound)}
 </section>
 <section id="sheet" class="panel" aria-labelledby="sheet-name" hidden>
 <header class="sheet-heading"><span id="sheet-crest" aria-hidden="true"></span><div><p class="sheet-label">Character sheet</p><h2 id="sheet-name" tabindex="-1"></h2></div></header>
+<nav id="choice-links" class="controls" aria-label="Outstanding level choices" hidden></nav>
 <section id="level-choice" class="level-up" aria-labelledby="level-choice-title" hidden><h3 id="level-choice-title"></h3><ul id="level-up-changes"></ul>
 <fieldset id="asi" aria-describedby="asi-error"><legend>Ability Score Improvement</legend><fieldset class="choice-row"><legend>How to improve</legend><label><input type="radio" name="asi-mode" id="asi-mode-two" value="two"> +2 to one ability</label><label><input type="radio" name="asi-mode" id="asi-mode-split" value="split"> +1 to two abilities</label></fieldset><div id="asi-fields" class="checks"></div><p id="asi-error" class="error" role="alert"></p></fieldset>
 <fieldset id="new-mastery" aria-describedby="new-mastery-error"><legend>Fourth weapon mastery</legend><p class="hint">A mastery works only while you wield that weapon.</p><div id="new-mastery-fields" class="checks"></div><p id="new-mastery-error" class="error" role="alert"></p></fieldset>
@@ -404,7 +405,7 @@ ${SETTINGS_SOUND(sound)}
 <div id="rest-group" hidden><h3 id="rest-title">Rest</h3><div id="rest-fight" hidden><p class="rest-line">Not during a fight</p><p id="rest-counts" class="reason"></p></div><div id="short-rest"><p id="rest-summary" class="rest-line"></p><div id="rest-controls" class="controls rest-panel"></div></div><div id="long-rest"><p id="long-rest-summary" class="rest-line"></p><div id="long-rest-controls" class="controls rest-panel"></div></div><details id="rest-rules"><summary>How resting works</summary><p id="rest-rules-text" class="hint">You have one hit die per level, its size set by your class. A short rest spends hit dice: each heals its roll + your Constitution modifier, and you stop spending them at full HP. It also brings back the feature uses that return on a short rest, but no hit dice. Short rests are counted per adventure, or per region in a long module, and the Settings page sets how many. A long rest, only at a safe place to rest, restores every hit point, hit die and feature use. You can rest only where no foes are left. Each new adventure starts with everything restored.</p></details></div>
 </section>
 <div id="session-scene">
-<section id="session-actions" aria-label="Actions"><p id="adventure-error" class="error" role="alert"></p><section id="ending" aria-labelledby="ending-title" hidden><h3 id="ending-title" tabindex="-1"></h3><p id="ending-kind" class="tag"></p><p id="ending-text"></p><p id="ending-consequence"></p><div id="ending-rewards"></div><button id="ending-next" type="button" class="primary"></button></section><div id="action-bar"><div id="attack-controls" class="controls"></div><div id="feature-controls" class="controls"></div></div></section>
+<section id="session-actions" aria-label="Actions"><p id="adventure-error" class="error" role="alert"></p><section id="ending" aria-labelledby="ending-title" hidden><h3 id="ending-title" tabindex="-1"></h3><p id="ending-kind" class="tag"></p><p id="ending-text"></p><p id="ending-consequence"></p><div id="ending-rewards"></div><div class="controls" id="ending-links"><button id="ending-next" type="button" class="primary"></button><button id="ending-choices" type="button" class="secondary" hidden>Finish level choices</button><button id="ending-review" type="button" class="secondary" hidden></button><button id="ending-town" type="button" class="secondary" aria-haspopup="dialog">Visit town</button></div></section><div id="action-bar"><div id="attack-controls" class="controls"></div><div id="feature-controls" class="controls"></div></div></section>
 <section id="encounter" class="fight-panel" aria-labelledby="encounter-title" hidden><div id="fight-top"><h3 id="encounter-title">Fight</h3><p id="turn-order"></p><div id="matchup-bar" role="meter" aria-label="How well matched" aria-valuemin="0" aria-valuemax="100" hidden><span id="matchup-you"></span><span id="matchup-foes"></span></div></div>
 <div id="fight-sides"><section id="fight-you" class="fight-side" aria-labelledby="fight-you-title"><h4 id="fight-you-title">You</h4><div id="you-card" class="fight-card"></div><div id="attack-chooser" hidden><div id="chooser-chips" role="radiogroup" aria-label="Attack with"></div><p id="chooser-detail"></p></div><div id="strike-control" class="controls"></div></section><section id="fight-foes" class="fight-side" aria-labelledby="fight-foes-title"><h4 id="fight-foes-title">Enemies</h4><ul id="foe-cards" aria-labelledby="fight-foes-title"></ul><div id="area-cast" class="controls"></div></section></div>
 <div id="fight-foot"><div id="flee-control" hidden><button id="flee-toggle" type="button" class="danger" aria-expanded="false" aria-controls="flee-menu" aria-label="Flee"><span>Flee ▾</span></button><div id="flee-menu" hidden><p id="flee-attacks"></p><div id="flee-ways" role="group" aria-labelledby="flee-attacks"></div></div><span id="flee-reason" class="reason"></span></div><ul id="turn-resources" class="resources" aria-label="This turn"></ul><div id="end-controls"></div></div>
@@ -543,7 +544,9 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 .masthead #open-settings{order:2;display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}#open-settings svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.masthead #open-settings:hover{background:var(--color-night-light)}.masthead:not(:has(#sound-controls)) #open-settings{margin-left:auto}#settings-list{display:grid;gap:var(--space-3);margin-bottom:var(--space-3)}.setting{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-2) var(--space-3);margin:0}.setting legend{font:600 var(--text-md) var(--font-sans);padding:0 var(--space-1)}.setting .hint{margin:0 0 var(--space-2)}.setting-choices{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font:var(--text-sm) var(--font-sans)}.setting-choices label{display:flex;align-items:center;gap:6px}.setting-choices input{width:auto;margin:0;accent-color:var(--color-ink)}.setting-choices .tag{color:var(--color-text-muted)}.setting-choices select{width:auto;min-width:14rem}#settings-sound-volume{width:10rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-ink);vertical-align:middle}#settings-sound-volume-value{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}#settings-in-progress{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-sm) var(--font-sans)}
 .masthead #open-map{margin-left:var(--space-2);padding:2px 14px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #open-map:hover{background:var(--color-night-light)}
 #sound-controls{order:1;display:flex;align-items:center;gap:var(--space-2);margin-left:auto}.masthead:has(#adventure-meta:not([hidden])) #sound-controls{margin-left:0}.masthead #sound-mute{display:grid;place-items:center;padding:2px 6px;color:var(--color-on-dark);border-color:var(--color-gold)}.masthead #sound-mute:hover{background:var(--color-night-light)}#sound-mute svg{width:20px;height:20px;fill:currentColor}#sound-mute :is(.waves,.cross){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound-mute .cross,#sound-mute[aria-pressed=true] .waves{display:none}#sound-mute[aria-pressed=true] .cross{display:inline}#sound-volume{width:4rem;margin:0;padding:0;border:0;background:none;accent-color:var(--color-gold)}
-#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market h2{margin-top:0}
+#visit-town{margin:0 0 var(--space-3)}#town-market,#guild-ferry{overflow-wrap:anywhere}#ferry-match{margin:var(--space-2) 0 var(--space-3)}#market-offers{width:100%;max-width:100%;margin-bottom:var(--space-3)}#town-market{width:min(650px,calc(100vw - 24px));padding:clamp(var(--space-3),3vw,var(--space-5))}#town-market h2{margin:0}#town-market p{margin:var(--space-1) 0 var(--space-2)}#town-market .controls{margin:var(--space-3) 0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#market-preview{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-3);font:var(--text-sm)/1.45 var(--font-sans)}#market-preview h3{font:600 var(--text-lg) var(--font-serif);margin:0 0 var(--space-1)}#market-preview .item-stats{margin:var(--space-2) 0 0;line-height:1.45}
+.market-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--space-2);margin:var(--space-2) 0}.market-kit{border-top:2px solid var(--color-panel-border);padding-top:var(--space-1)}.market-kit+.market-kit{border-color:var(--color-gold)}.market-kit small{display:block;font-size:var(--text-xs);color:var(--color-text-muted)}.market-warning{color:var(--color-warning);font-weight:600}
 #map-dialog{width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-height:none;padding:var(--space-4)}#map-dialog[open]{display:flex;flex-direction:column}
 #inline-map{flex:1;min-height:0;padding-top:var(--space-2)}
 #map-panel{height:100%;min-height:0;display:flex;flex-direction:column}
@@ -582,7 +585,7 @@ dialog{background:var(--color-paper);color:var(--color-text);border:1px solid va
 #sheet-body .ability-score{display:inline-block;min-width:2em;text-align:center;border:1px solid var(--color-panel-border);border-radius:50%;font:700 var(--text-lg) var(--font-serif);color:var(--color-ink)}
 #sheet-body h3{border-bottom:3px double var(--color-panel-border);padding-bottom:var(--space-1);color:var(--color-ink)}
 #sheet-body .profile-features ul{list-style:none;padding:0}#sheet-body .profile-features li{padding:var(--space-1) 0;border-bottom:1px solid var(--color-line)}#sheet-body summary{cursor:pointer}#sheet-body .profile-features details p{margin:var(--space-1) 0 var(--space-1) 1.1em}
-.eyebrow.dark{color:var(--color-gold-text)}#sheet-adventures h3{margin-top:0}#adventure-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}#adventure-choices>:not(.adventure-choice){grid-column:1/-1;justify-self:start;margin:0}.adventure-choice{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);border:1px solid var(--color-control-border);border-radius:var(--radius-md);background:var(--color-surface);padding:10px var(--space-3)}.adventure-choice p{margin:0}.choice-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2);width:100%}.choice-head button{flex:0 0 auto}.tags{display:flex;flex-wrap:wrap;gap:var(--space-1)}.tag.level{color:var(--color-text-muted)}.tag.easy{color:var(--color-success)}.tag.medium{color:var(--color-warning)}.tag.hard{color:var(--color-danger)}#adventure-choices .level-choice-notice{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-md) var(--font-sans);color:var(--color-text)}.defeat-notice{color:var(--color-danger);font:600 var(--text-md) var(--font-sans)}
+.eyebrow.dark{color:var(--color-gold-text)}#sheet-adventures h3{margin-top:0}#adventure-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}#adventure-choices>:not(.adventure-choice){grid-column:1/-1;justify-self:start;margin:0}.adventure-choice{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);border:1px solid var(--color-control-border);border-radius:var(--radius-md);background:var(--color-surface);padding:10px var(--space-3)}.adventure-choice p{margin:0}.adventure-choice .eyebrow{color:var(--color-ink)}.adventure-choice.recommended{border-color:var(--color-gold-text);background:var(--color-highlight)}.under-level{font-weight:600;color:var(--color-danger)}.choice-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2);width:100%}.choice-head button{flex:0 0 auto}.tags{display:flex;flex-wrap:wrap;gap:var(--space-1)}.tag.level{color:var(--color-text-muted)}.tag.easy{color:var(--color-success)}.tag.medium{color:var(--color-warning)}.tag.hard{color:var(--color-danger)}#adventure-choices .level-choice-notice{border:1px solid var(--color-gold);border-left:4px solid var(--color-gold-text);border-radius:var(--radius-sm);background:var(--color-highlight);padding:var(--space-2) var(--space-3);font:600 var(--text-md) var(--font-sans);color:var(--color-text)}.defeat-notice{color:var(--color-danger);font:600 var(--text-md) var(--font-sans)}
 #turn{font-family:var(--font-sans);font-weight:600}tr.current{background:var(--color-highlight)}tr.defeated td,tr.defeated th{color:var(--color-text-muted);font-weight:400}.tag{display:inline-block;padding:0 6px;border:1px solid currentColor;border-radius:999px;font:600 var(--text-xs)/1.5 var(--font-sans);white-space:nowrap}
 .log{position:relative;list-style:none;padding:0;margin:0 0 var(--space-3);display:grid;gap:var(--space-2);font-family:var(--font-sans);font-size:.88rem}.log li{border-left:3px solid transparent;padding:var(--space-1) 10px}.log li.newest{border-left-color:var(--color-gold)}.log li:focus{outline:3px solid var(--color-focus);outline-offset:1px}.log p{margin:0}.log .reply.pending{color:var(--color-text-muted)}
 .log li>:first-child{margin-top:0}.arrival-room{font-weight:700}.log .reply::before,.card.rejection::before{display:block;font-size:var(--text-xs);font-weight:600;color:var(--color-text-label)}.log .reply::before{content:"Dungeon Master"/""}
@@ -619,7 +622,7 @@ h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:va
 #objectives.ready{border-left-color:var(--color-success)}
 #objectives{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #room-alarm{color:var(--color-danger);font-weight:600}#room-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}#room .controls:empty{display:none}#room #leave-controls,#room-actions{margin:0}#room #room-history-link{display:inline-block;padding:1px 6px;font-size:var(--text-xs)}#room-actions{margin-bottom:var(--space-2)}#leave-controls button{padding:1px 10px;border-radius:999px;border-color:var(--color-gold);color:var(--color-gold-text);font-size:var(--text-xs);font-weight:600}#room #leave-confirm{margin:0 0 var(--space-2)}.thing-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-3)}.thing-text{flex:1 1 14em;min-width:0;overflow-wrap:anywhere;padding-top:3px}.things .thing-controls{flex:0 1 auto;justify-content:flex-end;gap:var(--space-1) var(--space-2);margin:0 0 0 auto;min-width:0}#exits{--go-width:3.5em}#exits button[data-action=move]{min-width:var(--go-width)}#exits .shut-door{align-items:center;margin-top:var(--space-1)}#exits .shut-door .thing-controls{padding-inline-end:calc(var(--go-width) + var(--space-2))}.thing-controls .action{align-items:flex-end;max-width:16em}.ask-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-1) var(--space-2);margin-top:6px}.ask-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-label);padding-top:7px}#purse,#carrying{font:var(--text-sm) var(--font-sans);margin:6px 0 0}.things button{padding:6px 10px}.things li.opponents-card{display:grid;gap:var(--space-2);border:2px solid var(--color-danger);border-left-width:6px;background:linear-gradient(var(--color-danger-soft),var(--color-surface));padding:var(--space-2) var(--space-3)}.opponents-state{justify-self:start;margin:0;color:var(--color-on-ink);background:var(--color-danger);border-color:var(--color-danger)}.opponent{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);overflow-wrap:anywhere}.opponent-name{font:700 var(--text-lg)/1.3 var(--font-sans);color:var(--color-danger)}.things .opponent>.icon{width:1.9em;height:1.9em;margin:0;align-self:center;color:var(--color-danger)}.opponent-text{flex:1 1 14em;min-width:0}.things .opponents-controls{justify-content:flex-start;margin:0}.opponents-controls .action{align-items:flex-start}#character-hp{font-weight:600}
-#ending{flex-basis:100%;border:2px solid var(--ending-color);border-left-width:6px;border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);font-family:var(--font-sans)}#ending[data-kind=victory]{--ending-color:var(--color-success)}#ending[data-kind=escape-with-loot]{--ending-color:var(--color-gold-text)}#ending[data-kind=escape-without-loot]{--ending-color:var(--color-ink)}#ending[data-kind=defeat]{--ending-color:var(--color-danger)}#ending-rewards h4{margin:var(--space-2) 0 var(--space-1)}#ending-rewards ul{margin:0 0 var(--space-2);padding-left:18px;font-size:var(--text-sm)}.level-up{border:1px solid var(--color-gold);border-radius:var(--radius-md);background:var(--color-highlight);padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2)}.level-up h4{margin-top:0;color:var(--color-text)}#level-choice{margin:var(--space-3) 0}#level-choice h3{margin-top:0}#level-choice ul{padding-left:18px;font-size:var(--text-sm)}#level-choice h4{margin-top:var(--space-3)}#level-choice fieldset{background:var(--color-surface)}#level-choice .choice-row{background:none}#ending .level-up p{margin:0}#level-up-features{list-style:none;margin:var(--space-1) 0 0;padding:0;font-size:var(--text-sm)}#level-up-features summary{cursor:pointer;padding:var(--space-1) 0;font-weight:600}#ending #level-up-features p{margin:0 0 var(--space-1) 1.1em}.confirm{flex-basis:100%;border:1px solid var(--color-control-border);border-left:4px solid var(--color-ink);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);margin-bottom:var(--space-3);font-family:var(--font-sans)}.confirm p{margin:0;font-size:var(--text-sm)}#leave-warning{margin-top:var(--space-1);font-weight:600;color:var(--color-danger)}#leave-warning:empty{display:none}#leave-confirm:has(#leave-warning:not(:empty)){border-left-color:var(--color-danger)}#session-actions .confirm{margin-bottom:0}#ending h3{margin:0 0 var(--space-1);font-family:var(--font-serif)}#ending-kind{color:var(--ending-color);margin:0 0 var(--space-2)}#ending p:not(.tag){margin:0 0 var(--space-2);font-size:var(--text-sm)}#ending-consequence{font-weight:600;color:var(--color-danger)}#ending-consequence:empty{display:none}#ending-next{margin-top:var(--space-1)}#composer-reason{margin:var(--space-1) 0 0}#composer-reason:empty{display:none}#message-form label{display:block;font-weight:600;font-size:var(--text-sm)}
+#ending{flex-basis:100%;border:2px solid var(--ending-color);border-left-width:6px;border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);font-family:var(--font-sans)}#ending[data-kind=victory]{--ending-color:var(--color-success)}#ending[data-kind=escape-with-loot]{--ending-color:var(--color-gold-text)}#ending[data-kind=escape-without-loot]{--ending-color:var(--color-ink)}#ending[data-kind=defeat]{--ending-color:var(--color-danger)}#ending-rewards h4{margin:var(--space-2) 0 var(--space-1)}#ending-rewards ul{margin:0 0 var(--space-2);padding-left:18px;font-size:var(--text-sm)}.level-up{border:1px solid var(--color-gold);border-radius:var(--radius-md);background:var(--color-highlight);padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2)}.level-up h4{margin-top:0;color:var(--color-text)}#choice-links{align-items:center;margin:var(--space-3) 0}#sheet fieldset:focus{scroll-margin-top:var(--space-3);outline:2px solid var(--color-gold-text)}#level-choice{margin:var(--space-3) 0}#level-choice h3{margin-top:0}#level-choice ul{padding-left:18px;font-size:var(--text-sm)}#level-choice h4{margin-top:var(--space-3)}#level-choice fieldset{background:var(--color-surface)}#level-choice .choice-row{background:none}#ending .level-up p{margin:0}#level-up-features{list-style:none;margin:var(--space-1) 0 0;padding:0;font-size:var(--text-sm)}#level-up-features summary{cursor:pointer;padding:var(--space-1) 0;font-weight:600}#ending #level-up-features p{margin:0 0 var(--space-1) 1.1em}.confirm{flex-basis:100%;border:1px solid var(--color-control-border);border-left:4px solid var(--color-ink);border-radius:var(--radius-md);background:var(--color-surface);padding:var(--space-3);margin-bottom:var(--space-3);font-family:var(--font-sans)}.confirm p{margin:0;font-size:var(--text-sm)}#leave-warning{margin-top:var(--space-1);font-weight:600;color:var(--color-danger)}#leave-warning:empty{display:none}#leave-confirm:has(#leave-warning:not(:empty)){border-left-color:var(--color-danger)}#session-actions .confirm{margin-bottom:0}#ending h3{margin:0 0 var(--space-1);font-family:var(--font-serif)}#ending-kind{color:var(--ending-color);margin:0 0 var(--space-2)}#ending p:not(.tag){margin:0 0 var(--space-2);font-size:var(--text-sm)}#ending-consequence{font-weight:600;color:var(--color-danger)}#ending-consequence:empty{display:none}#ending-links{margin-top:var(--space-1)}#composer-reason{margin:var(--space-1) 0 0}#composer-reason:empty{display:none}#message-form label{display:block;font-weight:600;font-size:var(--text-sm)}
 #session-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;gap:0 var(--space-5)}#session-status p{margin:0}#session-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;padding-right:var(--space-2)}#session-character{display:contents}#inventory-group,#rest-group{order:1}#session-status{order:-1;position:sticky;top:0;z-index:1;background:var(--color-paper);padding-bottom:var(--space-3)}
 /* Below the layout floor both the page and the column scroll. A pinned
    status strip can cover the control the browser just scrolled into view. */
@@ -997,7 +1000,7 @@ function showLibrary(focus) {
   if (focus) element("library-title").focus();
 }
 
-const characterStatus = (entry) => entry.defeated ? "Defeated" : entry.session ? "On an adventure" : entry.levelChoice ? "Level choice to make" : "";
+const characterStatus = (entry) => entry.defeated ? "Defeated" : entry.session ? "On an adventure" : levelSteps(entry).length ? "Level choice to make" : "";
 const adventureTitle = (adventureId) => library.adventures.find(({ id }) => id === adventureId)?.title ?? adventureId;
 
 function feedback(message) { element("feedback").textContent = message; }
@@ -1100,11 +1103,11 @@ function attackText(attack) {
 }
 
 /**
- * "; disadvantage on Strength and Dexterity rolls (untrained in chain mail);
+ * "; disadvantage on Strength and Dexterity rolls (untrained in chain mail), can't cast spells;
  * the shield adds no AC (untrained)" for armour or a shield worn without the
  * class's training (SRD 5.2), or "".
  */
-const untrainedText = (gear) => (gear.untrainedArmour ? "; disadvantage on Strength and Dexterity rolls (untrained in " + gear.untrainedArmour.toLowerCase() + ")" : "") + (gear.untrainedShield ? "; the shield adds no AC (untrained)" : "");
+const untrainedText = (gear) => (gear.untrainedArmour ? "; disadvantage on Strength and Dexterity rolls (untrained in " + gear.untrainedArmour.toLowerCase() + "), can't cast spells" : "") + (gear.untrainedShield ? "; the shield adds no AC (untrained)" : "");
 
 /** "17 arrows", "1 bolt". */
 const ammunitionText = ({ id, count }) => count + " " + (count === 1 ? id.slice(0, -1) : id);
@@ -1342,12 +1345,17 @@ function levelPickNodes(entry) {
   }
   const owed = entry.spells && entry.spells.spellbookOwed;
   if (owed) {
+    // Earlier levels can't be filled with higher-level spells on a jump.
+    const limits = Map.groupBy(entry.spells.spellbookLimits, level => level);
+    const guidance = limits.size < 2 ? "of a level you have slots for" : "including " + [...limits].map(([level, spells]) =>
+      spells.length + " of " + ORDINALS[level] + " level" + (level > 1 ? " or lower" : "")
+    ).join(", ");
     nodes.push(...pickNodes(entry, {
       kind: "spellbook",
       title: "Level " + entry.sheet.level + ": write " + (owed === 1 ? "a spell" : owed + " spells") + " into your spellbook",
-      legend: "Choose " + (owed === 1 ? "one Wizard spell" : owed + " Wizard spells") + " of a level you have slots for. You prepare spells only from your spellbook.",
+      legend: "Choose " + (owed === 1 ? "one Wizard spell" : owed + " Wizard spells") + " " + guidance + ". You prepare spells only from your spellbook.",
       owed,
-      options: entry.spells.writable,
+      options: entry.spells.writable.map(spell => ({ ...spell, name: spell.name + " · " + ORDINALS[spell.level] + " level" })),
       path: "/api/5e/characters/write-spellbook",
       field: "spells",
       label: "Write into spellbook",
@@ -1522,6 +1530,19 @@ function openFerry(entry) {
   ferryDialog.showModal();
 }
 
+function marketKits({ current, proposed, equipped, action, advice }) {
+  const comparison = make("div", undefined, "market-comparison");
+  function column(title, kit) {
+    const panel = make("div", undefined, "market-kit");
+    panel.append(make("strong", title + ": " + kit.attack), make("small", kit.details.join(" · ")));
+    comparison.append(panel);
+  }
+  column("Now", current);
+  if (proposed) column(action, proposed);
+  if (equipped) column("If equipped", equipped);
+  return [comparison, ...(advice ? [make("p", advice, "market-warning")] : [])];
+}
+
 visitTown.addEventListener("click", async () => {
   const characterId = shownSheetId;
   const ticket = routeTicket;
@@ -1537,7 +1558,7 @@ visitTown.addEventListener("click", async () => {
       const group = make("optgroup");
       group.label = label;
       for (const offer of items) {
-        const action = offer.id.startsWith("buy:") ? "Buy" : "Sell";
+        const action = offer.level > entry.sheet.level ? "Level " + offer.level : offer.id.startsWith("buy:") ? "Buy" : "Sell";
         const option = make("option", action + " · " + offer.name + " · " + offer.price);
         option.value = offer.id;
         group.append(option);
@@ -1556,7 +1577,7 @@ visitTown.addEventListener("click", async () => {
     const label = make("label", "Market offers");
     label.htmlFor = chooser.id;
     const kit = entry.profile.equipment.map(item => item.name).concat(entry.stowed, entry.ammunition);
-    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · " + entry.purse),
+    marketDialog.replaceChildren(make("h2", "Town market"), make("strong", entry.sheet.name + " · Level " + entry.sheet.level + " · " + entry.purse),
       make("p", carryingText(carrying) + " Kit: " + kit.join(", "), "hint"), label, chooser, preview, controls,
       make("p", "Valuables sell at full value. Gear and ammunition sell for up to half price. Equipped, magical and quest items stay with you.", "hint"));
     if (library.ferry) {
@@ -1579,9 +1600,12 @@ visitTown.addEventListener("click", async () => {
       confirm.textContent = (buying ? "Buy for " : "Sell for ") + offer.price;
       confirm.disabled = Boolean(offer.reason);
       preview.replaceChildren(
-        ...(offer.stats ? statsNodes(offer.stats) : []),
+        make("h3", offer.name + " · " + offer.price),
+        offer.reason ? make("p", offer.reason, offer.level > entry.sheet.level ? "market-warning" : "error") : make("strong", "After trade: " + offer.purse + " · " + carryingText(offer.carrying)),
+        ...(offer.comparison ? marketKits(offer.comparison) : []),
+        ...(offer.scroll ? [make("p", titleCase(spellInfo(offer.scroll).summary) + ".")] : []),
         make("p", buying ? "Total purchase weight: " + offer.weight + " lb. " + offer.note : "Sell one item or one ammunition bundle. The sale is permanent.", "hint"),
-        offer.reason ? make("p", offer.reason, "error") : make("p", "After trade: " + offer.purse + " · " + carryingText(offer.carrying))
+        ...(offer.stats ? statsNodes(offer.stats) : [])
       );
     }
     chooser.addEventListener("change", showOffer);
@@ -1616,6 +1640,56 @@ marketDialog.addEventListener("cancel", event => {
   if (isBusy(element("market-confirm"))) event.preventDefault();
 });
 
+// Every outstanding choice has a fieldset on the sheet. Keep the links
+// and the ending's first step in the order they can be completed.
+function levelSteps(entry) {
+  if (entry.defeated || entry.session) return [];
+  const steps = [];
+  if (entry.levelChoice) {
+    const up = entry.levelChoice.levelUp;
+    const choice = choiceWords(up);
+    steps.push({
+      id: "asi",
+      label: "Level " + up.to + " · " + choice,
+      instruction: "choose " + entry.sheet.name + "'s level " + up.to + " " + choice,
+    });
+  }
+  if (entry.expertise) steps.push({ id: "expertise-choices", label: "Scholar's Expertise", instruction: "choose Scholar's Expertise" });
+  const { spellbookOwed, cantripsOwed, owed } = entry.spells || {};
+  function spellStep(id, verb, count, noun, suffix = "") {
+    if (!count) return;
+    const what = noun + (count === 1 ? "" : "s");
+    steps.push({
+      id,
+      label: verb + " " + count + " " + what,
+      instruction: verb.toLowerCase() + " " + count + " more " + what + suffix,
+    });
+  }
+  spellStep("spellbook-choices", "Write", spellbookOwed, "spell", " into the spellbook");
+  spellStep("learn-cantrips", "Learn", cantripsOwed, "cantrip");
+  spellStep("prepare-spells", "Prepare", owed, "spell");
+  return steps;
+}
+
+function focusChoice(id) {
+  const target = element(id);
+  target.tabIndex = -1;
+  target.focus();
+  target.scrollIntoView({ block: "start" });
+}
+
+function renderChoiceLinks(entry) {
+  const steps = levelSteps(entry);
+  const links = element("choice-links");
+  links.hidden = !steps.length;
+  links.replaceChildren(make("strong", "Before setting out"), ...steps.map(({id, label}) => {
+    const button = make("button", label, "secondary");
+    button.type = "button";
+    button.addEventListener("click", () => focusChoice(id));
+    return button;
+  }));
+}
+
 function openSheet(id) {
   const entry = findEntry(id);
   if (!entry) return;
@@ -1627,6 +1701,7 @@ function openSheet(id) {
   const summary = make("p", "Level " + sheet.level + " " + entry.className + " · " + sheet.xp + " XP" + (profile.nextLevelXp === undefined ? "" : " (level " + (sheet.level + 1) + " at " + profile.nextLevelXp + ")") + " · " + profile.equipment.map(({ name }) => name).join(", ") + (stowed.length ? " · Carried: " + stowed.join(", ") : "") + (ammunition.length ? " · Ammunition: " + ammunition.join(", ") : ""), "hint");
   // Its dice, or its scores before the background (#509: standard array or point buy).
   const rolls = make("p", (sheet.abilityRolls ? "Rolled: " + library.abilities.map((ability) => titleCase(ability) + " " + sheet.abilityRolls[ability].join(", ")).join("; ") : "Base scores: " + library.abilities.map((ability) => titleCase(ability) + " " + sheet.baseScores[ability]).join("; ")) + ". Background: " + Object.entries(sheet.backgroundIncrease).map(([ability, amount]) => "+" + amount + " " + titleCase(ability)).join(", ") + "." + (sheet.abilityScoreImprovements.length ? " Ability Score Improvement: " + sheet.abilityScoreImprovements.map(increaseText).join("; ") + "." : ""), "hint");
+  renderChoiceLinks(entry);
   renderLevelChoice(entry);
   element("sheet-body").replaceChildren(summary, ...levelPickNodes(entry), ...(profile.fightingStyle ? [styleUseNode(profile.fightingStyle)] : []), ...profileNodes(sheet.abilities, profile, sheet.hp, carrying, entry), ...gearNodes(gear), ...learnNodes(entry), ...magicItemNodes(magicItems, entry), ...treasureNodes(treasure), ...purseNodes(sheet.purse, purse), sheet.abilityRolls ? disclosure("Ability rolls", rolls) : rolls);
   renderAdventureChoices(entry);
@@ -1749,21 +1824,13 @@ function renderAdventureChoices(entry) {
     choices.replaceChildren(make("p", entry.sheet.name + " was defeated and cannot start another adventure.", "defeat-notice"));
     return;
   }
-  if (entry.levelChoice) {
-    choices.replaceChildren(make("p", "Choose " + entry.sheet.name + "'s level " + entry.levelChoice.levelUp.to + " " + choiceWords(entry.levelChoice.levelUp) + " above before starting another adventure.", "level-choice-notice"));
-    return;
-  }
-  // A new level's Expertise (#343), cantrips (#342), spellbook spells
-  // (#343) and spells (#341) are chosen first.
-  const spells = entry.spells || {};
-  if ((entry.expertise || spells.owed || spells.cantripsOwed || spells.spellbookOwed) && !entry.session) {
-    const expertise = entry.expertise ? ["choose Scholar's Expertise"] : [];
-    const learn = spells.cantripsOwed ? ["learn " + spells.cantripsOwed + " more " + (spells.cantripsOwed === 1 ? "cantrip" : "cantrips")] : [];
-    const write = spells.spellbookOwed ? ["write " + spells.spellbookOwed + " more " + (spells.spellbookOwed === 1 ? "spell" : "spells") + " into the spellbook"] : [];
-    const prepare = spells.owed ? ["prepare " + spells.owed + " more " + (spells.owed === 1 ? "spell" : "spells")] : [];
-    const owed = [...expertise, ...learn, ...write, ...prepare];
+  // Resolve a level-up first. Its result determines the remaining choices.
+  const steps = levelSteps(entry);
+  const owed = (entry.levelChoice ? steps.slice(0, 1) : steps).map(step => step.instruction);
+  if (owed.length) {
+    const where = entry.levelChoice ? "above" : "below";
     const words = owed.length === 1 ? owed[0] : owed.slice(0, -1).join(", ") + " and " + owed.at(-1);
-    choices.replaceChildren(make("p", words[0].toUpperCase() + words.slice(1) + " below before starting another adventure.", "level-choice-notice"));
+    choices.replaceChildren(make("p", words[0].toUpperCase() + words.slice(1) + " " + where + " before starting another adventure.", "level-choice-notice"), ...nextAdventureNodes(entry));
     return;
   }
   if (entry.session) {
@@ -1788,6 +1855,7 @@ function renderAdventureChoices(entry) {
     const tags = make("p", undefined, "tags");
     tags.append(make("span", levelText(adventure.recommendedLevels), "tag level"), make("span", titleCase(adventure.difficulty), "tag " + adventure.difficulty));
     if (entry.visitedAdventures.some(({ id }) => id === adventure.id)) tags.append(make("span", "Visited", "tag"));
+    if (entry.creditedAdventures.includes(adventure.id)) tags.append(make("span", "Objective credited", "tag"));
     const button = make("button", "Start");
     button.type = "button";
     button.className = "start-adventure secondary";
@@ -1811,12 +1879,35 @@ function renderAdventureChoices(entry) {
     // The button heads the card, so every Start stays in view as the list grows (#165).
     const head = make("div", undefined, "choice-head");
     head.append(make("strong", adventure.title), button);
+    if (entry.recommendedAdventure === adventure.id) {
+      box.classList.add("recommended");
+      box.append(make("p", "Recommended next", "eyebrow"));
+    }
     box.append(head, tags, make("p", adventure.objective, "hint"));
+    if (entry.sheet.level < adventure.recommendedLevels.min && adventure.id !== library.ferry?.island) {
+      const warning = make("p", "Danger: you are below the recommended level " + adventure.recommendedLevels.min + ".", "under-level");
+      warning.id = "risk-" + adventure.id;
+      button.setAttribute("aria-describedby", warning.id);
+      box.append(warning);
+    }
     return box;
   }));
-  if (library.adventures.length && library.adventures.every(({ recommendedLevels }) => recommendedLevels.max < entry.sheet.level)) {
-    choices.append(make("p", "No adventure is recommended for level " + entry.sheet.level + " or higher in this release. You can visit town or revisit an adventure to look for missed treasure.", "hint"));
+  if (!entry.recommendedAdventure) choices.append(...nextAdventureNodes(entry));
+}
+
+function nextAdventureNodes(entry) {
+  const next = library.adventures.find(({ id }) => id === entry.recommendedAdventure);
+  if (next) {
+    const heading = make("h4", "Recommended next · " + next.title);
+    const briefing = make("div");
+    briefing.append(heading, make("p", levelText(next.recommendedLevels) + " · " + titleCase(next.difficulty) + ". " + next.objective));
+    return [briefing];
   }
+  if (!library.adventures.length) return [make("p", "No adventures are available in this release.", "hint")];
+  if (library.adventures.every(({ recommendedLevels }) => recommendedLevels.max < entry.sheet.level)) {
+    return [make("p", "No adventure is recommended for level " + entry.sheet.level + " or higher in this release. You can visit town or revisit an adventure to look for missed treasure.", "hint")];
+  }
+  return [];
 }
 
 let abandoning;
@@ -2045,7 +2136,7 @@ const ENDING_LABELS = { victory: "Victory", "escape-with-loot": "Escaped with lo
 
 // The ending (#158), in place of the action bar: its kind in words and
 // colour, its title and text, what a surviving ending earned with any
-// level-up (#133), and one next step back to the character sheet. A defeat
+// level-up (#133), and routes back to the sheet and town. A defeat
 // says that it is permanent.
 function renderEnding() {
   const { ending } = session;
@@ -2059,6 +2150,25 @@ function renderEnding() {
   element("ending-text").textContent = ending.text;
   element("ending-consequence").textContent = ending.kind === "defeat" ? "Defeat is permanent: " + name + " cannot start another adventure." : "";
   element("ending-rewards").replaceChildren(...rewardNodes(ending.rewards, name));
+  const idle = entry && !entry.defeated && !entry.session;
+  element("ending-town").hidden = !idle;
+  const [step] = idle ? levelSteps(entry) : [];
+  const finish = element("ending-choices");
+  finish.hidden = !step;
+  if (step) finish.onclick = () => {
+    go("#character-" + entry.sheet.id);
+    focusChoice(step.id);
+  };
+  const review = element("ending-review");
+  review.hidden = !idle || Boolean(step) || !entry.recommendedAdventure;
+  if (!review.hidden) {
+    review.textContent = "Review " + adventureTitle(entry.recommendedAdventure);
+    review.onclick = () => {
+      go("#character-" + entry.sheet.id);
+      document.querySelector(".recommended .start-adventure")?.focus();
+    };
+  }
+  if (idle) element("ending-rewards").append(...nextAdventureNodes(entry));
   element("ending-next").textContent = entry ? "Back to " + name + "'s sheet" : "Back to your characters";
 }
 
@@ -2076,7 +2186,7 @@ function rewardNodes(rewards, name) {
     nodes.push(heading, entries);
   };
   if (rewards.xp.length === 0 && rewards.treasure.length === 0 && !rewards.coin) {
-    nodes.push(make("p", "Nothing new earned: " + name + " already has everything this adventure gives."));
+    nodes.push(make("p", "No new XP, coin or treasure this time."));
   }
   if (rewards.xp.length > 0) list("ending-xp", "Experience", rewards.xp.map((award) => make("li", award.name + ": +" + award.xp + " XP")));
   if (rewards.treasure.length > 0) {
@@ -2086,11 +2196,9 @@ function rewardNodes(rewards, name) {
     nodes.push(make("p", "Potions found here were usable only on this expedition. You keep unused potions bought in town."));
   }
   // Coin found may have been spent; the purse is what is kept.
-  if (rewards.purse) {
-    const purse = make("p", (rewards.coin ? "Coin found: " + rewards.coin + ". " : "") + "Purse: " + rewards.purse + ".");
-    purse.id = "ending-coin";
-    nodes.push(purse);
-  }
+  const purse = make("p", (rewards.coin ? "Coin found: " + rewards.coin + ". " : "") + "Purse: " + rewards.purse + ".");
+  purse.id = "ending-coin";
+  nodes.push(purse, make("p", "Unsold treasure at return: " + rewards.unsold + "."));
   nodes.push(make("p", name + " has " + rewards.totalXp + " XP. A rest before the next adventure restores every hit point and feature use."));
   const up = rewards.levelUp;
   if (up) {
@@ -2103,7 +2211,9 @@ function rewardNodes(rewards, name) {
     const sneak = up.sneakAttack ? " Sneak Attack " + up.sneakAttack.before + "d6 → " + up.sneakAttack.after + "d6." : "";
     // A level with no new feature names none.
     const gains = make("p", "Hit points " + up.maxHp.before + " → " + up.maxHp.after + "." + wind + sneak + (up.features.length ? " New features:" : ""));
-    card.append(heading, gains);
+    const bonus = up.proficiencyBonus;
+    const proficiency = bonus.before === bonus.after ? "" : " · Proficiency bonus " + signed(bonus.before) + " → " + signed(bonus.after);
+    card.append(heading, make("p", "Level " + up.from + " → " + up.to + proficiency), gains);
     // #319: each name is a disclosure of the sheet's text, open from the start
     // (#387) so it reads without a click; the player can still fold it. The
     // spell lists below stay folded.
@@ -6567,6 +6677,13 @@ document.addEventListener("keydown", (event) => {
   if (confirmingSale) cancelSale();
   else if (confirmingSellAll) cancelSellAll();
   else closeShop();
+});
+element("ending-town").addEventListener("click", () => {
+  go("#character-" + session.characterId);
+  visitTown.click();
+});
+marketDialog.addEventListener("close", () => {
+  if (!element("sheet").hidden && !ferryDialog.open) visitTown.focus();
 });
 element("ending-next").addEventListener("click", () => go(findEntry(session.characterId) ? "#character-" + session.characterId : ""));
 element("confirm-leave").addEventListener("click", leaveAdventure);

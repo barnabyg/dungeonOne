@@ -26,6 +26,22 @@ _Avoid_: Caster style, Nova
 How the harness answers a reaction band: attack whenever offered (judged) or take a peaceful option whenever offered (reported).
 _Avoid_: Diplomacy style
 
+**Preparation profile**:
+The route, finds, purchases and tactics used in a career comparison. A keeps the starting kit, B shops after a direct descent and C explores before shopping. See [comparing preparation](../rules/balance-harness.md#comparing-preparation-758).
+_Avoid_: Play style (one part of the profile)
+
+**Matched arrival**:
+A pair of survivors from two preparation profiles that reach the same adventure at the same level on the same career seed. Reusing the pair for another trial does not add a match.
+_Avoid_: Trial (one comparison using the pair)
+
+**Stall**:
+A career stops because the survivor is below the next adventure’s recommended minimum level.
+_Avoid_: Defeat
+
+**Guardian win**:
+A victory in the encounter chosen as the adventure’s guardian for the comparison. The harness counts the fight independently of how the adventure ends.
+_Avoid_: Adventure victory
+
 **Control chance**:
 The gate's measure of a control spell or feature against an ordinary enemy: the chance one use keeps it out of the fight. It is judged against the one-hit-kill cap.
 _Avoid_: Lockdown chance

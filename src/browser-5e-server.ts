@@ -30,6 +30,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import {
   BELL_TWICE,
+  inDefaultCareer,
   loadBuiltInFifthAdventures,
   objectiveEnding,
   orderFifthAdventures,
@@ -116,6 +117,7 @@ import {
   spellbookOptions,
   copyableScrolls,
   spellbookOwed,
+  owedSpellbookLevels,
   expertiseOptions,
   expertiseOwed,
   projectCreation,
@@ -232,9 +234,8 @@ function adventureView(adventure: FifthAdventure) {
 
 /**
  * What a surviving ending earned, from the character as the session started:
- * each XP award, the treasure and coin found, the purse kept when coin was
- * found or the purse changed (coin found may have been spent), the XP and
- * level after, and the level-up, if any. Settling credits exactly this.
+ * each XP award, treasure and coin found, then holdings after spending and
+ * the new XP and level. Settling credits exactly this.
  */
 function rewardsView(session: FifthSession) {
   const settlement = session.runtime.projectSettlement(session.state);
@@ -265,9 +266,13 @@ function rewardsView(session: FifthSession) {
             settlement.coin.reduce((sum, { copper }) => sum + copper, 0),
           ),
         }),
-    ...(settlement.coin.length === 0 && after.purse === before.purse
-      ? {}
-      : { purse: after.purse === 0 ? "empty" : formatCoins(after.purse) }),
+    purse: after.purse === 0 ? "empty" : formatCoins(after.purse),
+    unsold:
+      after.treasure.length === 0
+        ? "none"
+        : formatCoins(
+            after.treasure.reduce((sum, item) => sum + item.value, 0),
+          ),
     totalXp: after.xp,
     level: after.level,
     ...(levelUp === undefined ? {} : { levelUp }),
@@ -436,6 +441,27 @@ function libraryView(
       if (session) {
         visited.add(session.adventureId);
       }
+      // A visit or an encounter award alone says nothing about the objective.
+      // Only the actual ending award is evidence, even when scaled to zero.
+      const credited = adventures
+        .filter((adventure) => {
+          const ending = objectiveEnding(adventure);
+          return (
+            ending &&
+            sheet.xpAwards.includes(`${adventure.id}/ending/${ending.id}`)
+          );
+        })
+        .map(({ id }) => id);
+      const recommended =
+        !session && !defeated
+          ? adventures.find(
+              (adventure) =>
+                inDefaultCareer(adventure) &&
+                !credited.includes(adventure.id) &&
+                adventure.recommendedLevels.min <= sheet.level &&
+                sheet.level <= adventure.recommendedLevels.max,
+            )
+          : undefined;
       const levelUp = pendingLevelUp(sheet);
       // The scrolls a Wizard may copy into its spellbook (#346).
       const copyable = copyableScrolls(sheet);
@@ -443,6 +469,8 @@ function libraryView(
       return {
         sheet,
         ...(ferryCharter && { ferryCharter }),
+        creditedAdventures: credited,
+        recommendedAdventure: recommended?.id,
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))
           .sort((a, b) => a.title.localeCompare(b.title)),
@@ -539,6 +567,9 @@ function libraryView(
                       // With the spells copied from scrolls (#346).
                       spellbook: spellbookOf(sheet)!.map(spellView),
                       spellbookOwed: spellbookOwed(sheet),
+                      spellbookLimits: owedSpellbookLevels(sheet).map(
+                        ({ highest }) => highest,
+                      ),
                       writable: spellbookOptions(sheet).map(spellView),
                     }),
               },
@@ -1722,6 +1753,8 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           const current = await readSettings();
           const market = { settings: current, questItems };
           const quote = JSON.stringify([
+            characterId,
+            revision,
             current.carryingCapacity,
             current.merchantPrices,
             current.merchantBuyBack,

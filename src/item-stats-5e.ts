@@ -24,6 +24,7 @@ import {
   magicItemText,
   proficientWith,
   swapWeapon,
+  unequipItem,
   weaponKind,
   type ArmourData,
   type AttackProfile,
@@ -149,13 +150,16 @@ function armourFacts(
     );
     const kind =
       armour.category === "shield" ? "shields" : `${armour.category} armour`;
-    facts.push(
-      armourTraining.includes(armour.category)
-        ? `You are trained with ${kind}.`
-        : armour.category === "shield"
-          ? "You are not trained with shields: it adds no AC."
-          : `You are not trained with ${kind}: disadvantage on Strength and Dexterity rolls, attacks among them.`,
-    );
+    if (armourTraining.includes(armour.category)) {
+      facts.push(`You are trained with ${kind}.`);
+    } else if (armour.category === "shield") {
+      facts.push("You are not trained with shields: it adds no AC.");
+    } else {
+      facts.push(
+        `You are not trained with ${kind}: disadvantage on Strength and Dexterity rolls, attacks among them.`,
+        "You can't cast spells while wearing it, even from scrolls or wands.",
+      );
+    }
   }
   if (armour.category !== "shield") {
     const { don, doff } = DONNING_MINUTES[armour.category];
@@ -197,7 +201,9 @@ function armourCosts(
       : []),
     ...(profile.untrainedArmour === undefined
       ? []
-      : ["disadvantage on Strength and Dexterity rolls (untrained)"]),
+      : [
+          "disadvantage on Strength and Dexterity rolls (untrained); can't cast spells",
+        ]),
     ...(profile.untrainedShield === true
       ? ["the shield adds no AC (untrained)"]
       : []),
@@ -223,6 +229,124 @@ function shieldRefusal(
     : code === "two-handed" && main !== undefined
       ? `To hold it, swap the ${main} for a one-handed weapon first.`
       : undefined;
+}
+
+/** Any lasting disadvantage cancels the advantage a solo Rogue needs. */
+function sneakAttackLine({ attack, lightAttack }: CharacterProfile) {
+  const attacks = lightAttack ? [attack, lightAttack] : [attack];
+  const eligible = attacks.filter((a) => {
+    const weapon: WeaponData = WEAPONS[a.weaponId];
+    return a.ammunition || weapon.properties.includes("finesse");
+  });
+  if (!eligible.length) {
+    return "No Sneak Attack with these weapons";
+  }
+  const usable = eligible.filter((a) => !a.disadvantage.length);
+  if (!usable.length) {
+    return "No Sneak Attack because disadvantage cancels advantage";
+  }
+  return (
+    "Sneak Attack possible with advantage" +
+    (usable.length < attacks.length ? " (" + usable[0]!.weapon + " only)" : "")
+  );
+}
+
+/** A market preview keeps the actual hand and armour changes beside the attacks. */
+function loadout(profile: CharacterProfile) {
+  const { attack, fightingStyle, attacksPerAction } = profile;
+  const equipment = profile.equipment.map((item) => item.id);
+  const hands = equipment
+    .filter((id) => isWeaponId(id) || isShieldId(id))
+    .map(itemName);
+  return {
+    attack: attacksLine(profile),
+    details: [
+      "AC " + profile.armorClass + armourCosts(profile, equipment),
+      hands.length === 2
+        ? hands.join(" + ")
+        : hands[0] +
+          (attack.grip === "two-handed" ? " in both hands" : " + free hand"),
+      ...(fightingStyle
+        ? [
+            fightingStyle.name +
+              (fightingStyle.applies ? " active" : " inactive"),
+          ]
+        : []),
+      ...(attack.loading
+        ? [
+            "Loading allows one shot per action" +
+              (attacksPerAction > 1 ? ", even with Extra Attack" : ""),
+          ]
+        : attacksPerAction > 1
+          ? [attacksPerAction + " attacks per action"]
+          : []),
+      ...(profile.sneakAttack ? [sneakAttackLine(profile)] : []),
+    ],
+  };
+}
+
+/** Preview a legal sequence without freeing hands on the actual sheet. */
+export function marketComparison(id: CatalogueId, character: CharacterSheet) {
+  if (!isWeaponId(id) && !isArmourId(id)) {
+    return undefined;
+  }
+  const now = characterProfile(character);
+  const current = loadout(now);
+  const gear = {
+    equipment: character.equipment,
+    stowed: [...character.stowed, id],
+  };
+  const weapon = isWeaponId(id);
+  const second = weapon ? equipItem(gear, id).gear : undefined;
+  const equipped =
+    second && loadout(characterProfile({ ...character, ...second }));
+  if (character.equipment.includes(id)) {
+    return equipped
+      ? { current, equipped }
+      : {
+          current,
+          advice: "Already equipped. This copy would stay stowed.",
+        };
+  }
+  let change = weapon ? swapWeapon(gear, id) : equipItem(gear, id);
+  const shield = character.equipment.find(isShieldId);
+  const removeShield =
+    weapon && shield && change.refusal?.code === "two-handed";
+  if (removeShield) {
+    const stowed = unequipItem(gear, shield);
+    if (stowed.gear) {
+      change = swapWeapon(stowed.gear, id);
+    }
+  }
+  if (change.refusal) {
+    return {
+      current,
+      advice:
+        (isShieldId(id) && shieldRefusal(change.refusal.code, character)) ||
+        change.refusal.reason,
+    };
+  }
+  const then = characterProfile({ ...character, ...change.gear });
+  const loss = now.armorClass - then.armorClass;
+  let advice;
+  if (removeShield) {
+    advice =
+      "Unequip your " +
+      itemName(shield).toLowerCase() +
+      " first" +
+      (loss ? ". You lose " + loss + " AC." : ".");
+  } else if (isBodyArmourId(id) && loss >= 0) {
+    advice = loss
+      ? `Wearing this would lower your AC by ${loss}.`
+      : `Your AC would stay at ${now.armorClass}.`;
+  }
+  return {
+    current,
+    proposed: loadout(then),
+    equipped,
+    action: weapon ? "If wielded" : isShieldId(id) ? "With shield" : "If worn",
+    advice,
+  };
 }
 
 function compareWith(

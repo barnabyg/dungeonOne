@@ -122,6 +122,7 @@ import {
   type ActionView,
   type CheckPolicy,
   type FifthAction,
+  type FifthEvent,
   type FifthRuntime,
   type FifthState,
   type LeftFight,
@@ -2523,7 +2524,14 @@ export function playAdventure(
     casting = "conserve",
     route,
     sweep,
+    preparation,
   }: Readonly<{
+    /** Only the career comparison supplies a preparation policy. */
+    preparation?: Readonly<{
+      priority(state: FifthState): ActionView | undefined;
+      accepts(view: ActionView): boolean;
+      record(state: FifthState, events: readonly FifthEvent[]): void;
+    }>;
     stepLimit?: number;
     reactions?: ReactionPolicy;
     /** How a caster spends its slots (#348): `conserve` by default. */
@@ -2664,6 +2672,7 @@ export function playAdventure(
       );
     }
     state = result.state;
+    preparation?.record(state, result.events);
     if (!roomIds.includes(state.roomId)) {
       roomIds.push(state.roomId);
     }
@@ -3299,7 +3308,9 @@ export function playAdventure(
   /** Rooms the style looks into before heading for the objective. */
   const detours = (position: Position): ReadonlySet<string> =>
     new Set(
-      style === "avoid-optional"
+      // Comparison routes name the detours to measure. Cautious healing
+      // on that itinerary mustn't add extra side rooms before each waypoint.
+      style === "avoid-optional" || (preparation && route)
         ? []
         : adventure.rooms.flatMap(({ id }) =>
             !roomIds.includes(id) &&
@@ -3575,11 +3586,17 @@ export function playAdventure(
         `${adventure.id}: the harness can't play the ${unknown.action} action.`,
       );
     }
-    return projected.filter(({ available }) => available);
+    const enabled = projected.filter(({ available }) => available);
+    return preparation ? enabled.filter(preparation.accepts) : enabled;
   };
 
   apply({ type: "begin" });
   while (state.status === "playing") {
+    const priority = preparation?.priority(state);
+    if (priority) {
+      apply(runtime.actionOf(priority)!);
+      continue;
+    }
     const fighting = state.encounter?.outcome === "ongoing";
     // Above the heal threshold, no heal is projected: none would be taken.
     const hurt = fighting && low(combatant(state.encounter!, PLAYER_ID).hp);

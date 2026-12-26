@@ -140,6 +140,16 @@ test("the catalogue holds the SRD 5.2 weapons with price in copper, damage, prop
 test("the catalogue holds the SRD 5.2 armour with price, AC, Dex cap, Strength and stealth", () => {
   const rows = [
     ["leather", 1000, "light", 11, undefined, undefined, false, "common"],
+    [
+      "studded-leather",
+      4500,
+      "light",
+      12,
+      undefined,
+      undefined,
+      false,
+      "uncommon",
+    ],
     ["chain-shirt", 5000, "medium", 13, 2, undefined, false, "common"],
     ["chain-mail", 7500, "heavy", 16, 0, 13, true, "uncommon"],
     ["plate", 150000, "heavy", 18, 0, 15, true, "rare"],

@@ -208,7 +208,11 @@
  *
  * The state allows any number of combatants per side.
  */
-import type { Ammunition, AmmunitionId } from "./equipment-5e.js";
+import {
+  isUntrainedArmourSource,
+  type Ammunition,
+  type AmmunitionId,
+} from "./equipment-5e.js";
 import type { Ability } from "./class-5e.js";
 import { isOneOf } from "./json-shape.js";
 import type { RandomSource } from "./random.js";
@@ -1919,6 +1923,7 @@ export type EncounterRefusalCode =
   | "self-target"
   | "effect-active"
   | "wearing-armour"
+  | "untrained-armour"
   | "fight-only"
   | "damage-type"
   | "curse"
@@ -2658,9 +2663,16 @@ function canDodge(state: EncounterState, target: Combatant): boolean {
   );
 }
 
+function wearsUntrainedArmour(actor: Combatant): boolean {
+  return (
+    actor.armour === true &&
+    actor.abilityDisadvantages?.strength?.some(isUntrainedArmourSource) === true
+  );
+}
+
 /**
  * The reaction spells `target` could cast now (#337): its reaction free,
- * not incapacitated, and a slot of the spell's level or higher left.
+ * able to cast, and a slot of the spell's level or higher left.
  */
 function reactionSpells(
   state: EncounterState,
@@ -2668,7 +2680,8 @@ function reactionSpells(
 ): readonly SpellDefinition[] {
   if (
     state.reacted.includes(target.id) ||
-    incapacitatedBy(state, target.id) !== undefined
+    incapacitatedBy(state, target.id) !== undefined ||
+    wearsUntrainedArmour(target)
   ) {
     return [];
   }
@@ -5270,6 +5283,12 @@ function spellRefusal(
   const casting = actor.spellcasting;
   if (casting === undefined && !fromItem) {
     return refused("no-spellcasting", "You can't cast spells.");
+  }
+  if (wearsUntrainedArmour(actor)) {
+    return refused(
+      "untrained-armour",
+      "You can't cast spells in armour you aren't trained to wear. Unequip it outside a fight.",
+    );
   }
   const itemProblem = fromItem ? itemRefusal(actor, action) : undefined;
   if (itemProblem !== undefined) {

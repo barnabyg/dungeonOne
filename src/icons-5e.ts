@@ -354,6 +354,7 @@ const CATALOGUE_ICONS: Readonly<
   "light-crossbow": "crossbow",
   longbow: "bow-arrow",
   leather: "leather-armor",
+  "studded-leather": "leather-armor",
   "chain-shirt": "mail-shirt",
   "chain-mail": "chain-mail",
   plate: "breastplate",

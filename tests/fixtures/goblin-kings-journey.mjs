@@ -11,10 +11,17 @@ import {
   settled,
 } from "./browser-journey.mjs";
 import { withRestartDiagnostics } from "./restart-diagnostics.mjs";
+import { loadBuiltInFifthAdventures } from "../../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 /** Start a new character with the class defaults. A restart reopens the adventure on disk. */
-export async function startGold(t, browser, seed, classId = "fighter") {
+export async function startGold(
+  t,
+  browser,
+  seed,
+  classId = "fighter",
+  extra = [],
+) {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
   const libraryPath = join(directory, "characters.json");
   let server;
@@ -22,6 +29,10 @@ export async function startGold(t, browser, seed, classId = "fighter") {
     server = await startFifthBrowserServer({
       libraryPath,
       seed,
+      ...(extra.length && {
+        adventures: [...(await loadBuiltInFifthAdventures()), ...extra],
+        qualifies: () => true,
+      }),
     });
   }
   t.after(async () => {
@@ -52,7 +63,7 @@ export async function startGold(t, browser, seed, classId = "fighter") {
       .evaluateAll((buttons) =>
         buttons.map((button) => button.dataset.adventure),
       ),
-    ["goblin-kings-gold"],
+    ["goblin-kings-gold", ...extra.map(({ id }) => id)],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {

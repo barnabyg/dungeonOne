@@ -42,7 +42,17 @@ import type { Tier } from "./equipment-5e.js";
 import { isSpellId, ordinal, SPELLS, type SpellId } from "./spells-5e.js";
 
 /** Town sales have their own ids and never consume space in the finds ledger. */
-export const TOWN_SCROLLS = ["cure-wounds", "magic-missile"] as const;
+export const TOWN_POTIONS = [
+  { potion: "potion-of-healing", level: 1 },
+  { potion: "potion-of-greater-healing", level: 3 },
+] as const;
+export const TOWN_SCROLLS = [
+  { scroll: "cure-wounds", level: 1 },
+  { scroll: "magic-missile", level: 1 },
+  { scroll: "guiding-bolt", level: 2 },
+  { scroll: "aid", level: 3 },
+  { scroll: "mirror-image", level: 3 },
+] as const;
 export const MAX_TOWN_ITEMS = 1000;
 
 export function nextTownItemId(
@@ -243,7 +253,7 @@ export function copyCost(spell: SpellId): number {
 export type HeldMagicItem = Readonly<
   | {
       id: string;
-      potion: "potion-of-healing";
+      potion: (typeof TOWN_POTIONS)[number]["potion"];
       scroll?: never;
       wand?: never;
       charges?: never;
@@ -416,10 +426,15 @@ export function readHeldMagicItems(
       /^town:[1-9][0-9]*$/.test(id) &&
       Number(id.slice(5)) <= MAX_TOWN_ITEMS
     ) {
-      if (keys === "id,potion" && record.potion === "potion-of-healing") {
-        return { id, potion: record.potion };
+      const potion = TOWN_POTIONS.find(
+        (stock) => stock.potion === record.potion,
+      )?.potion;
+      if (keys === "id,potion" && potion) {
+        return { id, potion };
       }
-      const scroll = TOWN_SCROLLS.find((spell) => spell === record.scroll);
+      const scroll = TOWN_SCROLLS.find(
+        (stock) => stock.scroll === record.scroll,
+      )?.scroll;
       if (keys === "id,scroll" && scroll) {
         return { id, scroll };
       }

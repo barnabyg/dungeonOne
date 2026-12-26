@@ -178,13 +178,6 @@ test("a merchant stocks only distinct catalogue gear and takes 1–60 minutes a 
 });
 
 test("a merchant stocks common gear always, uncommon only for level 3 and up, and never rare", () => {
-  assert.throws(
-    () =>
-      validateModule(
-        withPedlar((pedlar) => pedlar.merchant.stock.push("longsword")),
-      ),
-    /stocks the uncommon longsword, but uncommon gear is sold only in modules for level 3 and up/,
-  );
   const levelThree = (stock) =>
     validateModule(
       withPedlar((pedlar, module) => {
@@ -192,7 +185,18 @@ test("a merchant stocks common gear always, uncommon only for level 3 and up, an
         module.recommendedLevels = { min: 3, max: 3 };
       }),
     );
-  assert.ok(levelThree("longsword"));
+  for (const item of ["longsword", "chain-mail", "studded-leather"]) {
+    assert.throws(
+      () =>
+        validateModule(
+          withPedlar((pedlar) => pedlar.merchant.stock.push(item)),
+        ),
+      new RegExp(
+        `stocks the uncommon ${item}, but uncommon gear is sold only in modules for level 3 and up`,
+      ),
+    );
+    assert.ok(levelThree(item));
+  }
   assert.throws(
     () => levelThree("plate"),
     /stocks the rare plate, but no merchant sells rare gear/,
