@@ -86,6 +86,14 @@ test("a disturbance needs a wrong setting and a dedicated flag calling one remot
     ["reserved alarm", (d, f) => (f.alarm = { flag: d.sets, text: "Gong!" })],
     ["never calls the watch", (_, f) => delete f.encounters[0].presentWhile],
     [
+      "watch withdrawn before the winch can call it",
+      (_, f) => {
+        f.rooms[1].sets = "arrived";
+        delete f.rooms[2].sets;
+        f.encounters[0].presentUntil = "arrived";
+      },
+    ],
+    [
       "fight at the controls",
       (_, f) => {
         f.rooms[1].encounterId = f.rooms[3].encounterId;

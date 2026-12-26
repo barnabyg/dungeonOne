@@ -4201,6 +4201,7 @@ function validateModule(
       if (
         watchers.length !== 1 ||
         watchers[0]!.id === room.encounterId ||
+        watchers[0]!.presentUntil !== undefined ||
         encounters.some(
           (e) => e.presentUntil === called || e.movesTo?.when === called,
         )
