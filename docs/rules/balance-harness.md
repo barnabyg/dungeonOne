@@ -239,6 +239,107 @@ the compact cases offline in PowerShell 7.
 npm.cmd test -- tests/goblin-kings-gold.test.mjs --test-name-pattern 757
 ```
 
+### Comparing preparation (#758)
+
+From the repository root with Node 24 and dependencies installed, run this
+offline control in PowerShell 7. The Goblin Band is a one-room test fixture.
+The command reads no player library and changes no gate, offers or saves.
+
+```powershell
+npm.cmd run compare -- --class fighter --seeds '0,6' --trials '0,1,4' --guardian goblin-band adventures/5e/goblin-kings-gold.json tests/fixtures/goblin-band.json
+```
+
+Read the second stage of the report as three separate experiments.
+
+1. **Career.** Each seed starts a fresh fifth-percentile character on each
+   profile above. Keep the seed through the itinerary. Settle survivors,
+   resolve level choices and shop between adventures. Stop on defeat or
+   below the next minimum (a stall). Both direct Fighters arrive at level 2.
+   C dies in Gold’s tomb on seed 6. C’s other Fighter wins the second fight,
+   giving 1/2 victories per original starter and 1/1 per arrival. Off-path
+   deaths are those outside the planned direct rooms. A later death on the
+   direct path still counts in total deaths. Guardian wins count actual
+   fights won, independently of departure victories and escapes.
+2. **Equipment.** At each recommended level, pair A with B and B with C
+   **separately** by career seed. Bring each survivor’s equipped and stowed
+   gear, ammunition and magic items to the same validated, rested sheet at
+   that level. This fixes XP, cash, treasure, past awards and class choices.
+   Both sides use B’s direct route, checks, tactics and use of new finds.
+   Rotate the actual pairs in seed-list order over the trial seeds. Two A/B
+   pairs and one B/C pair remain here. Three B/C trials still represent
+   **one** matching arrival. With no matches the comparison is unavailable.
+   The Band attacks on entry, so neither shopper equips the shield. A and B
+   each win twice. C’s potion turns seed 4 into a win. For the opposite
+   control, the Quiet Tunnels test above has a safe entrance. On seed 15 both
+   Fighters win and B has 5 more HP left.
+3. **Level.** For a minimum above 1, play the starting kit at the minimum
+   and one level below it on the same trial seeds, even if no career got
+   there. Use identical placement and shared choices and resolve each
+   level’s legal additions. The Fighter gains 7 max HP, Action Surge and
+   Tactical Mind. Both levels win twice out of three. One gain (0) and one
+   reversal (4) cancel. On the shared win (1), level 2 finishes with 3 more
+   HP, spends one fewer Second Wind and uses Action Surge. The comparison
+   measures the combined level change. The resource breakdown shows what
+   actually changed in play.
+
+A gain is a victory only on the second side. A reversal is a victory only on
+the first. The percentage-point difference is 100 × (gains − reversals) /
+paired trials. Resource changes are second minus first on **shared wins**.
+HP and available slots are measured before the settlement rest. Rests,
+healing and supplies are amounts used. Text omits zero use. Career means
+include defeats except for closing purse, which covers only survivors.
+
+**Reproduction and sensitivity.** Omit paths for the default career (Gold
+alone today). Supply paths in order to test a candidate before release.
+The default seeds 0, 3, 9 and 12 include the four matches noted above.
+`--seeds` selects starters, `--trials` defaults to the same list.
+`--qualify` fixes both lists to 0–199. Omit `--class` for all offered classes.
+Use `--class cleric --kit club-and-shield --order thaumaturge` to isolate a
+build or `--all-builds` for every starting kit and both Cleric orders.
+
+- Override the final module’s declared `--route`, `--detour`, `--style`,
+  `--checks`, `--casting` or `--guardian` encounter ID. The sole encounter
+  with a boss is the default guardian. Outside Gold, C follows the direct
+  route unless given a detour. `--all-watches` changes Gold. For separate
+  waypoints at each stage use `comparePreparation(steps, options)` in
+  `src/compare-preparation-5e.ts`. Only Gold has dedicated sale priorities.
+- Repeat `--set name=value` for game settings, e.g. `--set itemsFound=scarce`,
+  `--set treasureFound=50`, `--set merchantPrices=1.5` or `--set xpRate=0.5`.
+  Creation stays rolled. `--sell-crown` adds the crown to voluntary sales.
+  `--stockpile` has B and C buy healing potions after the class purchase
+  until the real market refuses another. Change one factor at a time.
+- Use `npm.cmd run --silent compare -- --json` with the same arguments for
+  the full report. Each stage records policies and `career` runs with the
+  actual ending, fights, credited XP, levels, entering load, trades and
+  purse (copper), remaining items, and runtime evidence of use.
+  `equipment` lists missing career seeds with each side’s level or null.
+  Each pair links its `origin` to the career and shows both trial records.
+  `level` includes the character’s level-up breakdown.
+
+For a full control sample run this separately from routine checks.
+
+```powershell
+npm.cmd run compare -- --all-builds --qualify --guardian goblin-band adventures/5e/goblin-kings-gold.json tests/fixtures/goblin-band.json
+```
+
+On this Windows host one run of all 11 builds took 41.5 s after building.
+These are default-kit Band victories out of actual arrivals from 200
+starters. The last columns count **distinct** matches and victory changes
+over 200 controlled trials. A positive change favours the second side.
+
+| Class | Career A | Career B | Career C | A/B matches | B − A (pp) | B/C matches | C − B (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fighter | 122/152 | 137/173 | 54/59 | 151 | 0 | 54 | +11 |
+| Rogue | 151/162 | 123/193 | 60/103 | 159 | −28.5 | 102 | 0 |
+| Cleric (Protector) | 73/148 | 105/177 | 3/4 | 147 | +8 | 3 | 0 |
+| Wizard | 77/150 | 130/175 | 7/10 | 148 | +24.5 | 9 | 0 |
+
+The default Rogue used the bow (2.77 shots per B career arrival), yet
+A/B had 64 reversals against seven gains. Test the ranged policy against
+the actual sequel before drawing conclusions. The three Cleric and nine
+Wizard B/C pairs give little evidence about exploration. These numbers
+describe the fixture only. No shopping or class target follows from it.
+
 ## Encounter estimate
 
 `npm.cmd run estimate` (`src/estimate-5e.ts`) estimates a fight from bestiary

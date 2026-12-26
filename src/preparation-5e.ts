@@ -20,6 +20,7 @@ import { readLoadout, isWeaponId } from "./equipment-5e.js";
 import {
   createFifthRuntime,
   PLAYER_ID,
+  startingResources,
   type FifthEvent,
 } from "./runtime-5e.js";
 import { DEFAULT_SETTINGS, type GameSettings } from "./settings-5e.js";
@@ -33,6 +34,7 @@ export function prepareForAdventure(
   arrival: CharacterSheet,
   profile: Profile,
   settings = DEFAULT_SETTINGS,
+  { sellCrown = false, stockpile = false } = {},
 ) {
   let sheet = arrival;
   const trades: Receipt[] = [];
@@ -49,8 +51,12 @@ export function prepareForAdventure(
     return { sheet, trades };
   }
   // Gold is the only source of saleable finds modelled so far. Never liquidate
-  // other holdings, including the crown and quest property from other modules.
-  for (const id of ["turquoise", "horn", "agate"]) {
+  // quest property. Selling the crown is an explicit sensitivity run.
+  const valuables = ["turquoise", "horn", "agate"];
+  if (sellCrown) {
+    valuables.push("crown");
+  }
+  for (const id of valuables) {
     const key = "goblin-kings-gold/" + id;
     if (sheet.treasure.some((t) => t.id === key)) {
       trade("trade:" + key);
@@ -85,8 +91,14 @@ export function prepareForAdventure(
       break;
     }
   }
-  if (wantPotion && !sheet.magicItems.some((i) => i.potion)) {
-    trade("buy:potion-of-healing");
+  if (stockpile || (wantPotion && !sheet.magicItems.some((i) => i.potion))) {
+    do {
+      const before = sheet;
+      trade("buy:potion-of-healing");
+      if (before === sheet) {
+        break;
+      }
+    } while (stockpile);
   }
   return { sheet, trades };
 }
@@ -151,6 +163,44 @@ export function goldProfileRoute(profile: Profile, allWatches = false) {
   return profile === "C" ? thorough : allWatches ? marked : cuts;
 }
 
+type ProfileOptions = Readonly<{
+  /** Gold sensitivity run with every watch. */
+  allWatches?: boolean;
+  /** Match the use of newly encountered finds independently of town purchases. */
+  useFinds?: boolean;
+  style?: PlayStyle;
+  casting?: CastingPolicy;
+  checks?: CheckPolicy;
+  route?: FifthRoute;
+}>;
+
+/** Resolve the same defaults for play and for the designer's report. */
+export function profilePolicy(
+  adventure: FifthAdventure,
+  profile: Profile,
+  {
+    style = adventure.id === "goblin-kings-gold"
+      ? "cautious"
+      : "avoid-optional",
+    allWatches = false,
+    useFinds = profile !== "A",
+    casting = adventure.id === "goblin-kings-gold" ? "spend-early" : "conserve",
+    checks = "seeded",
+    route = adventure.id === "goblin-kings-gold"
+      ? goldProfileRoute(profile, allWatches)
+      : undefined,
+  }: ProfileOptions = {},
+) {
+  return {
+    style,
+    allWatches,
+    useFinds,
+    casting,
+    checks,
+    ...(route ? { route } : {}),
+  };
+}
+
 /** Use the same action projection and seeded play loop as the gate. Record
  * the runtime events, room of departure or death, and only settle survivors.
  * Profiles enter with their own actual sheets. Other adventures may supply
@@ -162,28 +212,14 @@ export function playProfileAdventure(
   profile: Profile,
   {
     settings = DEFAULT_SETTINGS,
-    style = adventure.id === "goblin-kings-gold"
-      ? "cautious"
-      : "avoid-optional",
-    allWatches = false,
-    useFinds = profile !== "A",
-    casting = adventure.id === "goblin-kings-gold" ? "spend-early" : "conserve",
-    checks = "seeded",
-    route = adventure.id === "goblin-kings-gold"
-      ? goldProfileRoute(profile, allWatches)
-      : undefined,
-  }: Readonly<{
-    settings?: GameSettings;
-    /** Gold sensitivity run with every watch. */
-    allWatches?: boolean;
-    /** Match the use of newly encountered finds independently of town purchases. */
-    useFinds?: boolean;
-    style?: PlayStyle;
-    casting?: CastingPolicy;
-    checks?: CheckPolicy;
-    route?: FifthRoute;
-  }> = {},
+    ...options
+  }: ProfileOptions & { settings?: GameSettings } = {},
 ) {
+  const { style, allWatches, useFinds, casting, checks, route } = profilePolicy(
+    adventure,
+    profile,
+    options,
+  );
   const runtime = createFifthRuntime(
     adventure,
     sheet,
@@ -194,6 +230,9 @@ export function playProfileAdventure(
   const maxHp = characterProfile(sheet).maxHp;
   const events: FifthEvent[] = [];
   let lastRoom = adventure.startRoomId;
+  // Capture before town refills HP, slots and other feature uses.
+  let remaining = startingResources(sheet);
+  let remainingItems = sheet.magicItems;
   const items = new Map(
     adventure.rooms.flatMap((r) =>
       r.items.map((item) => [item.id, item] as const),
@@ -283,6 +322,8 @@ export function playProfileAdventure(
       record(state, outcomes) {
         events.push(...outcomes);
         lastRoom = state.roomId;
+        remaining = state.character;
+        remainingItems = state.possessions.magicItems;
       },
     },
   });
@@ -293,11 +334,18 @@ export function playProfileAdventure(
     encounters: played.encounters.filter((f) => f.id !== undefined),
   };
   if (!run.settlement) {
-    return { run, events, lastRoom };
+    return { run, events, lastRoom, remaining, remainingItems };
   }
   let settled = settleCharacter(sheet, run.settlement);
   if (pendingLevelChoice(settled)) {
     settled = applyLevelChoice(settled, gateLevelChoice(settled));
   }
-  return { run, events, lastRoom, settled: withOwedChoices(settled) };
+  return {
+    run,
+    events,
+    lastRoom,
+    remaining,
+    remainingItems,
+    settled: withOwedChoices(settled),
+  };
 }

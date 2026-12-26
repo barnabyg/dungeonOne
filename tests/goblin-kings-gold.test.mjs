@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { reports, render } from "../scripts/compare-preparation-5e.mjs";
+import { comparePreparation } from "../dist/compare-preparation-5e.js";
+import { validateModule } from "./fixtures/bestiary.mjs";
 import { readFile } from "node:fs/promises";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { startFifthAdventure } from "../dist/session-5e.js";
 import { withLibrary } from "./fixtures/library.mjs";
-import { lintelBarrow, ratlessTunnels } from "./fixtures/modules.mjs";
+import {
+  lintelBarrow,
+  ratlessTunnels,
+  ratlessTunnelsFile,
+} from "./fixtures/modules.mjs";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   playAdventure,
@@ -617,4 +624,189 @@ test("the ordinary Gold journey takes the free cuts, with identical opening resu
     road.run.encounters.map((f) => f.id),
     ["track-watch", "post-watch", "royal-watch", "king"],
   );
+});
+
+const pilot = [
+  { adventure: gold, guardian: "king" },
+  {
+    adventure: validateModule({
+      ...ratlessTunnelsFile,
+      recommendedLevels: { min: 2, max: 2 },
+    }),
+    guardian: "den-goblin",
+  },
+];
+
+test("careers keep detour losses and only spend the survivors' earnings (#758)", () => {
+  const {
+    stages: [opener, next],
+  } = comparePreparation(pilot, {
+    classId: "fighter",
+    seeds: [0, 6],
+  });
+  assert.equal(opener.career.C.guardianWins, 1);
+  assert.deepEqual(opener.career.C.deaths, { tomb: 1 });
+  assert.deepEqual(opener.career.C.branchDeaths, { tomb: 1 });
+  assert.equal(next.career.C.arrivals, 1);
+  assert.equal(next.career.C.victoriesPerStarter, 0.5);
+  assert.equal(next.career.C.victoriesPerArrival, 1);
+  assert.deepEqual(next.career.C.runs[0].trades.map((t) => t.offer).slice(-2), [
+    "buy:shield",
+    "buy:potion-of-healing",
+  ]);
+  assert.equal(next.career.C.runs[0].purse, 1500);
+  assert.equal(next.career.C.runs[0].startingXp, 585);
+  assert.equal(next.career.B.runs[0].startingXp, 350);
+  assert.equal(next.career.B.arrivals, 2);
+  assert.equal(next.career.B.runs[0].purse, 4000);
+});
+
+test("paired encounters separate real matches from reuse and expose equal wins with unequal cost (#758)", () => {
+  const {
+    stages: [, next],
+  } = comparePreparation(pilot, {
+    classId: "fighter",
+    seeds: [0, 6],
+    trialSeeds: [15, 23],
+  });
+  const { AB, BC } = next.equipment[0];
+  assert.equal(AB.matches, 2);
+  assert.equal(BC.matches, 1);
+  assert.deepEqual(BC.missing, [{ seed: 6, B: 2, C: null }]);
+  assert.deepEqual(
+    BC.pairs.map((p) => [p.origin, p.before.seed]),
+    [
+      [0, 15],
+      [0, 23],
+    ],
+  );
+  assert.equal(BC.gains, 1);
+  assert.equal(BC.reversals, 0);
+  assert.equal(BC.points, 50);
+  assert.equal(BC.pairs[1].after.resources.potions, 1);
+  assert.equal(BC.pairs[1].after.used.potions[0].healing, 5);
+  const [same] = AB.pairs;
+  assert.equal(same.before.outcome, "victory");
+  assert.equal(same.after.outcome, "victory");
+  assert.ok(same.after.resources.hp > same.before.resources.hp);
+  assert.equal(AB.bothWon.delta.hp, 5);
+  assert.deepEqual(same.before.firstAttack, {
+    total: 13,
+    armorClass: 12,
+    damage: 5,
+  });
+  assert.deepEqual(same.after.firstAttack, {
+    total: 13,
+    armorClass: 14,
+    damage: 0,
+  });
+  assert.deepEqual(same.after.used.gear, ["equip:shield"]);
+});
+
+test("an under-level trial uses legal shared gear even when no career can reach the recommended level (#758)", () => {
+  const {
+    stages: [, next],
+    kit,
+    divineOrder,
+  } = comparePreparation(pilot, {
+    classId: "cleric",
+    divineOrder: "thaumaturge",
+    kit: "club-and-shield",
+    seeds: [12],
+    settings: { ...DEFAULT_SETTINGS, xpRate: 0.5 },
+  });
+  assert.equal(kit, "club-and-shield");
+  assert.equal(divineOrder, "thaumaturge");
+  assert.equal(next.equipment[0].BC.trials, 0);
+  assert.equal(next.equipment[0].BC.points, null);
+  assert.equal(next.career.B.victoriesPerArrival, null);
+  assert.deepEqual(next.career.B.stalls, [12]);
+  const {
+    changes,
+    pairs: [{ before, after }],
+  } = next.level;
+  assert.deepEqual([before.level, after.level], [1, 2]);
+  assert.deepEqual(before.loadout, after.loadout);
+  assert.deepEqual(changes.spells.slots, { before: [2], after: [3] });
+  assert.ok(changes.features.some((f) => f.id === "channel-divinity"));
+  assert.ok(changes.maxHp.after > changes.maxHp.before);
+});
+
+test("market sensitivities charge the real quotes and distinguish spare supplies from use (#758)", () => {
+  const {
+    stages: [, next],
+  } = comparePreparation(pilot, {
+    classId: "fighter",
+    seeds: [0],
+    trialSeeds: [15],
+    settings: { ...DEFAULT_SETTINGS, merchantPrices: 0.5 },
+    stockpile: true,
+  });
+  const run = next.career.B.runs[0];
+  assert.equal(run.market.before, 1500);
+  assert.equal(run.market.spent, 3000);
+  assert.equal(run.purse, 2000);
+  assert.equal(run.loadout.magicItems.length, 1);
+  assert.equal(next.career.C.runs[0].loadout.magicItems.length, 2);
+  assert.equal(next.equipment[0].BC.pairs[0].after.resources.potions, 0);
+  assert.equal(next.equipment[0].BC.pairs[0].after.remainingItems.length, 2);
+});
+
+test("designer report identifies the selected policies, controlled runs and actual caster use (#758)", async () => {
+  const path = "adventures/5e/goblin-kings-gold.json";
+  const args = [
+    "--class",
+    "wizard",
+    "--seeds",
+    "9",
+    "--trials",
+    "0",
+    "--set",
+    "merchantPrices=0.5",
+    path,
+    "tests/fixtures/goblin-band.json",
+  ];
+  const [report] = await reports(args);
+  const [goldRun, band] = report.stages;
+  assert.equal(report.settings.merchantPrices, 0.5);
+  assert.equal(goldRun.policies.C.route.id, "thorough");
+  assert.equal(goldRun.career.B.guardianWins, 1);
+  assert.equal(band.policies.B.style, "avoid-optional");
+  const run = band.equipment[0].AB.pairs[0].after;
+  assert.equal(run.fights.length, 1);
+  assert.equal(run.fights[0].id, "goblin-band");
+  assert.equal(run.used.scrolls.length, 1);
+  const text = render(report);
+  assert.match(text, /goblin-band/);
+  assert.match(text, /A.*B.*match/);
+  assert.match(text, /reversals/);
+  await assert.rejects(reports(["--seeds", "9,9", path]), /seed/i);
+  await assert.rejects(
+    reports(["--qualify", "--trials", "1", path]),
+    /qualify/i,
+  );
+});
+
+test("the report keeps paired reversals and a shield that never leaves the pack (#758)", async () => {
+  const [result] = await reports([
+    "--class",
+    "fighter",
+    "--seeds",
+    "0,6",
+    "--trials",
+    "0,1,4",
+    "--guardian",
+    "goblin-band",
+    "--set",
+    "lastStand=automatic",
+    "adventures/5e/goblin-kings-gold.json",
+    "tests/fixtures/goblin-band.json",
+  ]);
+  const { level, career } = result.stages[1];
+  assert.deepEqual([level.gains, level.reversals, level.points], [1, 1, 0]);
+  assert.equal(level.bothWon.delta.hp, 3);
+  assert.equal(career.B.purchases["buy:shield"], 2);
+  assert.deepEqual(career.B.gearChanges, {});
+  assert.equal(career.B.meanSpend, 1000);
+  assert.equal(career.B.meanPurse, 4000);
 });
