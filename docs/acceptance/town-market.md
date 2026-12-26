@@ -2,8 +2,9 @@
 
 From the repository root in PowerShell 7 with Node 24 and dependencies installed,
 run this block. It builds and launches seed 0 with a fresh copy of Ada, a
-level-5 Fighter with 100 gp and a previously found gem, and Mira, a level-3
-Cleric with 150 gp. Mira starts at 1 HP so she can test both kinds of healing
+level-5 Fighter with 100 gp and a previously found gem, Vex, a level-3 Rogue
+with 45 gp, and two level-3 Clerics, Mira with 150 gp and Ivy with 75 gp.
+Mira starts at 1 HP so she can test both kinds of healing
 at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play.
 
 ```powershell
@@ -11,11 +12,21 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   $dir = New-Item -ItemType Directory -Path (Join-Path .scratch ("market-" + [guid]::NewGuid())) -Force
   $path = Join-Path $dir.FullName 'characters.json'
   $data = Get-Content -Raw tests/fixtures/libraries/level-5-ada.json | ConvertFrom-Json
+  $vex = (Get-Content -Raw tests/fixtures/libraries/level-3-vex.json | ConvertFrom-Json).characters[0]
+  $vex.sheet.purse = 4500
+  $data.characters += $vex
   $sheet = $data.characters[0].sheet
   $sheet.purse = 10000
   $sheet.finds = @('goblin-kings-gold/turquoise')
   $sheet.treasure = @(@{ id = $sheet.finds[0]; name = 'Turquoise'; description = 'A blue stone.'; value = 1000 })
   $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $ivy = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $ivy.sheet.id = 'd' * 32
+  $ivy.sheet.name = 'Ivy'
+  $ivy.sheet.divineOrder = 'thaumaturge'
+  $ivy.sheet.spells.cantrips += 'thaumaturgy'
+  $ivy.sheet.purse = 7500
+  $data.characters += $ivy
   $mira.sheet.purse = 15000
   $mira.sheet.hp = 1
   $data.characters += $mira
@@ -24,6 +35,28 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
   if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
 }
 ```
+
+## Level-three armour
+
+1. Open Vex, the level-3 Rogue with 45 gp. In **Visit town**, compare chain
+   mail with studded leather armour. Vex lacks heavy armour training and
+   has Strength 9. Expect Stealth disadvantage and a 30 gp shortfall for
+   the mail. Studded leather uses all of Vex's +4 Dexterity bonus.
+2. Buy studded leather for 45 gp. Refresh and check that it is stowed.
+   Start **The Goblin King's Gold**, equip it at the entrance and check
+   AC 16. Refresh, check the armour again, then leave and confirm.
+3. Revisit town. Ordinary leather would cost 1 AC. Only the stowed suit
+   can be sold. To sell the studded leather, start Gold again, equip the
+   ordinary leather, leave and confirm. Back in town, sell the studded
+   leather. Refresh and expect 22 gp 5 sp.
+4. Open Mira, a Protector. In town, buy chain mail for 75 gp. Start Gold
+   and equip it. Expect AC 18 with her shield, Stealth disadvantage and
+   no Strength penalty. Guidance should be available.
+5. Open Ivy, a Thaumaturge. Preview chain mail and check that it warns
+   she can't cast spells. Buy it, start Gold and equip it. Refresh and
+   check for AC 18 and a disabled **Cast** with **Untrained armour**.
+   Unequip the chain mail and cast **Guidance**. Check **What happened**
+   for the successful cast. Rerun the block to restore both purses.
 
 ## Equipment
 
@@ -44,6 +77,25 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    confirm. Expect 83 gp, the mace back in hand, the light crossbow stowed
    and 20 bolts still held.
 
+## Armourer
+
+For an independent check, rerun the block for a fresh library.
+
+1. Open Ada and **Visit town**. Compare the longsword (15 gp, Sap) with
+   the greatsword (50 gp, two hands). The crossbow shows one shot per
+   action despite Extra Attack. The longbow with 20 arrows costs 51 gp
+   and allows both shots. Select it, check for 49 gp remaining and cancel.
+2. Reopen town. Ada still has 100 gp. Buy the longbow bundle. Refresh and
+   expect one stowed longbow, 20 arrows and 49 gp. Start Gold and wield
+   the longbow. Expect a two-handed attack for 1d8 + 2 piercing damage.
+3. Open Mira. The greatsword would cost her shield and 2 AC. Buy
+   **Spell Scroll (Guiding Bolt)** instead and refresh. Expect a scroll
+   and 100 gp. Ada can't buy that scroll because of her class.
+4. Create a fresh level-one hero. The same weapons and scroll appear
+   with their prices and **Level 2**. Select one. Buying is disabled.
+
+Rerun the block to restore the original test balances.
+
 ## Potions and scrolls
 
 1. Open Mira. In **Visit town**, select **Spell Scroll (Magic Missile)**.
@@ -61,3 +113,44 @@ at a safe entrance. Buttons work offline. Set `OPENAI_API_KEY` for narrated play
    remains. Start another expedition to check the spent scroll stays gone.
    Abandon and confirm. Mira keeps the potion. Open Ada and verify she
    received none of Mira's purchases.
+
+## Level 3 supplies
+
+Use this independent check from the repository root in PowerShell 7 with
+Node 24 and dependencies installed. The command creates a fresh library
+with two level-3 characters and test funds. Buttons work offline.
+Set `OPENAI_API_KEY` for live narration.
+
+```powershell
+. {
+  $dir = New-Item -ItemType Directory -Path (Join-Path .scratch ("supplies-" + [guid]::NewGuid())) -Force
+  $path = Join-Path $dir.FullName 'characters.json'
+  $data = Get-Content -Raw tests/fixtures/libraries/level-3-vela.json | ConvertFrom-Json
+  $data.characters[0].sheet.purse = 50000
+  $mira = (Get-Content -Raw tests/fixtures/libraries/level-3-mira.json | ConvertFrom-Json).characters[0]
+  $mira.sheet.purse = 60000
+  $mira.sheet.hp = 1
+  $data.characters += $mira
+  $data | ConvertTo-Json -Depth 40 | Set-Content -Encoding utf8NoBOM $path
+  npm.cmd run build
+  if ($LASTEXITCODE -eq 0) { npm.cmd run browser -- --seed 0 --characters $path }
+}
+```
+
+1. Open Vela and **Visit town** at default prices. Aid is unavailable to
+   Wizards. Mirror Image costs 200 gp. Copying adds 100 gp, for 300 gp
+   total. Buy two Mirror Image scrolls. Expect 100 gp left.
+2. Wait for both purchases to appear. Press Ctrl+C and run
+   `npm.cmd run browser -- --seed 0 --characters $path` in the same shell.
+   Copy one scroll on Vela's sheet. Expect no coin and one scroll remaining,
+   with copying disabled because she already knows the spell. Replace
+   Shield with Mirror Image and save the preparation.
+3. Start **The Goblin King's Gold**. Move to the Sorting Shed and then Cart
+   Tracks. In the fight use the scroll from **Items**. Expect three duplicates
+   and no scroll left. Use browser Back, abandon and confirm. The purse is
+   still empty. The scroll returns and Mirror Image stays prepared.
+4. Open Mira. Expect 600 gp and no purchases. Buy two Potions of Greater
+   Healing and one Aid scroll. Start Gold. At the entrance, read Aid to
+   raise HP from 1/24 to 6/29, then drink one **Potion of Greater Healing
+   (town)**. Expect 23/29 HP on seed 0. Refresh, leave and confirm. Expect just one
+   unused town potion on Mira's sheet and no coin.

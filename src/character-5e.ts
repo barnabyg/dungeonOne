@@ -891,7 +891,7 @@ export function spellbookOptions(
  * The level each spell `sheet` owes its spellbook (#343) is owed for, and
  * the highest spell level its slots at that level allow, in owing order.
  */
-function owedSpellbookLevels(
+export function owedSpellbookLevels(
   sheet: Pick<CharacterSheet, "class" | "level" | "spellbook">,
 ): readonly Readonly<{ level: Level; highest: number }>[] {
   const casting = classOf(sheet).spellcasting;

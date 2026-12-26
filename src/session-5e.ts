@@ -20,7 +20,6 @@ import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { adventureDigest, type FifthAdventure } from "./adventure-5e.js";
 import { writeFileAtomically } from "./atomic-file.js";
-import { parseBoundedJson } from "./bounded-json.js";
 import type {
   FifthCharacterLibrary,
   FifthLibraryData,
@@ -35,6 +34,7 @@ import { REACTION_BANDS } from "./reaction-5e.js";
 import type { GameToolCall } from "./runtime-contract.js";
 import {
   DEFAULT_SETTINGS,
+  parseWithSettings,
   readSettings,
   type GameSettings,
 } from "./settings-5e.js";
@@ -135,7 +135,7 @@ async function readVisit(
     if ((await stat(path)).size > MAX_SESSION_BYTES) {
       return undefined;
     }
-    const file = parseBoundedJson(await readFile(path), MAX_SESSION_BYTES, 64);
+    const file = parseWithSettings(await readFile(path), MAX_SESSION_BYTES, 64);
     if (
       isRecord(file) &&
       file.kind === "dungeon-one-5e-session" &&
@@ -702,7 +702,7 @@ export class FifthSession {
   ): Promise<FifthSession> {
     let decoded: unknown;
     try {
-      decoded = parseBoundedJson(await readFile(path), MAX_SESSION_BYTES, 64);
+      decoded = parseWithSettings(await readFile(path), MAX_SESSION_BYTES, 64);
     } catch (error) {
       if (error instanceof Error && "code" in error) {
         throw error;
@@ -770,6 +770,10 @@ export class FifthSession {
       [],
       [...file.history],
     );
+    const diverged = (where: string) =>
+      new Error(
+        `Invalid adventure session ${path}. Replay of ${adventure.title} (${adventure.id}) diverged ${where}. ${RECOVERY}`,
+      );
     // Replay: every action must be accepted and draw exactly its dice.
     for (const [index, transition] of file.transitions.entries()) {
       if (
@@ -790,7 +794,7 @@ export class FifthSession {
         result.rejection !== undefined ||
         !isDeepStrictEqual(rolls, transition.rolls)
       ) {
-        throw invalid(path);
+        throw diverged(`at action ${index + 1}`);
       }
     }
     if (
@@ -798,7 +802,7 @@ export class FifthSession {
       session.position !== file.random.position ||
       !isDeepStrictEqual(session.transitions, file.transitions)
     ) {
-      throw invalid(path);
+      throw diverged("at the saved state");
     }
     return session;
   }

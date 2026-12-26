@@ -46,6 +46,16 @@ The map below **What happened** shows explored rooms and the ways out of your cu
 
 On first entering any room, you can act as soon as its authored description appears. The AI receives the room’s name and description plus one visible detail, when available. Its first impression appears in **What happened** if you are still on that turn. Return visits give a brief reminder and can recall a discovery you made there. The original arrival stays in your history.
 
+### Back from an adventure
+
+The ending shows XP, level changes and new abilities. **Purse** is spendable coin. **Unsold treasure** is the value of the treasures you still hold. Choose **Visit town** to trade, or go back to your sheet.
+
+**Finish level choices** takes you to the first decision you owe. The buttons under **Before setting out** jump to each remaining choice. The game saves each confirmed choice. If you restart, reopen the sheet and finish the rest before starting an adventure. A jump past level 4 still requires that level’s Ability Score Improvement and, for a Fighter, a fourth weapon mastery.
+
+**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. This release has only Gold. After a first victory at default settings there is no level-2 adventure yet.
+
+### Launching the game
+
 From the repository root in PowerShell, or by double-clicking `run.bat`:
 
 ```powershell
@@ -99,7 +109,13 @@ whole `characters-adventures/` folder together. For a custom library, copy
 the JSON and its matching `-adventures/` folder. Keep an untouched backup.
 A single exported character cannot restore a session.
 
-Gold continues unchanged. If **Continue** reports a missing file, retired
+Gold’s rooms and rewards are unchanged. A spell cast or a Shield reaction
+prompt while wearing untrained body armour on an older build can prevent
+replay. If **Continue** reports that replay diverged, use the
+matching build and backup procedure below. Verify affected traces on
+the build that recorded them.
+
+If **Continue** reports a missing file, retired
 adventure or different version, keep the named file intact. Restore a
 complete matching backup in a separate folder. Open that copy on the
 build that wrote it (the last eight-adventure revision was

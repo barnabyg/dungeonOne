@@ -349,6 +349,15 @@ const MUNDANE_ARMOUR = {
     stealthDisadvantage: false,
     tier: "common",
   },
+  "studded-leather": {
+    name: "Studded leather armour",
+    price: 4500,
+    weight: 13,
+    category: "light",
+    armorClass: 12,
+    stealthDisadvantage: false,
+    tier: "uncommon",
+  },
   "chain-shirt": {
     name: "Chain shirt",
     price: 5000,
@@ -995,6 +1004,16 @@ export type EquipmentContext = Readonly<{
  */
 export const untrainedSource = (armour: string): string =>
   `${armour} (untrained)`;
+
+// Only these armour penalties also suppress casting (SRD 5.2.1 p. 92).
+const UNTRAINED_ARMOUR = new Set(
+  Object.values(ARMOUR)
+    .filter(({ category }) => category !== "shield")
+    .map(({ name }) => untrainedSource(name)),
+);
+
+export const isUntrainedArmourSource = (source: string): boolean =>
+  UNTRAINED_ARMOUR.has(source);
 
 /**
  * The body armour in `equipment` its wearer is not trained with, by name, or

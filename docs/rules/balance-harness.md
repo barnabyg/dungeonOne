@@ -160,6 +160,186 @@ class the gate judges. Each module is gated on its own; the career takes the
 modules as given. The report gives each module's careers played, survival, mean
 XP credited and falls, then how many careers ended at each level.
 
+### Preparation comparisons (#757)
+
+The designer tools in `src/preparation-5e.ts` leave the normal career, gate and
+player settings alone. Start each profile with the same fresh
+`characterAtLevel` sheet and pass it to
+`playProfileAdventure(adventure, sheet, seed, profile, options?)`. The result
+contains the harness `run`, the runtime `events`, `lastRoom` and, only for a
+survivor, `settled`. The survivor rests and resolves the normal career choices.
+Use `prepareForAdventure(settled, profile, settings?)` between expeditions.
+Carry its `sheet` into the next run. Each entry in `trades` records the confirmed
+offer, quoted price and remaining copper. The browser server test confirms
+those same purchases in a fresh library and compares the exported sheet.
+
+- **A, starting kit.** Follow the [direct descent](../acceptance/goblin-kings-gold.md#a-direct-win-with-buttons)
+  by inspection walk, flue and masons' stair. Collect keys, tools, quest
+  objects and money. Leave optional gear and consumables. Never trade.
+- **B, direct shopper.** Take the same cuts and use available supplies.
+  Keep the crown. Sell only the turquoise, drinking horn and agate actually
+  held from Gold. The agate is normally found only by C.
+- **C, explorer.** Fight the cart watch to keep access to the wages hatch.
+  Visit the office, nest, barracks, pens, farm, shrine, armoury and tomb.
+  Ring the dinner bell to draw the sentry away. Use the same priorities as
+  B, then buy one Potion of Healing if missing and affordable.
+
+For the mace Fighter, buy a shield and equip at the first legal opportunity.
+A Fighter with both hands occupied saves for a potion instead. The Rogue
+buys a shortbow with 20 arrows and wields it immediately. At zero arrows
+switch to a stowed weapon and replenish in town. A Cleric reads Cure Wounds
+at half HP or below. A Wizard reads Magic Missile at the first legal target.
+Buy one class scroll unless already held. Skip refused or unaffordable offers,
+keep the current kit and bank the balance toward the next 50 gp supply.
+Never count a stowed purchase as use. Look for a gear change, an attack
+spending ammunition, a cast naming the scroll or a potion event with its ID.
+
+Gold uses seeded checks, _cautious_ healing below half HP and _spend-early_
+casting. A comparison route names its own detours, so the harness adds no
+extra side rooms. Keep the harness's normal rest, healing and Last Stand
+priorities after the class choices above. Other modules default to
+_avoid-optional_ (heal below a quarter) and _conserve_. Supply `route`,
+`settings`, `style`, `checks` and `casting` explicitly to change the trial.
+For the hard road through all three watches, set `allWatches: true`,
+`style: "avoid-optional"` and `casting: "conserve"`.
+
+**Gold arrivals out of 200 fresh starters**, seeds 0–199, fifth percentile,
+default kits and settings. Each survivor won. The last column gives one
+seed reaching level two on all three profiles.
+
+| Class | A | B | C | Matched seed |
+| --- | ---: | ---: | ---: | ---: |
+| Fighter | 152 | 173 | 59 | 0 |
+| Rogue | 162 | 193 | 103 | 3 |
+| Cleric | 148 | 177 | 4 | 12 |
+| Wizard | 150 | 175 | 10 | 9 |
+
+No one shops before Gold. B can use the tins and Last Stand on the way
+down. To isolate prior equipment, match route, tactics and new finds across
+profiles. Setting `useFinds: false` on both A and B gave identical Gold run
+records on all 800 class/seed pairs. The C caster samples are very small.
+The hard road reduced C to zero Clerics and four Wizards. Count detour
+deaths when evaluating the career and report missing pairs separately.
+
+**Compact handoff.** The Quiet Tunnels test fixture has a safe entrance
+and a single Goblin Warrior on the required path. No optional rooms or new
+supplies enter this comparison. From Gold seed 0 the Fighter on A keeps
+the mace and leather. B has the shield and 40 gp. C earned 15 gp in side
+coin and sold the 10 gp agate, leaving 15 gp after shield and potion.
+On encounter seed 15 the first attack totals 13. A loses 5 HP at AC 12,
+B and C avoid it at AC 14, and C keeps the potion. On seed 23 B falls.
+C drinks the town potion for 5 HP at Last Stand and wins. On B, the Rogue
+(Gold 1, encounter 0) fires one arrow, leaving 19. The Cleric (13, 4) and
+Wizard (1, 0) read their class scrolls without spending a slot on those casts.
+
+From the repository root with Node 24 and dependencies installed, run
+the compact cases offline in PowerShell 7.
+
+```powershell
+npm.cmd test -- tests/goblin-kings-gold.test.mjs --test-name-pattern 757
+```
+
+### Comparing preparation (#758)
+
+From the repository root with Node 24 and dependencies installed, run this
+offline control in PowerShell 7. The Goblin Band is a one-room test fixture.
+The command reads no player library and changes no gate, offers or saves.
+
+```powershell
+npm.cmd run compare -- --class fighter --seeds '0,6' --trials '0,1,4' --guardian goblin-band adventures/5e/goblin-kings-gold.json tests/fixtures/goblin-band.json
+```
+
+Read the second stage of the report as three separate experiments.
+
+1. **Career.** Each seed starts a fresh fifth-percentile character on each
+   profile above. Keep the seed through the itinerary. Settle survivors,
+   resolve level choices and shop between adventures. Stop on defeat or
+   below the next minimum (a stall). Both direct Fighters arrive at level 2.
+   C dies in Gold’s tomb on seed 6. C’s other Fighter wins the second fight,
+   giving 1/2 victories per original starter and 1/1 per arrival. Off-path
+   deaths are those outside the planned direct rooms. A later death on the
+   direct path still counts in total deaths. Guardian wins count actual
+   fights won, independently of departure victories and escapes.
+2. **Equipment.** At each recommended level, pair A with B and B with C
+   **separately** by career seed. Bring each survivor’s equipped and stowed
+   gear, ammunition and magic items to the same validated, rested sheet at
+   that level. This fixes XP, cash, treasure, past awards and class choices.
+   Both sides use B’s direct route, checks, tactics and use of new finds.
+   Rotate the actual pairs in seed-list order over the trial seeds. Two A/B
+   pairs and one B/C pair remain here. Three B/C trials still represent
+   **one** matching arrival. With no matches the comparison is unavailable.
+   The Band attacks on entry, so neither shopper equips the shield. A and B
+   each win twice. C’s potion turns seed 4 into a win. For the opposite
+   control, the Quiet Tunnels test above has a safe entrance. On seed 15 both
+   Fighters win and B has 5 more HP left.
+3. **Level.** For a minimum above 1, play the starting kit at the minimum
+   and one level below it on the same trial seeds, even if no career got
+   there. Use identical placement and shared choices and resolve each
+   level’s legal additions. The Fighter gains 7 max HP, Action Surge and
+   Tactical Mind. Both levels win twice out of three. One gain (0) and one
+   reversal (4) cancel. On the shared win (1), level 2 finishes with 3 more
+   HP, spends one fewer Second Wind and uses Action Surge. The comparison
+   measures the combined level change. The resource breakdown shows what
+   actually changed in play.
+
+A gain is a victory only on the second side. A reversal is a victory only on
+the first. The percentage-point difference is 100 × (gains − reversals) /
+paired trials. Resource changes are second minus first on **shared wins**.
+HP and available slots are measured before the settlement rest. Rests,
+healing and supplies are amounts used. Text omits zero use. Career means
+include defeats except for closing purse, which covers only survivors.
+
+**Reproduction and sensitivity.** Omit paths for the default career (Gold
+alone today). Supply paths in order to test a candidate before release.
+The default seeds 0, 3, 9 and 12 include the four matches noted above.
+`--seeds` selects starters, `--trials` defaults to the same list.
+`--qualify` fixes both lists to 0–199. Omit `--class` for all offered classes.
+Use `--class cleric --kit club-and-shield --order thaumaturge` to isolate a
+build or `--all-builds` for every starting kit and both Cleric orders.
+
+- Override the final module’s declared `--route`, `--detour`, `--style`,
+  `--checks`, `--casting` or `--guardian` encounter ID. The sole encounter
+  with a boss is the default guardian. Outside Gold, C follows the direct
+  route unless given a detour. `--all-watches` changes Gold. For separate
+  waypoints at each stage use `comparePreparation(steps, options)` in
+  `src/compare-preparation-5e.ts`. Only Gold has dedicated sale priorities.
+- Repeat `--set name=value` for game settings, e.g. `--set itemsFound=scarce`,
+  `--set treasureFound=50`, `--set merchantPrices=1.5` or `--set xpRate=0.5`.
+  Creation stays rolled. `--sell-crown` adds the crown to voluntary sales.
+  `--stockpile` has B and C buy healing potions after the class purchase
+  until the real market refuses another. Change one factor at a time.
+- Use `npm.cmd run --silent compare -- --json` with the same arguments for
+  the full report. Each stage records policies and `career` runs with the
+  actual ending, fights, credited XP, levels, entering load, trades and
+  purse (copper), remaining items, and runtime evidence of use.
+  `equipment` lists missing career seeds with each side’s level or null.
+  Each pair links its `origin` to the career and shows both trial records.
+  `level` includes the character’s level-up breakdown.
+
+For a full control sample run this separately from routine checks.
+
+```powershell
+npm.cmd run compare -- --all-builds --qualify --guardian goblin-band adventures/5e/goblin-kings-gold.json tests/fixtures/goblin-band.json
+```
+
+On this Windows host one run of all 11 builds took 41.5 s after building.
+These are default-kit Band victories out of actual arrivals from 200
+starters. The last columns count **distinct** matches and victory changes
+over 200 controlled trials. A positive change favours the second side.
+
+| Class | Career A | Career B | Career C | A/B matches | B − A (pp) | B/C matches | C − B (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fighter | 122/152 | 137/173 | 54/59 | 151 | 0 | 54 | +11 |
+| Rogue | 151/162 | 123/193 | 60/103 | 159 | −28.5 | 102 | 0 |
+| Cleric (Protector) | 73/148 | 105/177 | 3/4 | 147 | +8 | 3 | 0 |
+| Wizard | 77/150 | 130/175 | 7/10 | 148 | +24.5 | 9 | 0 |
+
+The default Rogue used the bow (2.77 shots per B career arrival), yet
+A/B had 64 reversals against seven gains. Test the ranged policy against
+the actual sequel before drawing conclusions. The three Cleric and nine
+Wizard B/C pairs give little evidence about exploration. These numbers
+describe the fixture only. No shopping or class target follows from it.
+
 ## Encounter estimate
 
 `npm.cmd run estimate` (`src/estimate-5e.ts`) estimates a fight from bestiary

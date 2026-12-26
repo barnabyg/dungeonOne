@@ -37,8 +37,10 @@ attacks from what is equipped. Prices are stored in copper.
   trained with gives disadvantage on every D20 Test using Strength or Dexterity:
   weapon attacks, Strength and Dexterity checks and skills (sneaking's Stealth
   included), Strength and Dexterity saves, and initiative. The roll names the
-  armour as its source ("Chain mail (untrained)"). An untrained shield adds no
-  AC. The Fighter is trained with all armour and shields.
+  armour as its source ("Chain mail (untrained)"). The wearer also
+  [cannot cast spells](spells.md), even from a scroll or wand. An untrained
+  shield adds no AC and does not prevent casting. The Fighter is trained
+  with all armour and shields.
 - **Strength and Dexterity requirements.** Heavy armour below its Strength score
   costs 10 feet of speed in SRD 5.2; without positions the shortfall is recorded
   and nothing changes, so equipping it is allowed. A heavy melee weapon attacks
@@ -108,10 +110,13 @@ free. Choose an offer to see the price, purse and load after trading. Review
 training and equipment comparisons before buying. Cancel or press Escape to
 leave without trading.
 
-Town sells common equipment and supplies at the following default prices. A ranged weapon
-and its ammunition can be bought together for 26 gp. Both must fit and be
-affordable in a single trade. Purchases go into the pack. Wield, equip or
-use them on the adventure.
+Each character sees later offers with their required level and current price.
+Earlier stock remains on sale. Town unlocks are independent of starting
+kits, merchant stock and dungeon treasure. A weapon and ammunition bought
+together must fit and be affordable in a single trade. Purchases go into
+the pack. Wield, equip or use them on the adventure.
+
+**From level 1** at default prices
 
 | Purpose | Stock and prices |
 | --- | --- |
@@ -123,13 +128,57 @@ use them on the adventure.
 | Healing supplies | Potion of Healing 50 gp, ½ lb. Any class can drink it for 2d4 + 2 HP. |
 | Spell scrolls | Cure Wounds for Clerics and Magic Missile for Wizards, 50 gp each, weightless. |
 
+**From level 2** the armourer adds these offers at default prices.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Longsword | 15 gp | 1d8 in one hand with a shield or 1d10 with both hands free. |
+| Greatsword | 50 gp | 2d6 with both hands. Below Strength 13, Heavy gives disadvantage. |
+| Longbow | 50 gp or 51 gp with 20 arrows | 1d8 with both hands. Heavy checks Dexterity 13. Unlike the light crossbow, it can fire twice with Extra Attack. |
+| Spell Scroll (Guiding Bolt) | 50 gp | Clerics can make a ranged spell attack for 4d6 radiant damage. A hit gives the next attack on the target advantage. |
+
+All three weapons use martial proficiency. Anyone can buy one. Check the
+preview for your actual attack bonus, mastery, hands and Fighting Style.
+The AC shown for a two-handed weapon assumes you first unequip your shield.
+The shield stays equipped until you take it off yourself.
+
+**From level 3** the armourer adds two suits at default prices.
+
+| Armour | Price | Weight | What to compare |
+| --- | --- | --- | --- |
+| Studded leather | 45 gp | 13 lb | Light. AC 12 plus your full Dexterity modifier. A Rogue gains 1 AC over ordinary leather with no Stealth penalty. |
+| Chain mail | 75 gp | 55 lb | Heavy. AC 16 regardless of Dexterity. Stealth has disadvantage. Below Strength 13, the sheet records a 10 ft speed penalty. Fighters and Protector Clerics have heavy armour training. Thaumaturges lack it. |
+
+Both suits leave a shield in place. Allow room for both suits until you
+sell or drop the spare. Compare AC before buying, especially if your
+current armour is magical.
+
+These are ordinary suits from the [SRD 5.2.1 armour table, page 92](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=92).
+Neither has a magic rarity. The game gives both the uncommon availability
+tier for dungeon merchants and treasure.
+
+**Level 3 supplies** cost 200 gp each at default prices.
+
+| Item | Who can use it | Effect |
+| --- | --- | --- |
+| Potion of Greater Healing | Any class | Recover 4d4 + 4 HP. Each bottle weighs ½ lb. |
+| Spell Scroll (Aid) | Cleric | Raise current and maximum HP by 5 until a long rest. |
+| Spell Scroll (Mirror Image) | Wizard | Create three duplicates in a fight. A duplicate can take a hit for you. |
+
 A scroll requires the spell on your class list to buy or read. You need no
-prepared spell or slot. Each scroll casts once at level 1. Read Cure Wounds
-on yourself when hurt, or choose Magic Missile from a scroll in combat.
+prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
+when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.
 Drinking a potion in combat spends your bonus action, or your reaction
 during Last Stand.
 
-Look for **Potion of Healing (town)** on the adventure. A victory or escape
+A Wizard can also copy an unknown spell into the spellbook between
+adventures if they have slots of that level. Copying consumes the scroll.
+The fee is always 50 gp per spell level, even if merchant prices change.
+For example, buying Mirror Image costs 200 gp by default and copying it
+costs a further 100 gp, for 300 gp total. Prepare the spell on your sheet
+to cast it with a slot. Copying leaves any level-up choices outstanding.
+
+Look for **(town)** after the potion name on the adventure. A victory or escape
 keeps unused town supplies. Potions found in the dungeon stay behind.
 Abandonment restores the supplies you started with. You can hold up to
 1,000 town supplies at a time, separate from items you find.

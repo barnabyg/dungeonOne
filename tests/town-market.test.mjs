@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
 import { marketOffers, makeMarketTrade } from "../dist/town-market-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
@@ -23,6 +26,12 @@ test("town sells only readable scrolls, even for a forged request", async () => 
     ...town,
     settings: { ...DEFAULT_SETTINGS, merchantPrices: 0.5 },
   };
+  const mirror = marketOffers({ ...wizard, purse: 15000 }, market).find(
+    (offer) => offer.id === "buy:scroll-mirror-image",
+  );
+  assert.equal(mirror.price, "100 gp");
+  assert.equal(mirror.purse, "50 gp");
+  assert.match(mirror.note, /100 gp more .*200 gp total.*need 50 gp more/);
   const buyer = { ...wizard, purse: 2500 };
   const id = "buy:scroll-magic-missile";
   const bought = makeMarketTrade(buyer, market, id, "25 gp");
@@ -41,6 +50,51 @@ test("town sells only readable scrolls, even for a forged request", async () => 
   assert.throws(
     () => makeMarketTrade(buyer, market, "buy:scroll-cure-wounds", "25 gp"),
     /spell list/,
+  );
+});
+
+test("level-three supplies enforce level, class, adjusted prices and carrying capacity", async () => {
+  const market = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, merchantPrices: 0.5, carryingCapacity: 5 },
+  };
+  const ada = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  ).characters[0].sheet;
+  const early = { ...ada, purse: 20000 };
+  const potion = "buy:potion-of-greater-healing";
+  for (const id of [potion, "buy:scroll-aid", "buy:scroll-mirror-image"]) {
+    const offer = marketOffers(early, town).find((o) => o.id === id);
+    assert.equal(offer?.price, "200 gp", id);
+    assert.match(offer.reason, /level 3/);
+    assert.throws(() => makeMarketTrade(early, town, id, "200 gp"), /level 3/);
+    if (id !== potion) {
+      assert.throws(
+        () => makeMarketTrade({ ...sheet, purse: 10000 }, market, id, "100 gp"),
+        /Fighter spell list/,
+      );
+    }
+  }
+  const loaded = {
+    ...sheet,
+    purse: 10000,
+    stowed: [
+      "plate",
+      "shield",
+      "dagger",
+      "dagger",
+      "dagger",
+      "dagger",
+      "dagger",
+    ],
+  };
+  assert.throws(
+    () => makeMarketTrade(loaded, market, potion, "100 gp"),
+    /Strength/,
+  );
+  assert.equal(
+    makeMarketTrade({ ...sheet, purse: 10000 }, market, potion, "100 gp").purse,
+    0,
   );
 });
 
@@ -126,6 +180,58 @@ test("a purchased potion uses the bonus action, and its id cannot spend the dung
     dice(),
   );
   assert.match(second.rejection.reason, /bonus action/i);
+});
+
+test("level-three armour uses the current price, capacity and resale settings", async () => {
+  const junior = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  ).characters[0].sheet;
+  for (const [id, price] of [
+    ["studded-leather", "45 gp"],
+    ["chain-mail", "75 gp"],
+  ]) {
+    assert.throws(
+      () =>
+        makeMarketTrade({ ...junior, purse: 7500 }, town, "buy:" + id, price),
+      /Available from level 3/,
+    );
+  }
+  const bargain = {
+    ...town,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      merchantPrices: 0.5,
+      merchantBuyBack: 25,
+      carryingCapacity: 5,
+    },
+  };
+  // At Strength 18, the 14 lb kit, a 20 lb shirt and 55 lb of mail fit by 1 lb.
+  const buyer = { ...sheet, purse: 3750, stowed: ["chain-shirt"] };
+  assert.throws(
+    () =>
+      makeMarketTrade(
+        { ...buyer, stowed: [...buyer.stowed, "club"] },
+        bargain,
+        "buy:chain-mail",
+        "37 gp 5 sp",
+      ),
+    /Strength/,
+  );
+  const bought = makeMarketTrade(
+    buyer,
+    bargain,
+    "buy:chain-mail",
+    "37 gp 5 sp",
+  );
+  assert.equal(bought.purse, 0);
+  const sold = makeMarketTrade(
+    bought,
+    bargain,
+    "sell:chain-mail",
+    "18 gp 7 sp 5 cp",
+  );
+  assert.equal(sold.purse, 1875);
+  assert.deepEqual(sold.stowed, buyer.stowed);
 });
 
 test("the load after payment includes every potion in later trades", () => {
@@ -241,4 +347,120 @@ test("changing from cheap stock to maximum buy-back cannot turn the bundle into 
     makeMarketTrade(resold, generous, "sell:arrows", "5 sp").purse,
     1300,
   );
+});
+
+test("the armourer quotes future stock but refuses early and cross-character confirmation", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "armourer-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const libraryPath = join(dir, "characters.json");
+  const data = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-2-ada.json", "utf8"),
+  );
+  const ada = data.characters[0].sheet;
+  ada.purse = 5100;
+  const bea = {
+    ...ada,
+    name: "Bea",
+    id: "b".repeat(32),
+    level: 1,
+    xp: 0,
+    hp: 12,
+  };
+  data.characters.push({ sheet: bea, revision: 1 });
+  await writeFile(libraryPath, JSON.stringify(data));
+  const server = await startFifthBrowserServer({
+    libraryPath,
+    seed: 0,
+    adventures: [potionCellar],
+  });
+  t.after(() => server.close());
+  async function post(path, body) {
+    const response = await fetch(server.url + "/api/5e/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: server.url },
+      body: JSON.stringify(body),
+    });
+    return response.json();
+  }
+  const market = (hero, confirmation) =>
+    post("characters/market", {
+      characterId: hero.id,
+      revision: data.revision,
+      ...confirmation,
+    });
+  const early = await market(bea);
+  assert.equal(early.error, undefined);
+  const ready = await market(ada);
+  for (const [offer, price] of [
+    ["buy:longsword", "15 gp"],
+    ["buy:greatsword", "50 gp"],
+    ["buy:longbow", "50 gp"],
+    ["buy:longbow+arrows", "51 gp"],
+    ["buy:scroll-guiding-bolt", "50 gp"],
+  ]) {
+    const later = early.offers.find((o) => o.id === offer);
+    assert.equal(later?.price, price, offer);
+    assert.match(later.reason, /level 2/);
+    assert.match(
+      (await market(bea, { terms: early.terms, offer, price })).error,
+      /level 2/,
+    );
+    const now = ready.offers.find((o) => o.id === offer);
+    assert.equal(now.price, price);
+    if (offer.includes("scroll")) {
+      assert.match(now.reason, /spell list/);
+    } else {
+      assert.equal(now.reason, undefined);
+    }
+  }
+  const trade = {
+    terms: ready.terms,
+    offer: "buy:longbow+arrows",
+    price: "51 gp",
+  };
+  assert.match(
+    (await market(bea, { ...trade, offer: "buy:shield", price: "10 gp" }))
+      .error,
+    /terms changed/,
+  );
+  assert.match(
+    (await market(ada, { ...trade, price: "50 gp" })).error,
+    /offer has changed/,
+  );
+  assert.match(
+    (
+      await market(ada, {
+        ...trade,
+        offer: "buy:scroll-guiding-bolt",
+        price: "50 gp",
+      })
+    ).error,
+    /spell list/,
+  );
+  for (const [id, value] of [
+    ["merchantPrices", 0.5],
+    ["merchantBuyBack", 25],
+    ["carryingCapacity", 5],
+  ]) {
+    await post("settings", { id, value });
+    assert.match((await market(ada, trade)).error, /terms changed/);
+    if (id === "merchantPrices") {
+      assert.equal(
+        (await market(bea)).offers.find((o) => o.id === trade.offer).price,
+        "25 gp 5 sp",
+      );
+    }
+    await post("settings", { id, value: DEFAULT_SETTINGS[id] });
+  }
+  assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), data);
+  await market(ada, trade);
+  assert.match((await market(ada, trade)).error, /stale/);
+  const { characters } = JSON.parse(await readFile(libraryPath, "utf8"));
+  assert.deepEqual(characters[0].sheet, {
+    ...ada,
+    purse: 0,
+    stowed: ["longbow"],
+    ammunition: { arrows: 20, bolts: 0 },
+  });
+  assert.deepEqual(characters[1].sheet, bea);
 });

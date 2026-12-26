@@ -9,6 +9,12 @@ spellcasting ability. The test-only Test Caster (`src/test-caster-5e.ts`, the
 character Sage) exercises the engine in tests, scripted DM cases and trace
 replay.
 
+- **Armour training.** Wearing body armour without training prevents casting,
+  including cantrips, reactions, spell scrolls and wands
+  ([SRD 5.2.1, pp. 92 and 177](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf#page=92)).
+  You spend no slot, scroll or charge. Unequip the armour outside a fight
+  or switch to armour you are trained to wear. A shield alone never
+  prevents casting. Features such as Divine Spark still work.
 - **Spell attack bonus and save DC.** As SRD 5.2: a spell attack adds the
   proficiency bonus and the spellcasting modifier, and an attuned Wand of the
   War Mage's bonus (see [Caster items](treasure.md#caster-items)); the save DC
