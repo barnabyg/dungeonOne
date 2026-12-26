@@ -26,7 +26,9 @@ module's level.
   so a later adventure draws for it again. Merchant stock is unchanged.
 - **Potions.** Potion of Healing: common, 50 gp. Potion of Greater Healing:
   uncommon, 4d4 + 4 HP, 200 gp (half an uncommon magic item's 400 gp, as for
-  every consumable). No merchant buys a potion.
+  every consumable). No merchant buys a potion. A potion found during play
+  lasts only for that expedition. Unused potions bought in town stay on the
+  character sheet after a surviving return.
 - **Never used up.** Treasure is sold or carried out: the validator refuses a
   feature use that consumes it. A use may cost coin, which is spent from the
   purse (see [Using an item on a feature](checks.md#using-an-item-on-a-feature)).

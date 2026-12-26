@@ -7339,15 +7339,15 @@ export function createFifthRuntime(
     );
   const isOpen = (state: FifthState, door: FifthDoor) =>
     state.openedDoorIds.includes(door.id);
+  const doorShut = (state: FifthState, passage: FifthPassage) =>
+    passage.door !== undefined && !isOpen(state, passage.door);
   /**
    * Whether some way out of the room is open to flee by (#396): one not
    * closed, whose door, if it has one, is open.
    */
   const wayOutOpen = (state: FifthState) =>
     ways(state).some(
-      ({ passage }) =>
-        !isClosed(state, passage) &&
-        (passage.door === undefined || isOpen(state, passage.door)),
+      ({ passage }) => !isClosed(state, passage) && !doorShut(state, passage),
     );
   /**
    * The remembered outcome of the check at `site`, once it is made: its
@@ -10430,6 +10430,7 @@ export function createFifthRuntime(
             // A hidden passage no band has opened stays unknown.
             if (
               was === now ||
+              (!now && doorShut(flagged, passage)) ||
               (passage.hidden === true &&
                 !revealedIn(after).opened.has(passage.id))
             ) {
@@ -13689,7 +13690,8 @@ export function createFifthRuntime(
                   ? " (closed)"
                   : passage.hidden === true
                     ? " (opened)"
-                    : passage.openWhen !== undefined
+                    : passage.openWhen !== undefined &&
+                        !doorShut(there, passage)
                       ? " (open now)"
                       : ""
               }`,
@@ -13805,7 +13807,7 @@ export function createFifthRuntime(
             ? { route: "closed" as const }
             : hidden === true
               ? { route: "opened" as const }
-              : openWhen !== undefined
+              : openWhen !== undefined && !doorShut(state, passage)
                 ? { route: "open-now" as const }
                 : {}),
           // A closed way has no door or trap left to deal with (#282).

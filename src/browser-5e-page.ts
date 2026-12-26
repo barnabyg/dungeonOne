@@ -2040,6 +2040,9 @@ function rewardNodes(rewards, name) {
   if (rewards.treasure.length > 0) {
     list("ending-treasure", "Treasure kept", rewards.treasure.map(treasureItem));
   }
+  if (rewards.expeditionPotions) {
+    nodes.push(make("p", "Potions found here were usable only on this expedition. You keep unused potions bought in town."));
+  }
   // Coin found may have been spent; the purse is what is kept.
   if (rewards.purse) {
     const purse = make("p", (rewards.coin ? "Coin found: " + rewards.coin + ". " : "") + "Purse: " + rewards.purse + ".");

@@ -1,8 +1,8 @@
 # The Goblin King's Gold — Abandoned Mine walkthrough
 
-This development fixture continues through the
-[Goblin Warrens](goblin-kings-warrens.md) to the [Halls of Stone](goblin-kings-halls.md)
-and stays off normal character sheets. Defeat Grubnak, enter his treasury
+[The adventure](goblin-kings-gold.md) continues through the
+[Goblin Warrens](goblin-kings-warrens.md) to the [Halls of Stone](goblin-kings-halls.md).
+Defeat Grubnak, enter his treasury
 and leave alive for victory. Earlier departures keep eligible finds and
 encounter XP without paying the victory award.
 
@@ -11,7 +11,7 @@ installed. No AI key is needed. Start with a fresh path for each run.
 Reuse the same path and seed for a restart.
 
 ```powershell
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs tests/fixtures/goblin-kings-gold.json ./.scratch/mine-722-a/characters.json 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-mine-725/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start
@@ -43,7 +43,11 @@ Open the printed URL, create a Fighter with the defaults and start
 
 Use a fresh path for each run. In a fight attack with the mace and end
 each turn after attacking. Both detours start by going from the shed to
-the Cart Tracks and defeating the Goblin Minion.
+the Cart Tracks and defeating the Goblin Minion. As an alternative,
+test the cart release in the shed first. The watchman and his wages key
+move to the rim of the shaft, leaving the tracks clear. Listen for the
+dagger at the spur before you step out onto the rim. If you've already
+met him, he stays put.
 
 - **Foreman's Office** — change the final seed to 1. Examine the goblin's
   body and take the wages key. Return to the shed, where the tapping
@@ -69,7 +73,7 @@ in the desk and 30 sp in the cocoon. Together they use 5 gp of the
 of that budget. The entrance and landing hold no loot.
 
 ```powershell
-npm.cmd run map -- tests/fixtures/goblin-kings-gold.json
+npm.cmd run map -- goblin-kings-gold
 ```
 
 The tool validates the module and its budget. The mine and landing

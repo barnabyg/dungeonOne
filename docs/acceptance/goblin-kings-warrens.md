@@ -1,12 +1,12 @@
 # The Goblin King's Gold — Goblin Warrens walkthrough
 
-The development fixture continues beyond the Dwarven Gate into the
+[The adventure](goblin-kings-gold.md) continues beyond the Dwarven Gate into the
 [Halls of Stone](goblin-kings-halls.md). Use PowerShell 7 in the
 repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
 
 ```powershell
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs tests/fixtures/goblin-kings-gold.json ./.scratch/warrens-723-a/characters.json 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-warrens-725/characters.json --seed 0
 ```
 
 Open the printed URL, create a default Fighter and start **The Goblin King's
@@ -17,7 +17,9 @@ walk to the Loading Bay. Add two baskets, try the brake and descend.
 ## Follow the crowns
 
 1. From the Lift Landing, listen for voices at the Guard Post. You can
-   go in or sneak. To avoid it entirely, examine the smoky draught cloth,
+   go in or sneak. Testing the cook's bell first calls the sentry off
+   the post, leaving the barracks guard in place. To bypass the post
+   entirely, examine the smoky draught cloth,
    then the flue catch. Even if you first miss the catch with Investigation
    on seed 0, the clue opens the way without another roll.
 2. Follow the flue into the Warrens and the yellow crowns east to the
@@ -65,8 +67,9 @@ each turn after attacking.
   wall panel. His directions open the armoury without a roll.
 - **Mushroom Farm** — take the flue and follow the stained bowls.
   Examine them before touching the crop. The drying rack gives one safe
-  potion. Examining the bitter cap means tasting it. Try Medicine on seed
-  0 for another dose. On seed 4, try Nature for 4 poison damage instead.
+  potion. Reading the bowls first shows how to peel the cap and taste it
+  safely for another dose without rolling. On a fresh seed 4 run, skip the
+  bowls and try Nature on the cap first for 4 poison damage instead.
   Retrace the flue and take a long rest at the landing to recover.
 - **Shrine** — take the flue and the path east. Cross the rope bridge
   without disturbing the watch. You can see a guard and the promise of
@@ -83,5 +86,5 @@ and healing supplies sit outside the treasure budget. The full 26-room
 map validates without layout warnings.
 
 ```powershell
-npm.cmd run map -- tests/fixtures/goblin-kings-gold.json
+npm.cmd run map -- goblin-kings-gold
 ```

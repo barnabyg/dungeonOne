@@ -4,8 +4,11 @@ This alternative level-one opener follows the dungeon-first path. The
 [brief](https://github.com/barnabyg/dungeonOne/issues/712) leaves the other
 openers and the level-two Abandoned Delve in place. The
 [design ticket](https://github.com/barnabyg/dungeonOne/issues/714) records
-owner review. The [development walkthrough](acceptance/goblin-kings-halls.md)
-covers the journey through the treasury and back to daylight.
+owner review. The [qualification report and browser walkthrough](acceptance/goblin-kings-gold.md)
+covers the journey through the treasury and back to daylight. It records
+the changes after this design, including two optional diversions, a safe
+way to taste the bitter cap after reading the bowls, and the remaining
+owner playtest.
 
 ## 1. Legend
 
@@ -157,9 +160,9 @@ prize comes after a fight. Further detours pay in equipment and valuables.
 
 ## 5. Map, encounters and prices
 
-The owner approved this map and these numbers for implementation. The long level-one adventure targets
-Medium. The drawing and the isolated encounters have been checked. The
-development fixture now covers the full map and awaits qualification.
+The owner approved this map and these numbers for implementation. The complete long level-one adventure measures
+Medium. See the [shipped module](../adventures/5e/goblin-kings-gold.json)
+and [balance results](acceptance/goblin-kings-gold.md#final-gate).
 
 ### Walk the map
 
@@ -434,7 +437,7 @@ capacity for these examples.
 | Cleric, Cure Wounds scroll for healing without a slot | 50 gp | 0 gp, 31 lb | 25 gp, 30.5 lb |
 | Wizard, Magic Missile scroll for damage without a slot | 50 gp | 0 gp, 6 lb | 25 gp, 5.5 lb |
 
-Until scrolls are offered a Cleric can buy thieves' tools to attempt a lock
+As alternatives to scrolls, a Cleric can buy thieves' tools to attempt a lock
 without proficiency, and a Wizard can buy the light crossbow bundle for a
 Dexterity attack. Preview equipment, load and training before buying.
 Reload after confirming. Finish owed level choices, start the Delve with

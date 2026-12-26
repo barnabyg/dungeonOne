@@ -163,11 +163,19 @@ test(
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
     assert.match(await page.locator("#ending-xp").innerText(), /\+25 XP/u);
+    assert.match(
+      await page.locator("#ending-rewards").innerText(),
+      /Potions found.*only on this expedition.*town/iu,
+    );
     await page.locator("#ending-next").click();
     await page.locator("#sheet-name").waitFor();
     await page.reload();
     await page.locator("#sheet-name").waitFor();
     assert.match(await page.locator("#sheet").innerText(), /Purse\s+2 gp/iu);
+    assert.doesNotMatch(
+      await page.locator("#sheet").innerText(),
+      /Potion of Healing/iu,
+    );
   },
 );
 
@@ -411,7 +419,7 @@ test(
 );
 
 test(
-  "the bowls distinguish a safe dose from a risky taste before the player chooses",
+  "the bowls show which part to taste safely, even after returning to the farm",
   { timeout: 120000 },
   async (t) => {
     const { page } = await startGold(t, await launch(), 0);
@@ -427,8 +435,9 @@ test(
     await clickAction(page, "take", "rack-potion");
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "farm");
-    await inspect(page, "bitter-cap", "medicine");
-    assert.match(await latest.innerText(), /Success/iu);
+    assert.match(await page.locator("#room").innerText(), /peel.*safe/iu);
+    await inspect(page, "bitter-cap");
+    assert.match(await latest.innerText(), /No roll needed/iu);
     await clickAction(page, "take", "cap-potion");
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "chasm");
@@ -495,6 +504,73 @@ test(
   },
 );
 
+test(
+  "a runaway cart draws the wages key to the shaft, leaving the tracks clear",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 1);
+    const room = page.locator("#room");
+    await clickAction(page, "move", "sorting-shed");
+    assert.match(await room.innerText(), /cart.*watch.*shaft/iu);
+    await inspect(page, "cart-release");
+    assert.doesNotMatch(await room.innerText(), /dagger/iu);
+    await restart();
+    await clickAction(page, "move", "cart-tracks");
+    assert.match(await room.innerText(), /dagger/iu);
+    assert.equal(await actionButton(page, "sneak", "shaft").count(), 1);
+    await clickAction(page, "move", "shaft");
+    await fight(page);
+    await inspect(page, "track-sentry");
+    await clickAction(page, "take", "office-key");
+    await clickAction(page, "move", "cart-tracks");
+    assert.doesNotMatch(await room.innerText(), /dagger/iu);
+    await clickAction(page, "move", "sorting-shed");
+    await clickAction(page, "unlock", "office-lock");
+    await clickAction(page, "move", "office");
+    await inspect(page, "desk");
+    await clickAction(page, "take", "savings");
+  },
+);
+
+test(
+  "the cook's bell calls the sentry off the post but leaves the barracks guarded",
+  { timeout: 120000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 0);
+    const room = page.locator("#room");
+    await descendMine(page);
+    assert.match(await room.innerText(), /bell.*sentry/iu);
+    await inspect(page, "dinner-bell");
+    await restart();
+    assert.doesNotMatch(await room.innerText(), /voices/iu);
+    await clickAction(page, "move", "guard-post");
+    assert.match(await room.innerText(), /strongbox/iu);
+    assert.equal(await actionButton(page, "sneak", "barracks").count(), 1);
+    await clickAction(page, "move", "warrens-crossing");
+    assert.doesNotMatch(await room.innerText(), /voices/iu);
+  },
+);
+
+test(
+  "the cart cannot move a watchman already encountered by sneaking",
+  { timeout: 120000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 0);
+    const room = page.locator("#room");
+    await clickAction(page, "move", "sorting-shed");
+    await clickAction(page, "sneak", "cart-tracks");
+    assert.match(await room.innerText(), /Hasn't seen you/iu);
+    await clickAction(page, "move", "sorting-shed");
+    assert.match(await room.innerText(), /cart.*before.*Cart Tracks/iu);
+    await inspect(page, "cart-release");
+    assert.match(await room.innerText(), /dagger/iu);
+    await clickAction(page, "move", "cart-tracks");
+    await fight(page);
+    await inspect(page, "track-sentry");
+    await clickAction(page, "take", "office-key");
+  },
+);
+
 async function crossChasm(page) {
   await clickAction(page, "move", "chasm");
   await operate(page, "Lower left lever");
@@ -557,6 +633,13 @@ test(
       /King Grubnak the Magnificent/u,
     );
     await fight(page);
+    assert.doesNotMatch(
+      await page.locator("#log li").last().innerText(),
+      /The way to the Treasury is open/iu,
+    );
+    const treasury = room.locator("li").filter({ hasText: "Treasury lock" });
+    assert.match(await treasury.innerText(), /Treasury lock: shut/iu);
+    assert.doesNotMatch(await treasury.innerText(), /The way is open now/iu);
     assert.equal(
       await actionButton(page, "unlock").and(page.locator(":enabled")).count(),
       0,
@@ -564,6 +647,8 @@ test(
     await inspect(page, "grubnak");
     await clickAction(page, "take", "royal-key");
     await clickAction(page, "unlock", "treasury-lock");
+    assert.match(await treasury.innerText(), /Treasury lock: open/iu);
+    assert.match(await treasury.innerText(), /The way is open now/iu);
     assert.equal(
       await page.locator("#objectives").innerText(),
       "Objectives in progress",

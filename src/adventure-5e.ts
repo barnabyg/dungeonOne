@@ -5234,9 +5234,11 @@ export function orderFifthAdventures<
 
 export const BELL_TWICE = "bell-twice";
 
-/** Automatic careers never assume a visit to town or a ferry charter. */
+const GOBLIN_KINGS_GOLD = "goblin-kings-gold";
+
+/** Automatic careers take Bramblecote as their sole opener and skip the charter. */
 export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
-  return id !== BELL_TWICE;
+  return id !== BELL_TWICE && id !== GOBLIN_KINGS_GOLD;
 }
 
 /**
@@ -5248,6 +5250,7 @@ export const FIFTH_ADVENTURE_FILES = {
   [BELL_TWICE]: "bell-twice.json",
   "bramblecote-cider-house": "bramblecote-cider-house.json",
   "coldwater-weirgate": "coldwater-weirgate.json",
+  [GOBLIN_KINGS_GOLD]: "goblin-kings-gold.json",
   "last-shift-at-cinder-mint": "last-shift-at-cinder-mint.json",
   "thornwood-lodge": "thornwood-lodge.json",
   "well-of-the-hollow-moon": "well-of-the-hollow-moon.json",

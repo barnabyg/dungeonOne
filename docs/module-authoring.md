@@ -86,7 +86,7 @@ needs to be legible before the player acts.
 #### Worked review of The Goblin King's Gold
 
 [The Goblin King's Gold](https://github.com/barnabyg/dungeonOne/issues/712)
-is a proposed alternative to the existing level-one opener. Its legend is
+is an alternative to the existing level-one opener. Its legend is
 settled. Grubnak has hoarded the proceeds of caravan raids in a dwarven mine.
 Defeat him, plunder his treasury and get out alive. Use the brief to catch
 problems on paper before building.
@@ -115,8 +115,8 @@ problems on paper before building.
 
 The [design ticket](https://github.com/barnabyg/dungeonOne/issues/714)
 records the proposals and approvals. See the [approved design](goblin-kings-gold.md)
-for the checked map, the encounters and the prices. The complete adventure
-still needs balance testing.
+for the checked map, the encounters and the prices. The [qualification report](acceptance/goblin-kings-gold.md)
+records the diversions added in playtesting and the final measurements.
 
 ### What the engine can carry
 
@@ -328,7 +328,9 @@ explains its output and the sketch format.
   4–5), carry a character from level 1 to level 5. Each has 10–20 rooms and two
   regions, each region with a rest site and an exit. The optional fifth module,
   Last Shift at Cinder Mint, starts at level 5 and has 28 rooms. Its two
-  narrative victories award no additional ending XP. The Well of the Hollow
+  narrative victories award no additional ending XP. The Goblin King's Gold
+  is an alternative level-one opener with 26 rooms over three floors.
+  Its victory pays 300 XP on departure. The Well of the Hollow
   Moon is a second optional level-5 module, with 28 rooms on four floors and
   four victories on departure. Recovering the moon pays no ending XP.
   Three repair outcomes share the original 700 XP credit. See

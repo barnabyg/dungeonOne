@@ -1,11 +1,81 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
+import {
+  playAdventure,
+  regionSweeps,
+  requiredPath,
+} from "../dist/balance-5e.js";
+import { createFifthRuntime } from "../dist/runtime-5e.js";
+import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
 import { FifthSession } from "../dist/session-5e.js";
 import { TEST_FIGHTER } from "../dist/test-fighter-5e.js";
 import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 
-const gold = await loadFifthAdventure("tests/fixtures/goblin-kings-gold.json");
+const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
+
+test("the shortest descent, watched road and every sweep plan a treasury victory", () => {
+  const [road] = gold.routes;
+  const sweeps = regionSweeps(gold);
+  assert.equal(road.id, "watched-road");
+  assert.deepEqual(
+    sweeps.map(({ region }) => region),
+    ["mine", "warrens", "halls"],
+  );
+  for (const path of [undefined, road, ...sweeps]) {
+    const { objective, departure, roomIds } = requiredPath(gold, path);
+    assert.equal(objective, "victory");
+    assert.equal(departure?.planned, true);
+    assert.deepEqual(roomIds.slice(-3), ["throne", "treasury", "service-exit"]);
+  }
+  assert.deepEqual(requiredPath(gold).roomIds, [
+    "mine-entrance",
+    "sorting-shed",
+    "loading-bay",
+    "landing",
+    "warrens-crossing",
+    "chasm",
+    "gate",
+    "gallery",
+    "royal-doors",
+    "throne",
+    "treasury",
+    "service-exit",
+  ]);
+  const watched = requiredPath(gold, road).roomIds;
+  assert.ok(watched.includes("cart-tracks") && watched.includes("guard-post"));
+});
+
+test("the branch-free victory still pays scaled XP, coin and valuables on Scarce", () => {
+  const seed = 1;
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    itemsFound: "scarce",
+    xpRate: 0.5,
+    treasureFound: 150,
+  };
+  const runtime = createFifthRuntime(gold, TEST_FIGHTER, {}, settings, seed);
+  const { outcome, roomIds, settlement } = playAdventure(
+    runtime,
+    "avoid-optional",
+    seed,
+  );
+  assert.equal(outcome, "victory");
+  assert.deepEqual(roomIds, requiredPath(gold).roomIds);
+  assert.deepEqual(
+    settlement.xp.map((award) => award.xp),
+    [25, 150],
+  );
+  assert.equal(settlement.possessions.purse, 2250);
+  assert.deepEqual(
+    settlement.finds.map((find) => [find.name, find.value]),
+    [
+      ["Grubnak's crown", 3750],
+      ["Turquoise", 1500],
+      ["Drinking horn", 3750],
+    ],
+  );
+});
 
 // The browser takes the shortcuts. These traces follow the marked descent
 // through all three watches, with and without the other guarded prizes.

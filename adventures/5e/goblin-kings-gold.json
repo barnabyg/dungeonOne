@@ -37,7 +37,11 @@
     "seam-known",
     "doors-open",
     "king-defeated",
-    "hoard-reached"
+    "hoard-reached",
+    "gills-known",
+    "cart-loose",
+    "watch-beaten",
+    "supper"
   ],
   "routes": [
     {
@@ -131,6 +135,23 @@
               }
             }
           }
+        },
+        {
+          "id": "cart-release",
+          "name": "Cart release",
+          "description": "Testing this catch sends an empty cart racing down the spur. Release it before your first visit to the Cart Tracks and the watchman will follow it to the shaft with the wages key.",
+          "discovery": "The cart rattles round the bend and down the spur until it hits the stop by the shaft.",
+          "sets": "cart-loose",
+          "changed": [
+            {
+              "when": "cart-loose",
+              "description": "An empty stretch of rail leads from the sprung catch to the bend."
+            },
+            {
+              "when": "watch-beaten",
+              "description": "The watch has fallen, but the cart is still on the rails."
+            }
+          ]
         }
       ],
       "items": []
@@ -399,6 +420,19 @@
               }
             }
           }
+        },
+        {
+          "id": "dinner-bell",
+          "name": "Cook's bell",
+          "description": "Testing this bell calls the sentry away for supper unless you've already met. A chalk drawing shows a guard running off with a wooden spoon.",
+          "discovery": "The bell rings in the cookhouse and a chorus of hungry voices answers it.",
+          "sets": "supper",
+          "changed": [
+            {
+              "when": "supper",
+              "description": "The cord has come off in your hand. You can hear the scrape of spoons in the cookhouse."
+            }
+          ]
         }
       ],
       "items": []
@@ -696,7 +730,8 @@
           "id": "bowls",
           "name": "Stained bowls",
           "description": "Pictures on the bowls show the same goblin twice, once upright and once doubled over.",
-          "discovery": "The first goblin drinks medicine made from the dried crop on the rack. The second bites a raw cap and clutches his belly. A skull marks the dark gills underneath."
+          "discovery": "The first goblin drinks medicine made from the dried crop on the rack. The second bites a raw cap and clutches his belly. A skull marks the dark gills underneath. On the underside of the bowl, the brewer peels the gills off before tasting the white centre.",
+          "sets": "gills-known"
         },
         {
           "id": "drying-rack",
@@ -746,8 +781,19 @@
                   }
                 ]
               }
+            },
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "gills-known",
+              "name": "the brewer's pictures on the bowls"
             }
-          }
+          },
+          "changed": [
+            {
+              "when": "gills-known",
+              "description": "Peel off the dark gills as the brewer did and the white centre is safe to taste."
+            }
+          ]
         }
       ],
       "items": [
@@ -1261,11 +1307,12 @@
       "door": {
         "id": "office-lock",
         "name": "Wages hatch",
-        "description": "A little brass plate under the keyhole reads “Spare key held by the track watch.”",
+        "description": "A square keyhole sits above the bolt.",
         "state": "locked",
         "keyItemIds": ["office-key"]
       },
-      "description": "A hatch stamped WAGES separates the sorting shed from the foreman's office."
+      "description": "A hatch stamped WAGES separates the sorting shed from the foreman's office. A brass plate reads “Spare key held by the track watch.”",
+      "openWhen": "watch-beaten"
     },
     {
       "id": "condemned-spur",
@@ -1273,7 +1320,7 @@
       "description": "A condemned spur leaves the main rails for the rim of the abandoned shaft.",
       "presence": {
         "encounter": "track-watch",
-        "text": "A dagger taps against the rail back at the bend."
+        "text": "You hear the tap of a dagger against the rail on the condemned spur."
       }
     },
     {
@@ -1454,7 +1501,14 @@
           "description": "A goblin in a leather cap crouches over the rail, beating time with a dagger."
         }
       ],
-      "defeatEndingId": "fallen"
+      "defeatEndingId": "fallen",
+      "movesTo": {
+        "roomId": "shaft",
+        "when": "cart-loose"
+      },
+      "sets": {
+        "won": "watch-beaten"
+      }
     },
     {
       "id": "web-spinner",
@@ -1476,7 +1530,8 @@
           "description": "A goblin in a grease-stained cap sits on an upturned barrel, sharpening a knife."
         }
       ],
-      "defeatEndingId": "fallen"
+      "defeatEndingId": "fallen",
+      "presentUntil": "supper"
     },
     {
       "id": "watch",

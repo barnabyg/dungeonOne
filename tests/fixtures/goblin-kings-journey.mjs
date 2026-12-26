@@ -1,20 +1,25 @@
-// Offline journeys through the growing Goblin King's Gold fixture.
+// Offline journeys through the built-in modules and real character library.
+import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { clickAction, createAndStart, settled } from "./browser-journey.mjs";
-import { startMechanism } from "./play-mechanism.mjs";
+import {
+  clickAction,
+  createFighter,
+  startAdventure,
+  settled,
+} from "./browser-journey.mjs";
+import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
 /** Start a new default Fighter. A restart reopens the adventure on disk. */
 export async function startGold(t, browser, seed) {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
   let server;
   async function start() {
-    server = await startMechanism(
-      "tests/fixtures/goblin-kings-gold.json",
-      join(directory, "characters.json"),
+    server = await startFifthBrowserServer({
+      libraryPath: join(directory, "characters.json"),
       seed,
-    );
+    });
   }
   t.after(async () => {
     await browser.close();
@@ -26,7 +31,17 @@ export async function startGold(t, browser, seed) {
     viewport: { width: 1100, height: 850 },
   });
   page.setDefaultTimeout(15000);
-  await createAndStart(page, server.url, "goblin-kings-gold");
+  await page.goto(server.url);
+  await createFighter(page);
+  assert.deepEqual(
+    await page
+      .locator(".start-adventure:enabled")
+      .evaluateAll((buttons) =>
+        buttons.slice(0, 2).map((button) => button.dataset.adventure),
+      ),
+    ["bramblecote-cider-house", "goblin-kings-gold"],
+  );
+  await startAdventure(page, "goblin-kings-gold");
   return {
     page,
     async restart() {

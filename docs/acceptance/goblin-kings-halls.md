@@ -1,12 +1,11 @@
 # The Goblin King's Gold — Halls of Stone walkthrough
 
-The full development expedition is available through the fixture launcher
-while it awaits balance and player review. It stays off the normal adventure
-list. Start in the repository root with PowerShell 7, Node 24 and dependencies
+The expedition is [available from the character sheet](goblin-kings-gold.md).
+Start in the repository root with PowerShell 7, Node 24 and dependencies
 installed. No AI key is needed. Use a fresh library path for each scenario.
 
 ```powershell
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs tests/fixtures/goblin-kings-gold.json ./.scratch/halls-724-a/characters.json 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-halls-725/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start **The
@@ -32,8 +31,8 @@ with the mace and end the turn after each attack unless directed otherwise.
    straight to the Royal Doors. Find the forge on the left and the throne
    on the right. Turn each disc back once to show hammer, pick and crown.
    Press the seal. The bolt draws back.
-2. Enter the Throne Room and defeat Grubnak. The adventure continues.
-   Examine his body, take the treasury key and unlock the door. The
+2. Enter the Throne Room and defeat Grubnak. The adventure continues
+   with the treasury lock still shut. Examine his body, take the treasury key and unlock the door. The
    objective is still in progress.
 3. Enter the Treasury. The objective is complete. Examine the chest to
    see the caravan gold and leave it where it is. Take the Service Passage
@@ -95,5 +94,5 @@ matches all 26 rooms and 28 passages. The Halls hold 85 gp of the 100 gp
 budget, including the optional 10 gp agate. Check the map and budget with
 
 ```powershell
-npm.cmd run map -- tests/fixtures/goblin-kings-gold.json
+npm.cmd run map -- goblin-kings-gold
 ```
