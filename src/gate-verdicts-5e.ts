@@ -1,7 +1,7 @@
 /**
  * The balance gate's verdicts on the shipped modules, recorded in
  * `adventures/5e/gate-verdicts.json` so the browser offers them without
- * gating each at startup (about 28 s for both classes). A verdict is keyed by
+ * gating every class at startup. A verdict is keyed by
  * a hash of the loaded module, so a changed module is gated afresh. The gate
  * also depends on the engine, so `tests/shipped-modules.test.mjs` checks the
  * file against the gate itself: a change that moves a verdict fails until

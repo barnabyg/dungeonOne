@@ -307,7 +307,9 @@ test("a CI part runs the files that start no browser, every other browser file, 
 test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", async () => {
   const files = testFiles();
   const shares = await shippedGateShares();
-  assert.deepEqual(shares, [["goblin-kings-gold", "iron-maw"]]);
+  assert.deepEqual(shares, [
+    ["drowned-cathedral", "giants-banquet", "goblin-kings-gold", "iron-maw"],
+  ]);
   const runs = new Map();
   for (const name of CI_PARTS) {
     for (const path of plan(

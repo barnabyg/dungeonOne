@@ -12,6 +12,14 @@ const treasures = new Map([
   ["goblin-kings-gold/agate", "agate"],
   ["iron-maw/bracer", "bracer"],
   ["iron-maw/cap", "cap"],
+  ["drowned-cathedral/amber", "amber"],
+  ["drowned-cathedral/badge", "badge"],
+  ["drowned-cathedral/clapper", "clapper"],
+  ["drowned-cathedral/garnet", "garnet"],
+  ["drowned-cathedral/pearl", "pearl"],
+  ["giants-banquet/bowl", "bowl"],
+  ["giants-banquet/collar-garnet", "collar-garnet"],
+  ["giants-banquet/seahorse", "seahorse"],
 ]);
 
 export const MARKET_ART = [

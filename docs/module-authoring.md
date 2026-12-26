@@ -385,7 +385,9 @@ explains its output and the sketch format.
   floors. Each depth has a rest site and a way out. A victory takes a
   fresh character to level 2. [The Iron Maw](iron-maw.md) has 20 rooms on
   two floors. The 600 XP for a first victory takes that character to
-  level 3. Character rules still support level 5.
+  level 3. [The Drowned Cathedral](drowned-cathedral.md) awards 1,800 XP
+  and [The Giant’s Banquet](giants-banquet.md) awards 3,800 XP for the
+  first victories, enough to reach levels 4 and 5 respectively.
   The validator allows at most 50 rooms, 100 passages and 30 encounters.
 - **The XP path.** At defaults, a first victory should cover the next
   SRD 5.2 level step (`LEVEL_XP`) without optional fights. In Gold,

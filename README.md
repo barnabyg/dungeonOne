@@ -4,9 +4,8 @@ Dungeon One is a TypeScript dungeon game played in a local desktop browser
 with an AI Dungeon Master, using the 2024 fifth-edition rules in SRD 5.2
 ([ADR 0005](docs/adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)).
 Players keep Fighters, Rogues, Clerics and Wizards in a character library and
-can take one character from level 1 to 3 through The Goblin King's Gold
-and The Iron Maw.
-Character rules support levels 1–5. The engine rolls every
+can take one character from level 1 to 5 through The Goblin King's Gold,
+The Iron Maw, The Drowned Cathedral and The Giant’s Banquet. The engine rolls every
 die and decides every result; the AI Dungeon Master interprets what the player
 types, chooses only among the actions the engine offers, and never invents an
 outcome. The [rules document](docs/rules/README.md) records the rules in use,
@@ -29,7 +28,7 @@ with multiple tracked targets, the first completion reveals the count
 and the names of completed objectives. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
-In either adventure, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
+Choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
 
 - Use **+** or **−** to zoom. Drag, swipe or use the arrow keys to move around. **Fit** or **0** restores the whole picture.
 - **Read description** gives the full account, including any inscription. Choose **Show picture** to go back. If the picture fails to load, the description opens automatically.
@@ -81,7 +80,7 @@ Options, which `run.bat` passes through:
   the same on the Settings page, that the browser remembers.
 
 ```powershell
-.\run --seed 0 --characters .\.scratch\maw-review-765\characters.json
+.\run --seed 0 --characters .\.scratch\career-review-794\characters.json
 ```
 
 To play, create a character (choose a class, place its rolled abilities and
@@ -113,9 +112,21 @@ Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. L
 
 Follow the chain down the throat of a wolf fortress. A gaoler and his Wolf stand between you and a hollow gold fang full of ransom money. Four illustrated discoveries reward a closer look. Check your gear when you arrive. A shield in the pack won’t stop a bite.
 
-Win both adventures and leave alive to reach level 3 at default settings. The town market then offers new armour and stronger healing. You can revisit either dungeon for missed finds. There is no third adventure yet.
+A first victory here after Gold takes you to level 3 at default settings. The town market then offers new armour and stronger healing. Check your subclass abilities and prepare any new spells.
 
 [Try both dungeons](docs/acceptance/iron-maw-handoff.md) with a fresh character. The solutions are marked separately.
+
+## The Drowned Cathedral
+
+**Levels 3–4 · Hard** · [Adventure file](adventures/5e/drowned-cathedral.json)
+
+Follow a twitching bell rope into a flooded nave. A Giant Wolf Spider and her brood guard the fallen bell and its silver clapper. A first victory adds 1,800 XP. Choose an Ability Score Improvement at level 4, plus a fourth weapon mastery for a Fighter. Recheck your attacks and carrying capacity before buying anything.
+
+## The Giant’s Banquet
+
+**Levels 4–5 · Medium** · [Adventure file](adventures/5e/giants-banquet.json)
+
+Climb from the pantry to the High Table. Honeyjaw guards a jewelled salt bowl big enough to feed a village. A first victory adds 3,800 XP. At default settings the four first victories alone pay the 6,500 XP needed for level 5. There is no need to repeat an adventure for XP. You can return for missed finds.
 
 ## Returning from the eight-adventure build
 

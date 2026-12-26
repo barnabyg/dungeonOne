@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import * as prettier from "prettier";
 
 import { loadBuiltInFifthAdventures } from "../dist/adventure-5e.js";
-import { earlierModules, passesGate } from "../dist/balance-5e.js";
+import { gateInWorkers } from "../tests/fixtures/gate-workers.mjs";
 import {
   GATE_VERDICTS_PATH,
   recordGateVerdicts,
@@ -18,11 +18,7 @@ import {
  * The verdicts file's text for `adventures`, as Prettier formats it: each
  * gated with the modules played before it (#539).
  */
-export async function renderGateVerdicts(
-  adventures,
-  qualifies = (adventure) =>
-    passesGate(adventure, earlierModules(adventure, adventures)),
-) {
+export async function renderGateVerdicts(adventures, qualifies) {
   return prettier.format(
     JSON.stringify(recordGateVerdicts(adventures, qualifies)),
     { parser: "json" },
@@ -31,7 +27,13 @@ export async function renderGateVerdicts(
 
 export async function main(write = (text) => process.stdout.write(text)) {
   const adventures = await loadBuiltInFifthAdventures();
-  await writeFile(GATE_VERDICTS_PATH, await renderGateVerdicts(adventures));
+  // Use the same bounded class workers and earlier-module rules as verify.
+  const gates = await gateInWorkers(adventures);
+  const text = await renderGateVerdicts(
+    adventures,
+    ({ id }) => gates.get(id).qualified,
+  );
+  await writeFile(GATE_VERDICTS_PATH, text);
   write(`Recorded the gate's verdicts on ${adventures.length} modules.\n`);
   return 0;
 }

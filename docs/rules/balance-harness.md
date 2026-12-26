@@ -140,10 +140,12 @@ options say.
 ## Career simulation
 
 `npm.cmd run career` (`src/career-5e.ts`) asks whether a new character can reach
-level 3 by completing [The Goblin King's Gold](../acceptance/goblin-kings-gold.md)
-and [The Iron Maw](../acceptance/iron-maw-handoff.md). The release check
-requires both in order and keeps the target at 3 even if a module is
-missing. The character rules still allow level 5.
+level 5 by completing [The Goblin King's Gold](../acceptance/goblin-kings-gold.md),
+[The Iron Maw](../acceptance/iron-maw-handoff.md),
+[The Drowned Cathedral](../acceptance/drowned-cathedral.md) and
+[The Giant’s Banquet](../acceptance/giants-banquet.md). The release check
+requires the four steps in order at levels 1 through 4. Every survivor
+must reach the next step. Missing content cannot lower the target.
 To check another target, pass `--required-level` and a number from 1 to 5.
 To simulate a custom itinerary, pass module file paths to the career command.
 The simulation assumes access to those modules.

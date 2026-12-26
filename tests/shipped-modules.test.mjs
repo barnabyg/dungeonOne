@@ -71,13 +71,18 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("Gold and The Iron Maw ship with recorded gate verdicts", () => {
-  const expected = ["goblin-kings-gold", "iron-maw"];
+test("The four main dungeons ship with recorded gate verdicts", () => {
+  const expected = [
+    "goblin-kings-gold",
+    "iron-maw",
+    "drowned-cathedral",
+    "giants-banquet",
+  ];
   assert.deepEqual(
     shipped.map(({ id }) => id),
     expected,
   );
-  assert.deepEqual(Object.keys(recorded.verdicts), expected);
+  assert.deepEqual(Object.keys(recorded.verdicts), expected.toSorted());
 });
 
 test("leaving any shipped module at its start warns of the objective's award lost (#475)", () => {
@@ -91,6 +96,16 @@ test("leaving any shipped module at its start warns of the objective's award los
       "Objective not met: From the road you can see the wolf fortress’s single gold fang. It’s hollow, and every ransom ever paid at the jaws went straight into it. Follow the chain down the wolf’s throat, beat the Bandit gaoler and his Wolf, and come home with the gold cap small enough to fit in your fist. Reach the hollow and escape alive. The cap is yours to take or leave.",
       "Out of the jaws",
       600,
+    ],
+    "drowned-cathedral": [
+      "Objective not met: A cut bell rope trails over the sill of the empty belfry. Far below, something tugs it in pairs of little jerks. Follow the rope, drain the nave and defeat the Giant Wolf Spider and her brood. Reach the fallen bell and get out alive. Its silver clapper is yours to take or leave.",
+      "The last peal",
+      1800,
+    ],
+    "giants-banquet": [
+      "Objective not met: An Ogre has nailed tonight’s menu to a windmill. The last line reads “ONLY HONEYJAW MAY LICK THE SPOON.” Follow the floury thumbprints up to the banquet, defeat the Ogre’s trained Brown Bear and reach the salt cellar. Get home alive. The jewelled bowl is yours if you can carry it.",
+      "A pinch of salt",
+      3800,
     ],
   };
   for (const module of shipped) {
@@ -206,7 +221,7 @@ test("a new character's career through the shipped modules reaches the required 
   const career = shipped.filter(inDefaultCareer);
   assert.deepEqual(
     career.map(({ id }) => id),
-    ["goblin-kings-gold", "iron-maw"],
+    ["goblin-kings-gold", "iron-maw", "drowned-cathedral", "giants-banquet"],
   );
   for (const module of shipped) {
     assert.ok(
@@ -217,17 +232,25 @@ test("a new character's career through the shipped modules reaches the required 
   for (const classId of GATE_CLASSES) {
     const report = simulateCareer(career, { classId });
     assert.equal(report.classId, classId);
-    assert.equal(report.requiredLevel, 3);
-    assert.equal(report.modules[0].played, 200);
-    assert.equal(report.modules[1].played, report.modules[0].survived);
-    assert.equal(report.reaching, report.modules[1].survived);
-    t.diagnostic(classId + ": " + report.reaching + " of 200 reached level 3");
-    assert.equal(report.ok, true, renderCareerResult(report));
-    // Every module is played by some career.
-    assert.ok(
-      report.modules.every(({ played }) => played > 0),
-      renderCareerResult(report),
+    assert.equal(report.requiredLevel, 5);
+    let arrivals = 200;
+    for (const [index, step] of report.modules.entries()) {
+      assert.equal(step.played, arrivals, renderCareerResult(report));
+      assert.deepEqual(
+        step.levels,
+        { min: index + 1, max: index + 1 },
+        step.adventureId,
+      );
+      arrivals = step.survived;
+    }
+    assert.equal(report.reaching, arrivals);
+    t.diagnostic(
+      classId +
+        ": " +
+        report.modules.map((step) => step.survived).join(" / ") +
+        " of 200 reached levels 2 / 3 / 4 / 5",
     );
+    assert.equal(report.ok, true, renderCareerResult(report));
   }
 });
 
@@ -393,6 +416,132 @@ const QUOTED_FIGURES = {
       enemyCount: 5,
     },
   },
+  // Cathedral (#786). Braid, diving and nave share the required-path minima.
+  "drowned-cathedral": {
+    fighter: {
+      survival: [3, "mace", 0.865],
+      alwaysFail: [3, 0.835],
+      xp: 2420,
+      overCap: ["striped", "russet", "bones-foe"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "mace", 0.865],
+        ["diving", 3, "mace", 0.865],
+      ],
+      sweeps: [
+        ["belfry", 3, "mace", 0.855],
+        ["nave", 3, "mace", 0.865],
+      ],
+    },
+    rogue: {
+      survival: [3, "shortsword", 0.835],
+      alwaysFail: [3, 0.85],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "shortsword", 0.835],
+        ["diving", 3, "shortsword", 0.835],
+      ],
+      sweeps: [
+        ["belfry", 3, "shortsword", 0.82],
+        ["nave", 3, "shortsword", 0.835],
+      ],
+    },
+    cleric: {
+      survival: [3, "mace-and-shield", 0.925],
+      alwaysFail: [3, 0.91],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "mace-and-shield", 0.925],
+        ["diving", 3, "mace-and-shield", 0.925],
+      ],
+      sweeps: [
+        ["belfry", 3, "mace-and-shield", 0.74],
+        ["nave", 3, "mace-and-shield", 0.925],
+      ],
+    },
+    wizard: {
+      survival: [3, "quarterstaff-and-dagger", 0.965],
+      alwaysFail: [3, 0.955],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "quarterstaff-and-dagger", 0.965],
+        ["diving", 3, "quarterstaff-and-dagger", 0.965],
+      ],
+      sweeps: [
+        ["belfry", 3, "quarterstaff-and-dagger", 0.915],
+        ["nave", 3, "quarterstaff-and-dagger", 0.965],
+      ],
+    },
+  },
+  // Banquet (#787). The kitchen sweep adds the kennel.
+  "giants-banquet": {
+    fighter: {
+      survival: [4, "mace", 0.965],
+      alwaysFail: [4, 0.95],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "mace", 0.965],
+        ["tankard", 4, "mace", 0.965],
+      ],
+      sweeps: [
+        ["pantry", 4, "mace", 0.905],
+        ["table", 4, "mace", 0.965],
+      ],
+    },
+    rogue: {
+      survival: [4, "shortsword", 0.955],
+      alwaysFail: [4, 0.935],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "shortsword", 0.955],
+        ["tankard", 4, "shortsword", 0.955],
+      ],
+      sweeps: [
+        ["pantry", 4, "shortsword", 0.865],
+        ["table", 4, "shortsword", 0.955],
+      ],
+    },
+    cleric: {
+      survival: [4, "mace-and-shield", 0.96],
+      alwaysFail: [4, 0.96],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "mace-and-shield", 0.96],
+        ["tankard", 4, "mace-and-shield", 0.96],
+      ],
+      sweeps: [
+        ["pantry", 4, "mace-and-shield", 0.865],
+        ["table", 4, "mace-and-shield", 0.96],
+      ],
+    },
+    wizard: {
+      survival: [4, "quarterstaff-and-dagger", 0.975],
+      alwaysFail: [4, 0.93],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "quarterstaff-and-dagger", 0.975],
+        ["tankard", 4, "quarterstaff-and-dagger", 0.975],
+      ],
+      sweeps: [
+        ["pantry", 4, "quarterstaff-and-dagger", 0.78],
+        ["table", 4, "quarterstaff-and-dagger", 0.975],
+      ],
+    },
+  },
 };
 
 test("the gate gives each released module the figures its proposal quotes (#291, #410, #412, #440, #442, #443, #445)", () => {
@@ -465,7 +614,14 @@ test("the gate gives each released module the figures its proposal quotes (#291,
   }
 });
 
-test("Sleep is judged and no ordinary foe exceeds the control cap in either adventure", () => {
+test("Sleep is judged and only the reported foes exceed the control cap", () => {
+  const expected = {
+    "drowned-cathedral": {
+      cleric: ["sentry-foe", "bones-foe"],
+      wizard: ["raider-foe"],
+    },
+    "giants-banquet": { wizard: ["host"] },
+  };
   for (const adventure of gated) {
     for (const classId of ["wizard", "cleric"]) {
       const { control } = gateOf(adventure).classes.find(
@@ -480,8 +636,12 @@ test("Sleep is judged and no ordinary foe exceeds the control cap in either adve
       }
       if (control) {
         assert.equal(control.ok, true, label);
-        assert.deepEqual(control.overCap, [], label);
       }
+      assert.deepEqual(
+        control?.overCap.map(({ opponentId }) => opponentId) ?? [],
+        expected[adventure.id]?.[classId] ?? [],
+        label,
+      );
     }
   }
 });
@@ -615,6 +775,8 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     [
       ["goblin-kings-gold", "1–1", "medium"],
       ["iron-maw", "2–2", "hard"],
+      ["drowned-cathedral", "3–4", "hard"],
+      ["giants-banquet", "4–5", "medium"],
     ],
   );
 });

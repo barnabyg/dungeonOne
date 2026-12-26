@@ -81,7 +81,12 @@ export async function startGold(
       ),
     extra.length
       ? ["goblin-kings-gold", ...extra.map(({ id }) => id)]
-      : ["goblin-kings-gold", "iron-maw"],
+      : [
+          "goblin-kings-gold",
+          "iron-maw",
+          "drowned-cathedral",
+          "giants-banquet",
+        ],
   );
   await startAdventure(page, "goblin-kings-gold");
   return {

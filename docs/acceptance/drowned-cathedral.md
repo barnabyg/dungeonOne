@@ -6,15 +6,14 @@
 
 From the repository root in PowerShell 7 with Node 24, npm 11 and
 dependencies installed, start level-three Fighter Ada in a fresh library.
-The command runs the local adventure in isolation while it awaits catalogue
-integration. The fixture launcher selects this adventure directly. Buttons
+Buttons
 work offline. Live DM play through the normal launcher needs `OPENAI_API_KEY`.
 
 ```powershell
 $d = New-Item -ItemType Directory -Path (Join-Path .scratch ('cathedral-786-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-3-ada.json $p
-npm.cmd run build && node tests/fixtures/play-mechanism.mjs adventures/5e/drowned-cathedral.json $p 6
+.\run --seed 6 --characters $p
 ```
 
 Open the printed URL, choose Ada and start The Drowned Cathedral.

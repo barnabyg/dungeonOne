@@ -207,7 +207,7 @@ async function verifyReturn(page, { purse, load, owed }) {
   } else {
     assert.match(
       await page.locator("#sheet-adventures").innerText(),
-      /No adventure is recommended for level 3 or higher.*visit town.*revisit/isu,
+      /Recommended next.*The Drowned Cathedral.*Levels 3–4.*Hard/su,
     );
     assert.equal(
       await page.getByText("Objective credited", { exact: true }).count(),

@@ -45,8 +45,8 @@ import { type ClassId, type Level } from "./class-5e.js";
 import { createFifthRuntime } from "./runtime-5e.js";
 import type { KitId } from "./equipment-5e.js";
 
-/** The release target for Gold and The Iron Maw, independent of the character level cap. */
-export const CAREER_REQUIRED_LEVEL: Level = 3;
+/** The four direct victories must reach level five, even if an adventure goes missing. */
+export const CAREER_REQUIRED_LEVEL: Level = 5;
 
 export type CareerOptions = GateOptions &
   Readonly<{

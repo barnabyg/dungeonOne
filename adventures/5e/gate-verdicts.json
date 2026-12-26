@@ -1,6 +1,14 @@
 {
   "format": 1,
   "verdicts": {
+    "drowned-cathedral": {
+      "hash": "76b4251704e54c5ae5653a3d01ffefe5605f3aad212b716406c7d85f201a0bf2",
+      "qualified": true
+    },
+    "giants-banquet": {
+      "hash": "6e8596bc3838ee98819a1eb2f07facb9599ccf75575e79ab71af1ccc4d1ae84a",
+      "qualified": true
+    },
     "goblin-kings-gold": {
       "hash": "d29cb20bb4d0d195acbc8b7eee1a93c23a7d3aa93de3a9144f720912cb096ef7",
       "qualified": true
