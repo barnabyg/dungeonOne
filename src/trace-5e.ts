@@ -294,7 +294,9 @@ export async function replayFifthTrace(
   );
   const run = new FifthTraceRun(session);
   const differs = (where: string, what: string) =>
-    new Error(`${path} diverged ${where}: ${what} differs from the replay.`);
+    new Error(
+      `${path} diverged ${where}: ${what} differs from the replay of ${adventure.title} (${adventure.id}). The file has not been changed. Replay a copy on the matching build with the original adventure. Move it aside only after making the copy.`,
+    );
   if (!isDeepStrictEqual(session.transitions[0]!.rolls, opening.rolls)) {
     throw differs("at the opening", "the dice");
   }

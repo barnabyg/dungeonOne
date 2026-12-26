@@ -3,9 +3,9 @@ import test from "node:test";
 import { reports, render } from "../scripts/compare-preparation-5e.mjs";
 import { comparePreparation } from "../dist/compare-preparation-5e.js";
 import { validateModule } from "./fixtures/bestiary.mjs";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
-import { startFifthAdventure } from "../dist/session-5e.js";
+import { FifthSession, startFifthAdventure } from "../dist/session-5e.js";
 import { withLibrary } from "./fixtures/library.mjs";
 import {
   lintelBarrow,
@@ -33,7 +33,13 @@ import {
 } from "../dist/preparation-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
 import { TEST_FIGHTER, TEST_FIGHTER_CHOICES } from "../dist/test-fighter-5e.js";
-import { replayFifthTrace } from "../dist/trace-5e.js";
+import { miraAt3 } from "./fixtures/level-3-casters.mjs";
+import {
+  FifthTraceRun,
+  replayFifthTrace,
+  verifyFifthTraceFile,
+  writeFifthTrace,
+} from "../dist/trace-5e.js";
 
 const gold = await loadFifthAdventure("adventures/5e/goblin-kings-gold.json");
 
@@ -139,6 +145,78 @@ test("a missing or changed adventure cannot displace another character's unchang
       assert.deepEqual(await copies(), before);
     } finally {
       await server.close();
+    }
+  });
+});
+
+test("Gold preserves saves and traces when an older untrained spell cast no longer replays", async () => {
+  await withLibrary(async (library) => {
+    const path = library.sessionPath("b".repeat(32));
+    const trace = path + ".trace";
+    const protector = {
+      ...miraAt3(),
+      equipment: ["mace", "chain-mail", "shield"],
+    };
+    const session = await FifthSession.create(
+      path,
+      "b".repeat(32),
+      3,
+      gold,
+      protector,
+    );
+    const run = new FifthTraceRun(session);
+    const { result } = run.click({
+      type: "cast",
+      actorId: "pc",
+      targetIds: ["pc"],
+      spellId: "guidance",
+    });
+    assert.equal(result.rejection, undefined);
+    await session.persist();
+    await writeFifthTrace(trace, run.trace);
+    assert.deepEqual(
+      (await FifthSession.load(path, [gold])).state,
+      session.state,
+    );
+    assert.deepEqual(
+      (await verifyFifthTraceFile(trace, [gold])).state,
+      session.state,
+    );
+
+    // Before d8e6b30 a Thaumaturge in chain mail recorded the same Guidance
+    // turn as a Protector. Only the starting character differed.
+    const old = {
+      ...protector,
+      divineOrder: "thaumaturge",
+      spells: {
+        ...protector.spells,
+        cantrips: [...protector.spells.cantrips, "thaumaturgy"],
+      },
+    };
+    for (const [file, load, guidance] of [
+      [
+        path,
+        () => FifthSession.load(path, [gold]),
+        /copy.*library.*adventure directory.*matching build.*Move it aside.*Abandon.*pending rewards/i,
+      ],
+      [
+        trace,
+        () => verifyFifthTraceFile(trace, [gold]),
+        /diverged at turn 1.*copy.*matching build.*Move it aside/i,
+      ],
+    ]) {
+      const bytes = JSON.stringify({
+        ...JSON.parse(await readFile(file, "utf8")),
+        character: old,
+      });
+      await writeFile(file, bytes);
+      await assert.rejects(load, ({ message }) => {
+        assert.ok(message.includes(file), message);
+        assert.ok(message.includes(gold.id), message);
+        assert.match(message, guidance);
+        return true;
+      });
+      assert.equal(await readFile(file, "utf8"), bytes);
     }
   });
 });

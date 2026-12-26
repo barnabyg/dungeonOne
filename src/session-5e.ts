@@ -770,6 +770,10 @@ export class FifthSession {
       [],
       [...file.history],
     );
+    const diverged = (where: string) =>
+      new Error(
+        `Invalid adventure session ${path}. Replay of ${adventure.title} (${adventure.id}) diverged ${where}. ${RECOVERY}`,
+      );
     // Replay: every action must be accepted and draw exactly its dice.
     for (const [index, transition] of file.transitions.entries()) {
       if (
@@ -790,7 +794,7 @@ export class FifthSession {
         result.rejection !== undefined ||
         !isDeepStrictEqual(rolls, transition.rolls)
       ) {
-        throw invalid(path);
+        throw diverged(`at action ${index + 1}`);
       }
     }
     if (
@@ -798,7 +802,7 @@ export class FifthSession {
       session.position !== file.random.position ||
       !isDeepStrictEqual(session.transitions, file.transitions)
     ) {
-      throw invalid(path);
+      throw diverged("at the saved state");
     }
     return session;
   }

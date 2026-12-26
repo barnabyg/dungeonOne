@@ -111,7 +111,7 @@ A single exported character cannot restore a session.
 
 Gold’s rooms and rewards are unchanged. A spell cast or a Shield reaction
 prompt while wearing untrained body armour on an older build can prevent
-replay. If you see **Invalid adventure session** after such a turn, use the
+replay. If **Continue** reports that replay diverged, use the
 matching build and backup procedure below. Verify affected traces on
 the build that recorded them.
 
