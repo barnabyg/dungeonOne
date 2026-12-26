@@ -533,10 +533,33 @@ test(
     await visit.click();
     await page.getByRole("heading", { name: "Town market" }).waitFor();
     const townUrl = page.url();
+    const shoppers = await Promise.all(
+      ["Leave town", "Back"].map(async (exit) => {
+        const tab = await page.context().browser().newPage();
+        await tab.goto(sheetUrl);
+        await tab.locator("#visit-town").click();
+        await tab.getByRole("heading", { name: "Town market" }).waitFor();
+        return { tab, exit };
+      }),
+    );
     await page.goBack();
     const other = await page.context().browser().newPage();
     await other.goto(sheetUrl);
     await startAdventure(other, potionCellar.id);
+    for (const { tab, exit } of shoppers) {
+      if (exit === "Back") {
+        await tab.goBack();
+      } else {
+        await tab.getByRole("button", { name: exit }).click();
+      }
+      await tab.locator("#sheet").waitFor();
+      assert.ok(await tab.locator("#visit-town").isHidden(), exit);
+      assert.ok(await tab.locator("#abandon-adventure").isVisible(), exit);
+      assert.match(
+        await tab.locator("#feedback").innerText(),
+        /town unavailable.*adventure/i,
+      );
+    }
     await page.goForward();
     const notice = page.locator("#feedback");
     await notice.waitFor();

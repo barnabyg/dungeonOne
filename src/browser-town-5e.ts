@@ -498,7 +498,8 @@ visitTown.addEventListener("click", () => {
 function townUnavailable(characterId) {
   const entry = findEntry(characterId);
   if (entry && !entry.defeated && !entry.session) return false;
-  if (town) town.pending = false;
+  // This redirect already has fresh library data.
+  town = undefined;
   go(entry ? "#character-" + characterId : "", true);
   const reason = !entry ? "That character no longer exists." : entry.defeated ? entry.sheet.name + " was defeated." : entry.sheet.name + " is on an adventure.";
   feedback("Town unavailable. " + reason);
