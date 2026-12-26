@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -495,10 +495,65 @@ test("a focused simulation refuses missing modules, including a partial match", 
   );
 });
 
-test("CI stops after a failure, local runs still report failures in the next batch", (t) => {
+function fixtureDirectory(t) {
   const cwd = mkdtempSync(join(tmpdir(), "dungeon-selector-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   mkdirSync(join(cwd, "tests"));
+  return cwd;
+}
+
+function runFixture(cwd, ci) {
+  const env = { ...process.env, CI: ci };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL("../scripts/run-tests.mjs", import.meta.url))],
+    { env, cwd, encoding: "utf8", timeout: 60_000 },
+  );
+  assert.ifError(result.error);
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
+test("CI interrupts an earlier file when a parallel file fails", (t) => {
+  if (availableParallelism() < 4) {
+    return t.skip("the runner runs one file at a time on this host");
+  }
+  const cwd = fixtureDirectory(t);
+  // A hang guard lets a broken runner finish. Check cancellation, not elapsed time.
+  writeFileSync(
+    join(cwd, "tests", "a.test.mjs"),
+    `import test from "node:test";
+     import { setTimeout } from "node:timers/promises";
+     test("unfinished", () => setTimeout(15_000));`,
+  );
+  writeFileSync(
+    join(cwd, "tests", "b.test.mjs"),
+    `import test from "node:test";
+     test("failure", () => { throw Error("parallel failure"); });`,
+  );
+  const { status, output } = runFixture(cwd, "true");
+  assert.equal(status, 1, output);
+  assert.match(output, /parallel failure/u);
+  assert.match(output, /cancelled 1/u);
+});
+
+test("a failing TODO does not fail CI or cancel the gate", (t) => {
+  const cwd = fixtureDirectory(t);
+  writeFileSync(
+    join(cwd, "tests", "a.test.mjs"),
+    `import test from "node:test"; test.todo("later", () => { throw Error("pending"); });`,
+  );
+  writeFileSync(
+    join(cwd, "tests", "shipped-modules.test.mjs"),
+    `import test from "node:test"; test("ran gate", () => {});`,
+  );
+  const { status, output } = runFixture(cwd, "true");
+  assert.equal(status, 0, output);
+  assert.match(output, /ran gate/u);
+});
+
+test("CI stops after a failure, local runs still report failures in the next batch", (t) => {
+  const cwd = fixtureDirectory(t);
   for (const [name, message] of [
     ["a", "first failure"],
     ["shipped-modules", "gate failure"],
@@ -509,15 +564,8 @@ test("CI stops after a failure, local runs still report failures in the next bat
     );
   }
   for (const ci of ["", "true"]) {
-    const env = { ...process.env, CI: ci };
-    delete env.NODE_TEST_CONTEXT;
-    const result = spawnSync(
-      process.execPath,
-      [fileURLToPath(new URL("../scripts/run-tests.mjs", import.meta.url))],
-      { env, cwd, encoding: "utf8", timeout: 60_000 },
-    );
-    const output = result.stdout + result.stderr;
-    assert.equal(result.status, 1, output);
+    const { status, output } = runFixture(cwd, ci);
+    assert.equal(status, 1, output);
     assert.match(output, /first failure/u);
     assert.equal(output.includes("gate failure"), !ci, output);
   }

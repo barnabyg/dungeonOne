@@ -326,13 +326,22 @@ async function main(args) {
       signal: stop.signal,
       execArgv: [`--test-timeout=${TEST_TIMEOUT_MS}`, ...parsed.nodeArgs],
     });
-    results.on("test:fail", ({ todo }) => {
+    const onFailure = ({ todo }) => {
       if (todo !== undefined) {
         return;
       }
       failed = true;
       if (process.env.CI) {
         stop.abort();
+      }
+    };
+    results.on("test:fail", onFailure);
+    // Node reports failures in file order, but files complete out of order.
+    // Only interrupt on completed files. Aborting on an individual test's
+    // completion can discard its error before test:fail reaches the reporter.
+    results.on("test:complete", (result) => {
+      if (result.details.passed === false && batch.includes(result.name)) {
+        onFailure(result);
       }
     });
     for await (const chunk of results.pipe(new spec())) {
