@@ -9,6 +9,21 @@
  */
 const entries = [
   [
+    "tests/fixtures/measure-giants-banquet.mjs",
+    "paired Honeyjaw trials and optional kitchen hazards",
+    "giants-banquet",
+  ],
+  [
+    "tests/giants-banquet.test.mjs",
+    "Banquet routes, recovery, rewards and replay",
+    "giants-banquet",
+  ],
+  [
+    "tests/giants-banquet-browser.test.mjs",
+    "Banquet illustrations, restart, victory and repeat visit",
+    "giants-banquet",
+  ],
+  [
     "tests/fixtures/campaign-handoff.mjs",
     "the Gold and Iron Maw campaign routes",
     "goblin-kings-gold",

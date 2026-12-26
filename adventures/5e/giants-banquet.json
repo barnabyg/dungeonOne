@@ -1,0 +1,853 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "giants-banquet",
+  "title": "The Giant’s Banquet",
+  "startRoomId": "mill",
+  "objective": "An Ogre has nailed tonight’s menu to a windmill. The last line reads “ONLY HONEYJAW MAY LICK THE SPOON.” Follow the floury thumbprints up to the banquet, defeat the Ogre’s trained Brown Bear and reach the salt cellar. Get home alive. The jewelled bowl is yours if you can carry it.",
+  "recommendedLevels": {
+    "min": 4,
+    "max": 5
+  },
+  "difficulty": "medium",
+  "long": true,
+  "regions": [
+    {
+      "id": "pantry",
+      "name": "The Giant’s Kitchen",
+      "backdrop": "cellar"
+    },
+    {
+      "id": "table",
+      "name": "The High Table",
+      "backdrop": "hall"
+    }
+  ],
+  "flags": ["balanced", "gong", "rescued", "bear-beaten", "salt-reached"],
+  "routes": [
+    {
+      "id": "split",
+      "name": "Through the split",
+      "rooms": ["crack", "lift", "fork", "millstone", "napkin", "trencher"]
+    },
+    {
+      "id": "tankard",
+      "name": "Over the tankard",
+      "rooms": [
+        "crack",
+        "lift",
+        "fork",
+        "ale",
+        "millstone",
+        "napkin",
+        "trencher"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "mill",
+      "name": "Windmill Door",
+      "at": [0, 2],
+      "region": "pantry",
+      "exit": true,
+      "description": "The Ogre has underlined the last line of the menu twice. “ONLY HONEYJAW MAY LICK THE SPOON.” A floury thumbprint the size of a bed curls over the sill into the pantry.",
+      "features": [],
+      "items": [],
+      "backdrop": "farmyard"
+    },
+    {
+      "id": "pantry",
+      "name": "Flour Pantry",
+      "at": [1, 2],
+      "region": "pantry",
+      "description": "A torn sack has spilled enough flour to soften a fall from the rafters. You could sleep in the hollow between two sacks. Thumbprints lead east under the dresser.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "dresser",
+      "name": "Under the Dresser",
+      "at": [2, 2],
+      "region": "pantry",
+      "description": "A crooked row of floury whorls goes up a knife blade to the chopping block. Above your head a page torn from a cookery book flutters against the wood. Paw prints veer north towards a collar with a glint of gold between the bars of a kennel.",
+      "features": [
+        {
+          "id": "scales",
+          "name": "Cook’s scales",
+          "description": "You can make out the outlines of three balances through a dusting of flour.",
+          "discovery": "Three beams sit level, each with goods on the left and plum weights on the right. A narrow plate stamped “TIN” balances one plum. A broad plate stamped “BRASS” balances two plums. A whole lattice pie balances three plums.",
+          "handout": {
+            "file": "scales.png",
+            "label": "A cook’s chart of three balances with plates, a pie and plums"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wicket",
+      "name": "Kennel Wicket",
+      "at": [2, 1],
+      "region": "pantry",
+      "description": "You could slip between these bars without turning sideways. Beyond them a splash of golden light plays across deep tooth marks in the wood.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "kennel",
+      "name": "Collar Rack",
+      "at": [2, 0],
+      "region": "pantry",
+      "description": "The hooks on this rack are as tall as hat stands. A broad leather collar hangs inside out from three of them.",
+      "features": [
+        {
+          "id": "collar",
+          "name": "Collar engraving",
+          "description": "Gold letters glimmer on the inside of the collar.",
+          "discovery": "The name “HONEYJAW” spans the inside of the broad leather collar. Three silver bear claw marks rake the leather above a hollow gold socket just beside the buckle. A wolf’s tooth dangles from a thread, tiny beside the buckle.",
+          "handout": {
+            "file": "collar.png",
+            "label": "A leather collar with a brass buckle and a tiny wolf’s tooth"
+          }
+        },
+        {
+          "id": "buckle",
+          "name": "Buckle socket",
+          "description": "A fleck of red wax marks a screw on the back of the hollow socket beside the buckle.",
+          "discovery": "You turn the screw and tip a little velvet pocket out of the back."
+        }
+      ],
+      "items": [
+        {
+          "id": "collar-garnet",
+          "name": "Collar garnet",
+          "description": "This wine-red stone is cut into the shape of a bear’s paw.",
+          "kind": "treasure",
+          "treasure": "gem-100gp",
+          "hiddenIn": "buckle"
+        }
+      ],
+      "encounterId": "hound"
+    },
+    {
+      "id": "board",
+      "name": "Chopping Block",
+      "at": [3, 2],
+      "region": "pantry",
+      "description": "Through a split in the block you can see right down a line of floury prints to the sunlit serving balance.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "cleaver",
+      "name": "Cleaver Run",
+      "at": [4, 1],
+      "region": "pantry",
+      "description": "The blade towers above a copper tip box. Flattened pots cover the floor like paving stones.",
+      "features": [
+        {
+          "id": "box",
+          "name": "Tip box",
+          "description": "A lock the size of a barrel hangs open under the slot.",
+          "discovery": "You heave the lid up and peer down at a row of little drawers, each marked with a different thumbprint."
+        }
+      ],
+      "items": [
+        {
+          "id": "tips",
+          "name": "Cook’s tips",
+          "description": "The gold pieces are still sticky with honey.",
+          "kind": "coin",
+          "coins": {
+            "gp": 200
+          },
+          "hiddenIn": "box"
+        }
+      ],
+      "encounterId": "cook",
+      "avoidable": true
+    },
+    {
+      "id": "crack",
+      "name": "Split Board",
+      "at": [4, 3],
+      "region": "pantry",
+      "description": "The cut is so deep that you can walk upright along its length. Shafts of daylight stripe the way to the dumbwaiter.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "lift",
+      "name": "Dumbwaiter",
+      "at": [5, 2],
+      "region": "pantry",
+      "description": "A dumbwaiter big enough to carry a horse hangs beside a serving balance. Clawed tracks follow the gong cord to a grate under the shaft, where the smell of roast meat drifts through the bars.",
+      "features": [
+        {
+          "id": "weights",
+          "name": "Serving weights",
+          "description": "A coloured plan of the balance hangs on the cook’s side.",
+          "discovery": "The plan shows an empty round pan on the left and four plum weights on the right. A gong hangs just left of the pan. Two plate templates below share the pan’s centre line. The plate stamped “TIN” fits inside the rim and lines up with one plum. The wider plate stamped “BRASS” reaches past the rim to the gong and lines up with two plums. A lattice pie lines up with three plums.",
+          "handout": {
+            "file": "weights.png",
+            "label": "The serving balance with its gong, weights and plate templates"
+          }
+        },
+        {
+          "id": "balance",
+          "name": "Serving balance",
+          "description": "A tin plate weighs one plum, a brass plate two and a lattice pie three. Match the four sealed plum weights on the right with one plate and one helping on the left. A level beam releases the separate lift. When you weigh the serving, any overhanging lip strikes the gong first, calling a scavenger to the roast. The narrower plate fits inside the pan. You can swap either piece before weighing.",
+          "changed": [
+            {
+              "when": "balanced",
+              "description": "The catch has lifted clear of the shaft. The dumbwaiter can run either way."
+            },
+            {
+              "when": "gong",
+              "description": "A tin plate weighs one plum, a brass plate two and a lattice pie three. Match the four sealed plum weights on the right with one plate and one helping on the left. A level beam releases the separate lift. Any overhanging lip will catch on the dent in the gong. The cord has snapped, so the call cannot carry again."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "plate",
+                "positions": [
+                  "Brass plate on the pan.",
+                  "Tin plate on the pan."
+                ],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Use the tin plate",
+                "backward": "Use the brass plate"
+              },
+              {
+                "id": "helping",
+                "positions": ["A plum on the plate.", "A pie on the plate."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Use the pie",
+                "backward": "Use the plum"
+              }
+            ],
+            "attempt": "Weigh",
+            "failure": "The tray rises as the four-plum weight sinks. The serving is too light.",
+            "success": "The plate clears the rim and the beam hangs level. The catch slides out of the shaft.",
+            "sets": "balanced",
+            "disturbance": {
+              "control": "plate",
+              "position": 0,
+              "sets": "gong",
+              "failure": "The overhanging lip of the brass plate hits the gong before the beam is free to tilt.",
+              "text": "The stroke dents the gong and calls a scavenger to the roast."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hatch",
+      "name": "Serving Hatch",
+      "at": [5, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "Warm air rushes up the shaft and lifts a fringe of parsley. A floury thumbprint spans the fork tines that bridge the drop to the table.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "fork",
+      "name": "Fork Bridge",
+      "at": [4, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "Crumbs the size of loaves lie along the fork. A thumbprint on its handle is speckled with black pepper. An ale-stained rope leads up to a tankard where a little green hat bobs in the foam beside a climbing hook.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "ale",
+      "name": "Tankard Rim",
+      "at": [4, 1],
+      "floor": 1,
+      "region": "table",
+      "description": "A broken green feather drifts around the rim on a raft of bubbles. The sides are polished smooth from years of drinking.",
+      "features": [
+        {
+          "id": "rest",
+          "name": "Ladle rest",
+          "description": "The iron rest is just high enough to hold a ladle at a slant down into the ale. A strong swimmer could climb up the handle.",
+          "uses": [
+            {
+              "item": "ladle",
+              "consumes": true,
+              "offeredUntil": "rescued",
+              "text": "Nell scurries up the ladle, shakes herself like a spaniel and tips an imaginary hat as she heads for the window. “Lift the third rib from the pepper mill. I stashed a blade there.”",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "rescued"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "rescued",
+              "description": "A wet handprint marks the handle where Nell climbed out. You remember her parting words. “Lift the third rib from the pepper mill. I stashed a blade there.”"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "ladle",
+          "kind": "tool",
+          "name": "Long ladle",
+          "description": "This ladle has a notched neck and a flat handle as long as a ladder."
+        }
+      ],
+      "creatures": [
+        {
+          "id": "nell",
+          "name": "Nell the Salt Thief",
+          "description": "A rival treasure hunter clings to a cork in the foam. You can just make out a muffled toast.",
+          "presentUntil": "rescued",
+          "topics": [
+            {
+              "id": "toast",
+              "name": "the toast",
+              "reply": "“To the fastest thief on the coast! Last night I was first to the roast, first to the ale and very nearly first into the Ogre. Give me a way out and I’ll tell you about the sword cuts.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "millstone",
+      "name": "Pepper Mill",
+      "at": [3, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "A sneeze here would carry the length of the table. Prints in pepper lead west to a fold of white linen. Parallel cuts as wide as a sword blade lead south to the roast.",
+      "features": [
+        {
+          "id": "cap",
+          "name": "Mill cap",
+          "description": "The mushroom cap on the little hand mill rattles with every footfall.",
+          "discovery": "You unscrew the cap and find a cache lined with a scrap of green felt."
+        }
+      ],
+      "items": [
+        {
+          "id": "mill-pearl",
+          "kind": "caster-item",
+          "casterItem": "pearl-of-power",
+          "name": "Pearl of Power",
+          "description": "A milky pearl the size of a peppercorn gives off a little warmth.",
+          "hiddenIn": "cap"
+        }
+      ]
+    },
+    {
+      "id": "roast",
+      "name": "Dripping Pan",
+      "at": [3, 3],
+      "floor": 1,
+      "region": "table",
+      "description": "A sword has scored the pan all the way to a rib the size of a ship’s keel. A coating of fat gleams on the lower bones.",
+      "features": [],
+      "items": [],
+      "encounterId": "scavenger"
+    },
+    {
+      "id": "ribs",
+      "name": "Rib Cage",
+      "at": [3, 4],
+      "floor": 1,
+      "region": "table",
+      "description": "A rack of ribs curves overhead like the frame of an overturned boat. Flakes of pepper lie in deep cuts at the foot of each bone.",
+      "features": [
+        {
+          "id": "loose-rib",
+          "name": "Loose rib",
+          "description": "One of the bones moves with a little click when you lean against the rack. A trace of blue steel shines in the cuts.",
+          "changed": [
+            {
+              "when": "rescued",
+              "description": "You can hear Nell’s voice as you count along the row. “Lift the third rib from the pepper mill. I stashed a blade there.”"
+            }
+          ],
+          "discovery": "The third rib lifts out of its socket, exposing a deep cleft just wide enough to hide a sword.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 13
+              },
+              {
+                "skill": "perception",
+                "dc": 13
+              }
+            ],
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "rescued",
+              "name": "Nell’s directions"
+            },
+            "bands": {
+              "failure": {
+                "text": "You find the cuts but can’t tell which bone moves."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "loose-rib"
+                  },
+                  {
+                    "type": "item",
+                    "item": "carver-sword"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "carver-sword",
+          "name": "+1 Longsword",
+          "kind": "gear",
+          "gear": "longsword-plus-1",
+          "description": "A blue edge glows through the film of grease on the blade.",
+          "hiddenIn": "loose-rib"
+        }
+      ]
+    },
+    {
+      "id": "napkin",
+      "name": "Folded Napkin",
+      "at": [2, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "You can bed down in the folds of the napkin. Its corner flaps out of the window above a striped awning, while a dusty thumbprint curls around the handle of a spoon to the west.",
+      "features": [
+        {
+          "id": "setting",
+          "name": "Table setting",
+          "description": "A stitched picture of the banquet fills one corner of the napkin.",
+          "discovery": "Seen from the fork, a Brown Bear stands between a spoon heaped with peppercorns and a dish of salt. On the left a finger presses down on the handle of the spoon where it rests across a roll of cloth. Below it the stitching reads “ONLY HONEYJAW MAY LICK THE SPOON.”",
+          "handout": {
+            "file": "setting.png",
+            "label": "The bear, spoon and salt dish on the napkin"
+          }
+        },
+        {
+          "id": "roll",
+          "name": "Medicine roll",
+          "description": "Someone has left a little bundle of bandages tucked into the hem.",
+          "discovery": "Inside the bandages you find a padded loop the size of a medicine bottle."
+        }
+      ],
+      "items": [
+        {
+          "id": "draught",
+          "name": "Potion of Greater Healing",
+          "kind": "potion-of-greater-healing",
+          "hiddenIn": "roll",
+          "description": "A red draught clings to the sides of an etched bottle."
+        }
+      ],
+      "restSite": true
+    },
+    {
+      "id": "awning",
+      "name": "Window Awning",
+      "at": [2, 1],
+      "floor": 1,
+      "region": "table",
+      "exit": true,
+      "description": "A striped canvas awning slopes out below the open window. From here you can slide down to the hay cart in the mill yard.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "spoon",
+      "name": "Pepper Spoon",
+      "at": [1, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "A worn groove in the spoon handle marks where it pivots on a roll of cloth. A fan of dents above the trencher shows how high the bowl can fly. Deep claw marks rake the wooden rim by the salt.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "trencher",
+      "name": "Ogre’s Trencher",
+      "at": [0, 2],
+      "floor": 1,
+      "region": "table",
+      "description": "The handle of the pepper spoon runs across the trencher towards the foot of a salt cellar as big as a lighthouse.",
+      "features": [
+        {
+          "id": "lever",
+          "name": "Pepper spoon",
+          "description": "If the handle is still raised you can press it down to fling the spoon into the bear. Even a glancing blow will hurt, but you only get one try.",
+          "fightAction": {
+            "once": "adventure",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 11
+                },
+                {
+                  "skill": "investigation",
+                  "dc": 11
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The handle splits under you, but the bowl clips the bear’s muzzle.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 1,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              "success": {
+                "text": "The bowl flies up in a cloud of pepper, catching the bear under the chin.",
+                "effects": [
+                  {
+                    "type": "damage",
+                    "dice": 2,
+                    "sides": 6,
+                    "modifier": 0,
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "condition",
+                    "condition": "prone",
+                    "turns": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "encounterId": "guardian"
+    },
+    {
+      "id": "cellar",
+      "name": "Salt Cellar",
+      "at": [0, 3],
+      "floor": 1,
+      "region": "table",
+      "description": "The smell of the sea cuts through the kitchen smoke. A band of blue enamel runs around the base of the salt cellar, just above the tide line of a thousand spills.",
+      "features": [
+        {
+          "id": "frieze",
+          "name": "Enamel frieze",
+          "description": "Gold wire picks out a procession in the enamel.",
+          "discovery": "Three coastal villages rise above the waves. Villagers carry little sacks from left to right beneath a standard with a gold seahorse. The band reads “A PINCH FROM EVERY HEARTH.”",
+          "handout": {
+            "file": "frieze.png",
+            "label": "A procession in blue and gold enamel on the salt cellar"
+          }
+        },
+        {
+          "id": "foot",
+          "name": "Gilt foot",
+          "description": "A screw shaped like a seahorse tail sticks out of one gilded corner of the base.",
+          "discovery": "You turn a little screw in the tail and find a second foot of plain oak underneath."
+        },
+        {
+          "id": "drawer",
+          "name": "Tribute drawer",
+          "description": "The drawer has a handle shaped like a fish.",
+          "discovery": "You pull out a drawer lined with scraps of sailcloth. Each bears the tally of a different port."
+        },
+        {
+          "id": "cradle",
+          "name": "Bowl cradle",
+          "description": "A cradle of gold wire sits in a niche by the salt chute.",
+          "discovery": "You unhook the wire catch and brush a crust of salt away from the velvet lining."
+        }
+      ],
+      "items": [
+        {
+          "id": "seahorse",
+          "name": "Gilt seahorse",
+          "description": "A curl of gold leaf clings to its carved mane.",
+          "kind": "treasure",
+          "treasure": "art-250gp",
+          "hiddenIn": "foot"
+        },
+        {
+          "id": "tribute",
+          "name": "Coastal tribute",
+          "description": "Each gold coin has a fish on one side and a seahorse on the other.",
+          "kind": "coin",
+          "coins": {
+            "gp": 400
+          },
+          "hiddenIn": "drawer"
+        },
+        {
+          "id": "bowl",
+          "name": "Jewelled salt bowl",
+          "description": "A ring of sapphires circles a little gold bowl with a scalloped lip.",
+          "kind": "treasure",
+          "treasure": "art-250gp",
+          "hiddenIn": "cradle"
+        }
+      ],
+      "sets": "salt-reached"
+    }
+  ],
+  "passages": [
+    {
+      "id": "sill",
+      "between": ["mill", "pantry"],
+      "description": "A thumbprint curls over the mill sill."
+    },
+    {
+      "id": "flour",
+      "between": ["pantry", "dresser"],
+      "description": "Prints in flour lead under the dresser."
+    },
+    {
+      "id": "paw",
+      "between": ["dresser", "wicket"],
+      "description": "A line of paw prints heads under the kennel wicket towards a glittering collar."
+    },
+    {
+      "id": "bars",
+      "between": ["wicket", "kennel"],
+      "description": "Bars as thick as trees frame the collar rack.",
+      "presence": {
+        "encounter": "hound",
+        "text": "A low growl rolls out from behind the bars. A Dire Wolf bares its teeth."
+      }
+    },
+    {
+      "id": "ramp",
+      "between": ["dresser", "board"],
+      "description": "A knife blade makes a ramp up to the block."
+    },
+    {
+      "id": "edge",
+      "between": ["board", "cleaver"],
+      "description": "A copper tip box sits under the cleaver. You can also follow the prints through the split.",
+      "presence": {
+        "encounter": "cook",
+        "text": "An Ogre pounds an iron pot flat with a greatclub."
+      }
+    },
+    {
+      "id": "haft",
+      "between": ["cleaver", "lift"],
+      "description": "A copper tip box sits under the cleaver. You can also follow the prints through the split.",
+      "presence": {
+        "encounter": "cook",
+        "text": "An Ogre pounds an iron pot flat with a greatclub."
+      }
+    },
+    {
+      "id": "under",
+      "between": ["board", "crack"],
+      "description": "Flour dust hangs in a sunlit split beneath the chopping block."
+    },
+    {
+      "id": "lift-shaft",
+      "between": ["crack", "lift"],
+      "description": "The split opens beside the foot of the lift."
+    },
+    {
+      "id": "dumbwaiter",
+      "between": ["lift", "hatch"],
+      "openWhen": "balanced",
+      "vertical": "shaft",
+      "description": "A lift hangs in the shaft between the balance and the table."
+    },
+    {
+      "id": "prongs",
+      "between": ["hatch", "fork"],
+      "description": "Fork tines bridge the gap beside the hatch."
+    },
+    {
+      "id": "foam",
+      "between": ["fork", "ale"],
+      "description": "A frayed rope hangs down from the rim of the tankard. There’s a green hat in the foam."
+    },
+    {
+      "id": "handle",
+      "between": ["fork", "millstone"],
+      "description": "The fork handle reaches the foot of a pepper mill."
+    },
+    {
+      "id": "gravy",
+      "between": ["millstone", "roast"],
+      "description": "Sword cuts score the metal under a skin of cold gravy.",
+      "presence": {
+        "encounter": "scavenger",
+        "text": "A bugbear with a light hammer is cracking bones in the pan."
+      }
+    },
+    {
+      "id": "grease",
+      "between": ["roast", "ribs"],
+      "trap": {
+        "id": "skid",
+        "name": "Greased rib",
+        "description": "A thick patch of grease turns the bone into a slide towards the next rib.",
+        "find": {
+          "dc": 12
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 12
+        },
+        "trigger": "Your boots skid into the next rib, scraping the grease clear as you go.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 12
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 6,
+          "modifier": 0,
+          "type": "bludgeoning"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "The way to the sword cuts crosses a sloping bone slick with grease.",
+      "presence": {
+        "encounter": "scavenger",
+        "text": "A bugbear with a light hammer is cracking bones in the pan."
+      }
+    },
+    {
+      "id": "linen",
+      "between": ["millstone", "napkin"],
+      "description": "Peppery prints cross a strip of white linen."
+    },
+    {
+      "id": "breeze",
+      "between": ["napkin", "awning"],
+      "description": "The napkin trails out onto the awning above a hay cart."
+    },
+    {
+      "id": "scoop",
+      "between": ["napkin", "spoon"],
+      "description": "A silver spoon lies across a roll of linen."
+    },
+    {
+      "id": "shadow",
+      "between": ["spoon", "trencher"],
+      "description": "Claw marks score the trencher by the spoon handle.",
+      "presence": {
+        "encounter": "guardian",
+        "text": "Honeyjaw, a great Brown Bear, sniffs the air between you and the salt."
+      }
+    },
+    {
+      "id": "paw-print",
+      "between": ["trencher", "cellar"],
+      "openWhen": "bear-beaten",
+      "description": "A set of deep paw prints leads to the salt cellar."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "guardian",
+      "sets": {
+        "won": "bear-beaten"
+      },
+      "opponents": [
+        {
+          "id": "honeyjaw",
+          "monster": "brown-bear",
+          "name": "Honeyjaw",
+          "boss": true,
+          "description": "A Brown Bear with a sticky yellow muzzle rears up on the trencher."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "scavenger",
+      "presentWhile": "gong",
+      "opponents": [
+        {
+          "id": "carver",
+          "monster": "bugbear-warrior",
+          "description": "A hungry bugbear in a greasy apron swings a light hammer at your head."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "hound",
+      "opponents": [
+        {
+          "id": "watchdog",
+          "monster": "dire-wolf",
+          "description": "A Dire Wolf with a shredded ear lunges for your legs."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "cook",
+      "opponents": [
+        {
+          "id": "host",
+          "monster": "ogre",
+          "description": "The Ogre raises a greatclub still trailing the iron handle of a cooking pot."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "salt-reached",
+      "objective": true,
+      "title": "A pinch of salt",
+      "text": "When the miller asks how big Honeyjaw was, you tell him you could have gone to sea in the spoon. The story reaches the coast before you do.",
+      "xp": 3800
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "Home for supper",
+      "text": "You slip away from the banquet with an empty stomach and no new loot."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "Table scraps",
+      "text": "You bring your finds back to the mill, leaving the salt for another day."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "The last course",
+      "text": "You fall at the banquet. Far below, the mill sails sweep another shadow across the yard."
+    }
+  ]
+}
