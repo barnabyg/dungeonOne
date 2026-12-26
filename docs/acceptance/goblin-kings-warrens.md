@@ -1,6 +1,7 @@
 # The Goblin King's Gold — Goblin Warrens walkthrough
 
-The development fixture reaches the Dwarven Gate. Use PowerShell 7 in the
+The development fixture continues beyond the Dwarven Gate into the
+[Halls of Stone](goblin-kings-halls.md). Use PowerShell 7 in the
 repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
 
@@ -59,7 +60,9 @@ each turn after attacking.
   the loose hinge, take the pin and use it on the shackles. Ask about the
   guard and armoury. Use the pin on the tunnel catch to let him go.
   He repeats the tip about the stepped seam and leaves. Go back to the
-  Warrens or take the exit. The rescue alone pays no XP.
+  Warrens or take the exit. The rescue alone pays no XP. After sending
+  Borin away, descend through the Dwarven Gate and inspect the gallery
+  wall panel. His directions open the armoury without a roll.
 - **Mushroom Farm** — take the flue and follow the stained bowls.
   Examine them before touching the crop. The drying rack gives one safe
   potion. Examining the bitter cap means tasting it. Try Medicine on seed
@@ -76,8 +79,8 @@ each turn after attacking.
 The [browser journeys](../../tests/goblin-kings-gold-browser.test.mjs)
 use the real server and an isolated library. The [design](../goblin-kings-gold.md)
 assigns 10 gp to the Warrens and 5 gp to the mine. The hinge pin, weapons
-and healing supplies sit outside the treasure budget. The first 17 rooms
-and 18 passages of the approved sketch validate without layout warnings.
+and healing supplies sit outside the treasure budget. The full 26-room
+map validates without layout warnings.
 
 ```powershell
 npm.cmd run map -- tests/fixtures/goblin-kings-gold.json

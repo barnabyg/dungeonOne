@@ -1,10 +1,10 @@
 # The Goblin King's Gold — Abandoned Mine walkthrough
 
 This development fixture continues through the
-[Goblin Warrens](goblin-kings-warrens.md) to the Dwarven Gate and stays
-off normal character sheets. The temporary job is to bring back silver.
-Until the treasury is built you can retreat at the entrance, landing or
-Prison Pens. None of these exits pays victory XP.
+[Goblin Warrens](goblin-kings-warrens.md) to the [Halls of Stone](goblin-kings-halls.md)
+and stays off normal character sheets. Defeat Grubnak, enter his treasury
+and leave alive for victory. Earlier departures keep eligible finds and
+encounter XP without paying the victory award.
 
 Use PowerShell 7 in the repository root with Node 24 and the dependencies
 installed. No AI key is needed. Start with a fresh path for each run.

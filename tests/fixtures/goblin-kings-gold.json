@@ -3,7 +3,7 @@
   "formatVersion": 53,
   "id": "goblin-kings-gold",
   "title": "The Goblin King's Gold",
-  "objective": "Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Scout the mine and bring some silver home.",
+  "objective": "Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
   "recommendedLevels": {
     "min": 1,
     "max": 1
@@ -21,6 +21,11 @@
       "id": "warrens",
       "name": "Goblin Warrens",
       "backdrop": "cellar"
+    },
+    {
+      "id": "halls",
+      "name": "Halls of Stone",
+      "backdrop": "hall"
     }
   ],
   "flags": [
@@ -29,7 +34,10 @@
     "watch-called",
     "borin-free",
     "borin-gone",
-    "seam-known"
+    "seam-known",
+    "doors-open",
+    "king-defeated",
+    "hoard-reached"
   ],
   "routes": [
     {
@@ -43,7 +51,12 @@
         "guard-post",
         "warrens-crossing",
         "chasm",
-        "gate"
+        "gate",
+        "gallery",
+        "royal-doors",
+        "throne",
+        "treasury",
+        "service-exit"
       ]
     }
   ],
@@ -795,6 +808,421 @@
           "hiddenIn": "offering-bowl"
         }
       ]
+    },
+    {
+      "id": "gallery",
+      "name": "Hall of Kings",
+      "at": [5, 2],
+      "floor": -2,
+      "region": "halls",
+      "exit": true,
+      "description": "In the Hall of Kings even a whisper carries to the vaults. Statues line the Gallery of Deeds, where a carved procession winds north-west between the pillars. You can rest in a curtained alcove or climb the escape shaft to daylight.",
+      "features": [
+        {
+          "id": "procession",
+          "name": "Carved procession",
+          "description": "An inscription runs beneath the relief of three figures.",
+          "discovery": "“From forge to throne, the work of our hands.” At the forge a smith strikes a pick blank with a hammer. A miner drives the pick into a seam and hands the ore to a crowned monarch on the throne."
+        },
+        {
+          "id": "hollow-plinth",
+          "name": "Hollow plinth",
+          "description": "One statue stands on a plinth that rings hollow underfoot.",
+          "discovery": "A dusty handprint inside the plinth points to the brass head of the third pin. Below it a mason has drawn a stair that skirts the Hall of Pillars."
+        },
+        {
+          "id": "stair-pin",
+          "name": "Stair pin",
+          "description": "A row of iron pins runs along the base of the plinth.",
+          "discovery": "The pin draws back and a stone step swings aside. The masons' stair runs under the pillars to the Royal Doors.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 12
+              },
+              {
+                "skill": "perception",
+                "dc": 12
+              }
+            ],
+            "noRollWhen": {
+              "type": "discovered",
+              "feature": "hollow-plinth",
+              "name": "the handprint inside the hollow plinth"
+            },
+            "bands": {
+              "failure": {
+                "text": "You try the pins but none of them gives."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "stair-pin"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "masons-stair"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "scratches",
+          "name": "Floor scratches",
+          "description": "A fan of fine scratches cuts through the dust at the foot of the southern wall.",
+          "discovery": "The scratches end at a stepped seam at the foot of the gallery wall. A notch just inside it gives you a grip on the panel.",
+          "sets": "seam-known"
+        },
+        {
+          "id": "panel",
+          "name": "Wall panel",
+          "description": "The gallery wall is made of close-fitting slabs of stone.",
+          "discovery": "The slab slides back to reveal an armoury behind the gallery wall.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 13
+              },
+              {
+                "skill": "perception",
+                "dc": 13
+              }
+            ],
+            "noRollWhen": {
+              "type": "flag",
+              "flag": "seam-known",
+              "name": "the stepped seam at the foot of the gallery wall"
+            },
+            "bands": {
+              "failure": {
+                "text": "You find no purchase between the slabs."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "panel"
+                  },
+                  {
+                    "type": "open",
+                    "passage": "wall-panel"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "pillars",
+      "name": "Hall of Pillars",
+      "at": [4, 1],
+      "floor": -2,
+      "region": "halls",
+      "description": "The royal procession turns south along a double row of basalt pillars. A tangle of broken benches blocks most of the western arch.",
+      "avoidable": true,
+      "encounterId": "royal-watch",
+      "features": [
+        {
+          "id": "broken-barricade",
+          "name": "Broken barricade",
+          "description": "A skull on a spear tops the benches piled against the crypt arch.",
+          "discovery": "A notice nailed to the spear reads “Keep out! The dead defend the knight's jewels.” You can squeeze through at the left."
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "royal-doors",
+      "name": "Royal Doors",
+      "at": [4, 2],
+      "floor": -2,
+      "region": "halls",
+      "description": "The last two figures in the procession face great bronze doors.",
+      "features": [
+        {
+          "id": "seal",
+          "name": "Royal seal",
+          "description": "Above the seal, three discs sit between a forge on the left and a throne on the right.",
+          "discovery": "Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
+          "mechanism": {
+            "controls": [
+              {
+                "id": "left",
+                "disc": "left disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 1,
+                "solution": 0
+              },
+              {
+                "id": "centre",
+                "disc": "centre disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 2,
+                "solution": 1
+              },
+              {
+                "id": "right",
+                "disc": "right disc",
+                "positions": ["hammer", "pick", "crown"],
+                "initial": 0,
+                "solution": 2
+              }
+            ],
+            "attempt": "Press the seal",
+            "failure": "The bolt scrapes in its socket.",
+            "success": "The bolt draws back and the doors swing open.",
+            "sets": "doors-open"
+          }
+        },
+        {
+          "id": "seal-tin",
+          "name": "First-aid tin",
+          "description": "A tin stamped with a healer's mark sits at the foot of the doors.",
+          "discovery": "You prise off the lid to expose a padded vial holder."
+        }
+      ],
+      "items": [
+        {
+          "id": "seal-potion",
+          "name": "Potion of Healing",
+          "description": "A rosy liquid sparkles inside the corked vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "seal-tin"
+        }
+      ]
+    },
+    {
+      "id": "throne",
+      "name": "Throne Room",
+      "at": [3, 2],
+      "floor": -2,
+      "region": "halls",
+      "description": "A stone throne towers over the dais. A loose rug runs up the steps and a keyhole gleams in the wall behind the seat.",
+      "features": [
+        {
+          "id": "loose-rug",
+          "name": "Loose rug",
+          "description": "The rug slides easily on the polished stone. Its loose corner lies within reach.",
+          "fightAction": {
+            "once": "fight",
+            "check": {
+              "approaches": [
+                {
+                  "skill": "athletics",
+                  "dc": 10
+                },
+                {
+                  "skill": "acrobatics",
+                  "dc": 10
+                }
+              ]
+            },
+            "bands": {
+              "failure": {
+                "text": "The king plants his feet as you pull."
+              },
+              "success": {
+                "text": "You pull the rug from under the king's boots.",
+                "effects": [
+                  {
+                    "type": "condition",
+                    "condition": "prone",
+                    "turns": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "throne-back",
+          "name": "Throne back",
+          "description": "A deep gap separates the throne from the wall.",
+          "discovery": "A fresh scrape runs down the stone to a ledge behind the throne. You can reach it by leaning over the back."
+        }
+      ],
+      "items": [
+        {
+          "id": "royal-key",
+          "name": "Treasury key",
+          "description": "A heavy gold-plated key bears the seal of the royal treasury.",
+          "kind": "key",
+          "hiddenIn": "grubnak"
+        },
+        {
+          "id": "crown",
+          "name": "Grubnak's crown",
+          "description": "The goblin stuffed this heavy gold crown with strips of old cloak to make it fit.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "throne-back"
+        }
+      ],
+      "encounterId": "king"
+    },
+    {
+      "id": "treasury",
+      "name": "Treasury",
+      "at": [2, 2],
+      "floor": -2,
+      "region": "halls",
+      "description": "A hundred polished shields catch your reflection as you step into the treasury. The stamps of a dozen caravan houses cover the chest. A warm breeze blows in from the service passage.",
+      "features": [
+        {
+          "id": "chest",
+          "name": "Caravan chest",
+          "description": "The lid rests on a tangle of cut purse strings.",
+          "discovery": "You lift the lid and breathe in the scent of cloves. A spice merchant has sewn little pockets into the lining for gold pieces."
+        },
+        {
+          "id": "gem-case",
+          "name": "Gem case",
+          "description": "A jeweller's case nestles between two polished shields.",
+          "discovery": "Behind the velvet lining you find a little pocket edged in blue silk."
+        },
+        {
+          "id": "drinking-stand",
+          "name": "Drinking stand",
+          "description": "A wine stain runs down one side of the stand.",
+          "discovery": "Lifting the stained cloth reveals a silver cradle shaped to hold a curved horn."
+        },
+        {
+          "id": "wrapped-prize",
+          "name": "Wrapped prize",
+          "description": "A red silk parcel bears the stamp of the caravan healers.",
+          "discovery": "You undo the bow and unroll a strip of wool wound round a leather vial case."
+        }
+      ],
+      "items": [
+        {
+          "id": "caravan-gold",
+          "name": "Caravan gold",
+          "description": "Each gold piece bears a little sailing ship.",
+          "kind": "coin",
+          "coins": {
+            "gp": 15
+          },
+          "hiddenIn": "chest"
+        },
+        {
+          "id": "turquoise",
+          "name": "Turquoise",
+          "description": "A vein of gold runs through the blue stone.",
+          "kind": "treasure",
+          "treasure": "gem-10gp",
+          "hiddenIn": "gem-case"
+        },
+        {
+          "id": "horn",
+          "name": "Drinking horn",
+          "description": "Silver vines wind round the horn from its tip to its golden rim.",
+          "kind": "treasure",
+          "treasure": "art-25gp",
+          "hiddenIn": "drinking-stand"
+        },
+        {
+          "id": "wrapped-potion",
+          "name": "Potion of Healing",
+          "description": "A rosy liquid sparkles inside the corked vial.",
+          "kind": "potion-of-healing",
+          "hiddenIn": "wrapped-prize"
+        }
+      ],
+      "sets": "hoard-reached"
+    },
+    {
+      "id": "service-exit",
+      "name": "Service Passage",
+      "at": [1, 2],
+      "floor": -2,
+      "region": "halls",
+      "exit": true,
+      "description": "A flight of steps leads straight to daylight. You can hear larks singing over the hillside.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "armoury",
+      "name": "Hidden Armoury",
+      "at": [5, 3],
+      "floor": -2,
+      "region": "halls",
+      "description": "The scent of oil hangs in the still air. Rows of empty pegs cast long shadows across a solitary armour stand.",
+      "features": [
+        {
+          "id": "stand",
+          "name": "Armour stand",
+          "description": "An oiled canvas cover hangs over a wooden frame.",
+          "discovery": "You pull the canvas aside. A dwarf has cut his height and chest measurements into the frame."
+        }
+      ],
+      "items": [
+        {
+          "id": "mail",
+          "name": "Chain shirt",
+          "kind": "gear",
+          "gear": "chain-shirt",
+          "hiddenIn": "stand",
+          "description": "A shirt of fine steel links hangs from padded shoulders."
+        }
+      ]
+    },
+    {
+      "id": "crypt",
+      "name": "Barricaded Crypt",
+      "at": [3, 1],
+      "floor": -2,
+      "region": "halls",
+      "description": "Wax masks stare from niches in a vaulted crypt. The knight on the central slab points towards a tomb to the west.",
+      "backdrop": "crypt",
+      "avoidable": true,
+      "features": [
+        {
+          "id": "effigy",
+          "name": "Knight's effigy",
+          "description": "A stone knight holds a little casket carved with the royal seal.",
+          "discovery": "The dedication reads “For a lifetime in the service of the throne, an agate to carry into the dark.” The casket in the tomb bears the same seal."
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "tomb",
+      "name": "Knight's Tomb",
+      "at": [2, 1],
+      "floor": -2,
+      "region": "halls",
+      "description": "A casket rests at the foot of the knight's stone coffin, in a bed of white dust.",
+      "backdrop": "crypt",
+      "avoidable": true,
+      "encounterId": "tomb-guard",
+      "features": [
+        {
+          "id": "casket",
+          "name": "Burial casket",
+          "description": "The royal seal is cut into the lid.",
+          "discovery": "The lid slides aside and a curl of silver leaf peels away from a round hollow."
+        }
+      ],
+      "items": [
+        {
+          "id": "agate",
+          "name": "Agate",
+          "description": "Bands of milky white spiral through the dark stone.",
+          "kind": "treasure",
+          "treasure": "gem-10gp",
+          "hiddenIn": "casket"
+        }
+      ]
     }
   ],
   "passages": [
@@ -935,6 +1363,85 @@
       "between": ["chasm", "gate"],
       "openWhen": "bridge-down",
       "description": "The last painted crown points across the drawbridge to the bronze Dwarven Gate."
+    },
+    {
+      "id": "bronze-doors",
+      "between": ["gate", "gallery"],
+      "vertical": "stairs",
+      "description": "Beyond the bronze gate a stair descends to the Hall of Kings."
+    },
+    {
+      "id": "procession",
+      "between": ["gallery", "pillars"],
+      "description": "The carved procession runs from the gallery to the Hall of Pillars.",
+      "presence": {
+        "encounter": "royal-watch",
+        "text": "A goblin guard drags a scimitar along the stone between the pillars. The scrape echoes round the vault."
+      }
+    },
+    {
+      "id": "colonnade",
+      "between": ["pillars", "royal-doors"],
+      "description": "The procession continues south between the pillars to the Royal Doors.",
+      "presence": {
+        "encounter": "royal-watch",
+        "text": "A goblin guard drags a scimitar along the stone between the pillars. The scrape echoes round the vault."
+      }
+    },
+    {
+      "id": "masons-stair",
+      "between": ["gallery", "royal-doors"],
+      "hidden": true,
+      "description": "The masons' stair links the gallery to the Royal Doors beneath the pillars."
+    },
+    {
+      "id": "wall-panel",
+      "between": ["gallery", "armoury"],
+      "hidden": true,
+      "description": "The sliding panel connects the gallery and the armoury."
+    },
+    {
+      "id": "barricade",
+      "between": ["pillars", "crypt"],
+      "description": "Through the broken barricade you can see a knight's effigy in the crypt."
+    },
+    {
+      "id": "burial-vault",
+      "between": ["crypt", "tomb"],
+      "description": "A shaft of light falls on a gilded casket in the tomb.",
+      "presence": {
+        "encounter": "tomb-guard",
+        "text": "Bones rattle as a Skeleton rises beside the casket, sword in hand."
+      }
+    },
+    {
+      "id": "royal-seal",
+      "between": ["royal-doors", "throne"],
+      "openWhen": "doors-open",
+      "description": "The royal seal marks the way to the throne.",
+      "presence": {
+        "encounter": "king",
+        "text": "Through a grille you see a goblin in an oversized crown brandish a fine blade. His cloak is caught under a loose rug. One tug might trip him. “Even mountains pay tribute to Grubnak!” he boasts."
+      }
+    },
+    {
+      "id": "royal-lock",
+      "between": ["throne", "treasury"],
+      "openWhen": "king-defeated",
+      "door": {
+        "id": "treasury-lock",
+        "name": "Treasury lock",
+        "description": "A gold-plated lock bears Grubnak's seal.",
+        "state": "locked",
+        "keyItemIds": ["royal-key"]
+      },
+      "description": "The royal treasury lies behind the throne. The keyhole bears the outline of a goblin king."
+    },
+    {
+      "id": "service-way",
+      "between": ["treasury", "service-exit"],
+      "openWhen": "hoard-reached",
+      "description": "A service passage leads west from the treasury to daylight."
     }
   ],
   "encounters": [
@@ -1004,9 +1511,56 @@
         }
       ],
       "defeatEndingId": "fallen"
+    },
+    {
+      "id": "king",
+      "opponents": [
+        {
+          "id": "grubnak",
+          "monster": "goblin-warrior",
+          "boss": true,
+          "name": "King Grubnak the Magnificent",
+          "description": "“Every caravan on the road pays me tribute!” Grubnak tips his oversized crown back with the point of a fine scimitar. His ill-fitting cloak trails down the steps of the throne."
+        }
+      ],
+      "defeatEndingId": "fallen",
+      "sets": {
+        "won": "king-defeated"
+      }
+    },
+    {
+      "id": "royal-watch",
+      "opponents": [
+        {
+          "id": "royal-sentry",
+          "monster": "goblin-warrior",
+          "description": "A goblin steps out from behind a pillar, lifting the point of a scimitar off the floor."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "tomb-guard",
+      "opponents": [
+        {
+          "id": "knight",
+          "monster": "skeleton",
+          "description": "A skeleton in a rusted helmet raises a sword over the casket."
+        }
+      ],
+      "defeatEndingId": "fallen"
     }
   ],
   "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "hoard-reached",
+      "objective": true,
+      "title": "The fall of Grubnak",
+      "text": "You come home alive, having defeated Grubnak and reached his treasury. At the next caravan fire they make a place for you and ask how the king fell.",
+      "xp": 300
+    },
     {
       "id": "retreat",
       "kind": "escape-without-loot",

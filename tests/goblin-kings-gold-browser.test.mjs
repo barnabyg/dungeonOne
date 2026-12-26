@@ -4,6 +4,8 @@ import {
   actionButton,
   clickAction,
   fight,
+  settled,
+  startAdventure,
 } from "./fixtures/browser-journey.mjs";
 import { launch } from "./fixtures/session-layout.mjs";
 import {
@@ -388,6 +390,16 @@ test(
     assert.equal(await actionButton(page, "talk").count(), 0);
     assert.equal(await actionButton(page, "use-on").count(), 0);
     assert.match(await room.innerText(), /Borin.*gone/iu);
+    await clickAction(page, "move", "warrens-crossing");
+    await crossChasm(page);
+    await inspect(page, "panel");
+    assert.match(await latest.innerText(), /No roll needed/iu);
+    await clickAction(page, "move", "armoury");
+    await clickAction(page, "move", "gallery");
+    await clickAction(page, "move", "gate");
+    await clickAction(page, "move", "chasm");
+    await clickAction(page, "move", "warrens-crossing");
+    await clickAction(page, "move", "pens");
     await page.locator("#leave-controls button").click();
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
@@ -480,5 +492,389 @@ test(
     await clickAction(page, "move", "landing");
     await clickAction(page, "long-rest");
     assert.match(await latest.innerText(), /regain/iu);
+  },
+);
+
+async function crossChasm(page) {
+  await clickAction(page, "move", "chasm");
+  await operate(page, "Lower left lever");
+  await operate(page, "Lower right lever");
+  await operate(page, "Try the winch");
+  await clickAction(page, "move", "gate");
+  await clickAction(page, "move", "gallery");
+}
+
+async function reachGallery(page) {
+  await descendMine(page);
+  await followFlue(page);
+  await crossChasm(page);
+}
+
+async function takeStair(page) {
+  await inspect(page, "hollow-plinth");
+  await inspect(page, "stair-pin");
+  await clickAction(page, "move", "royal-doors");
+}
+
+async function openDoors(page) {
+  await operate(page, "Turn left disc back to hammer");
+  await operate(page, "Turn centre disc back to pick");
+  await operate(page, "Turn right disc back to crown");
+  await operate(page, "Press the seal");
+}
+
+test(
+  "a Fighter can bypass every watch, beat Grubnak with a mace and win without taking treasure",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 0);
+    await reachGallery(page);
+    await inspect(page, "procession");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /From forge to throne.*hammer.*miner drives the pick.*crowned monarch/su,
+    );
+    await takeStair(page);
+    const room = page.locator("#room");
+    assert.match(
+      await room.innerText(),
+      /forge on the left.*throne on the right/su,
+    );
+    assert.equal(
+      await actionButton(page, "move", "throne")
+        .and(page.locator(":enabled"))
+        .count(),
+      0,
+    );
+    await openDoors(page);
+    assert.match(
+      await room.innerText(),
+      /oversized crown.*fine blade.*loose rug.*Grubnak/su,
+    );
+    await clickAction(page, "move", "throne");
+    assert.match(
+      await page.locator("#foe-cards").innerText(),
+      /King Grubnak the Magnificent/u,
+    );
+    await fight(page);
+    assert.equal(
+      await actionButton(page, "unlock").and(page.locator(":enabled")).count(),
+      0,
+    );
+    await inspect(page, "grubnak");
+    await clickAction(page, "take", "royal-key");
+    await clickAction(page, "unlock", "treasury-lock");
+    assert.equal(
+      await page.locator("#objectives").innerText(),
+      "Objectives in progress",
+    );
+    await clickAction(page, "move", "treasury");
+    assert.equal(
+      await page.locator("#objectives").innerText(),
+      "Objectives complete",
+    );
+    await inspect(page, "chest");
+    assert.equal(await actionButton(page, "take", "caravan-gold").count(), 1);
+    await clickAction(page, "move", "service-exit");
+    await page.locator("#leave-controls button").click();
+    assert.equal(await page.locator("#leave-warning").isVisible(), false);
+    await page.locator("#confirm-leave").click();
+    await page.locator("#ending").waitFor();
+    assert.match(await page.locator("#ending-xp").innerText(), /\+300 XP/u);
+    await page.locator("#ending-next").click();
+    await page.locator("#sheet-name").waitFor();
+    assert.match(
+      await page.locator("#sheet").innerText(),
+      /Level 2 Fighter.*350 XP/u,
+    );
+  },
+);
+
+test(
+  "an explorer can find the armoury alone, brave the crypt and bring home the tomb and royal treasures",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 8);
+    await reachGallery(page);
+    const room = page.locator("#room");
+    const latest = page.locator("#log li").last();
+    assert.match(await room.innerText(), /scimitar/iu);
+    const armoury = page.locator('#map-canvas [aria-label*="Armoury"]');
+    assert.equal(await armoury.count(), 0);
+    await inspect(page, "panel", "investigation");
+    assert.equal(await armoury.count(), 0);
+    await inspect(page, "scratches");
+    assert.match(await latest.innerText(), /stepped seam/iu);
+    await inspect(page, "panel");
+    assert.match(await latest.innerText(), /No roll needed/u);
+    await clickAction(page, "move", "armoury");
+    await inspect(page, "stand");
+    await clickAction(page, "take", "mail");
+    await clickAction(page, "move", "gallery");
+    await clickAction(page, "move", "pillars");
+    await fight(page);
+    await inspect(page, "broken-barricade");
+    assert.match(await latest.innerText(), /dead/iu);
+    await clickAction(page, "move", "crypt");
+    assert.match(await room.innerText(), /rattle/iu);
+    await inspect(page, "effigy");
+    assert.match(await latest.innerText(), /agate/iu);
+    await clickAction(page, "move", "tomb");
+    await fight(page);
+    await inspect(page, "casket");
+    await clickAction(page, "take", "agate");
+    await clickAction(page, "move", "crypt");
+    assert.doesNotMatch(await room.innerText(), /rattle/iu);
+    await clickAction(page, "move", "pillars");
+    await clickAction(page, "move", "gallery");
+    assert.doesNotMatch(await room.innerText(), /scimitar/iu);
+    await clickAction(page, "long-rest");
+    await clickAction(page, "move", "pillars");
+    await clickAction(page, "move", "royal-doors");
+    await inspect(page, "seal-tin");
+    await clickAction(page, "take", "seal-potion");
+    await openDoors(page);
+    await clickAction(page, "move", "throne");
+    await fight(page);
+    await inspect(page, "throne-back");
+    await clickAction(page, "take", "crown");
+    await enterTreasury(page);
+    for (const [feature, item] of [
+      ["chest", "caravan-gold"],
+      ["gem-case", "turquoise"],
+      ["drinking-stand", "horn"],
+      ["wrapped-prize", "wrapped-potion"],
+    ]) {
+      assert.equal(await actionButton(page, "take", item).count(), 0);
+      await inspect(page, feature);
+      await clickAction(page, "take", item);
+    }
+    await restart();
+    await clickAction(page, "move", "service-exit");
+    await page.locator("#leave-controls button").click();
+    await settle(page);
+    const sheet = await page.locator("#sheet").innerText();
+    assert.match(sheet, /450 XP[\s\S]*Purse\s+15 gp/iu);
+    for (const find of [
+      /agate/iu,
+      /crown/iu,
+      /turquoise/iu,
+      /drinking horn/iu,
+      /chain shirt/iu,
+    ]) {
+      assert.match(sheet, find);
+    }
+  },
+);
+
+test(
+  "the king keeps the lock through flight and the loose rug stays spent on return",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 7);
+    await reachGallery(page);
+    await takeStair(page);
+    await openDoors(page);
+    await clickAction(page, "move", "throne");
+    const rug = actionButton(page, "use-feature", "grubnak");
+    assert.equal(await rug.count(), 2);
+    await settled(page, () =>
+      rug.and(page.locator('[data-approach="athletics"]')).click(),
+    );
+    await clickAction(page, "end-turn");
+    await clickAction(page, "flee", "royal-doors");
+    await restart();
+    assert.equal(await actionButton(page, "operate").count(), 0);
+    await clickAction(page, "move", "throne");
+    assert.match(await page.locator("#foe-cards").innerText(), /Grubnak/u);
+    assert.equal(await rug.and(page.locator(":enabled")).count(), 0);
+    await fight(page);
+    await inspect(page, "grubnak");
+    await clickAction(page, "take", "royal-key");
+    await clickAction(page, "unlock", "treasury-lock");
+  },
+);
+
+async function defeatKing(page) {
+  await reachGallery(page);
+  await takeStair(page);
+  await openDoors(page);
+  await clickAction(page, "move", "throne");
+  await fight(page);
+  assert.equal(await page.locator("#ending").isVisible(), false);
+}
+
+async function enterTreasury(page) {
+  await inspect(page, "grubnak");
+  await clickAction(page, "take", "royal-key");
+  await clickAction(page, "unlock", "treasury-lock");
+  await clickAction(page, "move", "treasury");
+}
+
+async function returnToGallery(page) {
+  await clickAction(page, "move", "royal-doors");
+  await clickAction(page, "move", "gallery");
+  await page.locator("#leave-controls button").click();
+}
+
+async function settle(page) {
+  await page.locator("#confirm-leave").click();
+  await page.locator("#ending").waitFor();
+  await page.locator("#ending-next").click();
+  await page.locator("#sheet-name").waitFor();
+}
+
+test(
+  "retreat with the crown, sell it and return for the key, a single find and the outstanding victory award",
+  { timeout: 240000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 1);
+    const sheet = page.locator("#sheet");
+    await defeatKing(page);
+    await inspect(page, "throne-back");
+    await clickAction(page, "take", "crown");
+    await inspect(page, "grubnak");
+    await clickAction(page, "take", "royal-key");
+    await returnToGallery(page);
+    assert.match(
+      await page.locator("#leave-warning").innerText(),
+      /Objective not met/u,
+    );
+    await settle(page);
+    assert.match(await sheet.innerText(), /\b50 XP\b/u);
+    await page.locator("#visit-town").click();
+    await page
+      .locator("#market-offers")
+      .selectOption("trade:goblin-kings-gold/crown");
+    assert.match(await page.locator("#market-preview").innerText(), /25 gp/u);
+    await page.locator("#market-confirm").click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "Sold Grubnak" })
+      .waitFor();
+    await page.reload();
+    await page.locator("#sheet-name").waitFor();
+    assert.equal(await page.locator("#sheet-purse").innerText(), "25 gp");
+    for (const visit of [2, 3]) {
+      await startAdventure(page, "goblin-kings-gold");
+      await defeatKing(page);
+      await inspect(page, "throne-back");
+      assert.equal(await actionButton(page, "take", "crown").count(), 0);
+      await enterTreasury(page);
+      await inspect(page, "chest");
+      if (visit === 2) {
+        await clickAction(page, "take", "caravan-gold");
+        await restart();
+      } else {
+        assert.equal(
+          await actionButton(page, "take", "caravan-gold").count(),
+          0,
+        );
+        await inspect(page, "drinking-stand");
+        assert.equal(await actionButton(page, "take", "horn").count(), 1);
+      }
+      await clickAction(page, "move", "throne");
+      await returnToGallery(page);
+      assert.equal(await page.locator("#leave-warning").isVisible(), false);
+      await settle(page);
+      await page.reload();
+      await page.locator("#sheet-name").waitFor();
+      assert.match(await sheet.innerText(), /350 XP[\s\S]*Purse\s+40 gp/iu);
+    }
+  },
+);
+
+test(
+  "a failed stair search and a wrong seal are recoverable, but stealth alone cannot open the treasury",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, restart } = await startGold(t, await launch(), 0);
+    await reachGallery(page);
+    const latest = page.locator("#log li").last();
+    await inspect(page, "stair-pin", "investigation");
+    assert.equal(await actionButton(page, "move", "royal-doors").count(), 0);
+    await inspect(page, "hollow-plinth");
+    await inspect(page, "stair-pin");
+    assert.match(await latest.innerText(), /No roll needed/iu);
+    await clickAction(page, "move", "royal-doors");
+    await operate(page, "Turn left disc back to hammer");
+    await operate(page, "Press the seal");
+    await clickAction(page, "move", "gallery");
+    await clickAction(page, "move", "royal-doors");
+    await restart();
+    assert.match(
+      await page.locator("#room").innerText(),
+      /bolt scrapes.*Left disc: hammer/su,
+    );
+    await operate(page, "Turn centre disc back to pick");
+    await operate(page, "Turn right disc back to crown");
+    await operate(page, "Press the seal");
+    await clickAction(page, "sneak", "throne");
+    assert.match(await page.locator("#room").innerText(), /Hasn't seen you/u);
+    for (const [act, id] of [
+      ["move", "treasury"],
+      ["examine", "grubnak"],
+      ["examine", "throne-back"],
+      ["unlock", "treasury-lock"],
+    ]) {
+      assert.equal(
+        await actionButton(page, act, id).and(page.locator(":enabled")).count(),
+        0,
+      );
+    }
+    await clickAction(page, "move", "royal-doors");
+    await clickAction(page, "move", "gallery");
+    await page.locator("#leave-controls button").click();
+    assert.match(
+      await page.locator("#leave-warning").innerText(),
+      /Objective not met/u,
+    );
+    await settle(page);
+    assert.match(await page.locator("#sheet").innerText(), /\b0 XP\b/u);
+  },
+);
+
+test(
+  "abandoning a visit after reaching the gold forfeits the finds and awards",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 0);
+    await defeatKing(page);
+    await enterTreasury(page);
+    await inspect(page, "chest");
+    await clickAction(page, "take", "caravan-gold");
+    await page.goBack();
+    await page.locator("#abandon-adventure").click();
+    await page.locator("#confirm-abandon").click();
+    await page.locator("#visit-town").waitFor();
+    await page.reload();
+    await page.locator("#sheet-name").waitFor();
+    assert.match(
+      await page.locator("#sheet").innerText(),
+      /\b0 XP\b[\s\S]*Purse\s+No coin yet/iu,
+    );
+  },
+);
+
+test(
+  "defeat at the tomb forfeits the earlier guard award",
+  { timeout: 180000 },
+  async (t) => {
+    const { page } = await startGold(t, await launch(), 0);
+    await reachGallery(page);
+    await inspect(page, "panel", "investigation");
+    await clickAction(page, "move", "pillars");
+    await fight(page);
+    await clickAction(page, "move", "crypt");
+    await clickAction(page, "move", "tomb");
+    await fight(page);
+    await page.locator("#ending").waitFor();
+    assert.equal(
+      await page.locator("#ending-title").innerText(),
+      "Lost in the mine",
+    );
+    await page.locator("#ending-next").click();
+    await page.locator("#sheet-name").waitFor();
+    assert.match(await page.locator("#sheet").innerText(), /\b0 XP\b/u);
   },
 );

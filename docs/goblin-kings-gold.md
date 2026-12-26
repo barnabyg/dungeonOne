@@ -4,7 +4,8 @@ This alternative level-one opener follows the dungeon-first path. The
 [brief](https://github.com/barnabyg/dungeonOne/issues/712) leaves the other
 openers and the level-two Abandoned Delve in place. The
 [design ticket](https://github.com/barnabyg/dungeonOne/issues/714) records
-owner review. Building the adventure is separate.
+owner review. The [development walkthrough](acceptance/goblin-kings-halls.md)
+covers the journey through the treasury and back to daylight.
 
 ## 1. Legend
 
@@ -158,7 +159,7 @@ prize comes after a fight. Further detours pay in equipment and valuables.
 
 The owner approved this map and these numbers for implementation. The long level-one adventure targets
 Medium. The drawing and the isolated encounters have been checked. The
-adventure itself has not been built or qualified.
+development fixture now covers the full map and awaits qualification.
 
 ### Walk the map
 
