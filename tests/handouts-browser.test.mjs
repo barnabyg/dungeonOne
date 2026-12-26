@@ -25,9 +25,8 @@ test(
       libraryPath: join(directory, "characters.json"),
       adventures: [adventure],
       qualifies: () => true,
-      seed: 0,
     };
-    let server = await startFifthBrowserServer(options);
+    let server = await startFifthBrowserServer({ ...options, seed: 0 });
     const browser = await launch();
     try {
       const page = await browser.newPage();
