@@ -83,6 +83,21 @@ installation only. The OS file cache was not cleared. Concurrent work
 and disk caching limit comparisons with the [two-adventure release](iron-maw-release.md#repeat-the-package-check)
 (34,240,075 bytes compressed, 521 ms median, 118 MiB median).
 
+### Six-adventure checkpoint
+
+The same startup measurement at `61bef97` used a clean Git archive and
+an offline production install. The tarball held **366 files**, 85,050,164
+bytes packed and 89,944,636 unpacked. Its SHA-256 was
+`bc20fb275f3823668cffecb8842586481b95a9e157f7efe93313b2ad69cc3dff`.
+All six launches returned six adventures in the first library response.
+The OS cache was left intact. Desktop opening was suppressed and no
+browser or live API was used.
+
+| Sample | Launch | Working set | Highest process peak |
+| --- | ---: | ---: | ---: |
+| First launch after install | 1,250 ms | 166.7 MiB | 233.8 MiB |
+| Five subsequent launches | Median 904 ms (831–928) | Median 159.2 MiB | 227.5 MiB |
+
 ### Repeat the package smoke check
 
 Run from the repository root with development dependencies installed,
