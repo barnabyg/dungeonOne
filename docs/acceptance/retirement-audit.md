@@ -1,0 +1,102 @@
+# Eight-adventure retirement audit (#742)
+
+Use [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b), the last eight-adventure main build before the coordinated cut, for recovery and as the reference for the file and test names below. This records what to preserve under [#741](https://github.com/barnabyg/dungeonOne/issues/741). Subsequent tickets should record passing replacements here before deleting tours.
+
+## Cost before retirement
+
+Windows 11 Pro x64, i7-12700K, 20 logical processors, 128 GiB RAM, Node 24.13.0, npm 11.6.4. Local `npm.cmd run verify` evidence comes from `06f586c`, which differs only in two Markdown files. All seven gates passed with zero warnings.
+
+| Elapsed locally | Work |
+| ---: | --- |
+| 249.3 s | 2,276 tests across 336 files, up to 10 files concurrently |
+| 285.5 s | Then 20 tests in `shipped-modules.test.mjs` alone, including 238.3 s qualifying eight modules (up to eight class workers), 24.5 s default careers and 22.0 s Gold-first careers |
+| 534.9 s | Both test phases together, excluding builds and other verification steps |
+
+[CI run 51944679143](https://github.com/barnabyg/dungeonOne/actions/runs/51944679143) at `c11c537` passed in 7 min 25 s from start to aggregate completion (7 min 26 s to final update). Longest Ubuntu job was `gate-1` at 427 s. In parallel, `gate-2` took 321 s, browser jobs 233 and 251 s, checks 159 s.
+
+At the reference revision, with dependencies and Chromium installed, use PowerShell 7 at the root. The first command runs the full content tier and limits qualification to Gold. The second isolates the gate using the same build.
+
+```powershell
+npm.cmd test -- --modules goblin-kings-gold
+node scripts/run-tests.mjs --modules goblin-kings-gold tests/shipped-modules.test.mjs --test-name-pattern 'every shipped module qualifies'
+```
+
+The [earlier focused measurement](https://github.com/barnabyg/dungeonOne/issues/741#further-notes) was 39.4 s for Gold qualification alone. The difference of 198.9 s applies only to that test. Compare the whole edit loop separately.
+
+| Single change passed to `plan` in `scripts/run-tests.mjs` with `--changed` | Files selected | Balance work |
+| --- | ---: | --- |
+| `adventures/5e/goblin-kings-gold.json` or `--modules goblin-kings-gold` | 26 | Gold, both careers and unrelated content tours |
+| `adventures/5e/abandoned-delve.json` | 26 | Delve, default career and unrelated tours |
+| `adventures/5e/goblin-kings-gold/royal-seal.png` alone | 337 | All eight and both careers |
+| `tests/goblin-kings-gold.test.mjs` | 1 | No shipped gate |
+
+These are measured selections with one path supplied at a time. Reproduce without editing a picture by injecting the changed path into the planner.
+
+```powershell
+node --input-type=module -e "import {plan,testFiles,parseArguments} from './scripts/run-tests.mjs'; const files=testFiles(); for (const path of ['adventures/5e/goblin-kings-gold.json','adventures/5e/abandoned-delve.json','adventures/5e/goblin-kings-gold/royal-seal.png','tests/goblin-kings-gold.test.mjs']) console.log(plan(parseArguments(['--changed']),files,()=>[path]).lines)" audit
+```
+
+## Shared rules
+
+Names below identify `tests/<name>.test.mjs` at the reference revision. Keep independent tests. Replace only missing behaviour on small examples.
+
+| Outgoing ID and retiring evidence | Shared evidence and remaining work |
+| --- | --- |
+| `bramblecote-cider-house` · Wick's key in `four-module-handoff-browser` | `issue-238-browser` already wins surrender, asks for the ring and escapes with it. Check that a surrendered key opens a door once. Replace `journal-browser`'s earned conclusions and `objectives-browser`'s disguised Bramblecote ID with independent evidence, hidden alternatives, progress and restart. Move the named module/class timeout in `shipped-modules` to Gold. |
+| `abandoned-delve` · porter, dead delver, oath and muster | `rest-browser` interrupts a rest without healing, `issue-335` counts wandering XP once, `issue-210-browser` trades and abandons, `copy-scroll-browser` reads one scroll and copies the other, `issue-402` applies poison or paralysis for two turns. Drop the muster, wages and story ending. |
+| `coldwater-weirgate` · sleepers, toll and alarm | `issue-303-browser` shows lurking surprise, `issue-302-browser` banks bypass XP, `sneaking` covers re-entry and one award. `issue-304-browser`, `shop-browser` and `issue-305-browser` cover peaceful reactions, reaction trade and toll settlement versus abandonment. `issue-401-browser` reloads the alarm, `issue-403` rolls the regional table. Combine `issue-281`'s graded topic with a flag on **every** band and verify repeat behaviour. `issue-537-browser` keeps the attuned wand's bonus. |
+| `thornwood-lodge` · trophy wall, portcullis, caches and merchant | `issue-284-browser` retries the cliff after finding rope. `issue-284` stacks Champion advantage with a helpful item. Check cancellation by disadvantage without the lever. `encounter-placement` follows moving encounters, `issue-210` prices gear, `issue-345-browser` keeps a +1 weapon, `issue-538-browser` offers slot recovery and `issue-539` excludes optional, failable and opponent-carried finds from sure-held assumptions. |
+
+## Continuity and property
+
+| Outgoing ID and retiring evidence | Shared evidence and remaining work |
+| --- | --- |
+| `last-shift-at-cinder-mint` · `cinder-mint-browser` personal relief restart, leave and abandon | Drop the signature, 150 gp debit, mirrored payment, display and editorial export. Preserve settled balances. `rewards-5e` interrupts between session and library writes. Keep Gold's browser lock/restart below and test abandonment. Retarget the failed-restart redaction check, `fixtures/cinder-restart.mjs` and CI artifact glob together. |
+| `bell-twice` · island tour | `ferry-charter-browser` uses a small substitute island for paid and free passage. `character-library-5e` checks export, defeat and level limits. Without an island, retain both entitlements and refuse sale, repair and boarding even by direct request. |
+| `well-of-the-hollow-moon` · empty cup and no second fee in `hollow-moon-browser` | Keep prior visits and both the moon and Harcourt find IDs. `earlier-finds` remembers single finds and `leave-warning` suppresses repeat ending awards. Test taking only one of two finds from a cache, returning for the other and receiving one award. Drop the repair prompts, fee and ending aliases. |
+
+**Sale risk.** `browser-5e-server.ts` derives protected treasure from loaded items with `sets`. The complete outgoing list is `bramblecote-cider-house/christening-cup` and `well-of-the-hollow-moon/hollow-moon`. Preserve both exclusions in town offers and confirmation. Confirm ordinary valuables still sell.
+
+**Recovery risk.** Check a fresh library, an idle veteran, defeat, unchanged active Gold, missing adventure, changed digest and a completed but unsettled session. Name the affected adventure and file, leave it untouched and keep other characters playable. Make a copy of the entire stopped library directory before moving anything aside. Finish and settle on the matching build with matching adventure data first. Explicit abandonment forfeits pending rewards. Never retry settlement against substitute content.
+
+## Gold
+
+Retain the direct and exploratory routes, seal with and without the procession, wrong setting, correction after restart, flight, voluntary departure, replay and repeat visits in `goblin-kings-gold` and `goblin-kings-gold-browser`. Keep `handouts-browser`'s successful typed retry, failed discovery and journal recall. Preserve all six PNGs under `adventures/5e/goblin-kings-gold/` in source and package.
+
+- `carved-procession.png`, `drawbridge-winch.png`, `hollow-plinth.png`
+- `knights-effigy.png`, `royal-seal.png`, `stained-bowls.png`
+
+Replace the Delve destination in these four `goblin-kings-gold-browser` journeys, including the scroll helper's start-button wait. Each arrives at level 2 with 350 XP.
+
+| Hero | Keep the observable result on a return to Gold |
+| --- | --- |
+| Fighter | Block the library write on Leave, restart and settle once. Keep the crown, buy a 10 gp shield, equip for AC 15, keep 5 gp and leave Bea unchanged. |
+| Rogue | Sell the crown for 25 gp, pay 26 gp for shortbow and 20 arrows, wield it and keep 14 gp. |
+| Cleric | Prepare Shield of Faith. Sell turquoise and horn, keep crown, spend 50 gp and heal with Cure Wounds. |
+| Wizard | Complete Arcana Expertise, two spellbook choices and preparation. Fund Magic Missile as above. Cast from the scroll, reload and verify consumption separately from slots. |
+
+Keep the missed-find revisit and abandonment checks. Prove a confirmed town purchase survives abandonment.
+
+## Cutover checklist
+
+- **Offers and careers.** Remove all seven JSON files from `adventures/5e`, their `FIFTH_ADVENTURE_FILES` entries and recorded verdicts. `inDefaultCareer` skips Bell and Gold, leaving Bramblecote → Delve → Weirgate → Lodge → both finales. Replace both level-five roster checks with an explicit Gold-only, level-two expectation for all classes. Keep level-five rules. Update `fixtures/goblin-kings-journey.mjs`, which expects two openers.
+- **Launch and DM.** Move `default-launch-browser`, `cli-5e.ts`, the `issue-140` release run, `dm-evaluation-5e.ts`, `eval-dm.mjs` and live qualification scripts off Delve and Weirgate. Preserve enabled actions, refusal, interpretation and narration checks, keeping scripted results separate from live evidence. Replace the Lane Gate screenshot, README, mapping, authoring and town examples.
+- **Plot code.** Check `runtime-5e.ts`, journal, objectives, adventure endings, Leave previews, browser views, session and library settlement. Remove the Delve, Coldwater, Thornwood, Mint and Hollow Moon story helpers. Retire module-specific tours, `issue-557`'s placements, Bramble study and Mint review scripts, maps, exports and old release walks under `docs/acceptance`. Review rules references and Gold's own handoff.
+- **Verification.** Reconcile `fixtures/content-tests.mjs`, fixture separation, test tiers, worker shares and `verify.yml` together. Two shares leave one empty with Gold. Require one nonempty class-parallel job, both browser parts and aggregate success. `.npmignore` admits every top-level adventure JSON. `scripts/package-checks.mjs` already checks required files, exact handout folders, extracted sounds and CLI replay. Add exact launch offers, JSON roster and served pictures.
+
+## Disposable rehearsal
+
+At the reference revision with Node 24 and `npm.cmd ci` complete, run this once from the root in PowerShell 7. Buttons work offline. Live DM play requires `OPENAI_API_KEY`. Use only the fixture, never a player's files.
+
+```powershell
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('cutover-' + [guid]::NewGuid())) -Force
+$p = Join-Path $d.FullName characters.json
+Copy-Item tests/fixtures/libraries/level-5-ada.json $p
+npm.cmd run build && npm.cmd run browser -- --seed 24 --characters $p
+```
+
+1. Start Ada in the Well. Go via Well Mouth to Split Basin. Examine Cutaway basin. Take Tilted Gauge → Lip Stair → Warden’s Post → White Seam. Examine Wind the lure.
+2. Follow Silk Curtain → Chalk Shelf → Siphon Bell → Survey Landing → Rib Bridge → Charter Ledge → Daylight Fissure → Chain Stair → Chain Foot → Stillwater Cell. Examine Float cradle and take the brass pilot float.
+3. Return via Chain Foot to Moon Dial. Examine Worn pivot. Go through Balance Tube to Moon Cup. Examine Silver float in its cradle, take the moon and leave via Balance Tube → Moon Dial → Blind Overflow. Expect **A Moon in Daylight**, the moon and 100 gp. Buy a 75 gp ferry share in town. Expect level 5, 6,500 XP, 25 gp and a paid charter.
+4. Create default Fighters Bea, Cal and Dee. Have Bea start the Delve and examine Chalk Marks. Return to the library without abandoning. Have Cal start Gold and return to the library the same way. Leave Dee idle.
+5. Wait for enabled input, stop with Ctrl+C and preserve the entire `$d`, including `characters.json` and `characters-adventures/`. Test only separate copies. On the old build, resume the original fixture with the same browser command and `$p`. Keep all test saves local.
