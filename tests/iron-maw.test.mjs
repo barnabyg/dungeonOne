@@ -126,6 +126,11 @@ test("neither a successful sneak nor a blow from the chain admits a player to th
   blocked("fang");
   assert.deepEqual(run.session.state.flags, ["gate-held"]);
   assert.equal(run.session.state.fightActions[0].band, "success");
+  const { runtime, state } = run.session;
+  const chain = runtime
+    .projectRoom(state)
+    .features.find((feature) => feature.id === "spare-chain");
+  assert.match(chain.description, /If the loop is still hanging/u);
   const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
     maw,
   ]);

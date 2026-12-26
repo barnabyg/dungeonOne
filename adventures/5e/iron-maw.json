@@ -625,7 +625,7 @@
         {
           "id": "spare-chain",
           "name": "Spare chain",
-          "description": "The dents in the stone tell you how hard the spare loop falls. With one twist or wrench of the pin you can drop it on a single foe. Even a glancing blow will hurt. There’s no way to hoist it back up.",
+          "description": "The dents in the stone tell you how hard the spare loop falls. If the loop is still hanging, you can twist or wrench the pin to drop it on a single foe. Even a glancing blow will hurt. There’s no way to hoist it back up.",
           "fightAction": {
             "once": "adventure",
             "check": {
