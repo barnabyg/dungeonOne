@@ -49,10 +49,10 @@ drum watch mould watch drum shelter freight
 1. Follow the glowing sword. Compare Runner section with Pouring plate.
    The left runner crosses **above** the stair. The right empties into
    it. The socket pair leaves no room for a central lug.
-2. Leave the fork in place. Press **Slide left** twice, then
-   **Test a bead** to divert the metal. To test recovery, try a bead after the
-   first slide. The lip stays shut and the whistle stays silent.
-   **Fit the thumb**, slide left again and test. The lug rocks on the
+2. Press **Slide left**, **Fit the fork** and **Test a bead** to divert
+   the metal. To test recovery, try a bead before changing anything.
+   The lip stays shut and the whistle stays silent. Slide left with the
+   thumb fitted and test. The lug rocks on the
    ridge above the tray. Walk to the cradle, restart and recall Pouring
    plate from the Journal. The lip must still be left with the thumb
    fitted. **Fit the fork** and test again. Testing either spout on the
@@ -75,8 +75,8 @@ drum watch mould watch drum shelter freight
 For the tested seed 16 walk, include visits to the stamping shed and
 cradle for the two extra pictures. Skip the case and use the first
 available weapon attack on every turn. Take only the wages and leave.
-Ada reaches town at level 5 with 6,975 XP and 450 gp. Revisit, keep
-the fork fitted and slide left twice to win again. The wage box cannot
+Ada reaches town at level 5 with 6,975 XP and 450 gp. Revisit, slide
+left and fit the fork to win again. The wage box cannot
 pay twice. Take the missed hilt. The purse and XP ledger stay put.
 
 ### Thorough profile
@@ -215,8 +215,8 @@ should consider resting before taking on the watch.
 
 In 200 separate level-five Ada runs, crossing the joint without
 disarming it wounded 183. Sounding the whistle before crossing
-left 196 wounded after the wolf. With the fork fitted from the
-start, testing the right chute once or twice gave the same result.
+left 196 wounded after the wolf. Sliding right and testing the
+chute once or twice gave the same result.
 All survived. When crossing the span before
 the station, using only mace attacks and no healing, 171 died and
 the other 29 took wounds. Sneaking crossed unseen in 107 runs.

@@ -96,6 +96,10 @@ all earlier savings and exclude unsold valuables.
 | Cleric | 6,895 | 975 gp | Both scrolls spent |
 | Wizard | 6,895 | 975 gp | Scroll and potion spent |
 
+The [finale journeys](campaign-journeys.md) continue at level 5. In
+The Last Furnace the lip starts shut in the centre with the thumb fitted.
+Slide left, fit the fork and test a bead to clear the stair.
+
 ## Independent release checks
 
 The four first objective awards alone give 300 + 600 + 1,800 + 3,800 =

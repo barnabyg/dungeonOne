@@ -760,7 +760,7 @@ async function furnace(page, engage = () => fight(page)) {
   await startAdventure(page, "last-furnace");
   await walk("ash", "runner", "pour");
   await press("Slide left");
-  await press("Slide left");
+  await press("Fit the fork");
   await press("Test a bead");
   await walk(
     "stair",

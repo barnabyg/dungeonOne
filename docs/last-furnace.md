@@ -85,10 +85,10 @@ two narrow sockets separated by a ridge. The thumb spout has a single
 central lug, the fork a lug on each side of the ridge. Only a seated
 spout bridges the break to the empty sand bed.
 
-Start at **right, fork**. The spouts are interchangeable. The test
+Start at **centre, thumb**. The spouts are interchangeable. The test
 lip slides one notch at a time between the chutes, shutting in the
-centre. The shortest solution keeps the fork, presses **Slide left**
-twice, then **Test a bead**.
+centre. Press **Slide left** and **Fit the fork** in either order,
+then **Test a bead**.
 
 - Right with either spout hisses in the trench before the bead reaches
   the break. Warn beforehand that the steam whistle summons a wolf

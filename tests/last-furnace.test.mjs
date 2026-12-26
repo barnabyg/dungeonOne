@@ -21,7 +21,7 @@ const play = (seed = 1) =>
   expedition(furnace, seed, { sheet: testFighterAt(5) });
 function divert({ operate }) {
   operate("Slide left");
-  operate("Slide left");
+  operate("Fit the fork");
   operate("Test a bead");
 }
 function cool({ move }) {
@@ -34,7 +34,7 @@ test("a bead tests the spout before the descent, a win earns the hilt and the li
   click({ type: "examine", targetId: "plaque" });
   assert.ok(run.session.runtime.discoveryMade(run.session.state, "plaque"));
   const reply = () => run.trace.turns.at(-1).card.text;
-  operate("Slide left");
+  operate("Fit the fork");
   operate("Test a bead");
   assert.match(reply(), /shut.*Fork fitted/su);
   assert.doesNotMatch(reply(), /wolf|thumb/iu);
@@ -50,8 +50,6 @@ test("a bead tests the spout before the descent, a win earns the hilt and the li
   assert.doesNotMatch(reply(), /wolf|shut/u);
   blocked("stair");
   operate("Slide right");
-  operate("Slide right");
-  operate("Fit the fork");
   divert(game);
   cool(game);
   move("drum");
@@ -87,10 +85,11 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   const vented = hp();
   assert.ok(vented < testFighterAt(5).hp);
   move("cradle", "pour");
+  operate("Slide right");
   operate("Test a bead");
   assert.match(run.trace.turns.at(-1).card.text, /wolf/u);
   blocked("stair");
-  operate("Fit the thumb");
+  operate("Fit the fork");
   operate("Test a bead");
   assert.doesNotMatch(run.trace.turns.at(-1).card.text, /wolf/u);
   move("cradle");
@@ -106,7 +105,8 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   move("cradle");
   assert.doesNotMatch(exit().description, /wolf/u);
   move("pour");
-  operate("Fit the fork");
+  operate("Slide left");
+  operate("Fit the thumb");
   divert(game);
   move("stair", "pour", "runner", "ash", "slide");
   click({ type: "leave", roomId: "slide" });
@@ -308,6 +308,7 @@ test("an early whistle brings the wolf before the spill and a successful disarm 
   const game = play(3);
   const { move, click, run, operate, fight } = game;
   move("ash", "runner", "pour");
+  operate("Slide right");
   operate("Test a bead");
   move("cradle");
   click({ type: "search", roomId: "cradle", approach: "perception" });

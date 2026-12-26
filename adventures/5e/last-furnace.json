@@ -180,7 +180,7 @@
                   "Test lip shut in the centre. No bead can escape.",
                   "Test lip on the left."
                 ],
-                "initial": 0,
+                "initial": 1,
                 "solution": 2,
                 "forward": "Slide left",
                 "backward": "Slide right"
@@ -191,7 +191,7 @@
                   "Thumb fitted. Its lug rocks on the ridge, leaving a gap above the tray.",
                   "Fork fitted."
                 ],
-                "initial": 1,
+                "initial": 0,
                 "solution": 1,
                 "forward": "Fit the fork",
                 "backward": "Fit the thumb"
