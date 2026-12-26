@@ -128,6 +128,30 @@ test(
   },
 );
 
+async function continueWithoutBarrow(library, check) {
+  const server = await startFifthBrowserServer({
+    libraryPath: library.path,
+    seed: 7,
+    adventures: [ratlessTunnels],
+    qualifies: () => true,
+  });
+  try {
+    const browser = await launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(server.url);
+      await page.locator(".continue-adventure").click();
+      const feedback = page.locator("#feedback");
+      await feedback.filter({ hasText: barrow.id }).waitFor();
+      await check(await feedback.innerText(), page);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await server.close();
+  }
+}
+
 test(
   "Continue names the missing save and the recorded adventure without replacing either (#746)",
   { timeout: 180000 },
@@ -138,35 +162,16 @@ test(
       const saved = await readFile(active.path);
       const backup = active.path + ".bak";
       await rename(active.path, backup);
-      const server = await startFifthBrowserServer({
-        libraryPath: library.path,
-        seed: 7,
-        adventures: [ratlessTunnels],
-        qualifies: () => true,
+      await continueWithoutBarrow(library, async (message) => {
+        assert.match(message, /missing/i);
+        assert.ok(message.includes(active.path));
+        assert.match(message, /lintel-barrow/);
+        assert.match(message, /restore.*backup.*matching build/i);
+        assert.match(message, /abandon.*pending rewards/i);
+        assert.deepEqual(await readFile(library.path), before);
+        await assert.rejects(readFile(active.path), { code: "ENOENT" });
+        assert.deepEqual(await readFile(backup), saved);
       });
-      try {
-        const browser = await launch();
-        try {
-          const page = await browser.newPage();
-          await page.goto(server.url);
-          await page.locator(".continue-adventure").click();
-          const feedback = page.locator("#feedback");
-          await feedback.waitFor();
-          const message = await feedback.innerText();
-          assert.match(message, /missing/i);
-          assert.ok(message.includes(active.path));
-          assert.match(message, /lintel-barrow/);
-          assert.match(message, /restore.*backup.*matching build/i);
-          assert.match(message, /abandon.*pending rewards/i);
-          assert.deepEqual(await readFile(library.path), before);
-          await assert.rejects(readFile(active.path), { code: "ENOENT" });
-          assert.deepEqual(await readFile(backup), saved);
-        } finally {
-          await browser.close();
-        }
-      } finally {
-        await server.close();
-      }
     });
   },
 );
@@ -186,53 +191,34 @@ test(
       await ended.persist(); // Interrupted before the library write.
       const before = await readFile(library.path);
       const saved = await readFile(ended.path);
-      const server = await startFifthBrowserServer({
-        libraryPath: library.path,
-        seed: 7,
-        adventures: [ratlessTunnels],
-        qualifies: () => true,
+      await continueWithoutBarrow(library, async (message, page) => {
+        assert.ok(message.includes(ended.path));
+        assert.match(message, /Move it aside/);
+        assert.match(
+          message,
+          /copy.*library.*adventure directory.*matching build.*settle/i,
+        );
+        await page.locator(".open-character").click();
+        await page.locator("#abandon-adventure").click();
+        assert.match(
+          await page.locator("#abandon-question").innerText(),
+          /lintel-barrow.*pending rewards/i,
+        );
+        await page.locator("#cancel-abandon").click();
+        assert.deepEqual(await readFile(library.path), before);
+        assert.deepEqual(await readFile(ended.path), saved);
+        await page.locator("#abandon-adventure").click();
+        await page.locator("#confirm-abandon").click();
+        await page.locator(".start-adventure").waitFor();
+        assert.match(
+          await page.locator("#visited-adventures").textContent(),
+          /lintel-barrow/,
+        );
+        const [record] = (await library.read()).characters;
+        assert.equal(record.session, undefined);
+        assert.deepEqual(record.sheet, ada);
+        assert.deepEqual(await readFile(ended.path), saved);
       });
-      try {
-        const browser = await launch();
-        try {
-          const page = await browser.newPage();
-          await page.goto(server.url);
-          await page.locator(".continue-adventure").click();
-          const feedback = page.locator("#feedback");
-          await feedback.filter({ hasText: "lintel-barrow" }).waitFor();
-          const message = await feedback.innerText();
-          assert.ok(message.includes(ended.path));
-          assert.match(message, /Move it aside/);
-          assert.match(
-            message,
-            /copy.*library.*adventure directory.*matching build.*settle/i,
-          );
-          await page.locator(".open-character").click();
-          await page.locator("#abandon-adventure").click();
-          assert.match(
-            await page.locator("#abandon-question").innerText(),
-            /lintel-barrow.*pending rewards/i,
-          );
-          await page.locator("#cancel-abandon").click();
-          assert.deepEqual(await readFile(library.path), before);
-          assert.deepEqual(await readFile(ended.path), saved);
-          await page.locator("#abandon-adventure").click();
-          await page.locator("#confirm-abandon").click();
-          await page.locator(".start-adventure").waitFor();
-          assert.match(
-            await page.locator("#visited-adventures").textContent(),
-            /lintel-barrow/,
-          );
-          const [record] = (await library.read()).characters;
-          assert.equal(record.session, undefined);
-          assert.deepEqual(record.sheet, ada);
-          assert.deepEqual(await readFile(ended.path), saved);
-        } finally {
-          await browser.close();
-        }
-      } finally {
-        await server.close();
-      }
     });
   },
 );
