@@ -103,6 +103,9 @@ const purchases = [
   ...stock(4, {
     "Armour and shields": [["breastplate"]],
   }),
+  ...stock(5, {
+    "Armour and shields": [["plate"]],
+  }),
 ];
 
 export type Market = Readonly<{
@@ -139,10 +142,12 @@ function supplyNote(
       : usableWhileExploring(spell.effect)
         ? "while exploring or in a fight"
         : "in a fight only";
-  const attack =
+  const roll =
     spell.effect.kind === "attack" || spell.effect.kind === "spectral-weapon"
       ? " Spell attack +" + scrollCasting(scroll).attackBonus + "."
-      : "";
+      : spell.effect.kind === "save" || spell.effect.kind === "guardians"
+        ? " Spell save DC " + scrollCasting(scroll).saveDc + "."
+        : "";
   const armour = untrainedArmour(
     sheet.equipment,
     trainingOf(classOf(sheet), sheet.divineOrder).armourTraining,
@@ -159,7 +164,7 @@ function supplyNote(
     ". Takes " +
     time +
     " with no slot or preparation." +
-    attack +
+    roll +
     warning;
   const book = spellbookOf(sheet);
   if (!book || !readers.includes(classOf(sheet))) {

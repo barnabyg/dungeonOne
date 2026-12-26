@@ -198,6 +198,21 @@ The game assigns the ordinary [breastplate](https://media.dndbeyond.com/compendi
 the rare availability tier to reserve it for town. It cannot appear in
 starting gear, dungeon merchants’ stock or placed treasure.
 
+**From level 5** the following offers join all earlier stock.
+
+| Offer | Price | What to compare |
+| --- | --- | --- |
+| Plate armour | 1,500 gp | Heavy, 65 lb. AC 18. Disadvantage on Stealth, plus a 10 ft speed penalty below Strength 15. Check heavy armour training before replacing a lighter suit. |
+| Spell Scroll (Spirit Guardians) | 200 gp | Clerics catch up to three foes. Each takes 3d8 radiant damage on casting and at the end of its turns while concentration lasts, half on a successful Wisdom save. |
+| Spell Scroll (Lightning Bolt) | 200 gp | Wizards hit up to four foes for 8d6 lightning damage, half on a successful Dexterity save. Copying an unknown Lightning Bolt costs another 150 gp, or 350 gp all in. |
+
+For example, saving 50, 75, 450 and 650 gp leaves 1,225 gp. You need
+275 gp more for plate, plus anything you spent along the way. Compare
+optional finds and voluntary sales with keeping chain mail and carrying
+reserves. At default prices 900 gp buys eighteen Potions of Healing.
+They weigh 9 lb together. Payment removes the weight of the coins you
+spent, but any suit you replace still weighs the same in your pack.
+
 A scroll requires the spell on your class list to buy or read. You need no
 prepared spell or slot. Each scroll casts once. Read Cure Wounds on yourself
 when hurt, or choose Magic Missile or Guiding Bolt from a scroll in combat.

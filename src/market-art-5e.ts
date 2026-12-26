@@ -45,6 +45,8 @@ export const MARKET_ART = [
   "scroll-mirror-image",
   "scroll-spiritual-weapon",
   "scroll-scorching-ray",
+  "scroll-spirit-guardians",
+  "scroll-lightning-bolt",
   "scroll",
   "wand",
   "pearl-of-power",

@@ -7,7 +7,7 @@ The rules and equipment retain their [SRD 5.2 attribution](../README.md).
 
 The shopkeeper and stall form one panoramic painting. The shield and healing
 potion reappear on the counter. Four sheets of nine objects were painted as
-transparent sprites. The level-four additions use a separate painting of
+transparent sprites. The level-four and level-five additions use a separate painting of
 a breastplate and a sheet of scrolls with distinct clasps. Each object was
 exported separately with FFmpeg as a 240 × 240 WebP. The scene uses a 1440 × 480 WebP. The browser crops the scene around
 the shopkeeper on small screens.

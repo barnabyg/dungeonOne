@@ -10,6 +10,7 @@ import {
   makeMarketTrade,
 } from "../dist/town-market-5e.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
+import { marketCaster } from "./fixtures/town-market.mjs";
 import { dice } from "./fixtures/engine-dice.mjs";
 import { potionCellar } from "./fixtures/modules.mjs";
 import { DEFAULT_SETTINGS } from "../dist/settings-5e.js";
@@ -144,6 +145,93 @@ test("level-four scrolls need the right level and class even with enough gold", 
     (row) => row.id === "buy:scroll-spiritual-weapon",
   );
   assert.match(weapon.note, /Takes a bonus action with no slot/);
+});
+
+test("level five lets a Fighter spend hard-earned savings on plate or keep an affordable fallback", () => {
+  const direct = { ...sheet, purse: 122500 };
+  const earlier = { ...direct, level: 4, xp: 2700, purse: 150000 };
+  const plate = marketOffers(earlier, town).find(
+    (row) => row.id === "buy:plate",
+  );
+  assert.equal(plate?.price, "1500 gp");
+  assert.throws(
+    () => makeMarketTrade(earlier, town, plate.id, plate.price),
+    /level 5/,
+  );
+  assert.throws(
+    () => makeMarketTrade(direct, town, plate.id, plate.price),
+    /need 275 gp more/,
+  );
+  assert.equal(
+    makeMarketTrade(direct, town, "buy:chain-mail", "75 gp").purse,
+    115000,
+  );
+  const saver = { ...direct, purse: 150000 };
+  const strict = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, carryingCapacity: 5 },
+  };
+  // Payment removes 30 lb of coin. 14 lb kit, 65 lb plate and spare 13 lb suit exceed 90 lb.
+  assert.throws(
+    () =>
+      makeMarketTrade(
+        { ...saver, stowed: ["studded-leather"] },
+        strict,
+        plate.id,
+        plate.price,
+      ),
+    /Strength/,
+  );
+  const bought = makeMarketTrade(saver, strict, plate.id, plate.price);
+  assert.deepEqual(bought.stowed, ["plate"]);
+  assert.equal(bought.purse, 0);
+});
+
+test("third-level scrolls require level five, the right list and the current price", async () => {
+  const junior = JSON.parse(
+    await readFile("tests/fixtures/libraries/level-3-mira.json", "utf8"),
+  ).characters[0].sheet;
+  const early = marketCaster(junior, 4, 400);
+  const cleric = marketCaster(junior, 5, 400);
+  const dear = {
+    ...town,
+    settings: { ...DEFAULT_SETTINGS, merchantPrices: 2 },
+  };
+  for (const id of [
+    "buy:scroll-spirit-guardians",
+    "buy:scroll-lightning-bolt",
+  ]) {
+    const offer = marketOffers(early, town).find((row) => row.id === id);
+    assert.equal(offer?.price, "200 gp");
+    assert.match(offer.note, /save DC 15/);
+    assert.throws(() => makeMarketTrade(early, town, id, "200 gp"), /level 5/);
+    assert.throws(() => makeMarketTrade(cleric, dear, id, "200 gp"), /changed/);
+  }
+  assert.throws(
+    () => makeMarketTrade(cleric, dear, "buy:scroll-lightning-bolt", "400 gp"),
+    /Cleric spell list/,
+  );
+  assert.equal(
+    makeMarketTrade(cleric, dear, "buy:scroll-spirit-guardians", "400 gp")
+      .purse,
+    0,
+  );
+});
+
+test("a level-five shopper can still spend 900 gp on eighteen separate basic potions", () => {
+  let buyer = { ...sheet, purse: 90000 };
+  const id = "buy:potion-of-healing";
+  for (let i = 0; i < 18; i++) {
+    buyer = makeMarketTrade(buyer, town, id, "50 gp");
+  }
+  assert.equal(buyer.purse, 0);
+  assert.equal(new Set(buyer.magicItems.map((item) => item.id)).size, 18);
+  const offers = marketOffers(buyer, town);
+  const supply = marketHoldings(buyer, offers).find(
+    (row) => row.id === "magic:town:potion-of-healing",
+  );
+  assert.equal(supply.count, 18);
+  assert.throws(() => makeMarketTrade(buyer, town, id, "50 gp"), /need 50 gp/);
 });
 
 test("level-three supplies enforce level, class, adjusted prices and carrying capacity", async () => {

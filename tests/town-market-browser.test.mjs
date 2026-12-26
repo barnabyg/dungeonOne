@@ -1692,6 +1692,11 @@ test(
     const { page, restart } = await openTown(t, await save());
     await page.locator("#visit-town").click();
     const preview = page.locator("#market-preview");
+    await inspectOffer(page, "buy:plate");
+    const goal = await preview.innerText();
+    assert.match(goal, /Available from level 5.*need 900 gp more/s);
+    assert.match(goal, /not trained with heavy armour/);
+    assert.ok(await page.locator("#market-confirm").isDisabled());
     await inspectOffer(page, "buy:breastplate");
     await picture(
       page.locator('[data-offer="buy:breastplate"] img'),
@@ -1761,6 +1766,102 @@ test(
     assert.match(
       await page.locator("#log").innerText(),
       /Spell Scroll \(Scorching Ray\), which is used up/,
+    );
+  },
+);
+
+test(
+  "a level-five Protector can wear plate and read Spirit Guardians after restarting",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-3-mira");
+    const [entry] = data.characters;
+    entry.sheet = marketCaster(entry.sheet, 5, 1700);
+    const { page, restart } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    const preview = page.locator("#market-preview");
+    await inspectOffer(page, "buy:plate");
+    await picture(page.locator('[data-offer="buy:plate"] img'), "plate");
+    const suit = await preview.innerText();
+    assert.match(suit, /trained with heavy armour/);
+    assert.match(
+      suit,
+      /If worn:.*AC 20.*speed −10 ft.*Strength below 15.*Stealth disadvantage.*Can cast spells/s,
+    );
+    assert.match(suit, /200 gp · Carrying 99 lb/);
+    await tradeInTown(page, "Buy for 1500 gp");
+    await preview.getByRole("button", { name: "Equip Plate armour" }).click();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Equipped Plate armour. AC 20" })
+      .waitFor();
+    await inspectOffer(page, "buy:scroll-spirit-guardians");
+    await picture(
+      page.locator('[data-offer="buy:scroll-spirit-guardians"] img'),
+      "scroll-spirit-guardians",
+    );
+    assert.match(await preview.innerText(), /Spell save DC 15/);
+    await tradeInTown(page, "Buy for 200 gp");
+    await restart();
+    await startAdventure(page, potionCellar.id);
+    assert.match(
+      await page.locator("#gear-numbers").innerText(),
+      /AC 20.*plate armour.*shield.*Stealth disadvantage/,
+    );
+    await clickAction(page, "move", "cellar");
+    await castArea(page, "spirit-guardians", ["goblin"], { item: "town:1" });
+    assert.match(
+      await page.locator("#log").innerText(),
+      /Spell Scroll \(Spirit Guardians\), which is used up.*against DC 15/s,
+    );
+  },
+);
+
+test(
+  "a level-five Wizard can copy Lightning Bolt, prepare it and read a second scroll",
+  { timeout: 180000 },
+  async (t) => {
+    const { data, save } = await townLibrary(t, "level-3-vela");
+    const [entry] = data.characters;
+    entry.sheet = marketCaster(entry.sheet, 5, 550);
+    const { page, restart } = await openTown(t, await save());
+    await page.locator("#visit-town").click();
+    await inspectOffer(page, "buy:scroll-lightning-bolt");
+    await picture(
+      page.locator('[data-offer="buy:scroll-lightning-bolt"] img'),
+      "scroll-lightning-bolt",
+    );
+    const offer = await page.locator("#market-preview").innerText();
+    assert.match(offer, /150 gp more \(350 gp total\)/);
+    await tradeInTown(page, "Buy for 200 gp");
+    await tradeInTown(page, "Buy another for 200 gp");
+    await restart();
+    const copy = page.getByRole("button", {
+      name: /Copy .*Lightning Bolt.*150 gp/,
+    });
+    assert.equal(await copy.count(), 2);
+    await copy.first().click();
+    await page.locator("#prepared-lightning-bolt").waitFor();
+    assert.ok(await copy.isDisabled());
+    assert.match(await page.locator("#sheet-purse").innerText(), /No coin/);
+    await page.locator("#prepared-shield").uncheck();
+    await page.locator("#prepared-lightning-bolt").check();
+    await page.locator("#save-prepared").click();
+    await page
+      .locator("#feedback")
+      .filter({ hasText: "prepared spells are changed" })
+      .waitFor();
+    await startAdventure(page, potionCellar.id);
+    await clickAction(page, "move", "cellar");
+    assert.ok(await attackChip(page, "cast:lightning-bolt").isVisible());
+    assert.equal(
+      await attackChip(page, "cast:lightning-bolt:town:1").count(),
+      0,
+    );
+    await castArea(page, "lightning-bolt", ["goblin"], { item: "town:2" });
+    assert.match(
+      await page.locator("#log").innerText(),
+      /Spell Scroll \(Lightning Bolt\), which is used up.*against DC 15/s,
     );
   },
 );

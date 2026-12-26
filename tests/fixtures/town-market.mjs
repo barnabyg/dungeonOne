@@ -8,16 +8,26 @@ import {
 /** Resolve level-three caster fixtures for the later market exercises. */
 export function marketCaster(sheet, level, gp) {
   const raised = { ...sheet, level, xp: LEVEL_XP[level], purse: gp * 100 };
-  if (sheet.class === "cleric") {
+  if (sheet.class === "cleric" && level === 4) {
     raised.divineOrder = "thaumaturge";
     raised.spells = {
       ...sheet.spells,
       cantrips: [...sheet.spells.cantrips, "thaumaturgy"],
     };
   }
-  return withOwedChoices(
+  const ready = withOwedChoices(
     applyLevelChoice(raised, { increase: { dexterity: 2 } }),
   );
+  // Leave Lightning Bolt for the copying exercise.
+  if (sheet.class === "wizard" && level === 5) {
+    return {
+      ...ready,
+      spellbook: ready.spellbook.map((spell) =>
+        spell === "lightning-bolt" ? "haste" : spell,
+      ),
+    };
+  }
+  return ready;
 }
 
 /** Wait for the local illustration even when it loads on demand. */

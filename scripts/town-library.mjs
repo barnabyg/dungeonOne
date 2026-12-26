@@ -53,6 +53,8 @@ async function veteran(fixtureName, name, id, level, gp) {
 
 await veteran("mira", "Tess", "2", 4, 600);
 await veteran("vela", "Ori", "3", 4, 450);
+await veteran("mira", "Oren", "4", 5, 1700);
+await veteran("vela", "Wren", "5", 5, 550);
 data.creationsStarted = data.characters.length;
 
 await mkdir(".scratch", { recursive: true });
