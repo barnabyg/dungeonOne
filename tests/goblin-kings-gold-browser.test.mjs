@@ -641,14 +641,11 @@ test(
     await inspect(page, "procession");
     assert.match(
       await page.locator("#log li").last().innerText(),
-      /From forge to throne.*hammer.*miner drives the pick.*crowned monarch/su,
+      /royal seal.*smith.*hammer.*miner.*pick.*ruler.*crown/isu,
     );
     await takeStair(page);
     const room = page.locator("#room");
-    assert.match(
-      await room.innerText(),
-      /forge on the left.*throne on the right/su,
-    );
+    assert.match(await room.innerText(), /Give each figure its emblem/u);
     assert.equal(
       await actionButton(page, "move", "throne")
         .and(page.locator(":enabled"))
@@ -923,15 +920,33 @@ test(
     await inspect(page, "stair-pin");
     assert.match(await latest.innerText(), /No roll needed/iu);
     await clickAction(page, "move", "royal-doors");
+    // The procession was never examined. The doors must stand on their own.
+    const seal = page.locator("#room li").filter({ hasText: "Press the seal" });
+    async function readSeal() {
+      const text = await seal.innerText();
+      assert.match(text, /left disc.*smith.*anvil/iu);
+      assert.match(text, /centre disc.*miner.*stone/iu);
+      assert.match(text, /right disc.*ruler.*throne/iu);
+      assert.match(text, /Give each figure its emblem/u);
+      return text;
+    }
+    assert.match(
+      await readSeal(),
+      /Left disc: pick. Centre disc: crown. Right disc: hammer./u,
+    );
     await operate(page, "Turn left disc back to hammer");
-    await operate(page, "Press the seal");
+    await settled(page, () =>
+      page.getByRole("button", { name: "Press the seal" }).click(),
+    );
+    const retry =
+      /bolt scrapes.*doors stay shut.*each disc.*figure above.*Left disc: hammer. Centre disc: crown. Right disc: hammer./su;
+    assert.match(await latest.innerText(), retry);
+    assert.match(await readSeal(), retry);
     await clickAction(page, "move", "gallery");
     await clickAction(page, "move", "royal-doors");
+    assert.match(await readSeal(), retry);
     await restart();
-    assert.match(
-      await page.locator("#room").innerText(),
-      /bolt scrapes.*Left disc: hammer/su,
-    );
+    assert.match(await readSeal(), retry);
     await operate(page, "Turn centre disc back to pick");
     await operate(page, "Turn right disc back to crown");
     await operate(page, "Press the seal");

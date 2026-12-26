@@ -7,8 +7,8 @@ openers and the level-two Abandoned Delve in place. The
 owner review. The [qualification report and browser walkthrough](acceptance/goblin-kings-gold.md)
 covers the journey through the treasury and back to daylight. It records
 the changes after this design, including two optional diversions, a safe
-way to taste the bitter cap after reading the bowls, and the remaining
-owner playtest.
+way to taste the bitter cap after reading the bowls and the new relief
+at the Royal Doors following the owner's playtest.
 
 ## 1. Legend
 
@@ -83,15 +83,17 @@ and leave its passage open both ways. No control works in a fight.
   loose-clapper test calls a sentry to the optional rope bridge
   via a dedicated disturbance flag. Stage 5 replaces the initial Minion with a Warrior. No alarm flag, repeat spawn or fight
   at the controls. From any arrangement, toggle each mismatched lever once.
-- **Royal Doors.** The gallery inscription reads “From forge to throne,
-  the work of our hands.” A smith strikes a pick blank with a hammer, a
-  miner drives the pick into a seam and a crowned monarch receives the
-  ore. The same forge and throne frame the discs from left to right.
+- **Royal Doors.** The gallery inscription reads “At the royal seal,
+  give each figure its emblem.” A smith wields a hammer, a miner works
+  with a pick and a ruler wears a crown. Even if the player skips the
+  inscription, the seal bears the same instruction beside the controls.
+  Above the left disc a smith strikes an anvil. Above the centre disc a
+  miner cuts stone. A ruler sits on a throne above the right disc.
   Each cycles hammer, pick, crown and back, in either direction. Left,
   centre and right start on pick, crown and hammer. Turn each back once
-  to show hammer, pick and crown. Press the seal. Wrong arrangements leave
-  the bolt scraping in its socket. Every misaligned disc is one turn from
-  its intended symbol. A seated bolt draws back to open the throne room.
+  to show hammer, pick and crown. Press the seal. On a wrong attempt the
+  bolt scrapes and gold lines link each disc to its figure. Every misaligned
+  disc is one turn from its intended symbol. A match opens the throne room.
 
 **Encounters.** Listen for a dagger tapping the rails, voices at the post
 and a scimitar scraping stone before the pillars. Start with a Goblin Minion
@@ -253,13 +255,13 @@ action labels, journal hints and model context.
 | A | Dwarven haulage sign (clue) | Safely introduces examining and the rails to the lift. |
 | B, H, R | Sorting table, draught cloth, hollow plinth (one clue each). Inspection latch, flue catch, stair pin (one lever each). | Each clue identifies its own lever. Investigation or Perception DC 12 on the corresponding lever opens B–D, H–J or R–T on success. Failure finds nothing. Each has `noRollWhen` for its own clue, including after a failed search. |
 | C, F | Condemnation board and webbed pack (clues) | The board warns of the drop. The pack is visible from F. Retrieve the contents in G. |
-| D, K, T | Brake, winch, seal (levers). Each room has a separate first-aid tin (reward). | Repeatable mechanisms below. A tin hides one optional Potion of Healing. |
+| D, K, T | Brake and winch (levers), seal (clue and lever). Each room has a separate first-aid tin (reward). | Repeatable mechanisms below. A tin hides one optional Potion of Healing. |
 | E, G | Desk (clue and reward), false bottom (reward), cocoon (reward) | Desk holds savings and points to the bottom. Search with Investigation or Perception DC 12 or waive after reading the desk. Success reveals a potion. Failure misses it until the desk clue. Cocoon holds the webbed finds. |
 | M | Rack and strongbox (rewards) | Examine separately after beating the guard. |
 | N | Hinge (lever), shackles (lever), tunnel catch (lever) | Hinge yields a reusable local pin. Use on shackles to free Borin. Both warning and armoury topics then open. Use the pin on the catch to send him away. The player's tunnel exit always works. |
 | O | Bowls (clue), drying rack (reward), bitter cap (risk and reward) | Bowls distinguish dried medicine from the bitter raw crop. Rack reveals a healing potion. Tasting the cap tests Nature or Medicine DC 10. Success identifies a second usable dose, failure costs 1d4 poison damage with the normal defeat ending. Make the risk explicit before examining. |
 | Q | Offering bowl (reward) | Reveals the shrine silver. |
-| R | Procession (clue), floor scratches (clue), wall panel (lever) | Procession gives the disc sequence. Scratches identify the panel. Either the scratches or Borin's release can point to the same seam. |
+| R | Procession (clue), floor scratches (clue), wall panel (lever) | Procession shows the emblems of the three figures at the seal. Scratches identify the panel. Either the scratches or Borin's release can point to the same seam. |
 | S, Y | Broken barricade and knight's effigy (clues) | Warn of the undead guard and show where to look for its prize. |
 | U | Loose rug (risk and lever), throne back (reward) | Tug once per fight with Athletics or Acrobatics DC 10. Success knocks the king prone for one turn. Failure spends the action. No removal or reset on return. The throne holds the crown. |
 | V | Chest, gem case, drinking stand, wrapped prize (rewards) | Examine and take each independently. No lock, trap or forced exit here. |

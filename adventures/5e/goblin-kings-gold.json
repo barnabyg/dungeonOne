@@ -867,8 +867,8 @@
         {
           "id": "procession",
           "name": "Carved procession",
-          "description": "An inscription runs beneath the relief of three figures.",
-          "discovery": "“From forge to throne, the work of our hands.” At the forge a smith strikes a pick blank with a hammer. A miner drives the pick into a seam and hands the ore to a crowned monarch on the throne."
+          "description": "A royal seal heads the inscription beneath three figures carved in relief.",
+          "discovery": "“At the royal seal, give each figure its emblem.” A smith strikes an anvil with a hammer, a miner cuts stone with a pick and a ruler on a throne wears a crown of beaten gold."
         },
         {
           "id": "hollow-plinth",
@@ -992,12 +992,12 @@
       "at": [4, 2],
       "floor": -2,
       "region": "halls",
-      "description": "The last two figures in the procession face great bronze doors.",
+      "description": "The carved procession ends at great bronze doors, where the three figures from the gallery appear again above the royal seal.",
       "features": [
         {
           "id": "seal",
           "name": "Royal seal",
-          "description": "Above the seal, three discs sit between a forge on the left and a throne on the right.",
+          "description": "Three figures stand out in relief. Above the left disc a smith strikes an anvil. Above the centre disc a miner cuts into stone, and above the right disc a ruler sits on a throne. The seal reads, “Give each figure its emblem.”",
           "discovery": "Each disc turns both ways. Pressure on the seal shifts a heavy bolt inside the doors.",
           "mechanism": {
             "controls": [
@@ -1024,7 +1024,7 @@
               }
             ],
             "attempt": "Press the seal",
-            "failure": "The bolt scrapes in its socket.",
+            "failure": "The bolt scrapes but the doors stay shut. As the seal sinks, a line of gold links each disc to the figure above it.",
             "success": "The bolt draws back and the doors swing open.",
             "sets": "doors-open"
           }

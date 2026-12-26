@@ -35,9 +35,10 @@ beat the king and what you would buy for the next expedition.
    cloth and flue catch. Follow the flue and the painted crowns to the
    Great Chasm. Lower both outer levers, leave the middle up and try the
    winch. Cross the drawbridge to the Dwarven Gate and go down.
-4. In the [Halls](goblin-kings-halls.md), inspect the procession, hollow
-   plinth and stair pin. Take the masons' stair. Turn each disc back once
-   to show hammer, pick and crown. Press the seal.
+4. In the [Halls](goblin-kings-halls.md), inspect the hollow plinth and
+   stair pin. Take the masons' stair. Read the seal and choose an emblem
+   for each figure above the discs before turning any of them. Press the
+   seal once they match. The doors should swing open.
 5. Enter the Throne Room directly. Attack with the mace and end the turn
    between attacks. The treasury lock should still say **shut** after the
    fight. The objectives now read **1 of 2 (Grubnak defeated)**.
@@ -239,7 +240,24 @@ node tests/fixtures/measure-gold.mjs
 
 ## Uncoached play and remaining review
 
-**The owner still needs to play a fresh character.**
+### Owner playtest of the royal seal
+
+The owner reported that the game generally worked well and that the
+seal was the only problem. The controls made sense, but the intended
+sequence did not. They tried combinations until one worked. We don't
+know whether they examined the procession.
+
+The [Halls walkthrough](goblin-kings-halls.md) now checks the clue at
+the doors even when the player skips the procession. Two independent
+agents each read one browser screenshot from this route. The first
+chose all three emblems on arrival and noticed that the room text
+mentioned two figures while the relief showed three. The second saw
+a failed attempt, kept the correct disc and identified both corrections,
+but was unsure whether the doors had opened.
+
+The room now refers to all three figures and a failed attempt explicitly
+says the doors stay shut. The owner has yet to confirm the revised clue
+on a fresh run.
 
 ### After the diversions and the bowl revision
 

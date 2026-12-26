@@ -5,7 +5,7 @@ Start in the repository root with PowerShell 7, Node 24 and dependencies
 installed. No AI key is needed. Use a fresh library path for each scenario.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-halls-725/characters.json --seed 0
+npm.cmd run build && npm.cmd run browser -- --characters ./.scratch/gold-seal-727/characters.json --seed 0
 ```
 
 Open the printed URL, create a Fighter with the defaults and start **The
@@ -23,14 +23,15 @@ with the mace and end the turn after each attack unless directed otherwise.
    leaving the middle up. Try the winch.
 3. Cross to the Dwarven Gate and descend to the Hall of Kings. The gallery
    offers rest and an exit. Listen for a scimitar between the pillars.
-   Examine the procession and read the inscription from forge to throne.
+   Leave the Carved procession unexamined for the first run.
 
 ## Beat Grubnak and leave empty-handed
 
 1. Examine the hollow plinth, then the stair pin. Take the masons' stair
-   straight to the Royal Doors. Find the forge on the left and the throne
-   on the right. Turn each disc back once to show hammer, pick and crown.
-   Press the seal. The bolt draws back.
+   straight to the Royal Doors. Before examining the seal or turning a
+   disc, read the inscription beside the controls. Choose an emblem for
+   each carving and explain why. Match the discs to the figures and press
+   the seal. The bolt should draw back on the first try.
 2. Enter the Throne Room and defeat Grubnak. The adventure continues
    with the treasury lock still shut. Examine his body, take the treasury key and unlock the door. The
    objective is still in progress.
@@ -46,12 +47,20 @@ library path and the final seed in the launch command. To restart, wait
 for the reply to finish and the controls to become available. Press Ctrl+C,
 rerun the same command and continue the adventure at the new URL.
 
-- **Seed 0, sneak and retreat.** Try Investigation on the stair pin before
-  examining the plinth. After the miss, examine the plinth and pin in order
-  to open the stair without another roll. Turn only the left disc back and
-  press the seal. The bolt scrapes. Return to the gallery, revisit the
-  doors and restart. The left disc still shows the hammer. Turn the centre
-  and right discs back and press the seal. Sneak into the Throne Room.
+- **Seed 0, read the procession.** Examine the Carved procession. The
+  inscription names the royal seal. The smith holds a hammer, the miner
+  wields a pick and the ruler wears a crown. Find them over the left,
+  centre and right discs respectively. Turn each disc back once and
+  press the seal. The doors open.
+- **Seed 0, sneak and retreat.** Skip the procession again. Try Investigation
+  on the stair pin before examining the plinth. After the miss, examine
+  the plinth and pin in order to open the stair without another roll.
+  Turn only the left disc back and click **Press the seal**. The bolt
+  scrapes, the doors stay shut and gold lines link the discs to the
+  carvings. Return to the gallery, revisit the doors and restart.
+  The relief and gold lines are still visible and the left disc still
+  shows the hammer. Use Tab and Enter to turn the centre and right discs
+  back and press the seal. Sneak into the Throne Room.
   You can see the king but cannot take the crown or open the treasury.
   Return by the stair and leave at the gallery for 0 XP.
 - **Seed 7, use the room.** Open the doors as on the direct route. Enter
