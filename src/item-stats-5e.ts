@@ -305,7 +305,7 @@ export function marketComparison(id: CatalogueId, character: CharacterSheet) {
       ? { current, equipped }
       : {
           current,
-          advice: "Already equipped. This copy would stay in your pack.",
+          advice: "Already equipped. This copy would stay stowed.",
         };
   }
   let change = weapon ? swapWeapon(gear, id) : equipItem(gear, id);

@@ -52,7 +52,7 @@ The ending shows XP, level changes and new abilities. **Purse** is spendable coi
 
 **Finish level choices** takes you to the first decision you owe. The buttons under **Before setting out** jump to each remaining choice. The game saves each confirmed choice. If you restart, reopen the sheet and finish the rest before starting an adventure. A jump past level 4 still requires that level’s Ability Score Improvement and, for a Fighter, a fourth weapon mastery.
 
-**Visited** includes retreats and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. This release has only Gold. After a first victory at default settings there is no level-2 adventure yet.
+**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. This release has only Gold. After a first victory at default settings there is no level-2 adventure yet.
 
 ### Launching the game
 

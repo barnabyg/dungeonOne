@@ -891,7 +891,7 @@ test("designer report identifies the selected policies, controlled runs and actu
   );
 });
 
-test("the report keeps paired reversals and a shield that never leaves the pack (#758)", async () => {
+test("the report keeps paired reversals and a shield that stays stowed (#758)", async () => {
   const [result] = await reports([
     "--class",
     "fighter",
