@@ -5,64 +5,25 @@ import { loadFifthAdventure } from "../../dist/adventure-5e.js";
 import {
   characterAtLevel,
   percentileCharacters,
-  playAdventure,
   GATE_CLASSES,
   DEFAULT_SEED_COUNT,
 } from "../../dist/balance-5e.js";
 import { createFifthRuntime } from "../../dist/runtime-5e.js";
 import { testFighterAt } from "../../dist/test-fighter-5e.js";
+import { measureGuardian } from "./measure-guardian.mjs";
 import { expedition } from "./gold-expedition.mjs";
 const cathedral = await loadFifthAdventure(
   "adventures/5e/drowned-cathedral.json",
 );
 
 function play(runtime, seed, depleted, approach) {
-  let first, remaining;
-  const trial = {
-    ...runtime,
-    projectActions(...args) {
-      return runtime.projectActions(...args).filter((view) => {
-        if (view.action !== "use-feature") {
-          return true;
-        }
-        const action = runtime.actionOf(view);
-        return action.targetId === "spider-foe" && action.approach === approach;
-      });
-    },
-    handleAction(state, action, random) {
-      const entering =
-        action.type === "move" && action.destinationId === "altar" && !first;
-      if (entering && depleted) {
-        const featureUses = {
-          ...state.character.featureUses,
-          "spell-slots-1": 0,
-          "spell-slots-2": 0,
-        };
-        state = { ...state, character: { ...state.character, featureUses } };
-      }
-      const result = runtime.handleAction(state, action, random);
-      const next = result.state;
-      if (entering) {
-        first = next.encounter.order[0].combatantId;
-      }
-      if (first && !remaining && next.encounter?.outcome !== "ongoing") {
-        remaining = next.character;
-      }
-      return result;
-    },
-  };
-  const run = playAdventure(trial, approach ? "use-room" : "cautious", seed, {
-    casting: "spend-early",
+  return measureGuardian(runtime, seed, {
+    room: "altar",
+    target: "spider-foe",
+    approach,
+    depleted,
     route: cathedral.routes[0],
   });
-  assert.ok(first && remaining);
-  return {
-    first,
-    won: run.outcome === "victory",
-    hp: remaining.hp,
-    potions: run.healing.potions,
-    used: run.fightActions,
-  };
 }
 
 const seeds = Array.from({ length: DEFAULT_SEED_COUNT }, (_, i) => i);

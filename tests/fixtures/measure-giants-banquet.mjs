@@ -7,7 +7,6 @@ import {
   DEFAULT_SEED_COUNT,
   GATE_CLASSES,
   percentileCharacters,
-  playAdventure,
 } from "../../dist/balance-5e.js";
 import { applyLevelChoice } from "../../dist/character-5e.js";
 import { createFifthRuntime } from "../../dist/runtime-5e.js";
@@ -15,6 +14,7 @@ import {
   testFighterAt,
   TEST_FIGHTER_LEVEL_CHOICE,
 } from "../../dist/test-fighter-5e.js";
+import { measureGuardian } from "./measure-guardian.mjs";
 import { expedition } from "./gold-expedition.mjs";
 
 const banquet = await loadFifthAdventure("adventures/5e/giants-banquet.json");
@@ -24,53 +24,12 @@ const seeds = Array.from({ length: DEFAULT_SEED_COUNT }, (_, i) => i);
 // using the spoon against ordinary attacks. For the depleted stress case,
 // spend the remaining slots at the threshold after the Pearl and any rests.
 function trial(runtime, seed, depleted, approach) {
-  let first, hp;
-  const journey = {
-    ...runtime,
-    projectActions(...args) {
-      return runtime
-        .projectActions(...args)
-        .filter(
-          (view) =>
-            view.action !== "use-feature" ||
-            runtime.actionOf(view).approach === approach,
-        );
-    },
-    handleAction(state, action, random) {
-      const entering =
-        action.type === "move" && action.destinationId === "trencher" && !first;
-      if (entering && depleted) {
-        const featureUses = {
-          ...state.character.featureUses,
-          "spell-slots-1": 0,
-          "spell-slots-2": 0,
-        };
-        state = { ...state, character: { ...state.character, featureUses } };
-      }
-      const result = runtime.handleAction(state, action, random);
-      const next = result.state;
-      if (entering) {
-        first = next.encounter.order[0].combatantId;
-      }
-      if (first && hp === undefined && next.encounter?.outcome !== "ongoing") {
-        hp = next.character.hp;
-      }
-      return result;
-    },
-  };
-  const run = playAdventure(journey, approach ? "use-room" : "cautious", seed, {
-    casting: "spend-early",
+  return measureGuardian(runtime, seed, {
+    room: "trencher",
+    approach,
+    depleted,
     route: banquet.routes.find((r) => r.id === "split"),
   });
-  assert.ok(
-    first && hp !== undefined && ["victory", "defeat"].includes(run.outcome),
-  );
-  return {
-    first,
-    hp,
-    won: run.outcome === "victory",
-    potions: run.healing.potions,
-  };
 }
 for (const classId of GATE_CLASSES) {
   const [{ dice }] = percentileCharacters({ classId, percentiles: [5] });

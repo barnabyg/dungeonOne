@@ -5,69 +5,23 @@ import { loadFifthAdventure } from "../../dist/adventure-5e.js";
 import {
   characterAtLevel,
   percentileCharacters,
-  playAdventure,
   GATE_CLASSES,
   DEFAULT_SEED_COUNT,
 } from "../../dist/balance-5e.js";
 import { createFifthRuntime } from "../../dist/runtime-5e.js";
 import { testFighterAt } from "../../dist/test-fighter-5e.js";
+import { measureGuardian } from "./measure-guardian.mjs";
 import { expedition } from "./gold-expedition.mjs";
 const menagerie = await loadFifthAdventure(
   "adventures/5e/starless-menagerie.json",
 );
 
 function play(runtime, seed, depleted, approach, target, wearCoat) {
-  let first, remaining;
-  let attacks = 0,
-    aims = 0,
-    third = 0;
-  const trial = {
-    ...runtime,
-    projectActions(...args) {
-      return runtime.projectActions(...args).filter((view) => {
-        if (view.action !== "use-feature") {
-          return true;
-        }
-        const action = runtime.actionOf(view);
-        return action.targetId === target && action.approach === approach;
-      });
-    },
-    handleAction(state, action, random) {
-      const entering =
-        action.type === "move" && action.destinationId === "den" && !first;
-      if (entering && depleted) {
-        const featureUses = {
-          ...state.character.featureUses,
-          "spell-slots-1": 0,
-          "spell-slots-2": 0,
-          "spell-slots-3": 0,
-        };
-        state = { ...state, character: { ...state.character, featureUses } };
-      }
-      if (first && !remaining) {
-        if (action.type === "attack") {
-          attacks++;
-        }
-        if (action.type === "steady-aim") {
-          aims++;
-        }
-        if (action.type === "cast" && action.slotLevel === 3) {
-          third++;
-        }
-      }
-      const result = runtime.handleAction(state, action, random);
-      const next = result.state;
-      if (entering) {
-        first = next.encounter.order[0].combatantId;
-      }
-      if (first && !remaining && next.encounter?.outcome !== "ongoing") {
-        remaining = next.character;
-      }
-      return result;
-    },
-  };
-  const run = playAdventure(trial, approach ? "use-room" : "cautious", seed, {
-    casting: "spend-early",
+  const { run, ...result } = measureGuardian(runtime, seed, {
+    room: "den",
+    target,
+    approach,
+    depleted,
     route:
       wearCoat === undefined
         ? menagerie.routes[0]
@@ -95,7 +49,6 @@ function play(runtime, seed, depleted, approach, target, wearCoat) {
       record: () => undefined,
     },
   });
-  assert.ok(first && remaining);
   assert.equal(run.roomIds.includes("rack"), wearCoat !== undefined);
   if (wearCoat !== undefined && run.outcome === "victory") {
     assert.equal(
@@ -103,16 +56,7 @@ function play(runtime, seed, depleted, approach, target, wearCoat) {
       wearCoat,
     );
   }
-  return {
-    first,
-    won: run.outcome === "victory",
-    hp: remaining.hp,
-    potions: run.healing.potions,
-    used: run.fightActions,
-    attacks,
-    aims,
-    third,
-  };
+  return result;
 }
 
 const seeds = Array.from({ length: DEFAULT_SEED_COUNT }, (_, i) => i);
