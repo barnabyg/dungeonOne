@@ -92,10 +92,7 @@ export async function loadHandouts(adventure: FifthAdventure, path: string) {
   }
 }
 
-// Stripped, non-interlaced RGB(A) only. In this subset every pixel byte is
-// legal. Validate the whole deflate stream and each scanline's filter without
-// needing to reconstruct colours or supporting palettes, profiles or animation.
-function validatePng(png: Buffer, site: string) {
+function readPngChunks(png: Buffer, site: string) {
   if (png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
     fail(site + " must be a PNG.");
   }
@@ -125,6 +122,52 @@ function validatePng(png: Buffer, site: string) {
     return png.subarray(start + 4, end);
   }
   const header = chunk("IHDR");
+  const data = [chunk("IDAT")];
+  while (png.toString("latin1", offset + 4, offset + 8) === "IDAT") {
+    data.push(chunk("IDAT"));
+  }
+  if (chunk("IEND").length !== 0 || offset !== png.length) {
+    fail(site + " must end with an empty IEND.");
+  }
+  return { header, compressed: Buffer.concat(data) };
+}
+
+function validateScanlines(
+  compressed: Buffer,
+  stride: number,
+  height: number,
+  site: string,
+) {
+  const length = stride * height;
+  let result: { buffer: Buffer; engine: { bytesWritten: number } };
+  try {
+    // @types/node 24 types only the default result without info.
+    result = inflateSync(compressed, {
+      maxOutputLength: length,
+      info: true,
+    }) as unknown as typeof result;
+  } catch {
+    fail(site + " could not decode the PNG.");
+  }
+  if (result.engine.bytesWritten !== compressed.length) {
+    fail(site + " has trailing compressed data.");
+  }
+  const pixels = result.buffer;
+  if (pixels.length !== length) {
+    fail(site + " has incomplete PNG rows.");
+  }
+  for (let i = 0; i < length; i += stride) {
+    if (pixels[i]! > 4) {
+      fail(site + " has an invalid PNG filter.");
+    }
+  }
+}
+
+// Stripped, non-interlaced RGB(A) only. In this subset every pixel byte is
+// legal. Validate the whole deflate stream and each scanline's filter without
+// needing to reconstruct colours or supporting palettes, profiles or animation.
+function validatePng(png: Buffer, site: string) {
+  const { header, compressed } = readPngChunks(png, site);
   if (
     header.length !== 13 ||
     header[8] !== 8 ||
@@ -147,36 +190,6 @@ function validatePng(png: Buffer, site: string) {
         " needs dimensions of 256 to 4096 pixels per side, at most 8388608 pixels.",
     );
   }
-  const data = [chunk("IDAT")];
-  while (png.toString("latin1", offset + 4, offset + 8) === "IDAT") {
-    data.push(chunk("IDAT"));
-  }
-  if (chunk("IEND").length !== 0 || offset !== png.length) {
-    fail(site + " must end with an empty IEND.");
-  }
   const stride = 1 + width * (header[9] === 2 ? 3 : 4);
-  const length = stride * height;
-  const compressed = Buffer.concat(data);
-  let pixels: Buffer;
-  try {
-    // @types/node 24 types only the default result without info.
-    const result = inflateSync(compressed, {
-      maxOutputLength: length,
-      info: true,
-    }) as unknown as { buffer: Buffer; engine: { bytesWritten: number } };
-    if (result.engine.bytesWritten !== compressed.length) {
-      fail(site + " has trailing compressed data.");
-    }
-    pixels = result.buffer;
-  } catch {
-    fail(site + " could not decode the PNG.");
-  }
-  if (pixels.length !== length) {
-    fail(site + " has incomplete PNG rows.");
-  }
-  for (let i = 0; i < length; i += stride) {
-    if (pixels[i]! > 4) {
-      fail(site + " has an invalid PNG filter.");
-    }
-  }
+  validateScanlines(compressed, stride, height, site);
 }

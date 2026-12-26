@@ -74,7 +74,7 @@ test("the module loader identifies the feature and refuses missing, corrupt, uns
           Buffer.from("extra"),
         ]),
       }),
-      "decode",
+      "trailing compressed data",
     ],
     [badCrc, "checksum"],
     [Buffer.concat([png(), Buffer.from("extra")]), "IEND"],
