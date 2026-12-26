@@ -107,6 +107,7 @@ import {
   characterProfile,
   keptTotal,
   CLASS_CHOICE_KEYS,
+  MAX_LEVEL,
   levelUpChanges,
   masteryOptions,
   pendingLevelUp,
@@ -457,8 +458,18 @@ function libraryView(
           );
         })
         .map(({ id }) => id);
+      // At the cap the player can take either finale, including after a visit.
+      // Neither awards ending XP, so the ledger cannot rank them by completion.
+      const finaleOptions =
+        !session && !defeated && sheet.level === MAX_LEVEL
+          ? adventures
+              .filter(
+                ({ recommendedLevels }) => recommendedLevels.min === MAX_LEVEL,
+              )
+              .map(({ id }) => id)
+          : [];
       const recommended =
-        !session && !defeated
+        !session && !defeated && !finaleOptions.length
           ? adventures.find(
               (adventure) =>
                 inDefaultCareer(adventure) &&
@@ -476,6 +487,7 @@ function libraryView(
         ...(ferryCharter && { ferryCharter }),
         creditedAdventures: credited,
         recommendedAdventure: recommended?.id,
+        finaleOptions,
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))
           .sort((a, b) => a.title.localeCompare(b.title)),

@@ -68,8 +68,6 @@ async function journey(t, mode) {
     server = await startFifthBrowserServer({
       libraryPath,
       seed: 16,
-      adventures: [furnace],
-      qualifies: () => true,
     });
     await page.goto(server.url);
     if (resume) {
@@ -77,6 +75,10 @@ async function journey(t, mode) {
       await room.waitFor();
     } else {
       await page.locator("#characters .open-character").click();
+      assert.match(
+        await page.locator("#sheet-adventures").innerText(),
+        /Level 5 finale.*The Last Furnace.*Medium/su,
+      );
       await startAdventure(page, furnace.id);
     }
   }
@@ -169,6 +171,10 @@ async function journey(t, mode) {
   const first = await depart();
   assert.equal(first.purse, 45000);
   assert.equal(first.level, 5);
+  assert.doesNotMatch(
+    await page.locator("#sheet-adventures").innerText(),
+    /Objective credited|Recommended next/u,
+  );
   assert.equal(first.xp, 6975);
   if (mode === "visible") {
     await startAdventure(page, furnace.id);

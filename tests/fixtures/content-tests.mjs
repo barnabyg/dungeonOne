@@ -183,9 +183,7 @@ const entries = [
   ],
   [
     "tests/default-launch-browser.test.mjs",
-    "the real launcher from creation through Gold victory and the Iron Maw offer",
-    "goblin-kings-gold",
-    "iron-maw",
+    "the real launcher checks the whole roster, Gold victory and the Iron Maw offer",
   ],
   [
     "tests/gold-dm.test.mjs",

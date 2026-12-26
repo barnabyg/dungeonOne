@@ -69,8 +69,6 @@ describe("the illustrated trail to the lantern", { concurrency: 2 }, () => {
           server = await startFifthBrowserServer({
             libraryPath,
             seed: 1,
-            adventures: [lantern],
-            qualifies: () => true,
           });
           await page.goto(server.url);
         }
@@ -170,6 +168,10 @@ describe("the illustrated trail to the lantern", { concurrency: 2 }, () => {
         assert.equal(first.purse, 5000);
         assert.equal(first.level, 2);
         assert.equal(first.xp, 325);
+        assert.match(
+          await page.locator("#sheet-adventures .recommended").innerText(),
+          /The Iron Maw.*Level 2.*Hard/su,
+        );
         if (blocked) {
           return;
         }

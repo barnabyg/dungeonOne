@@ -69,8 +69,6 @@ describe("the wreck across the sound", { concurrency: 2 }, () => {
           server = await startFifthBrowserServer({
             libraryPath,
             seed: 1,
-            adventures: [wreck],
-            qualifies: () => true,
           });
           await page.goto(server.url);
         }
@@ -170,6 +168,14 @@ describe("the wreck across the sound", { concurrency: 2 }, () => {
         const first = await depart();
         assert.equal(first.purse, 5000);
         assert.equal(first.xp, 350);
+        assert.doesNotMatch(
+          await page.locator("#sheet-adventures").innerText(),
+          /Objective credited/u,
+        );
+        assert.match(
+          await page.locator("#sheet-adventures .recommended").innerText(),
+          /The Iron Maw/u,
+        );
         assert.deepEqual(first.xpAwards, [
           "bell-twice/encounter/barrow-goblin",
           "golden-eel/encounter/guardian",

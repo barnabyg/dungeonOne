@@ -65,6 +65,25 @@ test(
         await recommended.innerText(),
         /Recommended next.*The Goblin King's Gold.*Level 1.*Medium/su,
       );
+      assert.deepEqual(
+        await page
+          .locator("#adventure-choices [data-adventure]")
+          .evaluateAll((buttons) =>
+            buttons.map((button) => button.dataset.adventure),
+          ),
+        [
+          "goblin-kings-gold",
+          "smugglers-lantern",
+          "golden-eel",
+          "iron-maw",
+          "drowned-cathedral",
+          "giants-banquet",
+          "last-furnace",
+        ],
+      );
+      assert.ok(
+        await page.getByRole("button", { name: "Guild ferry" }).isEnabled(),
+      );
       await startAdventure(page, "goblin-kings-gold");
       const { session } = (await libraryFile(libraryPath)).characters[0];
       assert.equal(new URL(page.url()).hash, `#adventure-${session.id}`);

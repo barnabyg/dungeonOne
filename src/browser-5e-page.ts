@@ -1819,9 +1819,10 @@ function renderAdventureChoices(entry) {
     // The button heads the card, so every Start stays in view as the list grows (#165).
     const head = make("div", undefined, "choice-head");
     head.append(make("strong", adventure.title), button);
-    if (entry.recommendedAdventure === adventure.id) {
+    const finale = entry.finaleOptions.includes(adventure.id);
+    if (entry.recommendedAdventure === adventure.id || finale) {
       box.classList.add("recommended");
-      box.append(make("p", "Recommended next", "eyebrow"));
+      box.append(make("p", finale ? "Level 5 finale" : "Recommended next", "eyebrow"));
     }
     box.append(head, tags, make("p", adventure.objective, "hint"));
     if (entry.sheet.level < adventure.recommendedLevels.min && adventure.id !== library.ferry?.island) {
@@ -1832,10 +1833,15 @@ function renderAdventureChoices(entry) {
     }
     return box;
   }));
-  if (!entry.recommendedAdventure) choices.append(...nextAdventureNodes(entry));
+  if (!entry.recommendedAdventure && !entry.finaleOptions.length) choices.append(...nextAdventureNodes(entry));
 }
 
 function nextAdventureNodes(entry) {
+  if (entry.finaleOptions.length) {
+    const options = library.adventures.filter(({ id }) => entry.finaleOptions.includes(id));
+    const titles = options.map(a => a.title + " (" + titleCase(a.difficulty) + ")").join(" or ");
+    return [make("h4", "Level 5 finale"), make("p", titles + (options.length > 1 ? ". Play them in either order." : "."))];
+  }
   const next = library.adventures.find(({ id }) => id === entry.recommendedAdventure);
   if (next) {
     const heading = make("h4", "Recommended next · " + next.title);
