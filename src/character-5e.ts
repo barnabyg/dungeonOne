@@ -295,6 +295,14 @@ export type CreationChoices = Readonly<{
   masteries: readonly WeaponId[];
 }>;
 
+/** Story property already on character sheets outlives the modules that marked it. */
+export function isRetiredQuestItem(id: string): boolean {
+  return (
+    id === "bramblecote-cider-house/christening-cup" ||
+    id === "well-of-the-hollow-moon/hollow-moon"
+  );
+}
+
 /**
  * A treasure found in an adventure. `id` is the adventure's id and the item's,
  * as `adventure/item`, so each is found once. `value` is what it is worth in

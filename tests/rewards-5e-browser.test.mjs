@@ -8,7 +8,16 @@ import { settleCharacter } from "../dist/character-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 import { createFifthRuntime } from "../dist/runtime-5e.js";
 import { sessionSeed } from "../dist/session-5e.js";
-import { lintelBarrow as barrow, room } from "./fixtures/modules.mjs";
+import {
+  withLibrary,
+  playSession,
+  WIN_THE_BURIAL_HALL,
+} from "./fixtures/library.mjs";
+import {
+  lintelBarrow as barrow,
+  ratlessTunnels,
+  room,
+} from "./fixtures/modules.mjs";
 import {
   createFighter,
   fight,
@@ -20,6 +29,72 @@ import { endTurnOrFall } from "./fixtures/last-stand.mjs";
 
 import { formatCoins } from "../dist/equipment-5e.js";
 import { rolledBarrow } from "./fixtures/rolled-barrow.mjs";
+
+test(
+  "an ended expedition missing from this build can be kept for recovery or explicitly abandoned (#746)",
+  { timeout: 180000 },
+  async () => {
+    await withLibrary(async (library, ada) => {
+      const ended = await playSession(library, barrow, [
+        WIN_THE_BURIAL_HALL,
+        { type: "examine", targetId: "stone-bier" },
+        { type: "take", itemId: "silver-torc" },
+        { type: "move", destinationId: "barrow-mouth" },
+        { type: "leave", roomId: "barrow-mouth" },
+      ]);
+      await ended.persist(); // Interrupted before the library write.
+      const before = await readFile(library.path);
+      const saved = await readFile(ended.path);
+      const server = await startFifthBrowserServer({
+        libraryPath: library.path,
+        seed: 7,
+        adventures: [ratlessTunnels],
+        qualifies: () => true,
+      });
+      try {
+        const browser = await launch();
+        try {
+          const page = await browser.newPage();
+          await page.goto(server.url);
+          await page.locator(".continue-adventure").click();
+          const feedback = page.locator("#feedback");
+          await feedback.filter({ hasText: "lintel-barrow" }).waitFor();
+          const message = await feedback.innerText();
+          assert.ok(message.includes(ended.path));
+          assert.match(message, /Move it aside/);
+          assert.match(
+            message,
+            /copy.*library.*adventure directory.*matching build.*settle/i,
+          );
+          await page.locator(".open-character").click();
+          await page.locator("#abandon-adventure").click();
+          assert.match(
+            await page.locator("#abandon-question").innerText(),
+            /lintel-barrow.*pending rewards/i,
+          );
+          await page.locator("#cancel-abandon").click();
+          assert.deepEqual(await readFile(library.path), before);
+          assert.deepEqual(await readFile(ended.path), saved);
+          await page.locator("#abandon-adventure").click();
+          await page.locator("#confirm-abandon").click();
+          await page.locator(".start-adventure").waitFor();
+          assert.match(
+            await page.locator("#visited-adventures").textContent(),
+            /lintel-barrow/,
+          );
+          const [record] = (await library.read()).characters;
+          assert.equal(record.session, undefined);
+          assert.deepEqual(record.sheet, ada);
+          assert.deepEqual(await readFile(ended.path), saved);
+        } finally {
+          await browser.close();
+        }
+      } finally {
+        await server.close();
+      }
+    });
+  },
+);
 
 const fightStep = (runtime, state) =>
   runtime.attackTargets(state).length > 0

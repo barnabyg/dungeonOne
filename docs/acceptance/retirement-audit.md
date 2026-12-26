@@ -100,6 +100,29 @@ Replace the Delve destination in these four `goblin-kings-gold-browser` journeys
 
 Keep the missed-find revisit and abandonment checks. Prove a confirmed town purchase survives abandonment.
 
+## Recovery checks (#746)
+
+For an expedition still in progress or finished without settlement, stop the launcher first. Back up the library JSON and its sibling `<library>-adventures/` directory together before moving anything aside. Open a separate complete copy with the matching adventure data on the build that wrote it (for the outgoing release, [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b)). Continue there, finish if needed and check the settled character sheet before reopening that copy on a newer build. Keep copies separate. Abandoning on the new build frees the character but forfeits pending rewards, even for an ending the new build cannot read.
+
+- `goblin-kings-gold.test.mjs` starts with a fresh library. A removed fixture and a changed fixture fail to resume by name and path while a third character continues unchanged Gold in the Sorting Shed. The library and all three saves remain byte-identical.
+- `rewards-5e-browser.test.mjs` interrupts after the ending save. On a reduced roster, Continue explains recovery, cancelling abandonment preserves both files and confirming frees the character without paying out. The visit and save remain.
+- `rewards-5e.test.mjs` checks both protected items, an ordinary sale, the veteran’s purse and award and find ledgers, both charter types and a defeated character. Without an island, the server rejects payment, repair and boarding. A two-visit cache checks separate finds and one ending award across interrupted and repeated settlement.
+
+### Town after retirement
+
+From the repository root with Node 24 and `npm.cmd ci` complete, run in PowerShell 7. This copies a synthetic veteran. Buttons work offline. Set `OPENAI_API_KEY` for live typed play.
+
+```powershell
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('veteran-' + [guid]::NewGuid())) -Force
+$p = Join-Path $d.FullName characters.json
+Copy-Item tests/fixtures/libraries/retired-veteran.json $p
+npm.cmd run build && npm.cmd run browser -- --seed 7 --characters $p
+```
+
+1. Open Ada. Expect level 5, 6,500 XP, 75 gp and three valuables. With Gold alone, there is no ferry.
+2. Visit town. Of the three valuables, only Blue gem can be sold. Confirm for 25 gp. Expect 100 gp, Pell Christening Cup and Hollow moon.
+3. Once the sheet responds, stop with Ctrl+C. Run only the final line again with the same `$p` and check the same holdings.
+
 ## Cutover checklist
 
 - **Offers and careers.** Remove all seven JSON files from `adventures/5e`, their `FIFTH_ADVENTURE_FILES` entries and recorded verdicts. `inDefaultCareer` skips Bell and Gold, leaving Bramblecote → Delve → Weirgate → Lodge → both finales. Replace both level-five roster checks with an explicit Gold-only, level-two expectation for all classes. Keep level-five rules. Update `fixtures/goblin-kings-journey.mjs`, which expects two openers.

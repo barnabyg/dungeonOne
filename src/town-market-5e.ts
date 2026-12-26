@@ -1,6 +1,7 @@
 import {
   characterCarrying,
   classOf,
+  isRetiredQuestItem,
   packWeight,
   MAX_AMMUNITION,
   toolProficiency,
@@ -137,7 +138,7 @@ function exchanges(sheet: CharacterSheet, { settings, questItems }: Market) {
       : [];
   });
   const goods = sheet.treasure
-    .filter((t) => !questItems.has(t.id))
+    .filter((t) => !questItems.has(t.id) && !isRetiredQuestItem(t.id))
     .map((t) => ({
       id: "trade:" + t.id,
       group: "Sell valuables",

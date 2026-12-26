@@ -377,6 +377,7 @@ import {
   type Carrying,
   type CharacterSheet,
   possessionsOf,
+  isRetiredQuestItem,
   type Possessions,
   type TreasureRecord,
   type Settlement,
@@ -6871,7 +6872,7 @@ export function createFifthRuntime(
   /**
    * The state after selling the treasure `itemId` names, with its name and
    * value: one found here (it is used up, and stays found) or one brought in
-   * (it leaves the possessions). Undefined when no such treasure is carried.
+   * (it leaves the possessions). Undefined when the treasure cannot be sold.
    */
   const treasureSale = (
     state: FifthState,
@@ -6894,7 +6895,7 @@ export function createFifthRuntime(
       };
     }
     const held = state.possessions.treasure.find(({ id }) => id === itemId);
-    return held === undefined
+    return held === undefined || isRetiredQuestItem(itemId)
       ? undefined
       : {
           state: {
@@ -12693,7 +12694,9 @@ export function createFifthRuntime(
         ),
         // Gems and art objects, found here or brought in (#239).
         ...carriedEntries(state)
-          .filter(({ value }) => value !== undefined)
+          .filter(
+            ({ id, value }) => value !== undefined && !isRetiredQuestItem(id),
+          )
           .map(({ id, name }) =>
             view(
               "sell-treasure",
