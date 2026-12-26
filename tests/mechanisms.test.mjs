@@ -42,6 +42,38 @@ test("every disc and destination is distinguishable, even after turning", () => 
   }
 });
 
+test("a winch cannot depend on a key carried by the watch that it calls", () => {
+  const file = moduleFile("drawbridge");
+  const rope = file.rooms[3];
+  rope.at = [0, 1];
+  rope.items.push({
+    id: "watch-key",
+    name: "Watch key",
+    description: "A brass key.",
+    kind: "key",
+    hiddenIn: "sentry",
+  });
+  file.passages[2].between = ["warrens", "rope"];
+  file.passages[0].door = {
+    id: "crown-door",
+    name: "Crown door",
+    description: "A brass lock.",
+    state: "locked",
+    keyItemIds: ["watch-key"],
+  };
+  assert.throws(() => validateModule(file), /mechanism winch.*guaranteed/iu);
+
+  delete file.rooms[1].features[0].mechanism.disturbance;
+  delete file.encounters[0].presentWhile;
+  file.rooms[0].sets = "watch-called";
+  assert.doesNotThrow(() => validateModule(file));
+
+  file.encounters[0].movesTo = { when: "watch-called", roomId: "gate" };
+  assert.throws(() => validateModule(file), /mechanism winch.*guaranteed/iu);
+  file.encounters[0].movesTo.roomId = "warrens";
+  assert.doesNotThrow(() => validateModule(file));
+});
+
 test("a disturbance needs a wrong setting and a dedicated flag calling one remote encounter", () => {
   for (const [why, change] of [
     ["a correct setting", (d) => (d.position = 0)],

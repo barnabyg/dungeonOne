@@ -4450,14 +4450,21 @@ function validateModule(
     ): Reach => {
       const reached = new Set(from);
       const flagged = new Set(set);
-      // A key in a feature with a check is found only on some bands.
+      const met = (fight: FifthEncounter, own: string) =>
+        fixed ? reached.has(own) : surelyMet(fight, own, reached, flagged);
       const keyed = (shut: FifthDoor) =>
-        (shut.keyItemIds ?? []).some(
-          (keyId) =>
-            reached.has(itemRooms.get(keyId)!.roomId) &&
-            featureById.get(itemRooms.get(keyId)!.item.hiddenIn ?? "")
-              ?.check === undefined,
-        );
+        (shut.keyItemIds ?? []).some((keyId) => {
+          const { roomId, item } = itemRooms.get(keyId)!;
+          const holder = featureById.get(item.hiddenIn ?? "");
+          if (item.hiddenIn !== undefined && holder === undefined) {
+            // A carrier takes the key with it if its encounter moves.
+            const placed = placedByFlags.find(([, own]) => own === roomId);
+            if (placed) {
+              return met(...placed);
+            }
+          }
+          return reached.has(roomId) && holder?.check === undefined;
+        });
       // A use of an item on a feature (#400) is made for sure once its
       // feature's room and its item are reached for sure.
       const used = new Set<string>();
@@ -4496,9 +4503,7 @@ function validateModule(
           ),
           ...[...reached].flatMap((roomId) => roomFlags.get(roomId)!),
           ...placedByFlags.flatMap(([fight, own]) =>
-            (fixed ? reached.has(own) : surelyMet(fight, own, reached, flagged))
-              ? encounterSureFlags(fight)
-              : [],
+            met(fight, own) ? encounterSureFlags(fight) : [],
           ),
         ];
         for (const flag of sureFlags) {
