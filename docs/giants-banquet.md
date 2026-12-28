@@ -70,7 +70,7 @@ For full exploration add G too, counting deaths before the lift.
 
 ## The cook’s measure
 
-The balance trips a catch on a separate lift. The rider’s weight
+The [serving balance](serving-balance.md) trips a catch on a separate lift. The rider’s weight
 never enters the puzzle. A sealed four-plum weight hangs on the right.
 Start with a tin plate and one plum on the left. Swap the plate for
 brass and back, or use **Next helping** and **Previous helping** to move

@@ -104,7 +104,52 @@ then **Test a bead**.
 Every error keeps both positions across travel and reload. Reverse
 either setting freely. Success remains possible after the whistle.
 
-**Six free Examine handouts.** Give the same words and geometry in
+### Draw the lip and fit the spout
+
+The [working diagram](../adventures/5e/last-furnace.json) combines two
+[board bindings](illustrated-boards.md#bind-a-part-to-a-control). Give
+only the spout a placement target. Centre its dashed ring on the channel
+break. Bind the two spouts, their lugs and the enlarged casting to
+`spout`. Use null frames to hide absent lugs. Leave the ridge and sockets
+fixed so that the gap can be judged before testing.
+
+Keep `slide` in control order, from right to left. Its middle stop shuts
+the lip. The engine offers only adjacent steps. Draw no bead in the base
+layers. In `effects.failure` bind frames to `slide`. Use a shut gate at
+the centre and a trail to the tray on the left. The engine selects
+`disturbance` for the right chute with either spout, so stop that trail
+in the trench. Keep the broken whistle in `damage` after the trail clears.
+Only `success` carries the pour to the sand.
+
+### Test in the browser
+
+From the repository root with PowerShell 7, Node 24 and dependencies
+installed, launch Ada at level 5. Buttons work offline. Set
+`OPENAI_API_KEY` for typed gameplay and AI narration.
+
+```powershell
+$furnace = ".scratch/furnace-$([guid]::NewGuid())"
+New-Item -ItemType Directory $furnace | Out-Null
+Copy-Item tests/fixtures/libraries/level-5-ada.json "$furnace/characters.json"
+npm.cmd run build && npm.cmd run browser -- --seed 16 --characters "$furnace/characters.json"
+```
+
+1. Choose Ada and The Last Furnace. Walk through Ash Shelter and Sword
+   Runner to Pouring Floor. Open **Operate Test lip** without examining
+   either drawing. **Test a bead** should release nothing.
+2. Drag **Shut** to **Left**. Test again and look for the bead in the tray.
+   Close the board and choose **Slide right**. Reopen it at **Shut**.
+3. Tap **Right** and fit **Fork**. Only testing should sound the whistle.
+   Test twice, wait for enabled input, press Ctrl+C and rerun the last
+   command in the same shell. Continue. Expect Right, Fork and a broken
+   whistle.
+4. Choose **Shut**, then **Left** and test. Follow the pour to the sand.
+   Walk down Casting Stair and back. The stair stays open. Walk through
+   Crucible Cradle to Gold Spill and expect one Dire Wolf.
+
+### Six free Examine handouts
+
+Give the same words and geometry in
 the equivalent description. Keep live settings, contents and opponents
 out of every plate. No examination gates the controls.
 

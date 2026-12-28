@@ -11,6 +11,8 @@ import {
   text,
 } from "./json-shape.js";
 
+import { readVisual } from "./mechanism-visual-5e.js";
+
 type Control = Readonly<{
   id: string;
   positions: readonly string[];
@@ -23,6 +25,7 @@ type Control = Readonly<{
 
 export type Mechanism = Readonly<{
   controls: readonly Control[];
+  visual?: ReturnType<typeof readVisual>;
   attempt: string;
   success: string;
   failure: string;
@@ -47,7 +50,7 @@ export function readMechanism(value: unknown, where: string): Mechanism {
   const source = knownKeys(
     value,
     ["controls", "attempt", "success", "failure", "sets"],
-    ["disturbance"],
+    ["disturbance", "visual"],
     where,
   );
   const controls = list(source.controls, where + " controls", 3).map(
@@ -113,6 +116,9 @@ export function readMechanism(value: unknown, where: string): Mechanism {
   }
   return {
     controls,
+    ...(source.visual === undefined
+      ? {}
+      : { visual: readVisual(source.visual, controls, where + " visual") }),
     attempt: text(source.attempt, where + " attempt", 60),
     success: text(source.success, where + " success"),
     failure: text(source.failure, where + " failure"),
@@ -224,11 +230,51 @@ function moveName(
   );
 }
 
+// Socket axes each have two stops. Single-axis destinations already
+// have slide operations, so only the opposite corner needs another.
+function sockets(mechanism: Mechanism) {
+  const visual = mechanism.visual;
+  if (visual?.kind !== "sockets") {
+    return [];
+  }
+  const { columns, rows } = visual;
+  return rows.labels.flatMap((row, y) =>
+    columns.labels.map((column, x) => ({
+      name: "Move probe to " + row + " " + column,
+      positions: mechanism.controls.map((c) =>
+        c.id === columns.control ? x : y,
+      ),
+    })),
+  );
+}
+
+// Neighbouring pieces already have text steps. Reserve direct moves
+// for destinations that can be more than one step away.
+function placements(mechanism: Mechanism) {
+  const visual = mechanism.visual;
+  if (visual?.kind !== "board") {
+    return [];
+  }
+  return visual.bindings.flatMap(({ control, stops, target }) => {
+    if (!target) {
+      return [];
+    }
+    const index = mechanism.controls.findIndex((c) => c.id === control);
+    return stops.flatMap(({ label }, position) =>
+      position > 1 || position < stops.length - 2
+        ? [{ index, position, name: "Place " + label }]
+        : [],
+    );
+  });
+}
+
 // Reserve each disc's own directions as well as its displayed choices.
 // Even discs with disjoint sets of symbols need distinct names.
 export function mechanismLabels(mechanism: Mechanism) {
   return [
     mechanism.attempt,
+    ...placements(mechanism).map((piece) => piece.name),
+    ...sockets(mechanism).map((socket) => socket.name),
     ...mechanism.controls.flatMap((control) => [
       control.forward,
       control.backward,
@@ -272,6 +318,27 @@ export function operations(mechanism: Mechanism, state: MechanismState) {
         : []),
     ];
   });
+  for (const { index, position, name } of placements(mechanism)) {
+    if (Math.abs(state.positions[index]! - position) > 1) {
+      moves.push({
+        ...identify("place:" + index + ":" + position),
+        name,
+        positions: state.positions.map((old, i) =>
+          i === index ? position : old,
+        ),
+      });
+    }
+  }
+  for (const socket of sockets(mechanism)) {
+    if (
+      socket.positions.every((position, i) => position !== state.positions[i])
+    ) {
+      moves.push({
+        ...identify("socket:" + socket.positions.join(":")),
+        ...socket,
+      });
+    }
+  }
   return [
     ...moves.map((move) => ({ ...move, attempt: false })),
     {

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dirname } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
 import { copyFile, readFile } from "node:fs/promises";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   actionButton,
   fight,
+  settled,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 import {
@@ -141,4 +144,126 @@ test(
   "the six illustrations survive restart and give the same journey when ignored, blocked or unreadable",
   { timeout: 720000 },
   (t) => compareHandouts(t, journey),
+);
+
+test(
+  "the test lip takes single steps and releases a bead only on test",
+  { timeout: 360000 },
+  async (t) => {
+    const { page, libraryPath, walk, open, resume, press, room } =
+      await handoutJourney(t, "ignored", { seed: 16, evidence });
+    await copyFile("tests/fixtures/libraries/level-5-ada.json", libraryPath);
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, furnace.id);
+    await walk("ash", "runner", "pour");
+    const show = page.getByRole("button", { name: "Operate Test lip" });
+    assert.ok(await show.isVisible());
+    await show.press("Enter");
+    const panel = page.getByRole("dialog", { name: "Test lip" });
+    const status = panel.getByRole("status");
+    const button = (name) => panel.getByRole("button", { name, exact: true });
+    const saved = () => sessionFile(dirname(libraryPath));
+    assert.ok(
+      await panel
+        .getByRole("img", { name: /arch.*trench.*sockets.*ridge.*lug/su })
+        .isVisible(),
+    );
+    assert.doesNotMatch(
+      await panel.textContent(),
+      /Pouring plate|Both lugs slip home|A shriek of steam/u,
+    );
+    assert.match(
+      await status.innerText(),
+      /shut.*Thumb fitted.*whistle.*wolf/su,
+    );
+    assert.match(await panel.innerText(), /one stop.*dashed ring/u);
+    const testBead = () =>
+      settled(page, () => button("Test a bead").press("Enter"));
+    await testBead();
+    assert.match(await status.innerText(), /No bead can escape.*latch holds/su);
+    assert.doesNotMatch(await status.innerText(), /crosses the arch/u);
+    await settled(page, () => button("Shut").dragTo(button("Left")));
+    assert.ok(await button("Right").isDisabled());
+    assert.doesNotMatch(await status.innerText(), /latch holds/u);
+    await testBead();
+    assert.match(
+      await status.innerText(),
+      /on the left.*ridge.*tray.*bead crosses the arch.*falls into the tray.*latch holds/su,
+    );
+    const before = await saved();
+    await button("Left").dragTo(button("Right"));
+    assert.deepEqual(await saved(), before);
+    await page.keyboard.press("Escape");
+    assert.match(await room.innerText(), /on the left.*Thumb fitted/su);
+    await press("Slide right");
+    await show.press("Enter");
+    assert.equal(await button("Shut").getAttribute("aria-pressed"), "true");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 780 });
+    await settled(page, () => button("Right").tap());
+    await settled(page, () =>
+      button("Fork").dragTo(
+        panel.getByRole("img", { name: "Place spout here" }),
+      ),
+    );
+    assert.match(await status.innerText(), /on the right.*Fork fitted/su);
+    assert.deepEqual((await saved()).state.flags, before.state.flags);
+    await testBead();
+    assert.match(
+      await status.innerText(),
+      /stair trench before.*whistle apart.*wolf/su,
+    );
+    await testBead();
+    assert.match(
+      await status.innerText(),
+      /stair trench before.*broken whistle/su,
+    );
+    assert.equal(
+      (await page.locator("#log").innerText()).match(/A wolf answers/gu)
+        ?.length,
+      1,
+    );
+    const replay = await saved();
+    await resume();
+    const resumed = await saved();
+    assert.deepEqual(resumed.state, replay.state);
+    assert.deepEqual(resumed.random, replay.random);
+    await show.press("Enter");
+    assert.match(
+      await status.innerText(),
+      /on the right.*Fork fitted.*broken whistle/su,
+    );
+    assert.ok(await button("Left").isDisabled());
+    await settled(page, () => button("Shut").tap());
+    await testBead();
+    assert.match(
+      await status.innerText(),
+      /No bead can escape.*Fork fitted.*latch holds/su,
+    );
+    await press("Left");
+    await testBead();
+    assert.match(
+      await status.innerText(),
+      /crosses the arch.*dimples the sand.*stair clear/su,
+    );
+    assert.ok(await button("Test a bead").isHidden());
+    await page.keyboard.press("Escape");
+    await walk("stair");
+    await resume();
+    await walk("pour");
+    assert.equal(
+      await room.getByRole("button", { name: "Test a bead" }).count(),
+      0,
+    );
+    await walk("stair", "pour", "cradle", "gold");
+    assert.match(await room.innerText(), /Gold Spill/u);
+    assert.equal(
+      await page
+        .locator("#foe-cards")
+        .getByText(/Dire Wolf/u)
+        .count(),
+      1,
+    );
+  },
 );

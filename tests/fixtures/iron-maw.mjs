@@ -16,7 +16,7 @@ export function reachHead({ move, operate }, ring = false) {
   move("stair", "head");
 }
 
-export async function atBand(t, browser, seed = 0) {
+export async function atBand(t, browser, seed = 0, context = {}) {
   const directory = await mkdtemp(join(tmpdir(), "iron-maw-"));
   const libraryPath = join(directory, "characters.json");
 
@@ -35,6 +35,7 @@ export async function atBand(t, browser, seed = 0) {
   await start();
   const page = await browser.newPage({
     viewport: { width: 1200, height: 900 },
+    ...context,
   });
   page.setDefaultTimeout(20000);
   const actions = mawActions(page);

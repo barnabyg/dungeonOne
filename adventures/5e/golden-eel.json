@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 54,
+  "formatVersion": 55,
   "id": "golden-eel",
   "title": "The Wreck of the Golden Eel",
   "startRoomId": "mooring",
@@ -185,6 +185,26 @@
                 "backward": "Raise the probe"
               }
             ],
+            "visual": {
+              "kind": "sockets",
+              "warning": "Pressing either upper stud strikes the gong and calls a Bandit to Rolling Casks.",
+              "handout": "bank",
+              "columns": {
+                "control": "rail",
+                "centres": [230, 770],
+                "labels": ["left", "right"]
+              },
+              "rows": {
+                "control": "height",
+                "centres": [264, 805],
+                "labels": ["Upper", "Lower"]
+              },
+              "effects": {
+                "failure": "impression",
+                "disturbance": { "type": "dent", "x": 500, "y": 90 },
+                "success": "release"
+              }
+            },
             "attempt": "Press the stud",
             "failure": "The blind stud leaves a round impression in the wax. The latch hasn’t moved.",
             "success": "The stud goes in up to the collar and the hold floor lifts clear of a ladder going down.",

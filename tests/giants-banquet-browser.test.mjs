@@ -1,3 +1,4 @@
+import { handoutJourney } from "./fixtures/handout-journey.mjs";
 import assert from "node:assert/strict";
 import test, { describe } from "node:test";
 import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
@@ -136,10 +137,48 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await walk("wicket", "dresser", "pantry");
         await click("long-rest");
         await walk("dresser", "board", "crack", "lift");
+        const launchPanel = page.getByRole("button", {
+          name: "Operate Serving balance",
+        });
+        const panel = page.getByRole("dialog", { name: "Serving balance" });
+        const result = panel.getByRole("status");
+        const piece = (name) =>
+          panel.getByRole("button", { name, exact: true });
+        assert.ok(await launchPanel.isVisible());
+        await launchPanel.press("Enter");
+        assert.doesNotMatch(await panel.textContent(), /plate templates/u);
+        assert.match(await result.innerText(), /Tin plate.*One plum/su);
+        const plate = panel.getByRole("img", { name: "Place plate here" });
+        const helping = panel.getByRole("img", { name: "Place helping here" });
+        const before = await page.locator("#log li").count();
+        await piece("Brass").dragTo(helping);
+        assert.equal(await page.locator("#log li").count(), before);
+        await settled(page, () => piece("Brass").dragTo(plate));
+        assert.match(await result.innerText(), /Brass plate.*One plum/su);
+        assert.doesNotMatch(await result.innerText(), /dent/u);
+        await page.keyboard.press("Escape");
+        assert.match(await room.innerText(), /Brass plate on the pan/u);
+        await press("Use the tin plate");
         await read("weights");
         assert.match(await room.innerText(), /gong.*scavenger/isu);
-        await press("Next helping");
-        await press("Weigh");
+        await launchPanel.press("Enter");
+        assert.match(await result.innerText(), /Tin plate.*One plum/su);
+        assert.match(await panel.textContent(), evidence.weights);
+        assert.ok(await piece("Pie").isEnabled());
+        await settled(page, () => piece("Pie").dragTo(helping));
+        assert.match(await result.innerText(), /A pie on the plate/u);
+        await settled(page, () => piece("One plum").tap());
+        assert.match(await result.innerText(), /One plum on the plate/u);
+        await settled(page, () => piece("Pie").press("Enter"));
+        assert.match(await result.innerText(), /A pie on the plate/u);
+        await settled(page, () => piece("One plum").dragTo(helping));
+        assert.match(await result.innerText(), /One plum on the plate/u);
+        await settled(page, () => piece("Two plums").dragTo(helping));
+        assert.match(await result.innerText(), /Tin plate.*Two plums/su);
+        const weigh = () => settled(page, () => piece("Weigh").press("Enter"));
+        await weigh();
+        assert.match(await result.innerText(), /tray rises/u);
+        await page.keyboard.press("Escape");
         assert.match(
           await page.locator("#log li").last().innerText(),
           /rises/u,
@@ -162,9 +201,24 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
           await room.innerText(),
           /Tin plate on the pan.*Two plums on the plate/su,
         );
-        await press("Next helping");
-        await press("Weigh");
-        await walk("hatch", "fork", "millstone", "napkin");
+        await launchPanel.press("Enter");
+        assert.match(await result.innerText(), /tray rises/u);
+        await settled(page, () => piece("Pie").press("Enter"));
+        assert.doesNotMatch(await result.innerText(), /tray rises|dent/u);
+        await weigh();
+        assert.match(await result.innerText(), /beam hangs level/u);
+        assert.ok(await piece("Weigh").isHidden());
+        await page.keyboard.press("Escape");
+        await walk("hatch", "lift", "hatch", "fork", "millstone", "roast");
+        assert.match(await room.innerText(), /Dripping Pan/u);
+        assert.equal(
+          await page
+            .locator("#foe-cards")
+            .getByText(/Bugbear/u)
+            .count(),
+          0,
+        );
+        await walk("millstone", "napkin");
         await read("setting");
         await walk("spoon", "trencher");
         await fight(page);
@@ -203,3 +257,77 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
     );
   }
 });
+
+test(
+  "the brass rim strikes before the beam tilts and calls one scavenger across replay",
+  { timeout: 420000 },
+  async (t) => {
+    const { page, libraryPath, open, walk, resume, room, press } =
+      await handoutJourney(t, "ignored", { seed: 1, evidence });
+    await copyFile("tests/fixtures/libraries/level-4-ada.json", libraryPath);
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, banquet.id);
+    await walk("pantry", "dresser", "board", "crack", "lift");
+    await press("Next helping");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 800 });
+    const show = () =>
+      page
+        .getByRole("button", { name: "Operate Serving balance" })
+        .press("Enter");
+    const panel = page.getByRole("dialog", { name: "Serving balance" });
+    const result = panel.getByRole("status");
+    const choose = (name) =>
+      settled(page, () =>
+        panel.getByRole("button", { name, exact: true }).tap(),
+      );
+    await show();
+    await choose("Brass");
+    assert.match(await result.innerText(), /Brass plate.*Two plums/su);
+    assert.doesNotMatch(
+      await result.innerText(),
+      /dents|tray rises|beam hangs level/u,
+    );
+    await choose("Weigh");
+    assert.match(
+      await result.innerText(),
+      /hits the gong before the beam.*dent/su,
+    );
+    await page.keyboard.press("Escape");
+    await walk("crack");
+    await resume();
+    await walk("lift");
+    await show();
+    assert.match(
+      await result.innerText(),
+      /Brass plate.*Two plums.*dent.*snapped/su,
+    );
+    await choose("Weigh");
+    assert.equal(
+      (await page.locator("#log").innerText()).match(/dents the gong/gu)
+        ?.length,
+      1,
+    );
+    await choose("Tin");
+    await choose("Pie");
+    await choose("Weigh");
+    assert.match(await result.innerText(), /beam hangs level.*dent/su);
+    await page.keyboard.press("Escape");
+    await walk("hatch");
+    await resume();
+    await walk("lift");
+    assert.ok(
+      await room.getByRole("button", { name: "Weigh", exact: true }).isHidden(),
+    );
+    await walk("hatch", "fork", "millstone", "roast");
+    assert.match(await room.innerText(), /Dripping Pan/u);
+    assert.equal(
+      await page
+        .locator("#foe-cards")
+        .getByText(/Bugbear/u)
+        .count(),
+      1,
+    );
+  },
+);

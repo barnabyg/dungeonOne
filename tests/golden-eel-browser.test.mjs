@@ -5,7 +5,8 @@ import {
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -13,6 +14,7 @@ import { libraryAt } from "../dist/test-fighter-5e.js";
 import { launch } from "./fixtures/session-layout.mjs";
 import {
   actionButton,
+  settled,
   fight,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
@@ -76,8 +78,50 @@ async function journey(t, mode) {
   await walk("lockers");
   assert.match(await room.innerText(), /CABIN.*upper left.*gong.*Bandit/su);
   await read("bank");
-  await operate("Slide right");
-  await operate("Press the stud");
+  const launchPanel = button("Operate Inverted lockers");
+  const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+  const result = panel.getByRole("status");
+  const beforeAim = await page.locator("#log li").count();
+  assert.ok(await launchPanel.isVisible());
+  await launchPanel.press("Enter");
+  await button("Turn stamp right").press("Enter");
+  assert.match(await panel.innerText(), /90° clockwise/u);
+  assert.match(await panel.innerText(), /upper stud.*Bandit/su);
+  assert.equal(await page.locator("#log li").count(), beforeAim);
+  const upperLeft = button("Aim at Upper left");
+  const upperRight = button("Aim at Upper right");
+  if (mode === "visible") {
+    const stamp = panel.getByRole("img", { name: "Shipwright’s stamp" });
+    assert.ok(await stamp.isVisible());
+    const { x, y, width } = await stamp.boundingBox();
+    await page.mouse.move(x + width * 0.8, y + width * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.5, y + width * 0.8, { steps: 8 });
+    await page.mouse.up();
+    assert.match(await panel.innerText(), /180° clockwise/u);
+    await upperLeft.dragTo(stamp);
+    assert.equal(await upperLeft.getAttribute("aria-pressed"), "true");
+    await settled(page, () => upperLeft.dragTo(upperRight));
+  } else if (mode === "blocked") {
+    await panel.getByText(/Picture unavailable/u).waitFor();
+    await settled(page, () => upperRight.tap());
+  } else {
+    await operate("Aim at Upper right");
+  }
+  assert.equal(await page.locator("#log li").count(), beforeAim + 1);
+  assert.match(await result.innerText(), /Upper right/u);
+  assert.doesNotMatch(await result.innerText(), /dent/u);
+  const pressStud = () =>
+    settled(page, () =>
+      panel.getByRole("button", { name: "Press the stud" }).press("Enter"),
+    );
+  await pressStud();
+  assert.match(await result.innerText(), /dent/u);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    (el) => el === document.activeElement,
+    await launchPanel.elementHandle(),
+  );
   assert.match(
     await page.locator("#log li").last().innerText(),
     /dents the gong/u,
@@ -143,6 +187,107 @@ test(
   (t) => compareHandouts(t, journey),
 );
 
+for (const disturbed of [true, false]) {
+  test(
+    "the locker passage survives replay with " +
+      (disturbed
+        ? "one Bandit after two gong strikes"
+        : "quiet passage past the casks"),
+    { timeout: 360000 },
+    async (t) => {
+      const { page, libraryPath, room, walk, press, open, resume, click } =
+        await handoutJourney(t, "ignored", { seed: 1, evidence });
+      const library = libraryAt(2);
+      library.characters[0].ferryCharter = "paid";
+      await writeFile(libraryPath, JSON.stringify(library));
+      await open();
+      await page.locator("#characters .open-character").click();
+      await startAdventure(page, wreck.id);
+      await walk("keel", "rib", "lockers");
+      const launchPanel = page.getByRole("button", {
+        name: "Operate Inverted lockers",
+      });
+      assert.equal(await launchPanel.count(), 0);
+      await press("Lower the probe");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 390, height: 780 });
+      await click("examine", "bank");
+      // Start operating before the browser delivers the handout's queued close event.
+      await page.locator("#handout-dialog").evaluate(
+        (viewer, operate) =>
+          new Promise((resolve) => {
+            viewer.addEventListener("close", () => resolve(), { once: true });
+            viewer.querySelector("#handout-close").click();
+            operate.click();
+          }),
+        await page
+          .getByText("Operate Inverted lockers", { exact: true })
+          .elementHandle(),
+      );
+      const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+      assert.ok(await panel.isVisible());
+      const result = panel.getByRole("status");
+      const attempt = panel.getByRole("button", { name: "Press the stud" });
+      const testStud = () => settled(page, () => attempt.press("Enter"));
+      assert.match(await result.innerText(), /Lower left/u);
+      const stamp = panel.getByRole("img", { name: "Shipwright’s stamp" });
+      const fit = await stamp.boundingBox();
+      await panel.getByRole("button", { name: "Zoom in" }).tap();
+      assert.ok((await stamp.boundingBox()).width > fit.width);
+      await panel.getByRole("button", { name: "Fit" }).tap();
+      await testStud();
+      assert.match(await result.innerText(), /round impression/u);
+      await page.keyboard.press("Escape");
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await walk("rib");
+      await resume();
+      await walk("lockers");
+      await launchPanel.press("Enter");
+      assert.match(await result.innerText(), /round impression/u);
+      if (disturbed) {
+        await press("Aim at Upper left");
+        await testStud();
+        assert.match(await result.innerText(), /dents the gong.*Bandit/su);
+        await testStud();
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
+        assert.equal(
+          (await page.locator("#log").innerText()).match(/dents the gong/gu)
+            ?.length,
+          1,
+        );
+        await press("Aim at Lower left");
+        assert.match(await result.innerText(), /dent/u);
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
+        await resume();
+        await launchPanel.press("Enter");
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
+      }
+      await press("Aim at Lower right");
+      await testStud();
+      assert.match(await result.innerText(), /ladder/u);
+      assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
+      assert.ok(await attempt.isHidden());
+      await page.keyboard.press("Escape");
+      await walk("hatch");
+      await resume();
+      await walk("lockers");
+      assert.equal(
+        await room.getByRole("button", { name: "Press the stud" }).count(),
+        0,
+      );
+      await walk("hatch", "lockers", "rib", "net", "casks");
+      assert.match(await room.innerText(), /Rolling Casks/u);
+      assert.equal(
+        await page
+          .locator("#foe-cards")
+          .getByText(/Bandit/u)
+          .count(),
+        disturbed ? 1 : 0,
+      );
+    },
+  );
+}
+
 test(
   "a free charter at level one waits for level two, even on a direct request",
   { timeout: 180000 },
@@ -196,5 +341,123 @@ test(
       assert.match((await response.json()).error, error);
     }
     assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), saved);
+  },
+);
+
+test(
+  "aim diagonally by drag and tap, resynchronise a stale press and resume through text and keyboard",
+  { timeout: 360000 },
+  async (t) => {
+    const { page, libraryPath, walk, press, open, resume, read, room } =
+      await handoutJourney(t, "ignored", { seed: 1, evidence });
+    const library = libraryAt(2);
+    library.characters[0].ferryCharter = "paid";
+    await writeFile(libraryPath, JSON.stringify(library));
+    const saved = () => sessionFile(dirname(libraryPath));
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, wreck.id);
+    await walk("keel", "rib", "lockers");
+    await read("bank");
+    const stale = await page.context().browser().newPage();
+    await stale.goto(page.url());
+    const show = (tab) =>
+      tab
+        .getByRole("button", { name: "Operate Inverted lockers" })
+        .press("Enter");
+    await show(stale);
+    await show(page);
+    const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+    // At fit, players should see how to turn the stamp without scrolling.
+    const turn = panel.getByRole("button", { name: "Turn stamp right" });
+    assert.ok(
+      await turn.evaluate(
+        (button) =>
+          new Promise((resolve) => {
+            const observer = new window.IntersectionObserver(([entry]) => {
+              observer.disconnect();
+              resolve(entry.intersectionRatio === 1);
+            });
+            observer.observe(button);
+          }),
+      ),
+    );
+    const button = (name) => panel.getByRole("button", { name, exact: true });
+    const upper = button("Aim at Upper left");
+    const lower = button("Aim at Lower right");
+    const before = await saved();
+    await upper.tap();
+    const attempt = button("Press the stud");
+    await upper.dragTo(attempt);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = async (type, target) => {
+      const box = await target?.boundingBox();
+      await cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: box
+          ? [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+          : [],
+      });
+    };
+    await touch("touchStart", upper);
+    await touch("touchMove", lower);
+    assert.ok(await attempt.isDisabled());
+    await touch("touchCancel");
+    await cdp.detach();
+    assert.ok(await attempt.isEnabled());
+    assert.equal(await upper.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await saved(), before);
+    await settled(page, () => upper.dragTo(lower));
+    const after = await saved();
+    assert.equal(after.transitions.length, before.transitions.length + 1);
+    assert.deepEqual(after.state.mechanisms, [
+      { id: "bank", revision: 1, positions: [1, 1], failed: false },
+    ]);
+    assert.deepEqual(after.state.flags, before.state.flags);
+    const other = stale.getByRole("dialog", { name: "Inverted lockers" });
+    await other.getByRole("button", { name: "Press the stud" }).click();
+    await other
+      .getByRole("status")
+      .filter({ hasText: /moved on/ })
+      .waitFor();
+    assert.match(await other.getByRole("status").innerText(), /Lower right/u);
+    assert.deepEqual(await saved(), after);
+    await stale.close();
+    await resume();
+    assert.match(await room.innerText(), /Probe on the right.*Lower row/su);
+    await page.setViewportSize({ width: 390, height: 780 });
+    await show(page);
+    await settled(page, () => upper.tap());
+    assert.match(await panel.getByRole("status").innerText(), /Upper left/u);
+    // A player can focus the next action before the browser delivers
+    // the queued close event. Exercise that ordering in one browser task.
+    const slide = page.getByRole("button", {
+      name: "Slide right",
+      exact: true,
+      includeHidden: true,
+    });
+    await panel.evaluate(
+      async (dialog, next) => {
+        const closed = new Promise((resolve) => {
+          dialog.addEventListener("close", resolve, { once: true });
+        });
+        dialog.close();
+        next.focus();
+        await closed;
+      },
+      await slide.elementHandle(),
+    );
+    assert.ok(
+      await slide.evaluate((button) => document.activeElement === button),
+    );
+    await show(page);
+    await page.keyboard.press("Escape");
+    await press("Slide right");
+    await show(page);
+    assert.match(await panel.getByRole("status").innerText(), /Upper right/u);
+    await press("Aim at Lower left");
+    await page.keyboard.press("Escape");
+    assert.match(await room.innerText(), /Probe on the left.*Lower row/su);
+    assert.deepEqual((await saved()).state.flags, before.state.flags);
   },
 );

@@ -97,7 +97,7 @@ file. The shape, in short:
 
 ## Handouts
 
-In adventure format 54 a room feature with a `discovery` may have one
+In adventure format 55 a room feature with a `discovery` may have one
 [handout](../module-authoring.md#designing-handouts). The feature supplies its
 module-wide id, name and room. Use `description` for what is visible on arrival.
 Give the picture a short accessible `label` (1–160 characters). **Read
@@ -250,7 +250,10 @@ and its [walkthrough](../acceptance/freight-lift.md).
 - For a bounded control give `forward` and `backward` button labels. Each press
   moves one position. The end positions omit the action that would go
   beyond the limit. Every step can be reversed, so every arrangement
-  can reach the solution. Keep materials local to the mechanism.
+  can reach the solution. On an [illustrated board](../illustrated-boards.md)
+  with a placement target, a player can also choose any piece directly.
+  Reserve the label `Place <stop label>` for each nonadjacent choice.
+  Keep materials local to the mechanism.
 - For a disc, supply a distinct `disc` label such as `left disc` in
   place of both button labels. Give it three to twelve different symbols
   as its `positions`, in forward order. A turn moves to the next or
@@ -289,6 +292,109 @@ Successful activation sets the flag once and
 withdraws all operations. Saves and traces preserve progress. The balance
 harness chooses legal operations using the authored solution. Its victory
 shows that the route works. Check the clarity of the clues with players.
+
+### Illustrated sockets
+
+Adventure format 55 adds an optional `mechanism.visual`. The
+[Inverted lockers](../../adventures/5e/golden-eel.json) bind the probe to
+`rail` and `height`. Their text controls stay available before the
+player examines the lockers. The illustration appears on the feature
+once its handout has been earned. Journal recall remains read-only.
+
+- Set `kind` to `sockets` and `handout` to the feature ID of the
+  [packaged handout](#handouts). Use a 2:1 PNG with square halves.
+  Centre the rotating stamp on the left half and paint the sockets on
+  the fixed right half. Leave out the probe, dent and impression.
+  Describe the original orientation, identifying details and wires in
+  the discovery. Put the consequence of pressing a wired stud in
+  `warning`, which appears before a disturbance.
+- Bind `columns.control` and `rows.control` to distinct control IDs.
+  List one short distinct `labels` entry and one `centres` coordinate
+  for every position in control order. Measure from the left or top
+  of the right panel in thousandths. Centres must be 170 to 830 and
+  at least 340 apart so the touch targets stay separate.
+- These bounds fit two stops per axis. Every row and column pair is
+  a legal destination. A neighbour uses the existing slide action.
+  The opposite corner offers one `Move probe to <row> <column>` action
+  that sets both controls together. Keep these names distinct from
+  other actions in the room. Never add a second solution or an
+  intermediate stop. Only the separate attempt tests the setting.
+- Set `effects.failure` to `impression`, `effects.success` to
+  `release` and `effects.disturbance` to a `dent` (the `type`)
+  with `x` and `y` each from 40 to 960 in the same units. This panel
+  requires a disturbance. Keep its trigger and the solution in the
+  existing mechanism rules.
+- Check both rotations, every socket and the separate attempt on a
+  narrow screen, with zoom, keyboard and touch. Cancel a drag and
+  confirm that no move occurred. Compare text positions with the probe,
+  try the blind stud, then replay the quiet and noisy routes separately.
+  Reopen the save after a disturbance to check the dent and encounter.
+
+### A working shutter
+
+The locker stamp turns for local inspection. Its angle never enters
+the save. The [Shutter test](../../adventures/5e/smugglers-lantern.json)
+uses a **bound rotation**. Each turn moves one step on the named disc,
+just like the text buttons. Position zero must match the sample.
+Describe the next three positions in clockwise order.
+
+```json
+{
+  "kind": "shutter",
+  "handout": "study",
+  "rotation": "plate",
+  "sample": { "x": 146, "y": 220, "width": 300, "height": 450 },
+  "target": { "x": 544, "y": 215, "width": 306, "height": 460 }
+}
+```
+
+Use the feature ID that grants the handout, even when another feature
+hosts the mechanism. Players can turn the shutter by text before
+examining the study. The picture becomes available after discovery.
+
+- Paint two separate squares seen straight on from the lamp. Measure
+  each rectangle from the top left, in thousandths of the image width
+  for `x` and `width` and height for `y` and `height`. Crop to the edges
+  of the plate and centres of the chalk lines. The sample supplies a
+  second, movable copy centred on its own pivot.
+- Clip the sample's upper left corner one quarter of the way along
+  each edge. Centre the hole halfway down the left side, about one
+  eighth of a side in. Leave the chalk outline empty. Describe both
+  shapes and the ring in the discovery, with no instructions for solving.
+- Check all four settings against the text, including both wraps. Only
+  casting the shadow projects the clipped shape and light. Check the
+  spot after a wrong cast and a restart. Turning again should clear the
+  projection. Verify the ladder stays free after a successful cast.
+
+### Three emblem discs
+
+The [Royal seal](../../adventures/5e/goblin-kings-gold.json) uses the
+same wrapping turn controls as the shutter. Bind the three disc IDs in
+left-to-right artwork order, once each.
+
+```json
+{
+  "kind": "discs",
+  "handout": "seal",
+  "rotations": ["left", "centre", "right"]
+}
+```
+
+- Each disc has one each of `hammer`, `pick` and `crown` in its own
+  forward order. This panel supplies those three symbols. Keep the
+  starting positions and solution on the controls.
+- Use a front-facing 3:2 handout. Centre a figure in each third and
+  leave the bottom 13% for the tops of the three empty housings.
+  Align the centres horizontally at 1/6, 1/2 and 5/6 of the width.
+  Each wheel spans about one fifth of the picture width. Keep emblems,
+  gold lines and the sliding bolt out of the background. Describe the
+  inscription, figures and tools from left to right in the discovery.
+- Check that each pair of arrows names the next emblems and wraps
+  both ways. Compare a text turn with a tap at narrow width. Only
+  pressing the seal tests the arrangement. Fail once, change a disc
+  and restart. The gold lines should still be visible, even after the
+  bolt slides clear. Solve on the first press in a fresh run and check
+  that no gold lines appear.
 
 ## What the validator refuses
 

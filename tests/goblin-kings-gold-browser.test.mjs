@@ -73,7 +73,9 @@ test(
   "the lift keeps its load and then its safe passage through travel and restart",
   { timeout: 120000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 0);
+    const { page, saved, replay } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
     const room = page.locator("#room");
     const latest = page.locator("#log li").last();
     await clickAction(page, "move", "sorting-shed");
@@ -83,28 +85,65 @@ test(
     await inspect(page, "brake");
     assert.match(await latest.innerText(), /needle lies in the notch/iu);
     assert.match(await room.innerText(), /One basket.*too light/iu);
-    await operate(page, "Remove a basket");
+    const open = page.getByRole("button", {
+      name: "Operate Freight lift brake",
+    });
+    const board = page.getByRole("dialog", { name: "Freight lift brake" });
+    const button = (name) => board.getByRole("button", { name, exact: true });
+    const status = board.getByRole("status");
+    const setting = async (count, reading) => {
+      assert.equal(
+        await button(count + " on pan").getAttribute("aria-pressed"),
+        "true",
+      );
+      assert.match(await status.innerText(), reading);
+    };
+    const attempt = button("Try the brake");
+    assert.equal(await open.count(), 1);
+    await open.press("Enter");
+    await setting(1, /One basket.*high/iu);
+    await settled(page, () => button("1 on pan").dragTo(button("0 on pan")));
+    await setting(0, /pan is empty.*highest/iu);
+    assert.equal(await button("2 on pan").isDisabled(), true);
+    assert.doesNotMatch(await status.innerText(), /jams/iu);
+    await page.keyboard.press("Escape");
     assert.equal(
       await page.getByRole("button", { name: "Remove a basket" }).count(),
       0,
     );
-    await operate(page, "Try the brake");
+    await open.press("Enter");
+    await settled(page, () => attempt.press("Enter"));
+    await setting(0, /empty.*highest.*jams/iu);
+    await page.keyboard.press("Escape");
     assert.match(await latest.innerText(), /jams.*high.*too light/iu);
     await operate(page, "Add a basket");
     await operate(page, "Add a basket");
     await clickAction(page, "move", "sorting-shed");
     await clickAction(page, "move", "loading-bay");
-    await restart();
+    await replay();
     assert.match(await room.innerText(), /Two baskets.*too light/iu);
-    await operate(page, "Add a basket");
-    await operate(page, "Add a basket");
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open.tap();
+    await setting(2, /Two baskets.*just above/iu);
+    assert.doesNotMatch(await status.innerText(), /jams/iu);
+    await settled(page, () => button("3 on pan").tap());
+    await setting(3, /Three baskets.*level/iu);
+    assert.ok(!(await saved()).state.flags.includes("lift-ready"));
+    await settled(page, () => button("4 on pan").tap());
+    await setting(4, /Four baskets.*below/iu);
+    assert.equal(await button("2 on pan").isDisabled(), true);
+    await page.keyboard.press("Escape");
     assert.equal(
       await page.getByRole("button", { name: "Add a basket" }).count(),
       0,
     );
     await operate(page, "Try the brake");
     assert.match(await latest.innerText(), /jams.*low.*too heavy/iu);
-    await operate(page, "Remove a basket");
+    await open.press("Enter");
+    await setting(4, /Four baskets.*below.*jams/iu);
+    await settled(page, () => button("3 on pan").press("Enter"));
+    await page.keyboard.press("Escape");
     assert.match(await room.innerText(), /Three baskets.*level/iu);
     assert.equal(
       await page
@@ -112,7 +151,13 @@ test(
         .count(),
       0,
     );
-    await operate(page, "Try the brake");
+    await open.press("Enter");
+    await settled(page, () => attempt.press("Enter"));
+    await setting(3, /level.*slides free/iu);
+    assert.ok((await saved()).state.flags.includes("lift-ready"));
+    assert.equal(await attempt.count(), 0);
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1100, height: 850 });
     await clickAction(page, "move", "landing");
     assert.match(await latest.innerText(), /fires/iu);
     assert.equal(
@@ -124,7 +169,11 @@ test(
       1,
     );
     await clickAction(page, "move", "loading-bay");
-    await restart();
+    await replay();
+    await open.press("Enter");
+    await setting(3, /level.*slides free/iu);
+    assert.equal(await attempt.count(), 0);
+    await page.keyboard.press("Escape");
     assert.equal(await actionButton(page, "operate").count(), 0);
     await clickAction(page, "move", "landing");
     await page.locator("#leave-controls button").click();
@@ -294,14 +343,45 @@ test(
     await clickAction(page, "move", "chasm");
     assert.match(await room.innerText(), /crown.*bronze/iu);
     assert.match(await room.innerText(), /calls the footbridge watch/iu);
+    const { open, board, button, status, press, close } = drawbridge(page);
+    assert.equal(await open.count(), 1);
+    await open.press("Enter");
+    assert.equal(
+      await board
+        .locator("summary")
+        .filter({ hasText: "Drawbridge winch" })
+        .count(),
+      0,
+    );
+    assert.match(
+      await status(),
+      /left leaf high.*binds the clapper.*right leaf high.*calls the footbridge watch/isu,
+    );
+    await settled(page, () => button("Left up").dragTo(button("Left down")));
+    assert.match(await status(), /left leaf dips.*right leaf high/isu);
+    await press("Try the winch");
+    assert.match(await status(), /raised leaf strains/iu);
+    await close();
+    assert.match(await room.innerText(), /Left lever down/iu);
     await studyWinch(page);
-    await operate(page, "Lower left lever");
     await operate(page, "Lower right lever");
-    await operate(page, "Try the winch");
+    await open.press("Enter");
+    assert.equal(
+      await button("Right down").getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.doesNotMatch(await status(), /strains|locks level/iu);
+    await press("Try the winch");
+    assert.match(await status(), /drawbridge locks level/iu);
+    assert.equal(await button("Try the winch").count(), 0);
+    await close();
     assert.match(await latest.innerText(), /drawbridge locks level/iu);
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await clickAction(page, "move", "gate");
     assert.match(await latest.innerText(), /defaced/iu);
+    await clickAction(page, "move", "chasm");
+    await clickAction(page, "move", "rope-bridge");
+    assert.match(await room.innerText(), /silver/iu);
     await clickAction(page, "move", "chasm");
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "landing");
@@ -309,6 +389,20 @@ test(
     await clickAction(page, "move", "loading-bay");
   },
 );
+
+function drawbridge(page) {
+  const open = page.getByRole("button", { name: "Operate Drawbridge winch" });
+  const board = page.getByRole("dialog", { name: "Drawbridge winch" });
+  const button = (name) => board.getByRole("button", { name, exact: true });
+  return {
+    open,
+    board,
+    button,
+    status: () => board.getByRole("status").innerText(),
+    press: (name) => settled(page, () => button(name).press("Enter")),
+    close: () => page.keyboard.press("Escape"),
+  };
+}
 
 async function studyWinch(page) {
   await inspect(page, "winch");
@@ -324,7 +418,10 @@ test(
   "the loose clapper calls one warrior to the rope bridge and leaves the winch safe",
   { timeout: 120000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 0);
+    const { page, saved, replay } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
+    const { open, board, button, status, press, close } = drawbridge(page);
     const room = page.locator("#room");
     const latest = page.locator("#log li").last();
     await descendMine(page);
@@ -333,21 +430,44 @@ test(
     assert.match(await room.innerText(), /first-aid/iu);
     await inspect(page, "bridge-tin");
     await clickAction(page, "take", "bridge-potion");
-    await operate(page, "Lower middle lever");
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open.tap();
+    await settled(page, () => button("Middle down").tap());
+    assert.match(await status(), /Middle lever down.*hangs loose/isu);
+    assert.doesNotMatch(await status(), /Footsteps answer|trips the catch/iu);
+    assert.ok(!(await saved()).state.flags.includes("watch-called"));
+    await close();
+    await page.setViewportSize({ width: 1100, height: 850 });
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "chasm");
-    await restart();
+    await replay();
     await studyWinch(page);
     assert.match(
       await room.innerText(),
       /calls the footbridge watch.*Middle lever down.*clapper hangs loose/isu,
     );
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
-    await operate(page, "Try the winch");
+    await open.click();
+    await board
+      .locator("summary")
+      .filter({ hasText: "Drawbridge winch" })
+      .click();
+    await board.getByRole("img", { name: /stone carving/iu }).waitFor();
+    assert.equal(
+      await button("Middle down").getAttribute("aria-pressed"),
+      "true",
+    );
+    await press("Try the winch");
+    assert.match(await status(), /trips the catch.*Footsteps answer/isu);
+    await close();
     assert.match(await latest.innerText(), /Footsteps answer/iu);
     assert.match(await room.innerText(), /footfalls/iu);
-    await restart();
+    await replay();
+    await open.press("Enter");
+    assert.match(await status(), /trips the catch.*Fresh boot marks/isu);
+    await close();
     await operate(page, "Try the winch");
     assert.doesNotMatch(await latest.innerText(), /Footsteps answer/iu);
     await clickAction(page, "move", "rope-bridge");
@@ -355,18 +475,34 @@ test(
       await page.locator("#foe-cards").innerText(),
       /Goblin Warrior/u,
     );
+    assert.equal(await page.locator("#foe-cards [data-combatant]").count(), 1);
     await fight(page);
     await clickAction(page, "move", "chasm");
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await operate(page, "Try the winch");
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
     await operate(page, "Raise middle lever");
-    await operate(page, "Lower left lever");
-    await operate(page, "Lower right lever");
-    await operate(page, "Try the winch");
-    await restart();
+    await open.press("Enter");
+    assert.equal(
+      await button("Middle up").getAttribute("aria-pressed"),
+      "true",
+    );
+    await press("Left down");
+    await press("Right down");
+    assert.match(await status(), /Fresh boot marks/iu);
+    assert.ok(!(await saved()).state.flags.includes("bridge-down"));
+    await press("Try the winch");
+    await close();
+    await replay();
     assert.equal(await actionButton(page, "operate").count(), 0);
+    await open.press("Enter");
+    assert.match(await status(), /locks level.*Fresh boot marks/isu);
+    assert.equal(await button("Try the winch").count(), 0);
+    await close();
     await clickAction(page, "move", "gate");
+    await clickAction(page, "move", "chasm");
+    await clickAction(page, "move", "rope-bridge");
+    assert.match(await room.innerText(), /silver/iu);
   },
 );
 
@@ -846,7 +982,19 @@ test(
     const { page, restart } = await startGold(t, await launch(), 7);
     await reachGallery(page);
     await takeStair(page);
+    await inspect(page, "seal");
+    await page
+      .getByRole("dialog", { name: /Royal seal.*Royal Doors/u })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
     await openDoors(page);
+    await page.getByRole("button", { name: "Operate Royal seal" }).click();
+    const solved = page
+      .getByRole("dialog", { name: "Royal seal" })
+      .getByRole("status");
+    assert.match(await solved.innerText(), /bolt draws back/iu);
+    assert.doesNotMatch(await solved.innerText(), /gold links/iu);
+    await page.keyboard.press("Escape");
     await clickAction(page, "move", "throne");
     const rug = actionButton(page, "use-feature", "grubnak");
     assert.equal(await rug.count(), 2);
@@ -976,7 +1124,9 @@ test(
   "a failed stair search and a wrong seal are recoverable, but stealth alone cannot open the treasury",
   { timeout: 180000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 0);
+    const { page, restart } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
     await reachGallery(page);
     const latest = page.locator("#log li").last();
     await inspect(page, "stair-pin", "investigation");
@@ -1007,14 +1157,57 @@ test(
         /Give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
       );
     }
+    const openSeal = page.getByRole("button", { name: "Operate Royal seal" });
+    assert.equal(await openSeal.count(), 0);
     await studySeal();
+    await openSeal.press("Enter");
+    const panel = page.getByRole("dialog", { name: "Royal seal" });
+    const status = panel.getByRole("status");
+    const press = (name) =>
+      settled(page, () =>
+        panel.getByRole("button", { name, exact: true }).press("Enter"),
+      );
+    const wrongArrangement =
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u;
+    assert.match(await status.innerText(), wrongArrangement);
+    await press("Turn right disc back to crown");
     assert.match(
-      await readSeal(),
-      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u,
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: crown\. Right disc: crown\./u,
     );
+    await press("Turn right disc forward to hammer");
+    await press("Turn centre disc forward to hammer");
+    assert.match(
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: hammer\. Right disc: hammer\./u,
+    );
+    await press("Turn centre disc back to crown");
+    assert.match(await status.innerText(), wrongArrangement);
+    assert.doesNotMatch(
+      await panel.innerText(),
+      /gold links|bolt scrapes|bolt draws/iu,
+    );
+    await page.keyboard.press("Escape");
+    assert.match(await readSeal(), wrongArrangement);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openSeal.click();
+    assert.ok(
+      await panel.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    );
+    for (const name of [
+      "Turn left disc back to crown",
+      "Turn left disc forward to hammer",
+    ]) {
+      await settled(page, () => panel.getByRole("button", { name }).tap());
+    }
     await settled(page, () =>
-      page.getByRole("button", { name: "Press the seal" }).click(),
+      panel.getByRole("button", { name: "Press the seal" }).tap(),
     );
+    assert.match(await status.innerText(), /bolt scrapes.*line of gold/iu);
+    assert.match(await status.innerText(), wrongArrangement);
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1100, height: 850 });
     assert.match(await latest.innerText(), wrongSeal);
     assert.match(await readSeal(), wrongSeal);
     await clickAction(page, "move", "gallery");
@@ -1028,8 +1221,32 @@ test(
       await readSeal(),
       /Left disc: hammer\. Centre disc: pick\. Right disc: hammer\./u,
     );
-    await operate(page, "Turn right disc back to crown");
-    await operate(page, "Press the seal");
+    await restart();
+    await openSeal.press("Enter");
+    assert.match(await status.innerText(), /gold links/iu);
+    await press("Turn right disc back to crown");
+    assert.match(
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: pick\. Right disc: crown\./u,
+    );
+    assert.match(await status.innerText(), /gold links/iu);
+    assert.ok(
+      await panel.getByRole("img", { name: "Bolt engaged" }).isVisible(),
+    );
+    await press("Press the seal");
+    assert.match(await status.innerText(), /bolt draws back/iu);
+    assert.ok(
+      await panel.getByRole("img", { name: "Bolt withdrawn" }).isVisible(),
+    );
+    assert.ok(
+      await panel.getByRole("button", { name: "Press the seal" }).isHidden(),
+    );
+    await page.keyboard.press("Escape");
+    await restart();
+    await openSeal.click();
+    assert.match(await status.innerText(), /bolt draws back/iu);
+    assert.match(await status.innerText(), /gold links/iu);
+    await page.keyboard.press("Escape");
     await clickAction(page, "sneak", "throne");
     assert.match(await page.locator("#room").innerText(), /Hasn't seen you/u);
     for (const [act, id] of [

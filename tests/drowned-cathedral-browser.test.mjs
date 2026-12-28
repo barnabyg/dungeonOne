@@ -4,11 +4,14 @@ import {
 } from "./fixtures/handout-journey.mjs";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
 import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { libraryAt } from "../dist/test-fighter-5e.js";
 import {
   actionButton,
+  settled,
   fight,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
@@ -111,3 +114,135 @@ test(
   { timeout: 720000 },
   (t) => compareHandouts(t, journey),
 );
+
+for (const disturbed of [false, true]) {
+  test(
+    "the sluice board drains the nave " +
+      (disturbed ? "after two knocks call one sentry" : "without a sentry"),
+    { timeout: 360000 },
+    async (t) => {
+      const { page, libraryPath, walk, open, press, room, resume, read } =
+        await handoutJourney(t, "ignored", { seed: 6, evidence });
+      await writeFile(libraryPath, JSON.stringify(libraryAt(3)));
+      await open();
+      await page.locator("#characters .open-character").click();
+      await startAdventure(page, cathedral.id);
+      await walk("shelter", "belfry");
+      if (!disturbed) {
+        await read("section");
+      }
+      await walk("sluice");
+      if (disturbed) {
+        await read("sluice-plate");
+      }
+      const show = () =>
+        page
+          .getByRole("button", { name: "Operate Sluice controls" })
+          .press("Enter");
+      const panel = page.getByRole("dialog", { name: "Sluice controls" });
+      const status = panel.getByRole("status");
+      const button = (name) => panel.getByRole("button", { name, exact: true });
+      const saved = () => sessionFile(dirname(libraryPath));
+      const before = await saved();
+      await show();
+      assert.equal(
+        await panel.getByText("Tide section", { exact: true }).count(),
+        disturbed ? 0 : 1,
+      );
+      assert.equal(
+        await panel.getByText("Sluice plate", { exact: true }).count(),
+        disturbed ? 1 : 0,
+      );
+      assert.match(await status.innerText(), /High port.*sea side.*sentry/su);
+      assert.doesNotMatch(
+        await panel.textContent(),
+        /whistles|whirlpool|dents/u,
+      );
+      assert.ok(
+        await panel
+          .getByRole("img", {
+            name: /nave.*double scar.*sea.*single scar.*flap/iu,
+          })
+          .isVisible(),
+      );
+      await settled(page, () => button("High").dragTo(button("Low")));
+      assert.equal(await button("Low").getAttribute("aria-pressed"), "true");
+      await page.keyboard.press("Escape");
+      assert.match(await room.innerText(), /Low port.*sea side/su);
+      await press("Raise the port");
+      await show();
+      assert.equal(await button("High").getAttribute("aria-pressed"), "true");
+      const after = await saved();
+      assert.equal(after.transitions.length, before.transitions.length + 2);
+      assert.deepEqual(after.state.flags, before.state.flags);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 390, height: 780 });
+      const attempt = button("Test the sluice");
+      const testSluice = () => settled(page, () => attempt.press("Enter"));
+      if (disturbed) {
+        await testSluice();
+        assert.match(
+          await status.innerText(),
+          /flap hits the stop.*dents.*calls a drowned sentry/su,
+        );
+        await press("Low");
+        await testSluice();
+        assert.match(
+          await status.innerText(),
+          /Low port.*flap hits the stop.*dent/su,
+        );
+        assert.doesNotMatch(
+          await status.innerText(),
+          /calls|whistles|whirlpool/u,
+        );
+        assert.equal(
+          (await page.locator("#log").innerText()).match(/knock dents/gu)
+            ?.length,
+          1,
+        );
+        const replay = await saved();
+        await resume();
+        assert.deepEqual((await saved()).state, replay.state);
+        await show();
+        assert.match(await status.innerText(), /Low port.*sea side.*dent/su);
+        await press("High");
+      }
+      await settled(page, () => button("Nave").tap());
+      assert.doesNotMatch(
+        await status.innerText(),
+        /The flap hits|whistles|whirlpool/u,
+      );
+      await testSluice();
+      assert.match(
+        await status.innerText(),
+        /High port.*nave side.*only air whistles/su,
+      );
+      await press("Low");
+      assert.doesNotMatch(await status.innerText(), /whistles|whirlpool/u);
+      await testSluice();
+      assert.match(
+        await status.innerText(),
+        /whirlpool.*sump.*stair grille lifts/su,
+      );
+      assert.ok(await attempt.isHidden());
+      await page.keyboard.press("Escape");
+      await walk("stair");
+      const solved = await saved();
+      await resume();
+      assert.deepEqual((await saved()).state, solved.state);
+      await walk("sluice");
+      assert.match(await room.innerText(), /grille has latched open/u);
+      await show();
+      assert.ok(await button("High").isDisabled());
+      assert.ok(await attempt.isHidden());
+      assert.match(await status.innerText(), /stair grille lifts/u);
+      await page.keyboard.press("Escape");
+      await walk("stair", "sluice", "belfry", "diver", "chain");
+      assert.match(await room.innerText(), /Chain Anchor/u);
+      assert.equal(
+        await page.locator("#foe-cards").getByText(/Ghoul/u).count(),
+        disturbed ? 1 : 0,
+      );
+    },
+  );
+}

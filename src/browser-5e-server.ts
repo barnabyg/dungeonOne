@@ -23,6 +23,11 @@
  * the choice; until then the character starts no adventure.
  * A library in another format is refused before the server listens.
  */
+import {
+  currentMechanism,
+  failedDisturbance,
+  operations,
+} from "./mechanism-5e.js";
 import { handoutPicture } from "./handouts-5e.js";
 import { readMarketArt } from "./market-art-5e.js";
 import { journalView } from "./journal-5e.js";
@@ -303,7 +308,124 @@ function earnedHandouts({ adventure, runtime, state }: FifthSession) {
   );
 }
 
+// Publish only earned artwork, offered destinations and effects already
+// visible. The authored mechanism (including its solution) stays here.
+function mechanismViews(
+  session: FifthSession,
+  actions: ReturnType<FifthSession["runtime"]["projectActions"]>,
+) {
+  const { adventure, state, runtime } = session;
+  const room = adventure.rooms.find((r) => r.id === state.roomId)!;
+  const offered = new Set(
+    actions
+      .filter((a) => a.action === "operate" && a.available)
+      .map((a) => a.target?.id),
+  );
+  return room.features.flatMap(({ id, name, mechanism }) => {
+    const visual = mechanism?.visual;
+    if (
+      !mechanism ||
+      !visual ||
+      (visual.kind !== "board" && !runtime.discoveryMade(state, visual.handout))
+    ) {
+      return [];
+    }
+    const progress = currentMechanism(state.mechanisms, id, mechanism);
+    const solved = state.flags.includes(mechanism.sets);
+    const disturbed =
+      mechanism.disturbance && state.flags.includes(mechanism.disturbance.sets);
+    const moves = solved
+      ? []
+      : operations(mechanism, progress).filter((move) => offered.has(move.id));
+    const settings = (positions: readonly number[]) =>
+      Object.fromEntries(
+        mechanism.controls.map((control, i) => [control.id, positions[i]!]),
+      );
+    if (visual.kind === "board" && !solved && !moves.length) {
+      return [];
+    }
+    const { effects, ...art } = visual;
+    const current = settings(progress.positions);
+    const slip = failedDisturbance(mechanism, progress);
+    const board = visual.kind === "board" ? visual : undefined;
+    // An outcome can have several illustrated variants. Send only the
+    // confirmed still, never the variants for other settings.
+    const still = (layers: NonNullable<typeof board>["layers"] = []) =>
+      layers.flatMap((layer) => {
+        const frame = layer.frames[layer.control ? current[layer.control]! : 0];
+        return frame ? [frame] : [];
+      });
+    return [
+      {
+        id,
+        name,
+        visual:
+          art.kind === "board"
+            ? {
+                ...art,
+                handouts: art.handouts.filter((h) =>
+                  runtime.discoveryMade(state, h),
+                ),
+              }
+            : art,
+        solved,
+        settings: current,
+        moves: moves
+          .filter((m) => !m.attempt)
+          .map((m) => ({ target: m.id, settings: settings(m.positions) })),
+        attempt: moves.find((m) => m.attempt)?.id,
+        result: solved
+          ? mechanism.success
+          : progress.failed
+            ? (slip?.failure ?? mechanism.failure)
+            : undefined,
+        ...(visual.kind === "discs" && session.hasFailedAttempt(id)
+          ? { linked: true }
+          : {}),
+        ...(disturbed && !board
+          ? {
+              mark: "disturbance" in effects ? effects.disturbance : undefined,
+              strike: mechanism.disturbance!.text,
+              evidence:
+                visual.kind === "sockets"
+                  ? "A dent remains in the gong."
+                  : "The disturbance has already occurred.",
+            }
+          : {}),
+        ...(board
+          ? {
+              position: mechanism.controls
+                .map((c, i) => c.positions[progress.positions[i]!]!)
+                .join(" "),
+              damage: disturbed ? still(board.effects.damage) : [],
+              effect: solved
+                ? still(board.effects.success)
+                : progress.failed
+                  ? still(
+                      slip ? board.effects.disturbance : board.effects.failure,
+                    )
+                  : [],
+              ...(disturbed
+                ? {
+                    strike: mechanism.disturbance!.text,
+                    evidence:
+                      board.effects.damageText ??
+                      "The disturbance has already occurred.",
+                  }
+                : {}),
+            }
+          : solved
+            ? { effect: effects.success }
+            : progress.failed && !slip
+              ? { effect: effects.failure }
+              : {}),
+      },
+    ];
+  });
+}
+
 function sessionView(session: FifthSession) {
+  const actions = session.runtime.projectActions(session.state);
   const { state, runtime, adventure } = session;
   const ending = adventure.endings.find(({ id }) => id === state.endingId);
   const rewards = rewardsView(session);
@@ -345,7 +467,8 @@ function sessionView(session: FifthSession) {
     effects: runtime.projectEffects(state),
     shortRests: runtime.projectRests(state, "short"),
     longRests: runtime.projectRests(state, "long"),
-    actions: runtime.projectActions(state),
+    actions,
+    mechanisms: mechanismViews(session, actions),
     history: session.history,
   };
 }
@@ -1218,6 +1341,18 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   const click = (body: Record<string, unknown>, action: FifthAction) =>
     serialized(async () => {
       const session = await openSession(body.sessionId);
+      // A second page may have adjusted the mechanism while this one
+      // was open. Return the current settings without retrying a press.
+      if (
+        action.type === "operate" &&
+        body.sequence !== session.transitions.length
+      ) {
+        return {
+          ...(await respondWith(session)),
+          rejection:
+            "The adventure moved on. Settings refreshed. No action taken.",
+        };
+      }
       requireCurrent(session, body.sequence);
       const previouslyVisited = session.state.visitedRoomIds.length;
       const { result, rolls } = session.act(action, "click");

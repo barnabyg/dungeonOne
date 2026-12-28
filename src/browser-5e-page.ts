@@ -269,6 +269,11 @@
 // result; it is never saved. Confirmations go to
 // #feedback, a polite live region that show() moves under the current panel's
 // heading and route() clears on every navigation.
+import {
+  MECHANISM_HTML,
+  MECHANISM_CSS,
+  MECHANISM_SCRIPT,
+} from "./browser-mechanism-5e.js";
 import { TOWN_HTML, TOWN_CSS, TOWN_SCRIPT } from "./browser-town-5e.js";
 import { BACKDROP_ART, BACKDROPS } from "./backdrops-5e.js";
 import { diceRenderer, diceSequence } from "./dice-5e.js";
@@ -463,6 +468,7 @@ ${TOWN_HTML}
 <h2 id="end-turn-title">End your turn?</h2><p id="end-turn-question"></p>
 <div class="controls"><button id="keep-turn" type="button" class="secondary" autofocus>Keep playing</button><button id="confirm-end-turn" type="button" class="primary">End turn</button></div>
 </dialog>
+${MECHANISM_HTML}
 <dialog id="handout-dialog" aria-labelledby="handout-title">
 <header>
 <h3 id="handout-title"><span id="handout-name"></span> <span id="handout-room"></span></h3>
@@ -593,6 +599,7 @@ ${TOWN_CSS}
 .log .roll{color:var(--color-text-muted);font-size:var(--text-xs);margin-top:2px}.compact .who{font-weight:600}.compact .tag,.compact .roll-die{display:inline}.compact *{line-height:1}.card.has-more{position:relative;margin-top:10px}.card-more::before{content:"▸ "/""}.card-more[aria-expanded=true]::before{content:"▾ "/""}.card.has-more>.card-more{position:absolute;top:0;right:var(--space-2);transform:translateY(-50%);padding:0 4px;font-size:var(--text-xs);line-height:1.3;color:var(--color-text-label);background:inherit}.full-text{white-space:pre-line;margin-top:var(--space-1);font-size:var(--text-sm)}.initiative-how,.items-found{font:var(--text-xs) var(--font-sans);color:var(--color-text-muted);margin-top:2px}.initiative-how summary,.items-found summary{cursor:pointer;width:max-content;color:var(--color-text-label)}.initiative-how p,.items-found p{margin-top:2px}.roll-label{font-weight:600;color:var(--color-text-label)}.roll-die{display:inline-block;padding:0 4px;border:1px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-paper);color:var(--color-text);font-variant-numeric:tabular-nums;white-space:nowrap}.roll-die.dropped{border-style:dashed;color:var(--color-text-muted);text-decoration:line-through}.roll strong{color:var(--color-text);font-size:var(--text-sm)}.tag.hit,.tag.critical,.tag.success{color:var(--color-success)}.tag.miss{color:var(--color-text-muted)}.tag.failure{color:var(--color-danger)}.roll-die.counted{font-weight:700}.tag.applies{color:var(--color-success)}.tag.no-effect{color:var(--color-text-muted)}.style-use-line{font:var(--text-sm) var(--font-sans)}
 h4{font:600 var(--text-sm) var(--font-sans);margin:var(--space-3) 0 6px;color:var(--color-text-label)}.things{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-family:var(--font-sans);font-size:var(--text-sm)}.things li{border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:6px 10px;background:var(--color-surface)}.things li.none{border:0;background:none;padding:0;color:var(--color-text-muted)}.things p{margin:0}.things .discovery{color:var(--color-discovery);margin-top:var(--space-1)}.way-mark{display:inline-block;min-width:1.1em;margin-right:4px;font-weight:600;cursor:help}.way-mark[data-mark="came-from"]{color:var(--color-text-muted)}.way-mark[data-mark="unvisited"]{color:var(--color-gold-text)}.things .controls{margin-top:6px}#sale-confirm,#sell-all-confirm{margin:var(--space-2) 0 0}#objectives{background:var(--color-surface);border:1px solid var(--color-line);border-left:3px solid var(--color-gold-text);border-radius:var(--radius-md);padding:6px 10px;margin:0 0 var(--space-2);font:var(--text-sm)/1.4 var(--font-sans);overflow-wrap:anywhere}
 #history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+${MECHANISM_CSS}
 #handout-dialog{width:min(1400px,calc(100vw - 24px));height:min(1080px,calc(100dvh - 24px));max-height:none;padding:0;overflow:hidden}
 #handout-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
 #handout-dialog header,#handout-actions,#handout-tools{display:flex;align-items:center;gap:var(--space-2)}
@@ -982,6 +989,7 @@ async function route(focus) {
     restoreFocusOnClose = false;
     element("delete-dialog").close();
   }
+  if (element("mechanism-dialog").open) element("mechanism-dialog").close();
   if (element("handout-dialog").open) element("handout-dialog").close();
   if (element("journal-dialog").open) element("journal-dialog").close();
   if (element("map-dialog").open) closeMap(false);
@@ -2053,6 +2061,7 @@ function renderAdventure() {
   if (bar.parentElement !== holder || bar.nextElementSibling !== next) holder.insertBefore(bar, next);
   renderGear(session.room.gear);
   renderActions();
+  renderMechanism();
   renderRoomFold(fighting);
   renderShop();
   renderStatus(fighting);
@@ -3247,6 +3256,7 @@ function carriedEntry(entry) {
   return item;
 }
 
+${MECHANISM_SCRIPT}
 const handoutStage = element("handout-stage");
 const handoutPicture = element("handout-picture");
 let handoutZoom = 1;
@@ -4242,6 +4252,10 @@ function renderActions() {
         controls.replaceChildren(...verbs.filter((wrap) => wrap !== go), ...(go ? [go] : []));
       } else {
         controls.replaceChildren(...placed.verbs, ...(merchant ? [tradeControl(merchant)] : []));
+      }
+      if (list.key === "features") {
+        const view = session.mechanisms.find(entry => entry.id === card.dataset.id);
+        if (view) controls.prepend(mechanismOpener(view));
       }
       const ask = card.querySelector(".ask-row");
       if (ask) {

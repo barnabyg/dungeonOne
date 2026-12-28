@@ -20,7 +20,177 @@ import { FifthSession } from "../dist/session-5e.js";
 import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 
+test("illustrated boards reject ambiguous controls, off-board pieces and unknown evidence", () => {
+  const file = moduleFile("drawbridge");
+  const mechanism = file.rooms[1].features[0].mechanism;
+  const layer = (id) => ({
+    id,
+    frames: [{ x: 200, y: 300, width: 60, height: 80, paint: "iron" }],
+  });
+  mechanism.visual = {
+    kind: "board",
+    description: "Three levers.",
+    warning: "A bell.",
+    handouts: [],
+    bindings: mechanism.controls.map(({ id }, index) => ({
+      control: id,
+      stops: [
+        { x: 100 + index * 200, y: 100, label: id + " up" },
+        { x: 100 + index * 200, y: 300, label: id + " down" },
+      ],
+    })),
+    layers: [layer("bar")],
+    effects: {
+      success: [layer("open")],
+      failure: [layer("shut")],
+      disturbance: [layer("strike")],
+      damage: [layer("scar")],
+    },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["bindings", (v) => v.bindings.pop()],
+    ["bindings", (v) => (v.bindings[1].control = "left")],
+    ["control", (v) => (v.bindings[0].control = "wrong")],
+    ["stops", (v) => v.bindings[0].stops.pop()],
+    ["target", (v) => (v.bindings[0].target = { x: 64, y: 300 })],
+    ["overlap", (v) => (v.bindings[0].target = { x: 300, y: 300 })],
+    ["overlap", (v) => (v.bindings[1].stops[0].x = 210)],
+    ["label", (v) => (v.bindings[0].stops[1].label = "left up")],
+    ["handouts", (v) => v.handouts.push("absent")],
+    ["handouts", (v) => v.handouts.push("../bad")],
+    ["frames", (v) => (v.layers[0].control = "left")],
+    ["control", (v) => (v.layers[0].control = "bad")],
+    ["width", (v) => (v.layers[0].frames[0].width = 402)],
+    ["paint", (v) => (v.layers[0].frames[0].paint = "url(bad)")],
+    ["shape", (v) => (v.layers[0].frames[0].shape = "script")],
+    ["layers", (v) => (v.layers[0].id = "scar")],
+    ["effects", (v) => (v.effects.extra = [])],
+    ...["success", "failure", "disturbance", "damage"].map((key) => [
+      key,
+      (v) => {
+        const layer = v.effects[key][0];
+        layer.control = "left";
+        layer.frames.push(null);
+      },
+    ]),
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism.visual);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("drawbridge.*feature winch.*visual.*" + field, "iu"),
+    );
+  }
+});
+
+test("socket artwork binds each axis once with complete, distinct targets and known effects", () => {
+  const file = moduleFile("drawbridge");
+  const feature = file.rooms[1].features[0];
+  feature.handout = { file: "panel.png", label: "A panel" };
+  feature.mechanism.controls.pop();
+  feature.mechanism.visual = {
+    kind: "sockets",
+    warning:
+      "Pressing either upper stud strikes the gong and calls a Bandit to Rolling Casks.",
+    handout: "winch",
+    columns: {
+      control: "left",
+      centres: [230, 770],
+      labels: ["left", "right"],
+    },
+    rows: {
+      control: "middle",
+      centres: [264, 805],
+      labels: ["Upper", "Lower"],
+    },
+    effects: {
+      failure: "impression",
+      disturbance: { type: "dent", x: 500, y: 90 },
+      success: "release",
+    },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["handout", (v) => (v.handout = "../panel.png")],
+    ["handout", (v) => (v.handout = "absent")],
+    ["columns", (v) => (v.columns.control = "unknown")],
+    ["axes", (v) => (v.columns.control = "middle")],
+    ["centres", (v) => v.rows.centres.pop()],
+    ["centres", (v) => (v.rows.centres[1] = 1004)],
+    ["centres", (v) => (v.columns.centres[0] = 760)],
+    ["labels", (v) => v.rows.labels.fill("down")],
+    ["failure", (v) => (v.effects.failure = "release")],
+    ["disturbance", (v) => (v.effects.disturbance.y = -1)],
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism.visual);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("drawbridge.*feature winch.*visual.*" + field, "iu"),
+    );
+  }
+});
+
+test("a working shutter requires one four-position disc and two distinct areas of a handout", () => {
+  const file = moduleFile("royal-doors");
+  const feature = file.rooms[1].features[0];
+  feature.handout = { file: "study.png", label: "Sample and outline" };
+  const mechanism = feature.mechanism;
+  mechanism.controls.splice(1);
+  mechanism.controls[0].positions.push("wheel");
+  mechanism.visual = {
+    kind: "shutter",
+    handout: "seal",
+    rotation: "left",
+    sample: { x: 146, y: 220, width: 300, height: 450 },
+    target: { x: 544, y: 215, width: 306, height: 460 },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["rotation", (m) => (m.visual.rotation = "missing")],
+    ["rotation", (m) => m.controls[0].positions.pop()],
+    ["sample", (m) => (m.visual.sample.x = -1)],
+    ["target", (m) => (m.visual.target.height = 830)],
+    ["target", (m) => (m.visual.target = m.visual.sample)],
+    ["handout", (m) => (m.visual.handout = "procession")],
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("royal-doors.*feature seal.*visual.*" + field, "iu"),
+    );
+  }
+});
+
 const liftFile = moduleFile("freight-lift");
+
+test("a relief binds all three discs once with artwork for every emblem", () => {
+  const file = moduleFile("royal-doors");
+  const seal = file.rooms[1].features[0];
+  seal.handout = { file: "panel.png", label: "A relief" };
+  seal.mechanism.visual = {
+    kind: "discs",
+    handout: "seal",
+    rotations: ["left", "centre", "right"],
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const change of [
+    (m) => m.visual.rotations.pop(),
+    (m) => (m.visual.rotations[1] = "left"),
+    (m) => (m.visual.rotations[2] = "unknown"),
+    (m) => (m.controls[0].positions[1] = "axe"),
+    (m) => m.controls[1].positions.push("axe"),
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism);
+    assert.throws(
+      () => validateModule(copy),
+      /royal-doors.*feature seal.*visual.*rotations/iu,
+    );
+  }
+});
 
 test("every disc and destination is distinguishable, even after turning", () => {
   for (const [why, change] of [

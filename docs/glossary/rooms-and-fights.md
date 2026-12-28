@@ -70,6 +70,9 @@ _Avoid_: Switch, Variable, Trigger, Quest state
 A room feature with reversible controls and a separate attempt to test their positions. Solving it opens a passage permanently.
 _Avoid_: Check, Fight action
 
+**Illustrated board**:
+A working diagram of a mechanism. Its controls share the room’s settings, and its artwork shows the result of a confirmed attempt. See [Illustrated boards](../illustrated-boards.md).
+
 **Disturbance**:
 The one-time consequence of trying a mechanism with a specified control in a particular wrong position. It sets a flag that calls an encounter to another room. Adjusting the control alone is safe.
 _Avoid_: Alarm, Noise

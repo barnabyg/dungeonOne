@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 54,
+  "formatVersion": 55,
   "id": "drowned-cathedral",
   "title": "The Drowned Cathedral",
   "startRoomId": "causeway",
@@ -297,6 +297,676 @@
               "sets": "knock",
               "failure": "The flap hits the stop on the sea side before the port can open.",
               "text": "The knock dents the stop and calls a drowned sentry to the chain anchor."
+            },
+            "visual": {
+              "kind": "board",
+              "description": "In the nave on the left the double scar lies below the high port. To the right the sea’s single scar is below the low outlet from the sump. Detail at right: the flap hangs from a hinge and swings away from its square stop.",
+              "warning": "If the flap hits the stop, the knock will call a drowned sentry to the chain anchor.",
+              "handouts": ["section", "sluice-plate"],
+              "bindings": [
+                {
+                  "control": "port",
+                  "name": "Port height",
+                  "stops": [
+                    { "x": 89, "y": 390, "label": "Low" },
+                    { "x": 89, "y": 143, "label": "High" }
+                  ]
+                },
+                {
+                  "control": "stop",
+                  "name": "Stop side",
+                  "stops": [
+                    { "x": 724, "y": 514, "label": "Nave" },
+                    { "x": 908, "y": 514, "label": "Sea" }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "id": "nave",
+                  "frames": [
+                    {
+                      "x": 233,
+                      "y": 56,
+                      "width": 160,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "NAVE"
+                    }
+                  ]
+                },
+                {
+                  "id": "sea",
+                  "frames": [
+                    {
+                      "x": 519,
+                      "y": 56,
+                      "width": 150,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "SEA"
+                    }
+                  ]
+                },
+                {
+                  "id": "wall",
+                  "frames": [
+                    {
+                      "x": 380,
+                      "y": 272,
+                      "width": 96,
+                      "height": 470,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "nave-water",
+                  "frames": [
+                    {
+                      "x": 250,
+                      "y": 291,
+                      "width": 165,
+                      "height": 120,
+                      "paint": "blue"
+                    }
+                  ]
+                },
+                {
+                  "id": "well",
+                  "frames": [
+                    {
+                      "x": 297,
+                      "y": 390,
+                      "width": 71,
+                      "height": 98,
+                      "paint": "blue"
+                    }
+                  ]
+                },
+                {
+                  "id": "paving",
+                  "frames": [
+                    {
+                      "x": 214,
+                      "y": 371,
+                      "width": 102,
+                      "height": 40,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "sump-bed",
+                  "frames": [
+                    {
+                      "x": 296,
+                      "y": 460,
+                      "width": 87,
+                      "height": 40,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "sump",
+                  "frames": [
+                    {
+                      "x": 263,
+                      "y": 506,
+                      "width": 162,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Sump"
+                    }
+                  ]
+                },
+                {
+                  "id": "sea-water",
+                  "frames": [
+                    {
+                      "x": 518,
+                      "y": 501,
+                      "width": 181,
+                      "height": 90,
+                      "paint": "blue"
+                    }
+                  ]
+                },
+                {
+                  "id": "upper-scar",
+                  "frames": [
+                    {
+                      "x": 254,
+                      "y": 206,
+                      "width": 153,
+                      "height": 2,
+                      "paint": "brass",
+                      "shape": "line"
+                    }
+                  ]
+                },
+                {
+                  "id": "lower-scar",
+                  "frames": [
+                    {
+                      "x": 254,
+                      "y": 217,
+                      "width": 153,
+                      "height": 2,
+                      "paint": "brass",
+                      "shape": "line"
+                    }
+                  ]
+                },
+                {
+                  "id": "sea-scar",
+                  "frames": [
+                    {
+                      "x": 520,
+                      "y": 442,
+                      "width": 160,
+                      "height": 2,
+                      "paint": "brass",
+                      "shape": "line"
+                    }
+                  ]
+                },
+                {
+                  "id": "high-opening",
+                  "frames": [
+                    {
+                      "x": 380,
+                      "y": 143,
+                      "width": 110,
+                      "height": 62,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "low-opening",
+                  "frames": [
+                    {
+                      "x": 380,
+                      "y": 390,
+                      "width": 110,
+                      "height": 62,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "port-rail",
+                  "frames": [
+                    {
+                      "x": 89,
+                      "y": 264,
+                      "width": 19,
+                      "height": 260,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "collar",
+                  "control": "port",
+                  "frames": [
+                    {
+                      "x": 380,
+                      "y": 390,
+                      "width": 132,
+                      "height": 82,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 380,
+                      "y": 143,
+                      "width": 132,
+                      "height": 82,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "bore",
+                  "control": "port",
+                  "frames": [
+                    {
+                      "x": 380,
+                      "y": 390,
+                      "width": 110,
+                      "height": 55,
+                      "paint": "ink"
+                    },
+                    {
+                      "x": 380,
+                      "y": 143,
+                      "width": 110,
+                      "height": 55,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "port-label",
+                  "frames": [
+                    {
+                      "x": 89,
+                      "y": 56,
+                      "width": 125,
+                      "height": 42,
+                      "paint": "brass",
+                      "shape": "text",
+                      "label": "Port"
+                    }
+                  ]
+                },
+                {
+                  "id": "divider",
+                  "frames": [
+                    {
+                      "x": 638,
+                      "y": 300,
+                      "width": 6,
+                      "height": 524,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "flap-label",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 56,
+                      "width": 238,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Flap"
+                    }
+                  ]
+                },
+                {
+                  "id": "lintel",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 124,
+                      "width": 281,
+                      "height": 34,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "hinge",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 157,
+                      "width": 45,
+                      "height": 45,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "flap",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 239,
+                      "width": 22,
+                      "height": 154,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "stop",
+                  "control": "stop",
+                  "frames": [
+                    {
+                      "x": 768,
+                      "y": 287,
+                      "width": 74,
+                      "height": 72,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 864,
+                      "y": 287,
+                      "width": 74,
+                      "height": 72,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "stop-label",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 448,
+                      "width": 163,
+                      "height": 42,
+                      "paint": "brass",
+                      "shape": "text",
+                      "label": "Stop"
+                    }
+                  ]
+                },
+                {
+                  "id": "stop-rail",
+                  "frames": [
+                    {
+                      "x": 816,
+                      "y": 514,
+                      "width": 167,
+                      "height": 18,
+                      "paint": "iron"
+                    }
+                  ]
+                }
+              ],
+              "effects": {
+                "failure": [
+                  {
+                    "id": "air-gap",
+                    "frames": [
+                      {
+                        "x": 816,
+                        "y": 248,
+                        "width": 29,
+                        "height": 145,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "air-swing",
+                    "frames": [
+                      {
+                        "x": 873,
+                        "y": 215,
+                        "width": 112,
+                        "height": 118,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "wind-path",
+                    "frames": [
+                      {
+                        "x": 389,
+                        "y": 143,
+                        "width": 290,
+                        "height": 1,
+                        "paint": "paper",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "wind-tip",
+                    "frames": [
+                      {
+                        "x": 512,
+                        "y": 129,
+                        "width": 44,
+                        "height": 28,
+                        "paint": "paper",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "wind-tail",
+                    "frames": [
+                      {
+                        "x": 512,
+                        "y": 157,
+                        "width": 44,
+                        "height": 28,
+                        "paint": "paper",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "air",
+                    "frames": [
+                      {
+                        "x": 816,
+                        "y": 380,
+                        "width": 304,
+                        "height": 42,
+                        "paint": "paper",
+                        "shape": "text",
+                        "label": "Air whistles"
+                      }
+                    ]
+                  }
+                ],
+                "damage": [
+                  {
+                    "id": "dent",
+                    "control": "stop",
+                    "frames": [
+                      {
+                        "x": 791,
+                        "y": 287,
+                        "width": 25,
+                        "height": 32,
+                        "paint": "ink",
+                        "shape": "oval"
+                      },
+                      {
+                        "x": 841,
+                        "y": 287,
+                        "width": 25,
+                        "height": 32,
+                        "paint": "ink",
+                        "shape": "oval"
+                      }
+                    ]
+                  }
+                ],
+                "damageText": "A dent marks the stop. Its one summons has sounded.",
+                "disturbance": [
+                  {
+                    "id": "strike",
+                    "frames": [
+                      {
+                        "x": 845,
+                        "y": 237,
+                        "width": 35,
+                        "height": 36,
+                        "paint": "red",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blow",
+                    "frames": [
+                      {
+                        "x": 854,
+                        "y": 252,
+                        "width": 41,
+                        "height": 8,
+                        "paint": "red",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "blocked",
+                    "frames": [
+                      {
+                        "x": 816,
+                        "y": 380,
+                        "width": 304,
+                        "height": 42,
+                        "paint": "red",
+                        "shape": "text",
+                        "label": "Blocked"
+                      }
+                    ]
+                  }
+                ],
+                "success": [
+                  {
+                    "id": "water-gap",
+                    "frames": [
+                      {
+                        "x": 816,
+                        "y": 248,
+                        "width": 29,
+                        "height": 145,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "water-swing",
+                    "frames": [
+                      {
+                        "x": 873,
+                        "y": 215,
+                        "width": 112,
+                        "height": 118,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "empty",
+                    "frames": [
+                      {
+                        "x": 249,
+                        "y": 291,
+                        "width": 169,
+                        "height": 124,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "empty-sump",
+                    "frames": [
+                      {
+                        "x": 296,
+                        "y": 391,
+                        "width": 72,
+                        "height": 93,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "eddy",
+                    "frames": [
+                      {
+                        "x": 288,
+                        "y": 329,
+                        "width": 94,
+                        "height": 27,
+                        "paint": "blue",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "pull",
+                    "frames": [
+                      {
+                        "x": 289,
+                        "y": 359,
+                        "width": 16,
+                        "height": 64,
+                        "paint": "blue",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "drain-path",
+                    "frames": [
+                      {
+                        "x": 389,
+                        "y": 390,
+                        "width": 290,
+                        "height": 1,
+                        "paint": "blue",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "drain-tip",
+                    "frames": [
+                      {
+                        "x": 512,
+                        "y": 376,
+                        "width": 44,
+                        "height": 28,
+                        "paint": "blue",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "drain-tail",
+                    "frames": [
+                      {
+                        "x": 512,
+                        "y": 404,
+                        "width": 44,
+                        "height": 28,
+                        "paint": "blue",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "drop",
+                    "frames": [
+                      {
+                        "x": 535,
+                        "y": 421,
+                        "width": 2,
+                        "height": 59,
+                        "paint": "blue",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "drained",
+                    "frames": [
+                      {
+                        "x": 816,
+                        "y": 380,
+                        "width": 304,
+                        "height": 42,
+                        "paint": "blue",
+                        "shape": "text",
+                        "label": "Grille lifted"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           }
         }
