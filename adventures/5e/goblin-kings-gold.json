@@ -1378,7 +1378,7 @@
             },
             "visual": {
               "kind": "board",
-              "description": "Working winch. The outer levers control the lifting ropes on the two leaves. The middle lever winds rope around the clapper or lets it hang free.",
+              "description": "The outer levers control the lifting ropes on the two leaves. The middle lever winds rope around the clapper or lets it hang free.",
               "warning": "A loose clapper on the turning drum calls the footbridge watch.",
               "handouts": ["winch"],
               "bindings": [
