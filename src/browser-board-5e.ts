@@ -158,7 +158,6 @@ function boardPanel(visual){
     });
   }
   return view=>{
-    if(current&&!current.strike&&view.strike)openMechanism.strikeSequence=session.sequence;
     current=view;
     draw(view);
     for(const {control,buttons} of bindings){

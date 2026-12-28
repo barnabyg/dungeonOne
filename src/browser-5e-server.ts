@@ -386,7 +386,11 @@ function mechanismViews(
         ...(disturbed && !board
           ? {
               mark: "disturbance" in effects ? effects.disturbance : undefined,
-              evidence: mechanism.disturbance!.text,
+              strike: mechanism.disturbance!.text,
+              evidence:
+                visual.kind === "sockets"
+                  ? "A dent remains in the gong."
+                  : "The disturbance has already occurred.",
             }
           : {}),
         ...(board

@@ -161,6 +161,8 @@ function renderMechanism() {
   attemptButton.textContent = attempt?.target.name || "";
   attemptButton.disabled = acting || !attempt || Boolean(openMechanism.aiming);
   attemptButton.onclick = () => sendOperation(view.attempt);
+  if (view.strike && openMechanism.struck === false) openMechanism.strikeSequence = session.sequence;
+  openMechanism.struck = Boolean(view.strike);
   const position = openMechanism.render(view);
   element("mechanism-result").textContent = [position, view.result, openMechanism.strikeSequence===session.sequence ? view.strike : view.evidence || (!view.solved && view.visual.warning), element("adventure-error").textContent].filter(Boolean).join(" ");
 }

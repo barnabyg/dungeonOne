@@ -247,7 +247,9 @@ for (const disturbed of [true, false]) {
       if (disturbed) {
         await press("Aim at Upper left");
         await testStud();
+        assert.match(await result.innerText(), /dents the gong.*Bandit/su);
         await testStud();
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
         assert.equal(
           (await page.locator("#log").innerText()).match(/dents the gong/gu)
             ?.length,
@@ -255,10 +257,15 @@ for (const disturbed of [true, false]) {
         );
         await press("Aim at Lower left");
         assert.match(await result.innerText(), /dent/u);
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
+        await resume();
+        await launchPanel.press("Enter");
+        assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
       }
       await press("Aim at Lower right");
       await testStud();
       assert.match(await result.innerText(), /ladder/u);
+      assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
       assert.ok(await attempt.isHidden());
       await page.keyboard.press("Escape");
       await walk("hatch");
