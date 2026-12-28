@@ -101,6 +101,8 @@ shaft. Keep the ear and its wear fixed while adjusting.
   `effects.disturbance` when the mechanism has a disturbance. It depicts the
   repeatable physical result, such as a slipped block. After confirmation the
   first shape appears before the rest, unless reduced motion is requested.
+  At every applicable setting, at least one layer in each effect must be
+  visible. Individual layers may be hidden.
   Make the final still readable on its own. The next adjustment clears
   failure feedback.
 - Put lasting marks in `effects.damage` and describe them in

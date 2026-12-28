@@ -66,6 +66,14 @@ test("illustrated boards reject ambiguous controls, off-board pieces and unknown
     ["shape", (v) => (v.layers[0].frames[0].shape = "script")],
     ["layers", (v) => (v.layers[0].id = "scar")],
     ["effects", (v) => (v.effects.extra = [])],
+    ...["success", "failure", "disturbance", "damage"].map((key) => [
+      key,
+      (v) => {
+        const layer = v.effects[key][0];
+        layer.control = "left";
+        layer.frames.push(null);
+      },
+    ]),
   ]) {
     const copy = structuredClone(file);
     change(copy.rooms[1].features[0].mechanism.visual);

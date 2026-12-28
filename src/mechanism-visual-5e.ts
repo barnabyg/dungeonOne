@@ -322,6 +322,50 @@ function readBoard(value: unknown, controls: Controls, where: string) {
   } as const;
 }
 
+// An effect may span several layers, each hidden at some stops. At most
+// three controls with twelve positions make it cheap to check every still.
+export function validateBoardEffects(mechanism: Mechanism, where: string) {
+  if (mechanism.visual?.kind !== "board") {
+    return;
+  }
+  const { effects } = mechanism.visual;
+  const { controls, disturbance } = mechanism;
+  const settings: Record<string, number> = {};
+  function visit(index: number) {
+    const control = controls[index];
+    if (control) {
+      for (const i of control.positions.keys()) {
+        settings[control.id] = i;
+        visit(index + 1);
+      }
+      return;
+    }
+    const result = controls.every((c) => settings[c.id] === c.solution)
+      ? "success"
+      : disturbance && settings[disturbance.control] === disturbance.position
+        ? "disturbance"
+        : "failure";
+    for (const key of [result, "damage"] as const) {
+      const layers = effects[key];
+      if (
+        layers &&
+        !layers.some(
+          (layer) => layer.frames[layer.control ? settings[layer.control]! : 0],
+        )
+      ) {
+        fail(
+          where +
+            " effects " +
+            key +
+            " must show artwork at " +
+            JSON.stringify(settings),
+        );
+      }
+    }
+  }
+  visit(0);
+}
+
 export function readVisual(value: unknown, controls: Controls, where: string) {
   if (isRecord(value) && value.kind === "board") {
     return readBoard(value, controls, where);

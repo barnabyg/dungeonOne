@@ -149,6 +149,7 @@
  * Validation names the first problem it finds. A module in any other format
  * version is refused with a message naming the file.
  */
+import { validateBoardEffects } from "./mechanism-visual-5e.js";
 import {
   mechanismLabels,
   readMechanism,
@@ -4205,6 +4206,7 @@ function validateModule(
     if (visual) {
       const where = `${moduleId} feature ${feature.id} mechanism visual`;
       if (visual.kind === "board") {
+        validateBoardEffects(feature.mechanism!, where);
         if (
           visual.handouts.some(
             (reference) => !featureById.get(reference)?.handout,
