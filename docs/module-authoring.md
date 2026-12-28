@@ -232,6 +232,31 @@ closed. Reading the dedication awards nothing.
       then retest. Check keyboard reading and journal recall after a move
       and restart, with controls, costs and finds intact.
 
+## Give each room a purpose
+
+Walk the direct route, optional branches and retreat. On first arrival, what
+can the player learn, choose or do here? At a fork, can they weigh the ways
+ahead before committing? On return, can they pass through quickly? Check
+again when a conditional encounter is absent. Merge or cut a stop if the
+previous room could do the same job. Avoid repeated descriptions, token
+loot or extra fights just to pass a check.
+
+The shared shipped-module tests report unexplained rooms as `module/room`.
+A feature, creature, item, possible encounter (including a moving one's
+destination), exit or rest site passes the structural check. These still
+need editorial review. A passage, trap or junction alone does not pass.
+
+For a deliberate quiet stop, record the exact module and room IDs in
+`reviewedQuietRooms` in the shipped-module tests. Explain what the player
+gains there, for example seeing the flood line before choosing the low road.
+Reviewers judge whether that reason holds up in play. Remove the entry if
+the room disappears or gains content.
+
+During #813, remove each resolved room ID from `pendingReview` in the same
+change. Never add new rooms to it. At 38817c5, 60 of 155 rooms lacked a
+feature, creature or encounter. None held an item. Removing 15 exits and
+nine rest sites left 36 stops for review.
+
 ## Features and words
 
 Every room automatically gets a first impression from its description and one visible feature, creature or item when the browser has an AI key. Write the room description as something a player can perceive on arrival. Keep secrets in discoveries, checks or dialogue topics. The engine uses revealed discoveries for return visits.

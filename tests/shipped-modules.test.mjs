@@ -10,6 +10,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  encounterPlacements,
   DIFFICULTIES,
   FIFTH_ADVENTURE_FILES,
   findableValue,
@@ -63,6 +64,185 @@ const SURVIVAL_SLACK = 0.03;
 const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
+
+// Temporary inventory from 38817c5 (#813). Retire IDs as each review lands.
+// Never extend this list to accommodate a new empty stop.
+const pendingReview = {
+  "starless-menagerie": [
+    "antler",
+    "stair",
+    "landing",
+    "straw",
+    "bed",
+    "door",
+    "arc",
+  ],
+  "drowned-cathedral": [
+    "stair",
+    "choir",
+    "stalls",
+    "crossing",
+    "pipes",
+    "hatch",
+  ],
+  "giants-banquet": ["wicket", "board", "crack", "hatch", "fork", "spoon"],
+  "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
+  "last-furnace": ["stair", "pipes", "fan", "drum"],
+  "smugglers-lantern": ["rung", "arch", "bucket"],
+  "golden-eel": ["hatch", "hold", "run"],
+  "goblin-kings-gold": ["warrens-crossing", "gate"],
+};
+
+// Module ID -> room ID -> what the player gains by stopping here.
+const reviewedQuietRooms = {};
+
+function roomFindings(catalogue, selected, pending, reviewed) {
+  const findings = [];
+  const known = new Set(catalogue.map(({ id }) => id));
+  for (const id of new Set([
+    ...Object.keys(pending),
+    ...Object.keys(reviewed),
+  ])) {
+    if (!known.has(id)) {
+      for (const room of [
+        ...(pending[id] ?? []),
+        ...Object.keys(reviewed[id] ?? {}),
+      ]) {
+        findings.push(`${id}/${room}: unknown module`);
+      }
+    }
+  }
+  for (const module of selected) {
+    const occupied = new Set(
+      encounterPlacements(module).map(({ roomId }) => roomId),
+    );
+    const empty = new Set(
+      module.rooms
+        .filter(
+          (room) =>
+            !room.exit &&
+            !room.restSite &&
+            !room.features.length &&
+            !room.creatures.length &&
+            !room.items.length &&
+            !occupied.has(room.id),
+        )
+        .map((room) => room.id),
+    );
+    const report = (room, reason) =>
+      findings.push(`${module.id}/${room}: ${reason}`);
+    for (const room of pending[module.id] ?? []) {
+      if (!empty.delete(room)) {
+        report(room, "stale or duplicate pending review");
+      }
+    }
+    for (const [room, reason] of Object.entries(reviewed[module.id] ?? {})) {
+      if (!empty.delete(room)) {
+        report(room, "stale or duplicate quiet room");
+      }
+      if (typeof reason !== "string" || !reason.trim()) {
+        report(room, "missing player benefit");
+      }
+    }
+    for (const room of empty) {
+      report(room, "unexplained empty room");
+    }
+  }
+  return findings;
+}
+
+test("shipped rooms have a purpose or an outstanding review (#814)", () => {
+  const findings = roomFindings(
+    shipped,
+    gated,
+    pendingReview,
+    reviewedQuietRooms,
+  );
+  assert.equal(findings.length, 0, findings.join("\n"));
+});
+
+test("room review recognises possible encounters and reports every unexplained or stale stop", () => {
+  const room = (id, fields = {}) => ({
+    id,
+    features: [],
+    creatures: [],
+    items: [],
+    ...fields,
+  });
+  const example = {
+    id: "harbour",
+    rooms: [
+      room("quay", { exit: true }),
+      room("inn", { restSite: true }),
+      room("shop", { creatures: [{ id: "merchant" }] }),
+      room("shed", { items: [{ id: "rope" }] }),
+      room("tower", { features: [{ id: "lamp" }] }),
+      room("gate", { encounterId: "watch" }),
+      room("pier", { encounterId: "patrol" }),
+      room("boat"),
+      room("fork"),
+      room("arch"),
+      room("steps"),
+    ],
+    encounters: [
+      { id: "watch", presentWhile: "alarm" },
+      { id: "patrol", movesTo: { roomId: "boat", when: "tide" } },
+    ],
+    passages: [{ between: ["arch", "steps"], trap: { id: "snare" } }],
+  };
+  const catalogue = [
+    example,
+    { id: "new", rooms: [room("path")], encounters: [] },
+  ];
+  const reviewed = {
+    harbour: {
+      fork: "Compare the tide marks before choosing the pier or the boat.",
+    },
+  };
+  const pending = { harbour: ["arch", "steps"] };
+  assert.deepEqual(
+    roomFindings(
+      catalogue,
+      selectedAdventures(catalogue, "harbour"),
+      pending,
+      reviewed,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    roomFindings(
+      catalogue,
+      catalogue,
+      {},
+      {
+        harbour: {
+          ...reviewed.harbour,
+          inn: "Former fork",
+          "*": "All corridors",
+        },
+      },
+    ),
+    [
+      "harbour/inn: stale or duplicate quiet room",
+      "harbour/*: stale or duplicate quiet room",
+      "harbour/arch: unexplained empty room",
+      "harbour/steps: unexplained empty room",
+      "new/path: unexplained empty room",
+    ],
+  );
+  assert.deepEqual(
+    roomFindings(
+      catalogue,
+      [example],
+      { harbour: ["arch", "steps", "gone"] },
+      { harbour: { fork: " " } },
+    ),
+    [
+      "harbour/gone: stale or duplicate pending review",
+      "harbour/fork: missing player benefit",
+    ],
+  );
+});
 
 test("The release dungeons ship with recorded gate verdicts", () => {
   const expected = [
