@@ -33,6 +33,31 @@ test("a named trophy stays in the pack and a story item cannot fund the next adv
   assert.equal(sell.purse, 6500);
 });
 
+test("a victory decided by taking treasure allows its sale back in town", () => {
+  const file = treasureTunnelsFile();
+  const victory = file.endings.find((e) => e.kind === "victory");
+  victory.xp = 300;
+  victory.objective = true;
+  file.endings.push({
+    id: "claim",
+    kind: "victory",
+    onEscapeWhen: "horn-taken",
+    xp: 300,
+    title: "Claimed",
+    text: "You bring the horn home.",
+  });
+  const report = comparePreparation(
+    [
+      { adventure: validateModule(file), trophy: "horn" },
+      { adventure: ratlessTunnels },
+    ],
+    { classId: "fighter", seeds: [0], sellTrophies: true },
+  );
+  const next = report.stages[1].career.B.runs[0];
+  assert.deepEqual(next.treasure, []);
+  assert.equal(next.purse, 9000);
+});
+
 test("the CLI accepts different direct and detour waypoints on earlier steps and rejects invalid plans", async () => {
   const { reports } = await import("../scripts/compare-preparation-5e.mjs");
   const options = [

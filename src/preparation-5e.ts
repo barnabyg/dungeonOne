@@ -1,5 +1,9 @@
 /** Preparation comparisons run alongside the career. No gate or browser mode. */
-import type { FifthAdventure, FifthRoute } from "./adventure-5e.js";
+import {
+  saleableTreasure,
+  type FifthAdventure,
+  type FifthRoute,
+} from "./adventure-5e.js";
 import {
   playAdventure,
   gateLevelChoice,
@@ -347,8 +351,7 @@ export function prepareForAdventure(
         room.items
           .filter(
             (item) =>
-              item.kind === "treasure" &&
-              !item.sets &&
+              saleableTreasure(source.adventure, item) &&
               source.trophy !== undefined &&
               (item.id !== source.trophy || source.sellTrophy),
           )

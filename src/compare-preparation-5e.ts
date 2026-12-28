@@ -1,5 +1,9 @@
 /** Designer-only career and matched comparisons. No gate verdicts. */
-import type { FifthAdventure, FifthRoute } from "./adventure-5e.js";
+import {
+  saleableTreasure,
+  type FifthAdventure,
+  type FifthRoute,
+} from "./adventure-5e.js";
 import {
   characterAtLevel,
   percentileCharacters,
@@ -401,7 +405,7 @@ export function comparePreparation(
           : undefined);
     const valuables = adventure.rooms
       .flatMap((r) => r.items)
-      .filter((i) => i.kind === "treasure" && !i.sets);
+      .filter((i) => saleableTreasure(adventure, i));
     if (trophy !== undefined && !valuables.some((i) => i.id === trophy)) {
       throw new Error(
         "Unknown or protected trophy " + adventure.id + "/" + trophy,

@@ -40,6 +40,7 @@ import {
   loadBuiltInFifthAdventures,
   objectiveEnding,
   orderFifthAdventures,
+  saleableTreasure,
   type FifthAdventure,
 } from "./adventure-5e.js";
 import {
@@ -589,10 +590,11 @@ function libraryView(
       // Only the actual ending award is evidence, even when scaled to zero.
       const credited = adventures
         .filter((adventure) => {
-          const ending = objectiveEnding(adventure);
-          return (
-            ending &&
-            sheet.xpAwards.includes(`${adventure.id}/ending/${ending.id}`)
+          const objective = objectiveEnding(adventure);
+          return adventure.endings.some(
+            (ending) =>
+              (ending.kind === "victory" || ending.id === objective?.id) &&
+              sheet.xpAwards.includes(`${adventure.id}/ending/${ending.id}`),
           );
         })
         .map(({ id }) => id);
@@ -1016,12 +1018,13 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   let settings = await settingsStore.read();
   const readSettings = async () => (settings = await settingsStore.read());
   const adventures = options.adventures ?? (await loadBuiltInFifthAdventures());
-  // A treasure that sets a story flag when taken is quest property.
   const questItems = new Set(
     adventures.flatMap((a) =>
       a.rooms.flatMap((room) =>
         room.items
-          .filter((item) => item.kind === "treasure" && item.sets)
+          .filter(
+            (item) => item.kind === "treasure" && !saleableTreasure(a, item),
+          )
           .map((item) => a.id + "/" + item.id),
       ),
     ),
