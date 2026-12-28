@@ -20,7 +20,8 @@ import {
   createAndStart,
   settled,
 } from "./fixtures/browser-journey.mjs";
-import { mapTunnels } from "./fixtures/modules.mjs";
+import { validateModule } from "./fixtures/bestiary.mjs";
+import { mapTunnelsFile, room } from "./fixtures/modules.mjs";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { assertNoSideScroll, launch } from "./fixtures/session-layout.mjs";
 
@@ -98,8 +99,16 @@ function heldDm() {
 test("the map pop-up shows the rooms visited and moves one room per click", async () => {
   const directory = await mkdtemp(join(tmpdir(), "issue-457-browser-"));
   const dm = heldDm();
+  const tunnels = structuredClone(mapTunnelsFile);
+  room(tunnels, "gallery").exit = true;
+  tunnels.endings.push({
+    id: "walked-out",
+    kind: "escape-without-loot",
+    title: "Out of the gallery",
+    text: "You walk out into daylight.",
+  });
   const server = await startFifthBrowserServer({
-    adventures: [mapTunnels],
+    adventures: [validateModule(tunnels)],
     // Fixtures are engine material, not gated content.
     qualifies: () => true,
     libraryPath: join(directory, "characters.json"),
@@ -268,8 +277,13 @@ test("the map pop-up shows the rooms visited and moves one room per click", asyn
       await page.locator("#room-title").textContent(),
       "Long Gallery",
     );
+    const exit = page.locator(".map-room[data-room='gallery'] .map-mark.exit");
+    assert.equal(await exit.isVisible(), true);
+    assert.equal(await exit.getAttribute("title"), "Adventure exit");
     await page.keyboard.press("m");
+    assert.match(await page.locator("#map-key").innerText(), /Adventure exit/u);
     const fromGallery = await drawn(page);
+    assert.deepEqual(fromGallery.marks, ["Adventure exit"]);
     assert.deepEqual(fromGallery.rooms, [
       { name: "Foot of the Stair", at: [-2, 0], climbs: ["↑ stairs NE: ?"] },
       { name: "Long Gallery!", at: [0, 0], climbs: ["↓ ladder: Sump [go]"] },
@@ -336,6 +350,7 @@ test("the map pop-up shows the rooms visited and moves one room per click", asyn
     assert.equal(await dialog.isVisible(), true);
     assert.equal(await page.locator("#room-title").textContent(), "Sump");
     const before = await drawn(page);
+    assert.deepEqual(before.marks, ["Adventure exit"]);
     await page.locator("#close-map").click();
 
     // A reload shows the same map.
