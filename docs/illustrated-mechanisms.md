@@ -118,6 +118,10 @@ optional discovery. Journal recall is for reading only.
   Leave emblems, moving bolt and revealed links to the overlay. Check
   that each arrow names the next emblem including across the wrap.
 
+For bounded movement, use the [illustrated board](illustrated-boards.md).
+The Iron Maw shows a pair of pins, independent indicators, a jam and
+lasting damage, all authored in module JSON.
+
 ### Before accepting artwork
 
 - [ ] Keep a source layer for each fixed surface, moving piece, mask

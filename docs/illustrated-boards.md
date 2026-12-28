@@ -1,0 +1,107 @@
+# Illustrated boards
+
+A board is a working diagram attached to a [text mechanism](rules/modules.md#mechanisms).
+It opens from the feature whenever the engine offers operations. A solved board
+can still be inspected. Text controls and the board share the same settings.
+The adventure alone decides which moves it offers, which settings succeed and
+when an encounter appears.
+
+## Try the throat winch
+
+From the repository root with PowerShell 7, Node 24 and dependencies installed
+(`npm.cmd ci`), launch a fresh level 2 Fighter. Buttons work offline.
+Set `OPENAI_API_KEY` for typed gameplay and AI narration.
+
+```powershell
+& {
+  $run = ".scratch/maw-$([guid]::NewGuid())"
+  New-Item -ItemType Directory $run | Out-Null
+  Copy-Item tests/fixtures/libraries/level-2-ada.json "$run/characters.json"
+  Write-Host "To continue later, run npm.cmd run browser -- --seed 0 --characters $run/characters.json"
+  npm.cmd run build && npm.cmd run browser -- --seed 0 --characters "$run/characters.json"
+}
+```
+
+Open the printed URL. Choose Ada and **The Iron Maw**. Walk through the shelter
+to the Iron Band. Examining the jaw casting adds a reference to the board.
+Skip it on a second run to check that the winch remains usable.
+
+1. Follow the chain to the throat winch and choose **Operate Throat winch**.
+   A bright strip marks wear on each ear. Drag **Right above** to **Right below**.
+   Only the pin should move. Press Escape and check the room text.
+2. Reopen and **Test the winch**. The right takes the load first and the left
+   jams. Both pins remain below. Wait for the reply, stop with Ctrl+C, run
+   the printed continuation command and choose Continue. The jam should remain.
+3. Choose **Left above** and test. The bars clear and you can travel through
+   the gate in either direction. Follow the stair to the span head, gallery
+   and signal rope. The rotten boards are still dangerous. No guard should
+   block the rope.
+4. On a fresh run, test at the initial settings. The right slips and the
+   bell rings. A score and spent bell remain even after the settings change.
+   Test again. Only one guard should be at the rope after you release the gate.
+
+## Bind a part to a control
+
+In [iron-maw.json](../adventures/5e/iron-maw.json), find the `winch` feature.
+Its `mechanism.visual` has `kind` set to `board`, an accessible `description`,
+a short `warning`, optional evidence listed in `handouts` (use `[]` for none),
+`bindings`, `layers` and `effects`. Only discovered handouts appear. Supply
+feature IDs, never paths or URLs. Package each handout using the normal
+[artwork checks](illustrated-mechanisms.md#before-accepting-artwork).
+
+The binding below follows the left control’s two positions in order.
+
+```json
+{
+  "control": "left",
+  "stops": [
+    { "x": 100, "y": 367, "label": "Left below" },
+    { "x": 100, "y": 225, "label": "Left above" }
+  ]
+}
+```
+
+Coordinates are integer centres on a 1000 × 600 surface, measured from the
+upper left. Each stop reserves a 130 × 130 square. Keep these squares on the
+surface and separate. Use short, distinct labels. A binding may have a
+descriptive group `name`. Bind each bounded control once. For interchangeable
+pieces supply a separate `target` point with `x` and `y` for the receiving
+ring. It reserves the same space as a stop. The player can tap or press
+Enter on an available choice instead of dragging. Long tracks still move
+one offered step at a time.
+
+A layer paints one part. The left ear is centred at y = 296. The brass shaft
+sits on the selected side of it. A second layer moves the pin head with the
+shaft. Keep the ear and its wear fixed while adjusting.
+
+```json
+{
+  "id": "left-pin",
+  "control": "left",
+  "frames": [
+    { "x": 218, "y": 367, "width": 126, "height": 26, "paint": "brass" },
+    { "x": 218, "y": 225, "width": 126, "height": 26, "paint": "brass" }
+  ]
+}
+```
+
+- Paint layers back to front, including foreground covers. Use a unique
+  layer ID across the board and all effects. Fixed layers omit `control` and
+  have one frame. Bound layers have one frame per position, with `null`
+  wherever the part disappears. At least one frame must be visible.
+- Keep the complete frame inside the surface. Set `shape` to `box` (default),
+  `oval`, `line` (descending from left to right), `rise` (ascending) or
+  `text`. A label is required for text and optional elsewhere. Use `brass`,
+  `iron`, `wood`, `stone`, `ink`, `paper`, `red`, `blue` or `green` for
+  `paint`. The browser draws these shapes locally.
+- Supply layer lists for `effects.failure` and `effects.success`. Include
+  `effects.disturbance` when the mechanism has a disturbance. It depicts the
+  repeatable physical result, such as a slipped block. After confirmation the
+  first shape appears before the rest, unless reduced motion is requested.
+  Make the final still readable on its own. The next adjustment clears
+  failure feedback.
+- Put lasting marks in `effects.damage` and describe them in
+  `effects.damageText`. The first strike uses the engine's disturbance text.
+  Subsequent visits show the damage. Never put future outcomes or undiscovered
+  evidence in the base art, labels or descriptions. Compare the still with
+  the room text and the announced result at every setting.

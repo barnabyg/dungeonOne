@@ -1,3 +1,5 @@
+import { BOARD_CSS, BOARD_SCRIPT } from "./browser-board-5e.js";
+
 export const MECHANISM_HTML = `
 <dialog id="mechanism-dialog" aria-labelledby="mechanism-title" aria-describedby="mechanism-hint">
 <header><h3 id="mechanism-title"></h3><button id="mechanism-zoom" type="button" aria-label="Zoom in">+</button><form method="dialog"><button class="secondary" autofocus>Close</button></form></header>
@@ -9,7 +11,7 @@ export const MECHANISM_HTML = `
 <details id="mechanism-details"><summary>Read the mechanism</summary><p id="mechanism-description"></p></details>
 </dialog>`;
 
-export const MECHANISM_CSS = `
+export const MECHANISM_CSS = `${BOARD_CSS}
 #mechanism-dialog{width:min(1000px,96vw,max(620px,calc(200dvh - 740px)));max-height:96dvh;padding:clamp(8px,2vw,20px);overscroll-behavior:contain;background:radial-gradient(ellipse at top,#183c3b,#081716 85%);color:var(--color-on-dark);overflow:auto;overflow-wrap:anywhere}
 #mechanism-dialog header,#mechanism-bar,.stamp-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #mechanism-dialog h3,#mechanism-dialog p{margin:0 0 8px;color:inherit}
@@ -76,7 +78,7 @@ export const MECHANISM_CSS = `
 @media(prefers-reduced-motion:no-preference){.stamp-plate,.probe{transition:transform .25s,top .2s,left .2s,scale .2s}.mechanism-art .dragging{transition:none}}
 `;
 
-export const MECHANISM_SCRIPT = String.raw`
+export const MECHANISM_SCRIPT = String.raw`${BOARD_SCRIPT}
 const mechanismDialog = element("mechanism-dialog");
 const mechanismBoard = element("mechanism-board");
 const attemptButton = element("mechanism-attempt");
@@ -101,7 +103,7 @@ function mechanismOpener(view) {
     element("mechanism-details").open = false;
     mechanismBoard.replaceChildren();
     mechanismBoard.className = view.visual.kind;
-    const panel = {shutter: shutterPanel, sockets: socketPanel, discs: discPanel}[view.visual.kind];
+    const panel = {board:boardPanel, shutter: shutterPanel, sockets: socketPanel, discs: discPanel}[view.visual.kind];
     openMechanism = { id: view.id, render: panel(view.visual, handout) };
     zoomMechanism(false);
     mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
@@ -137,8 +139,12 @@ function renderMechanism() {
   const view = session.mechanisms.find(entry => entry.id === openMechanism.id);
   if (!view) return mechanismDialog.close();
   const handout = session.handouts.find(entry => entry.id === view.visual.handout);
-  element("mechanism-description").textContent = handout.discovery;
+  element("mechanism-description").textContent = handout?.discovery ?? [
+    view.visual.description,session.room.features.find(feature=>feature.id===view.id)?.description,
+    ...session.handouts.filter(h=>view.visual.handouts.includes(h.id)).map(h=>h.discovery)
+  ].join(" ");
   const hints = {
+    board: view.visual.bindings?.some(b=>b.target)?"Tap a choice or drag it to its dashed ring. Test separately.":"Tap a position or drag the highlighted control to a stop. Test separately.",
     discs: "Turn each disc under its figure. Only pressing the seal tests the emblems.",
     shutter: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit.",
     sockets: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it."
@@ -150,7 +156,7 @@ function renderMechanism() {
   attemptButton.disabled = acting || !attempt || Boolean(openMechanism.aiming);
   attemptButton.onclick = () => sendOperation(view.attempt);
   const position = openMechanism.render(view);
-  element("mechanism-result").textContent = [position, view.result, view.evidence || (!view.solved && view.visual.warning), element("adventure-error").textContent].filter(Boolean).join(" ");
+  element("mechanism-result").textContent = [position, view.result, openMechanism.strikeSequence===session.sequence ? view.strike : view.evidence || (!view.solved && view.visual.warning), element("adventure-error").textContent].filter(Boolean).join(" ");
 }
 
 function picturePanel(title, handout, extraClass) {

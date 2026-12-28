@@ -20,6 +20,62 @@ import { FifthSession } from "../dist/session-5e.js";
 import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 
+test("illustrated boards reject ambiguous controls, off-board pieces and unknown evidence", () => {
+  const file = moduleFile("drawbridge");
+  const mechanism = file.rooms[1].features[0].mechanism;
+  const layer = (id) => ({
+    id,
+    frames: [{ x: 200, y: 300, width: 60, height: 80, paint: "iron" }],
+  });
+  mechanism.visual = {
+    kind: "board",
+    description: "Three levers.",
+    warning: "A bell.",
+    handouts: [],
+    bindings: mechanism.controls.map(({ id }, index) => ({
+      control: id,
+      stops: [
+        { x: 100 + index * 200, y: 100, label: id + " up" },
+        { x: 100 + index * 200, y: 300, label: id + " down" },
+      ],
+    })),
+    layers: [layer("bar")],
+    effects: {
+      success: [layer("open")],
+      failure: [layer("shut")],
+      disturbance: [layer("strike")],
+      damage: [layer("scar")],
+    },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["bindings", (v) => v.bindings.pop()],
+    ["bindings", (v) => (v.bindings[1].control = "left")],
+    ["control", (v) => (v.bindings[0].control = "wrong")],
+    ["stops", (v) => v.bindings[0].stops.pop()],
+    ["target", (v) => (v.bindings[0].target = { x: 64, y: 300 })],
+    ["overlap", (v) => (v.bindings[0].target = { x: 300, y: 300 })],
+    ["overlap", (v) => (v.bindings[1].stops[0].x = 210)],
+    ["label", (v) => (v.bindings[0].stops[1].label = "left up")],
+    ["handouts", (v) => v.handouts.push("absent")],
+    ["handouts", (v) => v.handouts.push("../bad")],
+    ["frames", (v) => (v.layers[0].control = "left")],
+    ["control", (v) => (v.layers[0].control = "bad")],
+    ["width", (v) => (v.layers[0].frames[0].width = 402)],
+    ["paint", (v) => (v.layers[0].frames[0].paint = "url(bad)")],
+    ["shape", (v) => (v.layers[0].frames[0].shape = "script")],
+    ["layers", (v) => (v.layers[0].id = "scar")],
+    ["effects", (v) => (v.effects.extra = [])],
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism.visual);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("drawbridge.*feature winch.*visual.*" + field, "iu"),
+    );
+  }
+});
+
 test("socket artwork binds each axis once with complete, distinct targets and known effects", () => {
   const file = moduleFile("drawbridge");
   const feature = file.rooms[1].features[0];

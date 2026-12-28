@@ -1,6 +1,8 @@
 import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dirname } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
 import { readFile } from "node:fs/promises";
 import { launch } from "./fixtures/session-layout.mjs";
 import { atBand } from "./fixtures/iron-maw.mjs";
@@ -50,14 +52,41 @@ test(
       await room.innerText(),
       /left ear.*underside of the right.*right takes the strain first.*gallery guard/isu,
     );
-    await press("Lower right pin");
-    await press("Test the winch");
+    const dialog = page.getByRole("dialog", { name: "Throat winch" });
+    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const result = dialog.getByRole("status");
+    const saved = () => sessionFile(dirname(libraryPath));
+    const before = await saved();
+    assert.equal(await open.count(), 1);
+    await open.press("Enter");
+    await dialog.getByText("Read the mechanism").click();
+    assert.match(await dialog.innerText(), /RIGHT TAKES FIRST STRAIN/u);
+    await dialog.getByText("Read the mechanism").click();
+    const pin = (name) => dialog.getByRole("button", { name });
+    const right = pin("Right above");
+    await right.dragTo(pin("Test the winch"));
+    assert.deepEqual(await saved(), before);
+    await settled(page, () => right.dragTo(pin("Right below")));
+    assert.equal(
+      (await saved()).transitions.length,
+      before.transitions.length + 1,
+    );
+    assert.match(await result.innerText(), /Right pin below/u);
+    assert.deepEqual((await saved()).state.flags, before.state.flags);
+    await settled(page, () => pin("Test the winch").press("Enter"));
+    assert.match(
+      await result.innerText(),
+      /right block holds.*left scrapes upwards/isu,
+    );
+    await page.keyboard.press("Escape");
     assert.match(
       await recent.innerText(),
       /right block holds.*left scrapes upwards/isu,
     );
     await walk("band", "catches");
+    const failed = await saved();
     await restart();
+    assert.deepEqual((await saved()).state, failed.state);
     const pins = /Left pin below.*Right pin below/su;
     assert.match(await room.innerText(), pins);
     const count = await page.locator("#log li").count();
@@ -71,14 +100,22 @@ test(
     await press("Lower left pin");
     await press("Raise right pin");
     await press("Lower right pin");
-    await press("Raise left pin");
+    await open.press("Enter");
+    assert.match(await result.innerText(), pins);
+    await press("Left above");
+    await page.keyboard.press("Escape");
+    assert.match(await room.innerText(), /Left pin above.*Right pin below/su);
     assert.equal(
       await actionButton(page, "move", "stair")
         .and(page.locator(":enabled"))
         .count(),
       0,
     );
-    await press("Test the winch");
+    await open.press("Enter");
+    await settled(page, () => pin("Test the winch").press("Enter"));
+    assert.match(await result.innerText(), /bars rise clear/u);
+    assert.equal(await pin("Test the winch").count(), 0);
+    await page.keyboard.press("Escape");
     await walk("stair", "head");
     assert.match(await room.innerText(), /longsword.*both hands/iu);
     await click("examine", "slit-sketch");
@@ -142,10 +179,17 @@ test(
   "missing the casting still leaves fair warning, one bell and a way past the patrol",
   { timeout: 180000 },
   async (t) => {
-    const { page, room, recent, press, click, walk, take } = await atBand(
-      t,
-      await launch(),
-    );
+    const {
+      page,
+      room,
+      recent,
+      press,
+      click,
+      walk,
+      take,
+      libraryPath,
+      restart,
+    } = await atBand(t, await launch());
     await walk("catches");
     const recovery =
       /move either pin back and forth.*jam leaves both pins where you put them/isu;
@@ -157,13 +201,35 @@ test(
       await room.innerText(),
       /bell tongue.*call the gallery guard/u,
     );
-    await press("Test the winch");
+    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const dialog = page.getByRole("dialog", { name: "Throat winch" });
+    const result = dialog.getByRole("status");
+    const attempt = () =>
+      settled(page, () =>
+        dialog.getByRole("button", { name: "Test the winch" }).click(),
+      );
+    await open.click();
+    assert.equal(await dialog.getByText("Jaw casting").count(), 0);
+    await attempt();
+    assert.match(
+      await result.innerText(),
+      /right block slips first.*bell rings once/isu,
+    );
+    await page.keyboard.press("Escape");
     assert.match(
       await recent.innerText(),
       /right block slips first.*downwards.*bell rings once/isu,
     );
-    await press("Raise left pin");
-    await press("Test the winch");
+    const saved = () => sessionFile(dirname(libraryPath));
+    const strike = await saved();
+    await restart();
+    assert.deepEqual((await saved()).state, strike.state);
+    await open.click();
+    assert.match(await result.innerText(), /fresh score.*spent/isu);
+    await press("Left above");
+    await attempt();
+    assert.doesNotMatch(await result.innerText(), /rings once/u);
+    await page.keyboard.press("Escape");
     assert.match(
       await recent.innerText(),
       /right block slips first.*downwards/isu,
@@ -183,6 +249,10 @@ test(
     await walk("stair", "head", "gallery");
     assert.match(await room.innerText(), /Rotten boards.*nails.*scimitar/isu);
     await walk("rope");
+    assert.equal(
+      await page.locator('#foe-cards [data-combatant="runner"]').count(),
+      1,
+    );
     await fight(page);
     await click("examine", "pull");
     await click("take", "toggle");
@@ -207,6 +277,59 @@ test(
       await page.locator("#ending-xp").innerText(),
       /600 XP/u,
     );
+  },
+);
+
+test(
+  "tap each pin quietly and return through the released gate after replay",
+  { timeout: 180000 },
+  async (t) => {
+    const { page, walk, room, restart, libraryPath } = await atBand(
+      t,
+      await launch(),
+      0,
+      {
+        hasTouch: true,
+        viewport: { width: 360, height: 760 },
+        reducedMotion: "reduce",
+      },
+    );
+    const saved = () => sessionFile(dirname(libraryPath));
+    await walk("catches");
+    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const dialog = page.getByRole("dialog", { name: "Throat winch" });
+    const button = (name) => dialog.getByRole("button", { name });
+    await open.tap();
+    const start = await saved();
+    for (const name of ["Right below", "Left above"]) {
+      await settled(page, () => button(name).tap());
+      assert.equal(await button(name).getAttribute("aria-pressed"), "true");
+    }
+    assert.deepEqual((await saved()).state.flags, start.state.flags);
+    await settled(page, () => button("Test the winch").tap());
+    await button("Close").tap();
+    await walk("stair");
+    const solved = await saved();
+    assert.ok(solved.state.flags.includes("gate-held"));
+    assert.ok(!solved.state.flags.includes("bell-struck"));
+    await restart();
+    assert.deepEqual((await saved()).state, solved.state);
+    await walk("catches");
+    await open.tap();
+    assert.match(
+      await dialog.getByRole("status").innerText(),
+      /bars rise clear/u,
+    );
+    assert.equal(await button("Test the winch").count(), 0);
+    await button("Close").tap();
+    await walk("stair", "head", "gallery");
+    assert.doesNotMatch(await room.innerText(), /scimitar/u);
+    await walk("rope");
+    assert.equal(
+      await page.locator('#foe-cards [data-combatant="runner"]').count(),
+      0,
+    );
+    assert.ok(await actionButton(page, "take", "toggle").isEnabled());
   },
 );
 

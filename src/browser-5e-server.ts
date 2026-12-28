@@ -326,7 +326,7 @@ function mechanismViews(
     if (
       !mechanism ||
       !visual ||
-      !runtime.discoveryMade(state, visual.handout)
+      (visual.kind !== "board" && !runtime.discoveryMade(state, visual.handout))
     ) {
       return [];
     }
@@ -341,14 +341,35 @@ function mechanismViews(
       Object.fromEntries(
         mechanism.controls.map((control, i) => [control.id, positions[i]!]),
       );
+    if (visual.kind === "board" && !solved && !moves.length) {
+      return [];
+    }
     const { effects, ...art } = visual;
+    const current = settings(progress.positions);
+    const slip = failedDisturbance(mechanism, progress);
+    const board = visual.kind === "board" ? visual : undefined;
+    // An outcome can have several illustrated variants. Send only the
+    // confirmed still, never the variants for other settings.
+    const still = (layers: NonNullable<typeof board>["layers"] = []) =>
+      layers.flatMap((layer) => {
+        const frame = layer.frames[layer.control ? current[layer.control]! : 0];
+        return frame ? [frame] : [];
+      });
     return [
       {
         id,
         name,
-        visual: art,
+        visual:
+          art.kind === "board"
+            ? {
+                ...art,
+                handouts: art.handouts.filter((h) =>
+                  runtime.discoveryMade(state, h),
+                ),
+              }
+            : art,
         solved,
-        settings: settings(progress.positions),
+        settings: current,
         moves: moves
           .filter((m) => !m.attempt)
           .map((m) => ({ target: m.id, settings: settings(m.positions) })),
@@ -362,17 +383,39 @@ function mechanismViews(
         ...(visual.kind === "discs" && session.hasFailedAttempt(id)
           ? { linked: true }
           : {}),
-        ...(disturbed
+        ...(disturbed && !board
           ? {
               mark: "disturbance" in effects ? effects.disturbance : undefined,
               evidence: mechanism.disturbance!.text,
             }
           : {}),
-        ...(solved
-          ? { effect: effects.success }
-          : progress.failed && !failedDisturbance(mechanism, progress)
-            ? { effect: effects.failure }
-            : {}),
+        ...(board
+          ? {
+              position: mechanism.controls
+                .map((c, i) => c.positions[progress.positions[i]!]!)
+                .join(" "),
+              damage: disturbed ? still(board.effects.damage) : [],
+              effect: solved
+                ? still(board.effects.success)
+                : progress.failed
+                  ? still(
+                      slip ? board.effects.disturbance : board.effects.failure,
+                    )
+                  : [],
+              ...(disturbed
+                ? {
+                    strike: mechanism.disturbance!.text,
+                    evidence:
+                      board.effects.damageText ??
+                      "The disturbance has already occurred.",
+                  }
+                : {}),
+            }
+          : solved
+            ? { effect: effects.success }
+            : progress.failed && !failedDisturbance(mechanism, progress)
+              ? { effect: effects.failure }
+              : {}),
       },
     ];
   });

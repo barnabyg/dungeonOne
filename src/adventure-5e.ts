@@ -4204,7 +4204,23 @@ function validateModule(
     const visual = feature.mechanism!.visual;
     if (visual) {
       const where = `${moduleId} feature ${feature.id} mechanism visual`;
-      if (!featureById.get(visual.handout)?.handout) {
+      if (visual.kind === "board") {
+        if (
+          visual.handouts.some(
+            (reference) => !featureById.get(reference)?.handout,
+          )
+        ) {
+          fail(where + " handouts must name features with artwork.");
+        }
+        if (
+          Boolean(visual.effects.disturbance) !==
+            Boolean(feature.mechanism!.disturbance) ||
+          ((visual.effects.damage || visual.effects.damageText) &&
+            !feature.mechanism!.disturbance)
+        ) {
+          fail(where + " effects must match the mechanism disturbance.");
+        }
+      } else if (!featureById.get(visual.handout)?.handout) {
         fail(where + " handout must name a feature with artwork.");
       }
       if (visual.kind === "sockets" && !feature.mechanism!.disturbance) {

@@ -6,6 +6,8 @@ import {
   integer,
   isRecord,
   list,
+  knownKeys,
+  isOneOf,
   text,
 } from "./json-shape.js";
 import type { Mechanism } from "./mechanism-5e.js";
@@ -125,7 +127,205 @@ function readDiscs(value: unknown, controls: Controls, where: string) {
   } as const;
 }
 
+function readFrame(value: unknown, where: string) {
+  if (value === null) {
+    return null;
+  }
+  const frame = knownKeys(
+    value,
+    ["x", "y", "width", "height", "paint"],
+    ["shape", "label"],
+    where,
+  );
+  const x = integer(frame.x, where + " x", 1, 999);
+  const y = integer(frame.y, where + " y", 1, 599);
+  const shape = frame.shape === undefined ? "box" : frame.shape;
+  if (!isOneOf(["oval", "box", "text", "line", "rise"] as const, shape)) {
+    fail(where + " shape is unsupported.");
+  }
+  if (
+    !isOneOf(
+      [
+        "brass",
+        "iron",
+        "wood",
+        "stone",
+        "ink",
+        "paper",
+        "red",
+        "blue",
+        "green",
+      ] as const,
+      frame.paint,
+    )
+  ) {
+    fail(where + " paint is unsupported.");
+  }
+  return {
+    x,
+    y,
+    shape,
+    paint: frame.paint,
+    width: integer(frame.width, where + " width", 1, 2 * Math.min(x, 1000 - x)),
+    height: integer(
+      frame.height,
+      where + " height",
+      1,
+      2 * Math.min(y, 600 - y),
+    ),
+    ...(frame.label !== undefined || shape === "text"
+      ? { label: text(frame.label, where + " label", 30) }
+      : {}),
+  };
+}
+
+function readBoard(value: unknown, controls: Controls, where: string) {
+  const source = exactKeys(
+    value,
+    [
+      "kind",
+      "description",
+      "warning",
+      "handouts",
+      "bindings",
+      "layers",
+      "effects",
+    ],
+    where,
+  );
+  const handouts = list(source.handouts, where + " handouts", 8, 0).map((h) =>
+    id(h, where + " handouts"),
+  );
+  distinct(
+    handouts,
+    (h) => h,
+    () => where + " handouts must be distinct.",
+  );
+  const areas: { x: number; y: number }[] = [];
+  function point(location: Record<string, unknown>, site: string) {
+    const x = integer(location.x, site + " x", 65, 935);
+    const y = integer(location.y, site + " y", 65, 535);
+    if (areas.some((p) => Math.abs(p.x - x) < 130 && Math.abs(p.y - y) < 130)) {
+      fail(site + " targets overlap.");
+    }
+    areas.push({ x, y });
+    return { x, y };
+  }
+  function bound(key: unknown, site: string) {
+    const control = controls.find((c) => c.id === key);
+    if (!control || control.disc) {
+      fail(site + " control must name a bounded control.");
+    }
+    return control;
+  }
+  const at = where + " bindings";
+  const bindings = list(
+    source.bindings,
+    at,
+    controls.length,
+    controls.length,
+  ).map((entry, i) => {
+    const site = at + " " + (i + 1);
+    const b = knownKeys(entry, ["control", "stops"], ["target", "name"], site);
+    const control = bound(b.control, site);
+    const count = control.positions.length;
+    const stops = list(b.stops, site + " stops", count, count).map(
+      (raw, index) => {
+        const field = site + " stops " + (index + 1);
+        const stop = exactKeys(raw, ["x", "y", "label"], field);
+        return {
+          ...point(stop, field),
+          label: text(stop.label, field + " label", 30),
+        };
+      },
+    );
+    return {
+      control: control.id,
+      stops,
+      ...(b.name === undefined
+        ? {}
+        : { name: text(b.name, site + " name", 60) }),
+      ...(b.target === undefined
+        ? {}
+        : {
+            target: point(
+              exactKeys(b.target, ["x", "y"], site + " target"),
+              site + " target",
+            ),
+          }),
+    };
+  });
+  distinct(
+    bindings,
+    (b) => b.control,
+    () => at + " must cover each control once.",
+  );
+  distinct(
+    bindings.flatMap((b) => b.stops),
+    (s) => s.label.toLowerCase(),
+    () => at + " labels must be distinct.",
+  );
+  const ids = new Set<string>();
+  function layers(raw: unknown, field: string) {
+    return list(raw, where + " " + field, 128).map((entry, i) => {
+      const site = where + " " + field + " layers " + (i + 1);
+      const layer = knownKeys(entry, ["id", "frames"], ["control"], site);
+      const key = id(layer.id, site + " id");
+      if (ids.has(key)) {
+        fail(site + " repeats id " + key);
+      }
+      ids.add(key);
+      const control =
+        layer.control === undefined ? undefined : bound(layer.control, site);
+      const count = control?.positions.length ?? 1;
+      const frames = list(layer.frames, site + " frames", count, count).map(
+        (f, index) => readFrame(f, site + " frames " + (index + 1)),
+      );
+      if (!frames.some(Boolean)) {
+        fail(site + " frames must include visible artwork.");
+      }
+      return { id: key, ...(control ? { control: control.id } : {}), frames };
+    });
+  }
+  const effects = knownKeys(
+    source.effects,
+    ["success", "failure"],
+    ["disturbance", "damage", "damageText"],
+    where + " effects",
+  );
+  return {
+    kind: "board",
+    handouts,
+    bindings,
+    description: text(source.description, where + " description"),
+    warning: text(source.warning, where + " warning", 180),
+    layers: layers(source.layers, "base"),
+    effects: {
+      success: layers(effects.success, "effects success"),
+      failure: layers(effects.failure, "effects failure"),
+      ...(effects.disturbance === undefined
+        ? {}
+        : { disturbance: layers(effects.disturbance, "effects disturbance") }),
+      ...(effects.damageText === undefined
+        ? {}
+        : {
+            damageText: text(
+              effects.damageText,
+              where + " effects damageText",
+              180,
+            ),
+          }),
+      ...(effects.damage === undefined
+        ? {}
+        : { damage: layers(effects.damage, "effects damage") }),
+    },
+  } as const;
+}
+
 export function readVisual(value: unknown, controls: Controls, where: string) {
+  if (isRecord(value) && value.kind === "board") {
+    return readBoard(value, controls, where);
+  }
   if (isRecord(value) && value.kind === "discs") {
     return readDiscs(value, controls, where);
   }

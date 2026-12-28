@@ -175,6 +175,729 @@
                 "backward": "Lower right pin"
               }
             ],
+            "visual": {
+              "kind": "board",
+              "description": "The left pulley pulls up. The weight pulls the right block down first, towards the bell tongue. Bright metal marks the top of the left ear and underside of the right.",
+              "warning": "A fall onto the bell tongue calls the gallery guard.",
+              "handouts": ["jaw-casting"],
+              "bindings": [
+                {
+                  "control": "left",
+                  "stops": [
+                    { "x": 100, "y": 367, "label": "Left below" },
+                    { "x": 100, "y": 225, "label": "Left above" }
+                  ]
+                },
+                {
+                  "control": "right",
+                  "stops": [
+                    { "x": 900, "y": 367, "label": "Right below" },
+                    { "x": 900, "y": 225, "label": "Right above" }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "id": "lintel",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 21,
+                      "width": 970,
+                      "height": 28,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "foot",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 578,
+                      "width": 970,
+                      "height": 28,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "spine",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 298,
+                      "width": 24,
+                      "height": 522,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "centre",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 300,
+                      "width": 68,
+                      "height": 68,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "stud",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 300,
+                      "width": 32,
+                      "height": 32,
+                      "paint": "iron",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-force",
+                  "frames": [
+                    {
+                      "x": 165,
+                      "y": 94,
+                      "width": 215,
+                      "height": 44,
+                      "paint": "brass",
+                      "shape": "text",
+                      "label": "PULLEY ↑"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-force",
+                  "frames": [
+                    {
+                      "x": 828,
+                      "y": 96,
+                      "width": 258,
+                      "height": 44,
+                      "paint": "brass",
+                      "shape": "text",
+                      "label": "1 · STRAIN ↓"
+                    }
+                  ]
+                },
+                {
+                  "id": "rope",
+                  "frames": [
+                    {
+                      "x": 322,
+                      "y": 147,
+                      "width": 12,
+                      "height": 224,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "sheave",
+                  "frames": [
+                    {
+                      "x": 322,
+                      "y": 109,
+                      "width": 115,
+                      "height": 115,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "sheave-rim",
+                  "frames": [
+                    {
+                      "x": 322,
+                      "y": 109,
+                      "width": 88,
+                      "height": 88,
+                      "paint": "ink",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "wheel",
+                  "frames": [
+                    {
+                      "x": 322,
+                      "y": 109,
+                      "width": 69,
+                      "height": 69,
+                      "paint": "iron",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "axle",
+                  "frames": [
+                    {
+                      "x": 322,
+                      "y": 109,
+                      "width": 32,
+                      "height": 32,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "sling",
+                  "frames": [
+                    {
+                      "x": 375,
+                      "y": 142,
+                      "width": 9,
+                      "height": 194,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-chain",
+                  "frames": [
+                    {
+                      "x": 625,
+                      "y": 300,
+                      "width": 15,
+                      "height": 304,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-eye",
+                  "frames": [
+                    {
+                      "x": 625,
+                      "y": 450,
+                      "width": 56,
+                      "height": 56,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight",
+                  "frames": [
+                    {
+                      "x": 625,
+                      "y": 499,
+                      "width": 167,
+                      "height": 97,
+                      "paint": "iron",
+                      "shape": "box",
+                      "label": "Weight"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-band",
+                  "frames": [
+                    {
+                      "x": 625,
+                      "y": 538,
+                      "width": 182,
+                      "height": 14,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "bell",
+                  "frames": [
+                    {
+                      "x": 855,
+                      "y": 502,
+                      "width": 108,
+                      "height": 94,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "bell-rim",
+                  "frames": [
+                    {
+                      "x": 855,
+                      "y": 533,
+                      "width": 134,
+                      "height": 18,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "clapper",
+                  "frames": [
+                    {
+                      "x": 855,
+                      "y": 543,
+                      "width": 30,
+                      "height": 30,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "tongue",
+                  "frames": [
+                    {
+                      "x": 796,
+                      "y": 481,
+                      "width": 129,
+                      "height": 14,
+                      "paint": "brass",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "tongue-label",
+                  "frames": [
+                    {
+                      "x": 836,
+                      "y": 441,
+                      "width": 202,
+                      "height": 44,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Bell tongue"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-base",
+                  "frames": [
+                    {
+                      "x": 233,
+                      "y": 516,
+                      "width": 368,
+                      "height": 44,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Left block"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-base",
+                  "frames": [
+                    {
+                      "x": 628,
+                      "y": 91,
+                      "width": 212,
+                      "height": 44,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Right block"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-block",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 296,
+                      "width": 151,
+                      "height": 133,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-ear",
+                  "frames": [
+                    {
+                      "x": 234,
+                      "y": 296,
+                      "width": 116,
+                      "height": 52,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-wear",
+                  "frames": [
+                    {
+                      "x": 234,
+                      "y": 269,
+                      "width": 114,
+                      "height": 9,
+                      "paint": "paper"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-axle",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 296,
+                      "width": 70,
+                      "height": 70,
+                      "paint": "ink",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-nut",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 296,
+                      "width": 46,
+                      "height": 46,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-cut",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 296,
+                      "width": 24,
+                      "height": 13,
+                      "paint": "ink",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-rail",
+                  "frames": [
+                    {
+                      "x": 214,
+                      "y": 296,
+                      "width": 14,
+                      "height": 207,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "left-pin",
+                  "frames": [
+                    {
+                      "x": 218,
+                      "y": 367,
+                      "width": 126,
+                      "height": 26,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 218,
+                      "y": 225,
+                      "width": 126,
+                      "height": 26,
+                      "paint": "brass"
+                    }
+                  ],
+                  "control": "left"
+                },
+                {
+                  "id": "left-head",
+                  "frames": [
+                    {
+                      "x": 174,
+                      "y": 367,
+                      "width": 24,
+                      "height": 50,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 174,
+                      "y": 225,
+                      "width": 24,
+                      "height": 50,
+                      "paint": "brass"
+                    }
+                  ],
+                  "control": "left"
+                },
+                {
+                  "id": "right-block",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 296,
+                      "width": 151,
+                      "height": 133,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-ear",
+                  "frames": [
+                    {
+                      "x": 766,
+                      "y": 296,
+                      "width": 116,
+                      "height": 52,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-wear",
+                  "frames": [
+                    {
+                      "x": 766,
+                      "y": 323,
+                      "width": 114,
+                      "height": 9,
+                      "paint": "paper"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-axle",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 296,
+                      "width": 70,
+                      "height": 70,
+                      "paint": "ink",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-nut",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 296,
+                      "width": 46,
+                      "height": 46,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-cut",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 296,
+                      "width": 24,
+                      "height": 13,
+                      "paint": "ink",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-rail",
+                  "frames": [
+                    {
+                      "x": 786,
+                      "y": 296,
+                      "width": 14,
+                      "height": 207,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "right-pin",
+                  "frames": [
+                    {
+                      "x": 782,
+                      "y": 367,
+                      "width": 126,
+                      "height": 26,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 782,
+                      "y": 225,
+                      "width": 126,
+                      "height": 26,
+                      "paint": "brass"
+                    }
+                  ],
+                  "control": "right"
+                },
+                {
+                  "id": "right-head",
+                  "frames": [
+                    {
+                      "x": 826,
+                      "y": 367,
+                      "width": 24,
+                      "height": 50,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 826,
+                      "y": 225,
+                      "width": 24,
+                      "height": 50,
+                      "paint": "brass"
+                    }
+                  ],
+                  "control": "right"
+                }
+              ],
+              "effects": {
+                "failure": [
+                  {
+                    "id": "strain",
+                    "frames": [
+                      {
+                        "x": 680,
+                        "y": 297,
+                        "width": 86,
+                        "height": 86,
+                        "paint": "brass",
+                        "shape": "oval",
+                        "label": "↓"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "caught",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 296,
+                        "width": 137,
+                        "height": 68,
+                        "paint": "red",
+                        "shape": "box",
+                        "label": "↑ Jam"
+                      }
+                    ]
+                  }
+                ],
+                "success": [
+                  {
+                    "id": "first",
+                    "frames": [
+                      {
+                        "x": 680,
+                        "y": 297,
+                        "width": 86,
+                        "height": 86,
+                        "paint": "brass",
+                        "shape": "oval",
+                        "label": "↓"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "held",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 296,
+                        "width": 83,
+                        "height": 83,
+                        "paint": "brass",
+                        "shape": "oval",
+                        "label": "↑"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "open",
+                    "frames": [
+                      {
+                        "x": 500,
+                        "y": 197,
+                        "width": 264,
+                        "height": 57,
+                        "paint": "green",
+                        "shape": "box",
+                        "label": "Gate clear"
+                      }
+                    ]
+                  }
+                ],
+                "disturbance": [
+                  {
+                    "id": "slipped",
+                    "frames": [
+                      {
+                        "x": 680,
+                        "y": 346,
+                        "width": 118,
+                        "height": 110,
+                        "paint": "red",
+                        "shape": "box",
+                        "label": "Slip ↓"
+                      }
+                    ]
+                  }
+                ],
+                "damage": [
+                  {
+                    "id": "score",
+                    "frames": [
+                      {
+                        "x": 724,
+                        "y": 412,
+                        "width": 12,
+                        "height": 136,
+                        "paint": "red",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scratch",
+                    "frames": [
+                      {
+                        "x": 735,
+                        "y": 405,
+                        "width": 8,
+                        "height": 130,
+                        "paint": "paper",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scar",
+                    "frames": [
+                      {
+                        "x": 854,
+                        "y": 505,
+                        "width": 137,
+                        "height": 53,
+                        "paint": "red",
+                        "shape": "box",
+                        "label": "Spent"
+                      }
+                    ]
+                  }
+                ],
+                "damageText": "A fresh score runs down to the bell tongue. The gallery bell has spent its one stroke."
+              }
+            },
             "attempt": "Test the winch",
             "failure": "The right block holds, but the left scrapes upwards and the bars jam.",
             "success": "Both pins take the strain and the bars rise clear of the chain.",
