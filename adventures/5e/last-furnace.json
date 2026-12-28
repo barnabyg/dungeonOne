@@ -207,6 +207,772 @@
               "sets": "whistle",
               "failure": "The bead hisses in the stair trench before it can reach either spout.",
               "text": "A shriek of steam pits the plate and blows the whistle apart. A wolf answers from the gold spill."
+            },
+            "visual": {
+              "kind": "board",
+              "description": "Above the stair, slide the lip one notch at a time. The centre shuts it. On the left a stone arch carries a runner over the trench to a break above a tray. On the right the chute ends in the trench at a whistle. Fit a spout at the break. The inset shows two sockets flanking a ridge. The thumb has one central lug and the fork has two outer lugs.",
+              "warning": "A bead in the stair trench will sound the whistle and call a wolf to the gold spill.",
+              "handouts": ["section", "plaque"],
+              "bindings": [
+                {
+                  "control": "slide",
+                  "name": "Lip position",
+                  "stops": [
+                    { "x": 800, "y": 72, "label": "Right" },
+                    { "x": 500, "y": 72, "label": "Shut" },
+                    { "x": 200, "y": 72, "label": "Left" }
+                  ]
+                },
+                {
+                  "control": "spout",
+                  "name": "Fitted spout",
+                  "stops": [
+                    { "x": 555, "y": 523, "label": "Thumb" },
+                    { "x": 805, "y": 523, "label": "Fork" }
+                  ],
+                  "target": { "x": 200, "y": 390 }
+                }
+              ],
+              "layers": [
+                {
+                  "id": "rail",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 72,
+                      "width": 830,
+                      "height": 33,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "trench",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 221,
+                      "width": 942,
+                      "height": 84,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "bed",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 221,
+                      "width": 938,
+                      "height": 58,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "stair",
+                  "frames": [
+                    {
+                      "x": 508,
+                      "y": 221,
+                      "width": 274,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "STAIR TRENCH"
+                    }
+                  ]
+                },
+                {
+                  "id": "arch",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 221,
+                      "width": 226,
+                      "height": 113,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "runner",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 213,
+                      "width": 129,
+                      "height": 216,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "channel",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 210,
+                      "width": 85,
+                      "height": 220,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "bridge",
+                  "frames": [
+                    {
+                      "x": 88,
+                      "y": 221,
+                      "width": 111,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Arch"
+                    }
+                  ]
+                },
+                {
+                  "id": "chute",
+                  "frames": [
+                    {
+                      "x": 800,
+                      "y": 158,
+                      "width": 129,
+                      "height": 108,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "drain",
+                  "frames": [
+                    {
+                      "x": 800,
+                      "y": 160,
+                      "width": 85,
+                      "height": 110,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "pipe",
+                  "frames": [
+                    {
+                      "x": 891,
+                      "y": 223,
+                      "width": 30,
+                      "height": 85,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "mouth",
+                  "frames": [
+                    {
+                      "x": 891,
+                      "y": 180,
+                      "width": 65,
+                      "height": 28,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "whistle",
+                  "frames": [
+                    {
+                      "x": 919,
+                      "y": 143,
+                      "width": 142,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Whistle"
+                    }
+                  ]
+                },
+                {
+                  "id": "lip",
+                  "control": "slide",
+                  "frames": [
+                    {
+                      "x": 800,
+                      "y": 116,
+                      "width": 135,
+                      "height": 29,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 500,
+                      "y": 116,
+                      "width": 135,
+                      "height": 29,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 200,
+                      "y": 116,
+                      "width": 135,
+                      "height": 29,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "gate",
+                  "control": "slide",
+                  "frames": [
+                    null,
+                    {
+                      "x": 500,
+                      "y": 144,
+                      "width": 105,
+                      "height": 27,
+                      "paint": "iron"
+                    },
+                    null
+                  ]
+                },
+                {
+                  "id": "catch",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 418,
+                      "width": 234,
+                      "height": 99,
+                      "paint": "wood",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "tray",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 408,
+                      "width": 212,
+                      "height": 77,
+                      "paint": "ink",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "catch-label",
+                  "frames": [
+                    {
+                      "x": 369,
+                      "y": 420,
+                      "width": 105,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Tray"
+                    }
+                  ]
+                },
+                {
+                  "id": "gap",
+                  "frames": [
+                    {
+                      "x": 362,
+                      "y": 322,
+                      "width": 155,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Break"
+                    }
+                  ]
+                },
+                {
+                  "id": "tail",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 487,
+                      "width": 130,
+                      "height": 82,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "tail-bed",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 486,
+                      "width": 82,
+                      "height": 84,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "sand",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 544,
+                      "width": 315,
+                      "height": 78,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "sand-label",
+                  "frames": [
+                    {
+                      "x": 115,
+                      "y": 544,
+                      "width": 114,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "SAND"
+                    }
+                  ]
+                },
+                {
+                  "id": "spout",
+                  "control": "spout",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 407,
+                      "width": 90,
+                      "height": 89,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 200,
+                      "y": 382,
+                      "width": 90,
+                      "height": 139,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "groove",
+                  "control": "spout",
+                  "frames": [
+                    {
+                      "x": 200,
+                      "y": 407,
+                      "width": 54,
+                      "height": 85,
+                      "paint": "wood"
+                    },
+                    {
+                      "x": 200,
+                      "y": 382,
+                      "width": 54,
+                      "height": 134,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "inset",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 388,
+                      "width": 450,
+                      "height": 161,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "ridge-label",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 435,
+                      "width": 146,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Ridge"
+                    }
+                  ]
+                },
+                {
+                  "id": "saddle",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 385,
+                      "width": 365,
+                      "height": 46,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "ridge",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 366,
+                      "width": 74,
+                      "height": 63,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "socket-west",
+                  "frames": [
+                    {
+                      "x": 554,
+                      "y": 380,
+                      "width": 58,
+                      "height": 39,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "socket-east",
+                  "frames": [
+                    {
+                      "x": 806,
+                      "y": 380,
+                      "width": 58,
+                      "height": 39,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "lug",
+                  "control": "spout",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 319,
+                      "width": 39,
+                      "height": 34,
+                      "paint": "brass"
+                    },
+                    null
+                  ]
+                },
+                {
+                  "id": "lug-west",
+                  "control": "spout",
+                  "frames": [
+                    null,
+                    {
+                      "x": 554,
+                      "y": 376,
+                      "width": 39,
+                      "height": 38,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "lug-east",
+                  "control": "spout",
+                  "frames": [
+                    null,
+                    {
+                      "x": 806,
+                      "y": 376,
+                      "width": 39,
+                      "height": 38,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "casting",
+                  "control": "spout",
+                  "frames": [
+                    {
+                      "x": 680,
+                      "y": 292,
+                      "width": 346,
+                      "height": 32,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 680,
+                      "y": 345,
+                      "width": 346,
+                      "height": 32,
+                      "paint": "brass"
+                    }
+                  ]
+                }
+              ],
+              "effects": {
+                "failure": [
+                  {
+                    "id": "blocked",
+                    "control": "slide",
+                    "frames": [
+                      null,
+                      {
+                        "x": 500,
+                        "y": 146,
+                        "width": 194,
+                        "height": 46,
+                        "paint": "iron",
+                        "shape": "box",
+                        "label": "No bead"
+                      },
+                      null
+                    ]
+                  },
+                  {
+                    "id": "short-run",
+                    "control": "slide",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 200,
+                        "y": 223,
+                        "width": 2,
+                        "height": 189,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "spill",
+                    "control": "slide",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 158,
+                        "y": 363,
+                        "width": 84,
+                        "height": 94,
+                        "paint": "brass",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "caught",
+                    "control": "slide",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 115,
+                        "y": 410,
+                        "width": 34,
+                        "height": 34,
+                        "paint": "brass",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "lost",
+                    "control": "slide",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 369,
+                        "y": 420,
+                        "width": 146,
+                        "height": 48,
+                        "paint": "wood",
+                        "shape": "box",
+                        "label": "Caught"
+                      }
+                    ]
+                  }
+                ],
+                "disturbance": [
+                  {
+                    "id": "drop",
+                    "frames": [
+                      {
+                        "x": 800,
+                        "y": 175,
+                        "width": 2,
+                        "height": 92,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "hiss",
+                    "frames": [
+                      {
+                        "x": 800,
+                        "y": 221,
+                        "width": 38,
+                        "height": 38,
+                        "paint": "brass",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "steam",
+                    "frames": [
+                      {
+                        "x": 800,
+                        "y": 153,
+                        "width": 142,
+                        "height": 42,
+                        "paint": "paper",
+                        "shape": "text",
+                        "label": "Hiss!"
+                      }
+                    ]
+                  }
+                ],
+                "damage": [
+                  {
+                    "id": "crack",
+                    "frames": [
+                      {
+                        "x": 891,
+                        "y": 216,
+                        "width": 82,
+                        "height": 93,
+                        "paint": "red",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "split",
+                    "frames": [
+                      {
+                        "x": 891,
+                        "y": 216,
+                        "width": 82,
+                        "height": 93,
+                        "paint": "red",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "pit",
+                    "frames": [
+                      {
+                        "x": 932,
+                        "y": 240,
+                        "width": 15,
+                        "height": 15,
+                        "paint": "ink",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scar",
+                    "frames": [
+                      {
+                        "x": 949,
+                        "y": 227,
+                        "width": 12,
+                        "height": 12,
+                        "paint": "ink",
+                        "shape": "oval"
+                      }
+                    ]
+                  }
+                ],
+                "damageText": "A pitted plate and a broken whistle remain.",
+                "success": [
+                  {
+                    "id": "pour",
+                    "frames": [
+                      {
+                        "x": 200,
+                        "y": 214,
+                        "width": 2,
+                        "height": 172,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "flow",
+                    "frames": [
+                      {
+                        "x": 200,
+                        "y": 412,
+                        "width": 2,
+                        "height": 224,
+                        "paint": "brass",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bead",
+                    "frames": [
+                      {
+                        "x": 200,
+                        "y": 539,
+                        "width": 40,
+                        "height": 40,
+                        "paint": "paper",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "clear",
+                    "frames": [
+                      {
+                        "x": 508,
+                        "y": 221,
+                        "width": 345,
+                        "height": 58,
+                        "paint": "iron",
+                        "shape": "box",
+                        "label": "STAIR CLEAR"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "diverted",
+                    "frames": [
+                      {
+                        "x": 424,
+                        "y": 533,
+                        "width": 180,
+                        "height": 42,
+                        "paint": "green",
+                        "shape": "text",
+                        "label": "Diverted"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           }
         }

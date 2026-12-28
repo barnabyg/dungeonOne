@@ -134,6 +134,12 @@ function sendOperation(id) {
   });
 }
 
+function boardHint(bindings) {
+  if (!bindings.some(b => b.target)) return "Tap a position or drag the highlighted control to a stop. Test separately.";
+  if (bindings.every(b => b.target)) return "Tap a choice or drag it to its dashed ring. Test separately.";
+  return "Tap a choice, or drag a slider one stop at a time and a piece to its dashed ring. Test separately.";
+}
+
 function renderMechanism() {
   if (!mechanismDialog.open) return;
   const view = session.mechanisms.find(entry => entry.id === openMechanism.id);
@@ -144,7 +150,7 @@ function renderMechanism() {
     ...session.handouts.filter(h=>view.visual.handouts.includes(h.id)).map(h=>h.discovery)
   ].join(" ");
   const hints = {
-    board: view.visual.bindings?.some(b=>b.target)?"Tap a choice or drag it to its dashed ring. Test separately.":"Tap a position or drag the highlighted control to a stop. Test separately.",
+    board: boardHint(view.visual.bindings ?? []),
     discs: "Turn each disc under its figure. Only pressing the seal tests the emblems.",
     shutter: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit.",
     sockets: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it."
