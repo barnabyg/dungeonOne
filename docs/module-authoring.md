@@ -252,10 +252,10 @@ gains there, for example seeing the flood line before choosing the low road.
 Reviewers judge whether that reason holds up in play. Remove the entry if
 the room disappears or gains content.
 
-During #813, remove each resolved room ID from `pendingReview` in the same
-change. Never add new rooms to it. At 38817c5, 60 of 155 rooms lacked a
-feature, creature or encounter. None held an item. Removing 15 exits and
-nine rest sites left 36 stops for review.
+The room check covers every shipped module, even when you select one for
+balance testing. It rejects blank reasons and stale entries, including
+rooms that became exits or rest sites. A wildcard cannot excuse a whole
+module. Recheck the decision from both directions when a route changes.
 
 ## Features and words
 
