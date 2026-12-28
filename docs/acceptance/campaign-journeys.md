@@ -48,7 +48,7 @@ Follow the [four direct careers](level-five-career.md) through Gold, Maw, Cathed
 The seed 0 Fighter test copies the idle library after selling the seahorse, before starting a finale. The two pages therefore have the same character, session count, purchases and dice seed. Neither has earned any finale prize. Use the equipped longsword, shield and chain mail and attack the first available opponent. Take the following trips in opposite orders, restarting the original server and reloading the other page between them.
 
 - [The Last Furnace](last-furnace.md) — Follow the runner, slide left, fit the fork and test. Descend the stair and take the pipes, station and fan to the shelter. Win beyond the drum and reach the mould. Search the grip and wages, take the gold hilt and payroll, then walk back to the freight lift.
-- [The Starless Menagerie](starless-menagerie.md) — Follow the rail and cast to the tracks. Lower to Foot, slide to Reed and test. Reach the lodge by the stair, landing, straw, bed and door. Cross the arc and win the den fight. In the nest inspect the setting and till, take the star sapphire and receipts and return by the drain.
+- [The Starless Menagerie](starless-menagerie.md) — Follow the rail and cast to the tracks. Lower to Foot, slide to Reed and test. Reach the lodge by the stair, landing and Bedding Sluice. Cross the arc and win the den fight. In the nest inspect the setting and till, take the star sapphire and receipts and return by the drain.
 
 Both orders leave **7,570 XP at level five, 2,025 gp**, the original crown, gold hilt and star sapphire. Selling the hilt on the Menagerie-first branch removes it and raises the purse to 2,275 gp.
 

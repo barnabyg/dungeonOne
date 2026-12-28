@@ -788,7 +788,7 @@ async function menagerie(page) {
   await press("Lower to Foot");
   await press("Slide to Reed");
   await press("Test the screen");
-  await walk("stair", "landing", "straw", "bed", "door", "lodge", "arc", "den");
+  await walk("stair", "landing", "bed", "lodge", "arc", "den");
   await fight(page);
   await walk("nest");
   await click("examine", "setting");

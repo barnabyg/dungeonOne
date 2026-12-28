@@ -68,15 +68,6 @@ const opponents = (module) =>
 // Temporary inventory from 38817c5 (#813). Retire IDs as each review lands.
 // Never extend this list to accommodate a new empty stop.
 const pendingReview = {
-  "starless-menagerie": [
-    "antler",
-    "stair",
-    "landing",
-    "straw",
-    "bed",
-    "door",
-    "arc",
-  ],
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "last-furnace": ["stair", "pipes", "fan", "drum"],
   "smugglers-lantern": ["rung", "arch", "bucket"],
@@ -86,6 +77,13 @@ const pendingReview = {
 
 // Module ID -> room ID -> what the player gains by stopping here.
 const reviewedQuietRooms = {
+  "starless-menagerie": {
+    antler:
+      "Search for and disarm the spring bow or turn back before risking the armoury and its possible hunter.",
+    landing:
+      "Weigh the Owlbear guarding the pay chest against the safe route through the sluice.",
+    arc: "Read the wolves’ approaches and the one-use swing before committing, then flee here to reach the lodge.",
+  },
   "drowned-cathedral": {
     choir:
       "Decide between the dry braid to the crossing and the exposed silver bowl, with a warning while the Goblin Boss guards it.",
@@ -896,48 +894,48 @@ const QUOTED_FIGURES = {
       ],
     },
     rogue: {
-      survival: [5, "shortsword", 0.955],
-      alwaysFail: [5, 0.93],
+      survival: [5, "shortsword", 0.935],
+      alwaysFail: [5, 0.945],
       xp: 1150,
       overCap: [],
       enemyCount: 3,
       routes: [
-        ["straw", 5, "shortsword", 0.955],
-        ["keeper", 5, "shortsword", 0.955],
+        ["straw", 5, "shortsword", 0.935],
+        ["keeper", 5, "shortsword", 0.935],
       ],
       sweeps: [
-        ["dome", 5, "shortsword", 0.955],
-        ["dens", 5, "shortsword", 0.955],
+        ["dome", 5, "shortsword", 0.935],
+        ["dens", 5, "shortsword", 0.935],
       ],
     },
     cleric: {
-      survival: [5, "mace-and-shield", 0.975],
-      alwaysFail: [5, 0.95],
+      survival: [5, "mace-and-shield", 0.98],
+      alwaysFail: [5, 0.975],
       xp: 1150,
       overCap: [],
       enemyCount: 3,
       routes: [
-        ["straw", 5, "mace-and-shield", 0.975],
-        ["keeper", 5, "mace-and-shield", 0.975],
+        ["straw", 5, "mace-and-shield", 0.98],
+        ["keeper", 5, "mace-and-shield", 0.98],
       ],
       sweeps: [
-        ["dome", 5, "mace-and-shield", 0.975],
-        ["dens", 5, "mace-and-shield", 0.975],
+        ["dome", 5, "mace-and-shield", 0.98],
+        ["dens", 5, "mace-and-shield", 0.98],
       ],
     },
     wizard: {
-      survival: [5, "quarterstaff-and-dagger", 0.955],
-      alwaysFail: [5, 0.965],
+      survival: [5, "quarterstaff-and-dagger", 0.96],
+      alwaysFail: [5, 0.98],
       xp: 1150,
       overCap: ["cub"],
       enemyCount: 3,
       routes: [
-        ["straw", 5, "quarterstaff-and-dagger", 0.955],
-        ["keeper", 5, "quarterstaff-and-dagger", 0.955],
+        ["straw", 5, "quarterstaff-and-dagger", 0.96],
+        ["keeper", 5, "quarterstaff-and-dagger", 0.96],
       ],
       sweeps: [
-        ["dome", 5, "quarterstaff-and-dagger", 0.955],
-        ["dens", 5, "quarterstaff-and-dagger", 0.955],
+        ["dome", 5, "quarterstaff-and-dagger", 0.96],
+        ["dens", 5, "quarterstaff-and-dagger", 0.96],
       ],
     },
   },

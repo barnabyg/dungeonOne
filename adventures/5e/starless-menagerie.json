@@ -23,7 +23,7 @@
       "at": [3, 1],
       "region": "dome",
       "exit": true,
-      "description": "A Dire Wolf and her cub chase a blue star round the brass turnstile. Beyond it a silver rail vanishes south into the darkness of the dome. Behind you the road rolls down to town.",
+      "description": "On the brass turnstile a painted Dire Wolf and her cub chase a blue star. Beyond it a silver rail vanishes south into the darkness of the dome. Behind you the road rolls down to town.",
       "features": [],
       "items": []
     },
@@ -67,7 +67,7 @@
         {
           "id": "coat",
           "name": "Torn coat",
-          "description": "A ragged strip of blue cloth trails gold thread.",
+          "description": "A ragged strip of blue cloth trails gold thread. Inside the collar a laundry tag reads “One crank for ladder and light brake. Locks fast on first use.”",
           "discovery": "On the torn blue hem a gold chain runs from under a boot on the left to a spindle with a square end in the middle. Above it the embroidery reads “LODGE”. To the right a ladder is folded in two on its hinges. Gold stars edge the hem.",
           "handout": {
             "file": "coat.png",
@@ -77,9 +77,9 @@
         {
           "id": "catch",
           "name": "Chain catch",
-          "description": "The keeper’s boot is caught under a loop of chain. You could lift the catch to pay out a little slack.",
+          "description": "A loop of chain traps the keeper’s boot. Lifting the catch would free her and release the crank. It locks into either the lodge ladder or the light brake at the nest.",
           "sets": "keeper-free",
-          "discovery": "You lift the catch and the keeper tears her boot free. She twists a square crank out of the drum and sets it down for you. “You can let down the ladder from the lodge.” Then she limps off towards daylight.",
+          "discovery": "You lift the catch and the keeper tears her boot free. She twists a square crank out of the drum and sets it down. “Choose where you turn it. You won’t get it back.” She limps towards daylight.",
           "changed": [
             {
               "when": "keeper-free",
@@ -93,7 +93,7 @@
           "id": "crank",
           "name": "Square crank",
           "kind": "tool",
-          "description": "The crank slips over a square spindle.",
+          "description": "The square crank locks into the first spindle you turn, either the lodge ladder or the light brake in the nest.",
           "hiddenIn": "catch"
         }
       ],
@@ -107,7 +107,30 @@
             {
               "id": "square",
               "name": "the square crank",
-              "reply": "“The same crank turns both drums. Lift that catch for me and you can take it down the stair. The one in the lodge works the ladder.”"
+              "reply": "“Lift the catch and you can have my crank. Turn it at the lodge to lower the ladder or at the nest to stop the light forever. Either way the jaws lock round it.”"
+            },
+            {
+              "id": "routine",
+              "name": "the last return",
+              "reply": "“I screened the last animal home before going down. The fresh track cuts across the older one. Follow the claws to see which way it went.”"
+            },
+            {
+              "id": "act",
+              "name": "Comet and Spark",
+              "offeredUntil": "wages-taken",
+              "reply": "“We put silk on Comet to draw your eye as she swept wide. By the time you saw Spark coming in low, both had the star between their teeth.”"
+            },
+            {
+              "id": "pay",
+              "name": "the keepers’ pay",
+              "offeredUntil": "wages-taken",
+              "reply": "“The packets stamped with my boot are our wages. Each keeper earned a share of that last show.”"
+            },
+            {
+              "id": "theft",
+              "name": "the stamped packets",
+              "offeredWhile": "wages-taken",
+              "reply": "“I know that stamp. You took our wages and now you want the secret of our act? Work it out yourself.”"
             }
           ]
         }
@@ -768,7 +791,14 @@
       "at": [1, 4],
       "region": "dome",
       "description": "The silver rail ends at a pulley where a chain drops down the spiral stair. The links are polished bright on one side.",
-      "features": [],
+      "features": [
+        {
+          "id": "payroll",
+          "name": "Staff pay roll",
+          "description": "A sheet pinned under a brass boot lists the staff of the last show.",
+          "discovery": "Thirty names run down the sheet. Beside each is a boot stamp and a blank for a signature. At the foot someone has written “Pay packets held in Reed until collected.”"
+        }
+      ],
       "items": []
     },
     {
@@ -777,7 +807,7 @@
       "at": [1, 4],
       "floor": -1,
       "region": "dens",
-      "description": "The chain dips into a tunnel of straw to the south. An open service door to the east leads under the Reed run.",
+      "description": "The chain dips southeast into a straw-lined sluice. An open service door to the east leads under the Reed run.",
       "features": [],
       "items": []
     },
@@ -793,7 +823,7 @@
           "id": "chest",
           "name": "Pay chest",
           "description": "The iron bar across the lid has split in the middle.",
-          "discovery": "You slide the broken bar aside and lift the lid. Neat packets are tied with golden straw and stamped with a keeper’s boot."
+          "discovery": "You slide the broken bar aside and lift the lid. Thirty packets tied with golden straw bear a keeper’s boot stamp. Each has a name and the words “Wages due”."
         }
       ],
       "items": [
@@ -805,21 +835,12 @@
             "gp": 300
           },
           "description": "Three hundred gold pieces in packets of ten.",
-          "hiddenIn": "chest"
+          "hiddenIn": "chest",
+          "sets": "wages-taken"
         }
       ],
       "avoidable": true,
       "encounterId": "ravager"
-    },
-    {
-      "id": "straw",
-      "name": "Straw Tunnel",
-      "at": [1, 5],
-      "floor": -1,
-      "region": "dens",
-      "description": "Every step stirs the smell of summer hay. The silver chain rattles east along a low trough.",
-      "features": [],
-      "items": []
     },
     {
       "id": "bed",
@@ -827,20 +848,42 @@
       "at": [2, 5],
       "floor": -1,
       "region": "dens",
-      "description": "Dry straw fills a sluice that once washed the bedding away. The chain runs east over the lip, where two sizes of paw print show in the mud.",
-      "features": [],
+      "description": "The chain runs through a bed of dry straw between the landing to the northwest and the thorn-carved door of the lodge to the northeast. A ribbon of silk lies in the mud beside it.",
+      "features": [
+        {
+          "id": "paired",
+          "name": "Paired tracks",
+          "description": "Two sizes of paw print circle a straw figure with a star on its chest. Silver silk clings to the outer rim.",
+          "discovery": "The big paws sweep wide, trailing silk. The smaller prints cut straight in under the figure’s knees. Both trails end in the burst seam of the star.",
+          "check": {
+            "approaches": [
+              {
+                "skill": "investigation",
+                "dc": 10
+              },
+              {
+                "skill": "perception",
+                "dc": 10
+              }
+            ],
+            "bands": {
+              "failure": {
+                "text": "The straw has spilled over the prints. You can’t tell how the two came together."
+              },
+              "success": {
+                "effects": [
+                  {
+                    "type": "discovery",
+                    "feature": "paired"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
       "items": [],
       "backdrop": "culvert"
-    },
-    {
-      "id": "door",
-      "name": "Thorn Door",
-      "at": [3, 5],
-      "floor": -1,
-      "region": "dens",
-      "description": "A bramble pattern is cut so deep into the door that the thorns catch at your sleeves. Both sets of paws turn north along the chain to a low lodge.",
-      "features": [],
-      "items": []
     },
     {
       "id": "lodge",
@@ -853,7 +896,7 @@
         {
           "id": "drum",
           "name": "Crank drum",
-          "description": "A square spindle sticks out of a drum under the ladder shaft. A boot and chain mark the ticket booth above.",
+          "description": "A boot marks the ladder to the booth. A brass plate warns that lowering it locks the crank here for good. The light brake in the nest takes that same crank.",
           "uses": [
             {
               "item": "crank",
@@ -872,6 +915,10 @@
             {
               "when": "lowered",
               "description": "The square crank holds the ladder steady all the way up to the chain booth."
+            },
+            {
+              "when": "stopped",
+              "description": "The ladder hangs folded. Its spindle is bare and the crank is locked in the light brake."
             }
           ]
         }
@@ -898,7 +945,7 @@
       "at": [3, 3],
       "floor": -1,
       "region": "dens",
-      "description": "Two deep arcs score the stone at ankle height. They trace the swing of a polished weight on a chain in the den. A single catch holds it until it falls. There’s no winch to raise it for a second try.",
+      "description": "Two grooves at ankle height trace the swing of the practice weight. One cuts across the outside of the ring and the other crosses the inside line. A single catch serves both paths. There’s no winch to raise the weight for a second try.",
       "features": [],
       "items": []
     },
@@ -913,7 +960,7 @@
         {
           "id": "star",
           "name": "Practice star",
-          "description": "While the weight hangs high, you can force the catch or trace its swing to strike either hunter. Even the rebound could hurt. Once released, the weight will never swing again.",
+          "description": "A single pull releases the practice weight at either hunter. Force the catch or trace the swing. Even the rebound can hurt. Once released, the weight will never swing again.",
           "fightAction": {
             "once": "adventure",
             "check": {
@@ -981,8 +1028,14 @@
         {
           "id": "till",
           "name": "Ticket till",
-          "description": "A row of brass handles sticks out of the desk.",
-          "discovery": "The littlest handle pulls out the deepest drawer. A ticket pinned to the lining reads “LAST SHOW SOLD OUT”."
+          "description": "A row of brass handles sticks out of the desk. The ticket stub above them bears a keeper’s boot stamp.",
+          "discovery": "The littlest handle pulls out the deepest drawer. A ticket pinned to the lining reads “LAST SHOW SOLD OUT”.",
+          "changed": [
+            {
+              "when": "wages-taken",
+              "description": "The boot stamp on the ticket stub matches the packets you took. Beside each keeper’s name the space for a receipt is still blank."
+            }
+          ]
         },
         {
           "id": "left-eye",
@@ -995,6 +1048,35 @@
           "name": "Right eye",
           "description": "A loop of wire sticks out of the mask’s right eye.",
           "discovery": "The wire uncoils into a spring. A small cup turns out of the mask on a hinge."
+        },
+        {
+          "id": "brake",
+          "name": "Light brake",
+          "description": "A blue light circles on its own wire above the desk. The brake has square jaws. Turn the crank here to stop the show for good and lose the ladder shortcut.",
+          "changed": [
+            {
+              "when": "lowered",
+              "description": "The blue light keeps circling. Its brake takes the square crank now locked into the lodge ladder."
+            },
+            {
+              "when": "stopped",
+              "description": "The crank is locked between the jaws. A dark glass bead hangs motionless on the wire."
+            }
+          ],
+          "uses": [
+            {
+              "item": "crank",
+              "consumes": true,
+              "offeredUntil": "stopped",
+              "text": "The jaws clamp down on the crank. The blue light falters and goes out. For the first time you can hear the wind under the dome.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "stopped"
+                }
+              ]
+            }
+          ]
         }
       ],
       "items": [
@@ -1115,7 +1197,7 @@
     {
       "id": "talon",
       "between": ["landing", "reed"],
-      "description": "A split bar lies across the pay chest in the Reed Pen. The straw tunnel bypasses the pen and leads safely between the landing and lodge.",
+      "description": "A split bar lies across the pay chest in the Reed Pen. The straw-lined sluice bypasses the pen and leads safely between the landing and lodge.",
       "presence": {
         "encounter": "ravager",
         "text": "An Owlbear shreds a straw dummy in two blows before it hits the ground. This is the expedition’s deadliest fight, likely to kill even a seasoned adventurer."
@@ -1124,7 +1206,7 @@
     {
       "id": "wages",
       "between": ["reed", "lodge"],
-      "description": "A split bar lies across the pay chest in the Reed Pen. The straw tunnel bypasses the pen and leads safely between the landing and lodge.",
+      "description": "A split bar lies across the pay chest in the Reed Pen. The straw-lined sluice bypasses the pen and leads safely between the landing and lodge.",
       "presence": {
         "encounter": "ravager",
         "text": "An Owlbear shreds a straw dummy in two blows before it hits the ground. This is the expedition’s deadliest fight, likely to kill even a seasoned adventurer."
@@ -1132,23 +1214,13 @@
     },
     {
       "id": "straw",
-      "between": ["landing", "straw"],
-      "description": "The chain runs through dry straw to the lodge, clear of the pens."
-    },
-    {
-      "id": "sluice",
-      "between": ["straw", "bed"],
-      "description": "A trough opens into a dry sluice."
-    },
-    {
-      "id": "chain",
-      "between": ["bed", "door"],
-      "description": "The chain rattles against a door carved with thorns."
+      "between": ["landing", "bed"],
+      "description": "A silver chain runs between the landing and the straw-lined sluice, clear of the pens."
     },
     {
       "id": "thorn",
-      "between": ["door", "lodge"],
-      "description": "Paw prints cover the threshold of the lodge."
+      "between": ["bed", "lodge"],
+      "description": "A thorn-carved door joins the lodge to the sluice. Two sets of paws cross the threshold."
     },
     {
       "id": "drain",
@@ -1170,10 +1242,10 @@
     {
       "id": "weight",
       "between": ["arc", "den"],
-      "description": "The practice weight hangs over a pair of arcs.",
+      "description": "A polished groove sweeps across each approach to the den.",
       "presence": {
         "encounter": "pack",
-        "text": "Two growls sound a note apart. A Dire Wolf skirts the wall while a smaller Wolf takes the inside line. They hunt better together."
+        "text": "Two growls sound a note apart. A Dire Wolf trails bright silk around the outside while a smaller Wolf darts low on the inside. They hunt better together."
       }
     },
     {
@@ -1196,18 +1268,20 @@
     "nest-reached",
     "keeper-free",
     "lowered",
-    "gong"
+    "gong",
+    "wages-taken",
+    "stopped"
   ],
   "routes": [
     {
       "id": "straw",
       "name": "Through the straw",
-      "rooms": ["tracks", "landing", "straw", "lodge", "den"]
+      "rooms": ["tracks", "landing", "bed", "lodge", "den"]
     },
     {
       "id": "keeper",
       "name": "By the chain booth",
-      "rooms": ["boot", "tracks", "landing", "straw", "lodge", "den"]
+      "rooms": ["boot", "tracks", "landing", "bed", "lodge", "den"]
     }
   ],
   "encounters": [
@@ -1259,12 +1333,19 @@
   ],
   "endings": [
     {
+      "id": "curtain",
+      "kind": "victory",
+      "onEscapeWhen": "stopped",
+      "title": "The last performance",
+      "text": "You wait on the road for the blue light to come round again. The dome stays dark. High above it, one bright point breaks free and streaks across the sky."
+    },
+    {
       "id": "victory",
       "kind": "victory",
       "onEscapeWhen": "nest-reached",
       "objective": true,
       "title": "A second sky",
-      "text": "That night, walking home under a thousand stars, you catch yourself looking for the wire. One bright point breaks free and streaks across the sky."
+      "text": "Through a crack in the dome you see the blue light swing by again. That night, walking home under a thousand stars, you catch yourself looking for the wire."
     },
     {
       "id": "retreat",
