@@ -1,8 +1,6 @@
 import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dirname } from "node:path";
-import { sessionFile } from "./fixtures/save-files.mjs";
 import { goblinBand } from "./fixtures/modules.mjs";
 import {
   actionButton,
@@ -75,18 +73,9 @@ test(
   "the lift keeps its load and then its safe passage through travel and restart",
   { timeout: 120000 },
   async (t) => {
-    const { page, restart, libraryPath } = await startGold(
-      t,
-      await launch(),
-      0,
-      { hasTouch: true },
-    );
-    const saved = () => sessionFile(dirname(libraryPath));
-    const replay = async () => {
-      const before = await saved();
-      await restart();
-      assert.deepEqual((await saved()).state, before.state);
-    };
+    const { page, saved, replay } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
     const room = page.locator("#room");
     const latest = page.locator("#log li").last();
     await clickAction(page, "move", "sorting-shed");
@@ -429,19 +418,10 @@ test(
   "the loose clapper calls one warrior to the rope bridge and leaves the winch safe",
   { timeout: 120000 },
   async (t) => {
-    const { page, restart, libraryPath } = await startGold(
-      t,
-      await launch(),
-      0,
-      { hasTouch: true },
-    );
+    const { page, saved, replay } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
     const { open, board, button, status, press, close } = drawbridge(page);
-    const saved = () => sessionFile(dirname(libraryPath));
-    const replay = async () => {
-      const before = await saved();
-      await restart();
-      assert.deepEqual((await saved()).state, before.state);
-    };
     const room = page.locator("#room");
     const latest = page.locator("#log li").last();
     await descendMine(page);

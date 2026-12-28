@@ -13,6 +13,7 @@ import {
   startAdventure,
   settled,
 } from "./browser-journey.mjs";
+import { sessionFile } from "./save-files.mjs";
 import { withRestartDiagnostics } from "./restart-diagnostics.mjs";
 import { loadBuiltInFifthAdventures } from "../../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
@@ -93,28 +94,36 @@ export async function startGold(
         ],
   );
   await startAdventure(page, "goblin-kings-gold");
+  const saved = () => sessionFile(directory);
+  async function restart() {
+    await withRestartDiagnostics(
+      {
+        page,
+        directory,
+        report: (path) => t.diagnostic("Restart diagnostics: " + path),
+      },
+      async () => {
+        const hash = new URL(page.url()).hash;
+        await server.close();
+        await start();
+        await page.goto(server.url + "/" + hash);
+        await page
+          .locator(
+            hash.startsWith("#character-") ? "#sheet-name" : "#adventure",
+          )
+          .waitFor();
+      },
+    );
+  }
   return {
     page,
     libraryPath,
-    async restart() {
-      await withRestartDiagnostics(
-        {
-          page,
-          directory,
-          report: (path) => t.diagnostic("Restart diagnostics: " + path),
-        },
-        async () => {
-          const hash = new URL(page.url()).hash;
-          await server.close();
-          await start();
-          await page.goto(server.url + "/" + hash);
-          await page
-            .locator(
-              hash.startsWith("#character-") ? "#sheet-name" : "#adventure",
-            )
-            .waitFor();
-        },
-      );
+    saved,
+    restart,
+    async replay() {
+      const before = await saved();
+      await restart();
+      assert.deepEqual((await saved()).state, before.state);
     },
   };
 }
