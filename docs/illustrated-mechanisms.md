@@ -121,6 +121,8 @@ optional discovery. Journal recall is for reading only.
 For bounded movement, use the [illustrated board](illustrated-boards.md).
 The Iron Maw shows a pair of pins, independent indicators, a jam and
 lasting damage, all authored in module JSON.
+The Starless Menagerie uses [bounded sliders](illustrated-screen.md)
+to move the spare screen across two runs and place its brace independently.
 
 ### Before accepting artwork
 
