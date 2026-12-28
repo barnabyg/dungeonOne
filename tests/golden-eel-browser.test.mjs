@@ -429,6 +429,28 @@ test(
     await show(page);
     await settled(page, () => upper.tap());
     assert.match(await panel.getByRole("status").innerText(), /Upper left/u);
+    // A player can focus the next action before the browser delivers
+    // the queued close event. Exercise that ordering in one browser task.
+    const slide = page.getByRole("button", {
+      name: "Slide right",
+      exact: true,
+      includeHidden: true,
+    });
+    await panel.evaluate(
+      async (dialog, next) => {
+        const closed = new Promise((resolve) => {
+          dialog.addEventListener("close", resolve, { once: true });
+        });
+        dialog.close();
+        next.focus();
+        await closed;
+      },
+      await slide.elementHandle(),
+    );
+    assert.ok(
+      await slide.evaluate((button) => document.activeElement === button),
+    );
+    await show(page);
     await page.keyboard.press("Escape");
     await press("Slide right");
     await show(page);

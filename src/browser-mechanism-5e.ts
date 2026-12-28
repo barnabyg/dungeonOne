@@ -123,7 +123,11 @@ mechanismDialog.addEventListener("close", () => {
   const id = openMechanism.id;
   openMechanism = undefined;
   mechanismBoard.replaceChildren();
-  document.querySelector("[data-mechanism=" + id + "]")?.focus();
+  // The opener may have been redrawn during play. Restore it only if
+  // focus has not already moved elsewhere before the queued close event.
+  if (document.activeElement === document.body || mechanismDialog.contains(document.activeElement)) {
+    document.querySelector("[data-mechanism=" + id + "]")?.focus();
+  }
 });
 
 function sendOperation(id) {
