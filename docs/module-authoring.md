@@ -174,6 +174,9 @@ separate ticket from the approved design.
 
 ## Designing handouts
 
+For evidence the player can manipulate, see the [illustrated mechanism
+pilot, worked bindings and playtest checklist](illustrated-mechanisms.md).
+
 **What would the DM put on the table here?** Pick physical evidence worth
 studying or remembering. A dedication can reward curiosity even if there
 is no puzzle. Leave routine searches in text. There is no quota or separate

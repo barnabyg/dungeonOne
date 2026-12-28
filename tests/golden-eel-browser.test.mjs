@@ -195,7 +195,7 @@ for (const disturbed of [true, false]) {
         : "quiet passage past the casks"),
     { timeout: 360000 },
     async (t) => {
-      const { page, libraryPath, room, walk, press, open, resume, read } =
+      const { page, libraryPath, room, walk, press, open, resume, click } =
         await handoutJourney(t, "ignored", { seed: 1, evidence });
       const library = libraryAt(2);
       library.characters[0].ferryCharter = "paid";
@@ -209,11 +209,23 @@ for (const disturbed of [true, false]) {
       });
       assert.equal(await launchPanel.count(), 0);
       await press("Lower the probe");
-      await read("bank");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 390, height: 780 });
-      await launchPanel.press("Enter");
+      await click("examine", "bank");
+      // Start operating before the browser delivers the handout's queued close event.
+      await page.locator("#handout-dialog").evaluate(
+        (viewer, operate) =>
+          new Promise((resolve) => {
+            viewer.addEventListener("close", () => resolve(), { once: true });
+            viewer.querySelector("#handout-close").click();
+            operate.click();
+          }),
+        await page
+          .getByText("Operate Inverted lockers", { exact: true })
+          .elementHandle(),
+      );
       const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+      assert.ok(await panel.isVisible());
       const result = panel.getByRole("status");
       const attempt = panel.getByRole("button", { name: "Press the stud" });
       const testStud = () => settled(page, () => attempt.press("Enter"));
@@ -349,6 +361,20 @@ test(
     await show(stale);
     await show(page);
     const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+    // At fit, players should see how to turn the stamp without scrolling.
+    const turn = panel.getByRole("button", { name: "Turn stamp right" });
+    assert.ok(
+      await turn.evaluate(
+        (button) =>
+          new Promise((resolve) => {
+            const observer = new window.IntersectionObserver(([entry]) => {
+              observer.disconnect();
+              resolve(entry.intersectionRatio === 1);
+            });
+            observer.observe(button);
+          }),
+      ),
+    );
     const button = (name) => panel.getByRole("button", { name, exact: true });
     const upper = button("Aim at Upper left");
     const lower = button("Aim at Lower right");

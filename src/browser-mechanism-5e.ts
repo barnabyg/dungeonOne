@@ -52,6 +52,8 @@ export const MECHANISM_CSS = `
 .seal-bolt:before{display:block;content:"";height:100%;width:48%;margin-left:26%;border-radius:4px;background:linear-gradient(#ffc875,#94612b,#583209)}
 .seal-bolt.released:before{transform:translateX(-54%)}
 @media(prefers-reduced-motion:no-preference){.seal-bolt:before{transition:transform .45s}}
+/* Reserve 100px of the 60dvh scroll area for headings and turn controls. */
+#mechanism-board.sockets:not(.enlarged){width:min(100%,max(300px,calc(120dvh - 200px)));margin:auto}
 .socket-bed img{left:-100%}
 .stamp-plate{position:absolute;inset:0;cursor:grab;touch-action:none}
 .stamp-tools{justify-content:center;flex-wrap:wrap;margin:10px 0}

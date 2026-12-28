@@ -3349,7 +3349,6 @@ element("handout-read").addEventListener("click", () => {
   (handoutStage.hidden ? element("handout-description") : handoutStage).focus();
 });
 element("handout-dialog").addEventListener("close", () => {
-  if (element("mechanism-dialog").open) element("mechanism-dialog").close();
   if (element("handout-dialog").open) return;
   handoutDecode = undefined;
   element("handout-picture").removeAttribute("src");
