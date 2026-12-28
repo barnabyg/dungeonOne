@@ -25,6 +25,16 @@ export const MECHANISM_CSS = `
 #mechanism-board h4{color:#eac17f;font:bold .8rem var(--font-sans);margin:6px 0}
 .mechanism-art{position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px #997743;background:#0b1816;user-select:none}
 .mechanism-art img{position:absolute;top:0;left:0;max-width:none;width:200%;height:100%;pointer-events:none}
+#mechanism-board.shutter{grid-template-columns:repeat(3,1fr)}
+.shutter .mechanism-art{background:radial-gradient(#6a4429,#251810);box-shadow:inset 0 0 16px #000,0 0 0 1px #997743}
+.shutter-crop{position:absolute;inset:13%;overflow:hidden}
+.shutter .sample .shutter-crop,.shutter .stamp-plate .shutter-crop{clip-path:polygon(23% 0,100% 0,100% 100%,0 100%,0 23%)}
+.shutter .stamp-tools{margin-inline:-15%}
+.shutter .outline{background:radial-gradient(#30404a,#0d1823)}
+.shutter .outline .shutter-crop{outline:2px solid #e5dcac33}
+.shadow-cast{position:absolute;inset:0;background:radial-gradient(circle at 12% 50%,#fffce0 0 2%,#ffde7c 2.6%,#ffa21f44 4%,transparent 10%),linear-gradient(135deg,#ffdc82dd 11.5%,#0006 11.6%);box-shadow:0 0 18px #ffda8244}
+.shadow-cast::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffe9ac 11.5%,transparent 11.6%);opacity:.4}
+@media(max-width:520px){#mechanism-board.shutter{grid-template-columns:repeat(2,1fr)}.shutter section.sample{grid-column:1/-1;justify-self:center;width:32%}.shutter .stamp-tools{margin-inline:0}}
 .socket-bed img{left:-100%}
 .stamp-plate{position:absolute;inset:0;cursor:grab;touch-action:none}
 .stamp-tools{justify-content:center;flex-wrap:wrap;margin:10px 0}
@@ -71,7 +81,9 @@ function mechanismOpener(view) {
     element("mechanism-fallback").hidden = true;
     element("mechanism-details").open = false;
     mechanismBoard.replaceChildren();
-    openMechanism = { id: view.id, render: socketPanel(view.visual, handout) };
+    mechanismBoard.className = view.visual.kind;
+    const panel = view.visual.kind === "shutter" ? shutterPanel : socketPanel;
+    openMechanism = { id: view.id, render: panel(view.visual, handout) };
     zoomMechanism(false);
     mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
     mechanismDialog.showModal();
@@ -107,7 +119,9 @@ function renderMechanism() {
   if (!view) return mechanismDialog.close();
   const handout = session.handouts.find(entry => entry.id === view.visual.handout);
   element("mechanism-description").textContent = handout.discovery;
-  element("mechanism-hint").textContent = view.solved ? "Released" : "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.";
+  element("mechanism-hint").textContent = view.solved ? "Released" : view.visual.kind === "shutter"
+    ? "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit."
+    : "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.";
   const attempt = session.actions.find(a => a.action === "operate" && a.target.id === view.attempt);
   attemptButton.hidden = !attempt;
   attemptButton.textContent = attempt?.target.name || "";
@@ -180,21 +194,106 @@ function stampPanel(handout) {
     button.onclick = () => turn(90 * direction);
     tools.append(button);
   }
+  rotationGesture(art, plate, () => angle, 90, turn);
+  tools.append(readout);
+  section.append(tools);
+}
+
+function rotationGesture(art, plate, current, step, turn) {
   gesture(plate, down => {
+    const angle = current();
+    const panel = openMechanism;
+    if (angle === undefined || panel.aiming) return;
+    panel.aiming = true;
+    attemptButton.disabled = true;
+    const revision = session.sequence;
     const {x,y,width} = art.getBoundingClientRect();
     const bearing = event => Math.atan2(event.clientY-y-width/2,event.clientX-x-width/2);
-    const delta = event => (bearing(event)-bearing(down))*180/Math.PI;
+    const delta = event => ((bearing(event)-bearing(down))*180/Math.PI + 540) % 360 - 180;
     plate.classList.add("dragging");
     return {
       preview(event) { plate.style.transform = "rotate(" + (angle+delta(event)) + "deg)"; },
       finish(event) {
         plate.classList.remove("dragging");
-        turn(event ? Math.round(delta(event)/90)*90 : 0);
+        if (panel !== openMechanism) return;
+        panel.aiming = false;
+        renderMechanism();
+        if (revision !== session.sequence) return;
+        const inside = event && event.clientX >= x && event.clientX <= x+width && event.clientY >= y && event.clientY <= y+width;
+        turn(inside ? Math.round(delta(event)/step)*step : 0);
       }
     };
   });
-  tools.append(readout);
+}
+
+function boundRotator(section, art, plate, {control, disc, positions}) {
+  const count = positions.length;
+  const tools = make("div", undefined, "stamp-tools");
+  const buttons = [-1,1].map(direction => {
+    const button = make("button", direction < 0 ? "↶ " + 360/count + "°" : 360/count + "° ↷");
+    button.setAttribute("aria-label", "Turn " + disc + (direction < 0 ? " left" : " right"));
+    tools.append(button);
+    return {button, direction};
+  });
   section.append(tools);
+  art.setAttribute("role","img");
+  let previous;
+  let angle = 0;
+  const step = 360 / count;
+  rotationGesture(art, plate, () => buttons.some(({button}) => !button.disabled) ? angle : undefined, step, degrees => {
+    plate.style.transform = "rotate(" + angle + "deg)";
+    buttons.find(({direction}) => direction * step === degrees)?.button.click();
+  });
+  return view => {
+    const index = view.settings[control];
+    const delta = (index - (previous ?? 0) + count) % count;
+    angle += (delta > count / 2 ? delta - count : delta) * 360 / count;
+    previous = index;
+    plate.style.transform = "rotate(" + angle + "deg)";
+    for (const {button, direction} of buttons) {
+      const destination = (index + direction + count) % count;
+      const move = view.moves.find(m => m.settings[control] === destination);
+      button.disabled = acting || !move;
+      button.onclick = () => sendOperation(move?.target);
+    }
+    const description = disc.charAt(0).toUpperCase() + disc.slice(1) + ": " + positions[index];
+    art.setAttribute("aria-label", description);
+    return description + ".";
+  };
+}
+
+function shutterPanel(visual, handout) {
+  function panel(title, crop, kind) {
+    const {section, art, picture} = picturePanel(title, handout, kind);
+    const frame = make("div", undefined, "shutter-crop");
+    picture.style.width = 100000 / crop.width + "%";
+    picture.style.height = 100000 / crop.height + "%";
+    picture.style.left = -100 * crop.x / crop.width + "%";
+    picture.style.top = -100 * crop.y / crop.height + "%";
+    frame.append(picture);
+    art.append(frame);
+    art.setAttribute("role", "img");
+    art.setAttribute("aria-label", title);
+    art.setAttribute("aria-describedby", "mechanism-description");
+    return {section, art, frame};
+  }
+  const sample = panel("Fixed sample", visual.sample, "sample");
+  sample.section.className = "sample";
+  const {section, art, frame} = panel("Working shutter", visual.sample, "working");
+  const plate = make("div", undefined, "stamp-plate");
+  plate.append(frame);
+  art.append(plate);
+  const target = panel("Chalk outline", visual.target, "outline");
+  const shadow = make("div", undefined, "shadow-cast");
+  target.frame.append(shadow);
+  const rotate = boundRotator(section, art, plate, visual.rotation);
+  return view => {
+    const index = view.settings[visual.rotation.control];
+    shadow.hidden = view.effect !== "projection";
+    shadow.style.transform = "rotate(" + index * 90 + "deg)";
+    target.art.setAttribute("aria-label", shadow.hidden ? "Chalk outline" : "Projected shadow: " + visual.rotation.positions[index]);
+    return rotate(view);
+  };
 }
 
 function socketPanel(visual, handout) {

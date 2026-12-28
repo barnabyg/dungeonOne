@@ -359,7 +359,10 @@ function mechanismViews(
               mechanism.failure)
             : undefined,
         ...(disturbed
-          ? { mark: effects.disturbance, evidence: mechanism.disturbance!.text }
+          ? {
+              mark: "disturbance" in effects ? effects.disturbance : undefined,
+              evidence: mechanism.disturbance!.text,
+            }
           : {}),
         ...(solved
           ? { effect: effects.success }

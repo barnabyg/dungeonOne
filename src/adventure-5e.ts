@@ -4207,7 +4207,7 @@ function validateModule(
       if (!featureById.get(visual.handout)?.handout) {
         fail(where + " handout must name a feature with artwork.");
       }
-      if (!feature.mechanism!.disturbance) {
+      if (visual.kind === "sockets" && !feature.mechanism!.disturbance) {
         fail(where + " effects disturbance needs a disturbance.");
       }
     }

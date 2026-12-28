@@ -339,6 +339,13 @@
                 "solution": 1
               }
             ],
+            "visual": {
+              "kind": "shutter",
+              "handout": "study",
+              "rotation": "plate",
+              "sample": { "x": 146, "y": 220, "width": 300, "height": 450 },
+              "target": { "x": 544, "y": 215, "width": 306, "height": 460 }
+            },
             "attempt": "Cast the shadow",
             "failure": "The spot lights bare stone outside the ring, and a triangle of light bites into the chalk square away from the clipped corner.",
             "success": "The shadow fills the outline and a bright dot sits inside the ring. The catch lifts and the ladder drops to the floor.",

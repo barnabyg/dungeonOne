@@ -10,6 +10,7 @@ import {
   actionButton,
   createFighter,
   fight,
+  settled,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 
@@ -72,9 +73,45 @@ async function journey(t, mode) {
     await room.innerText(),
     /clipped top right.*ring.*middle of its top edge/su,
   );
+  const launch = button("Operate Shutter test");
+  assert.equal(await launch.count(), 0);
   await read("study");
-  await operate("Turn shutter back to chip bottom left, hole at bottom");
-  await operate(cast);
+  assert.ok(await launch.isVisible());
+  await launch.press("Enter");
+  const panel = page.getByRole("dialog", { name: "Shutter test" });
+  const result = panel.getByRole("status");
+  assert.match(await result.innerText(), /chip top left, hole at left/u);
+  const back = button("Turn shutter left");
+  if (mode === "visible") {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const working = panel.getByRole("img", { name: /Shutter: chip/u });
+    const { x, y, width } = await working.boundingBox();
+    await page.mouse.move(x + width * 0.8, y + width * 0.5);
+    await page.mouse.down();
+    assert.ok(await panel.getByRole("button", { name: cast }).isDisabled());
+    await page.mouse.move(x + width * 0.5, y + width * 0.2, { steps: 8 });
+    await page.mouse.up();
+    await result.filter({ hasText: /chip bottom left/u }).waitFor();
+  } else if (mode === "blocked") {
+    await panel.getByText(/Picture unavailable/u).waitFor();
+    await settled(page, () => back.tap());
+  } else {
+    await settled(page, () => back.press("Enter"));
+  }
+  assert.match(await result.innerText(), /chip bottom left, hole at bottom/u);
+  const shadow = panel.getByRole("img", { name: /Projected shadow/u });
+  const attempt = panel.getByRole("button", { name: cast });
+  const project = () => settled(page, () => attempt.press("Enter"));
+  assert.equal(await shadow.count(), 0);
+  await project();
+  assert.ok(await shadow.isVisible());
+  assert.match(
+    await shadow.getAttribute("aria-label"),
+    /chip bottom left, hole at bottom/u,
+  );
+  assert.match(await result.innerText(), /outside the ring/u);
+  await page.keyboard.press("Escape");
+  assert.match(await room.innerText(), /Shutter: chip bottom left/u);
   assert.match(
     await page.locator("#log li").last().innerText(),
     /outside the ring/u,
@@ -92,9 +129,37 @@ async function journey(t, mode) {
     await room.innerText(),
     /Shutter: chip bottom left, hole at bottom/u,
   );
+  await launch.press("Enter");
+  assert.match(await result.innerText(), /outside the ring/u);
+  assert.ok(await shadow.isVisible());
+  await page.keyboard.press("Escape");
   await operate("Turn shutter forward to chip top left, hole at left");
-  await operate(forward);
-  await operate(cast);
+  await launch.press("Enter");
+  assert.match(await result.innerText(), /chip top left, hole at left/u);
+  assert.equal(await shadow.count(), 0);
+  await settled(page, () => button("Turn shutter right").press("Enter"));
+  assert.match(await result.innerText(), /chip top right, hole at top/u);
+  assert.doesNotMatch(
+    await result.innerText(),
+    /outside the ring|ladder drops/u,
+  );
+  assert.equal(await shadow.count(), 0);
+  await project();
+  assert.match(
+    await shadow.getAttribute("aria-label"),
+    /chip top right, hole at top/u,
+  );
+  assert.match(await result.innerText(), /ladder drops/u);
+  assert.ok(await attempt.isHidden());
+  assert.ok(await back.isDisabled());
+  await page.keyboard.press("Escape");
+  await walk("wick", "gallery");
+  await resume();
+  await launch.press("Enter");
+  assert.ok(await shadow.isVisible());
+  assert.ok(await attempt.isHidden());
+  assert.match(await result.innerText(), /ladder drops/u);
+  await page.keyboard.press("Escape");
   await walk("wick", "bucket", "keeper");
   await fight(page);
   await walk("lens");

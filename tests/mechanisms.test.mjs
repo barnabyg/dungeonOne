@@ -68,6 +68,38 @@ test("socket artwork binds each axis once with complete, distinct targets and kn
   }
 });
 
+test("a working shutter requires one four-position disc and two distinct areas of a handout", () => {
+  const file = moduleFile("royal-doors");
+  const feature = file.rooms[1].features[0];
+  feature.handout = { file: "study.png", label: "Sample and outline" };
+  const mechanism = feature.mechanism;
+  mechanism.controls.splice(1);
+  mechanism.controls[0].positions.push("wheel");
+  mechanism.visual = {
+    kind: "shutter",
+    handout: "seal",
+    rotation: "left",
+    sample: { x: 146, y: 220, width: 300, height: 450 },
+    target: { x: 544, y: 215, width: 306, height: 460 },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["rotation", (m) => (m.visual.rotation = "missing")],
+    ["rotation", (m) => m.controls[0].positions.pop()],
+    ["sample", (m) => (m.visual.sample.x = -1)],
+    ["target", (m) => (m.visual.target.height = 830)],
+    ["target", (m) => (m.visual.target = m.visual.sample)],
+    ["handout", (m) => (m.visual.handout = "procession")],
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("royal-doors.*feature seal.*visual.*" + field, "iu"),
+    );
+  }
+});
+
 const liftFile = moduleFile("freight-lift");
 
 test("every disc and destination is distinguishable, even after turning", () => {

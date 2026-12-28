@@ -4,6 +4,7 @@ import {
   fail,
   id,
   integer,
+  isRecord,
   list,
   text,
 } from "./json-shape.js";
@@ -41,7 +42,66 @@ function readAxis(value: unknown, controls: Controls, where: string) {
   return { control: control.id, centres, labels };
 }
 
+function readRotation(value: unknown, controls: Controls, where: string) {
+  const control = controls.find((c) => c.id === value);
+  if (!control?.disc) {
+    fail(where + " must name a disc.");
+  }
+  return {
+    control: control.id,
+    disc: control.disc,
+    positions: control.positions,
+  };
+}
+
+// The sample and target are square crops, in thousandths of the
+// original image width and height respectively.
+function readCrop(value: unknown, where: string) {
+  const crop = exactKeys(value, ["x", "y", "width", "height"], where);
+  const x = integer(crop.x, where + " x", 0, 999);
+  const y = integer(crop.y, where + " y", 0, 999);
+  return {
+    x,
+    y,
+    width: integer(crop.width, where + " width", 1, 1000 - x),
+    height: integer(crop.height, where + " height", 1, 1000 - y),
+  };
+}
+
+function readShutter(value: unknown, controls: Controls, where: string) {
+  const source = exactKeys(
+    value,
+    ["kind", "handout", "rotation", "sample", "target"],
+    where,
+  );
+  const rotation = readRotation(source.rotation, controls, where + " rotation");
+  if (controls.length !== 1 || rotation.positions.length !== 4) {
+    fail(where + " rotation requires a single four-position disc.");
+  }
+  const sample = readCrop(source.sample, where + " sample");
+  const target = readCrop(source.target, where + " target");
+  if (
+    sample.x < target.x + target.width &&
+    target.x < sample.x + sample.width &&
+    sample.y < target.y + target.height &&
+    target.y < sample.y + sample.height
+  ) {
+    fail(where + " target overlaps sample.");
+  }
+  return {
+    kind: "shutter",
+    handout: id(source.handout, where + " handout"),
+    rotation,
+    sample,
+    target,
+    effects: { failure: "projection", success: "projection" },
+  } as const;
+}
+
 export function readVisual(value: unknown, controls: Controls, where: string) {
+  if (isRecord(value) && value.kind === "shutter") {
+    return readShutter(value, controls, where);
+  }
   const source = exactKeys(
     value,
     ["kind", "handout", "warning", "columns", "rows", "effects"],

@@ -327,6 +327,42 @@ once its handout has been earned. Journal recall remains read-only.
   try the blind stud, then replay the quiet and noisy routes separately.
   Reopen the save after a disturbance to check the dent and encounter.
 
+### A working shutter
+
+The locker stamp turns for local inspection. Its angle never enters
+the save. The [Shutter test](../../adventures/5e/smugglers-lantern.json)
+uses a **bound rotation**. Each turn moves one step on the named disc,
+just like the text buttons. Position zero must match the sample.
+Describe the next three positions in clockwise order.
+
+```json
+{
+  "kind": "shutter",
+  "handout": "study",
+  "rotation": "plate",
+  "sample": { "x": 146, "y": 220, "width": 300, "height": 450 },
+  "target": { "x": 544, "y": 215, "width": 306, "height": 460 }
+}
+```
+
+Use the feature ID that grants the handout, even when another feature
+hosts the mechanism. Players can turn the shutter by text before
+examining the study. The picture becomes available after discovery.
+
+- Paint two separate squares seen straight on from the lamp. Measure
+  each rectangle from the top left, in thousandths of the image width
+  for `x` and `width` and height for `y` and `height`. Crop to the edges
+  of the plate and centres of the chalk lines. The sample supplies a
+  second, movable copy centred on its own pivot.
+- Clip the sample's upper left corner one quarter of the way along
+  each edge. Centre the hole halfway down the left side, about one
+  eighth of a side in. Leave the chalk outline empty. Describe both
+  shapes and the ring in the discovery, with no instructions for solving.
+- Check all four settings against the text, including both wraps. Only
+  casting the shadow projects the clipped shape and light. Check the
+  spot after a wrong cast and a restart. Turning again should clear the
+  projection. Verify the ladder stays free after a successful cast.
+
 ## What the validator refuses
 
 Unknown references and malformed fields are refused with a message naming them.
