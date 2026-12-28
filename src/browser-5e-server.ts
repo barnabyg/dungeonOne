@@ -377,8 +377,7 @@ function mechanismViews(
         result: solved
           ? mechanism.success
           : progress.failed
-            ? (failedDisturbance(mechanism, progress)?.failure ??
-              mechanism.failure)
+            ? (slip?.failure ?? mechanism.failure)
             : undefined,
         ...(visual.kind === "discs" && session.hasFailedAttempt(id)
           ? { linked: true }
@@ -417,7 +416,7 @@ function mechanismViews(
             }
           : solved
             ? { effect: effects.success }
-            : progress.failed && !failedDisturbance(mechanism, progress)
+            : progress.failed && !slip
               ? { effect: effects.failure }
               : {}),
       },
