@@ -846,7 +846,19 @@ test(
     const { page, restart } = await startGold(t, await launch(), 7);
     await reachGallery(page);
     await takeStair(page);
+    await inspect(page, "seal");
+    await page
+      .getByRole("dialog", { name: /Royal seal.*Royal Doors/u })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
     await openDoors(page);
+    await page.getByRole("button", { name: "Operate Royal seal" }).click();
+    const solved = page
+      .getByRole("dialog", { name: "Royal seal" })
+      .getByRole("status");
+    assert.match(await solved.innerText(), /bolt draws back/iu);
+    assert.doesNotMatch(await solved.innerText(), /gold links/iu);
+    await page.keyboard.press("Escape");
     await clickAction(page, "move", "throne");
     const rug = actionButton(page, "use-feature", "grubnak");
     assert.equal(await rug.count(), 2);
@@ -976,7 +988,9 @@ test(
   "a failed stair search and a wrong seal are recoverable, but stealth alone cannot open the treasury",
   { timeout: 180000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 0);
+    const { page, restart } = await startGold(t, await launch(), 0, {
+      hasTouch: true,
+    });
     await reachGallery(page);
     const latest = page.locator("#log li").last();
     await inspect(page, "stair-pin", "investigation");
@@ -1007,14 +1021,57 @@ test(
         /Give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
       );
     }
+    const openSeal = page.getByRole("button", { name: "Operate Royal seal" });
+    assert.equal(await openSeal.count(), 0);
     await studySeal();
+    await openSeal.press("Enter");
+    const panel = page.getByRole("dialog", { name: "Royal seal" });
+    const status = panel.getByRole("status");
+    const press = (name) =>
+      settled(page, () =>
+        panel.getByRole("button", { name, exact: true }).press("Enter"),
+      );
+    const wrongArrangement =
+      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u;
+    assert.match(await status.innerText(), wrongArrangement);
+    await press("Turn right disc back to crown");
     assert.match(
-      await readSeal(),
-      /Left disc: hammer\. Centre disc: crown\. Right disc: hammer\./u,
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: crown\. Right disc: crown\./u,
     );
+    await press("Turn right disc forward to hammer");
+    await press("Turn centre disc forward to hammer");
+    assert.match(
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: hammer\. Right disc: hammer\./u,
+    );
+    await press("Turn centre disc back to crown");
+    assert.match(await status.innerText(), wrongArrangement);
+    assert.doesNotMatch(
+      await panel.innerText(),
+      /gold links|bolt scrapes|bolt draws/iu,
+    );
+    await page.keyboard.press("Escape");
+    assert.match(await readSeal(), wrongArrangement);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openSeal.click();
+    assert.ok(
+      await panel.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    );
+    for (const name of [
+      "Turn left disc back to crown",
+      "Turn left disc forward to hammer",
+    ]) {
+      await settled(page, () => panel.getByRole("button", { name }).tap());
+    }
     await settled(page, () =>
-      page.getByRole("button", { name: "Press the seal" }).click(),
+      panel.getByRole("button", { name: "Press the seal" }).tap(),
     );
+    assert.match(await status.innerText(), /bolt scrapes.*line of gold/iu);
+    assert.match(await status.innerText(), wrongArrangement);
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1100, height: 850 });
     assert.match(await latest.innerText(), wrongSeal);
     assert.match(await readSeal(), wrongSeal);
     await clickAction(page, "move", "gallery");
@@ -1028,8 +1085,32 @@ test(
       await readSeal(),
       /Left disc: hammer\. Centre disc: pick\. Right disc: hammer\./u,
     );
-    await operate(page, "Turn right disc back to crown");
-    await operate(page, "Press the seal");
+    await restart();
+    await openSeal.press("Enter");
+    assert.match(await status.innerText(), /gold links/iu);
+    await press("Turn right disc back to crown");
+    assert.match(
+      await status.innerText(),
+      /Left disc: hammer\. Centre disc: pick\. Right disc: crown\./u,
+    );
+    assert.match(await status.innerText(), /gold links/iu);
+    assert.ok(
+      await panel.getByRole("img", { name: "Bolt engaged" }).isVisible(),
+    );
+    await press("Press the seal");
+    assert.match(await status.innerText(), /bolt draws back/iu);
+    assert.ok(
+      await panel.getByRole("img", { name: "Bolt withdrawn" }).isVisible(),
+    );
+    assert.ok(
+      await panel.getByRole("button", { name: "Press the seal" }).isHidden(),
+    );
+    await page.keyboard.press("Escape");
+    await restart();
+    await openSeal.click();
+    assert.match(await status.innerText(), /bolt draws back/iu);
+    assert.match(await status.innerText(), /gold links/iu);
+    await page.keyboard.press("Escape");
     await clickAction(page, "sneak", "throne");
     assert.match(await page.locator("#room").innerText(), /Hasn't seen you/u);
     for (const [act, id] of [

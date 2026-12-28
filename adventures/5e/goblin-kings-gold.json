@@ -1043,6 +1043,11 @@
                 "solution": 2
               }
             ],
+            "visual": {
+              "kind": "discs",
+              "handout": "seal",
+              "rotations": ["left", "centre", "right"]
+            },
             "attempt": "Press the seal",
             "failure": "The bolt scrapes but the doors stay shut. As the seal sinks, a line of gold links each disc to the figure above it.",
             "success": "The bolt draws back and the doors swing open.",

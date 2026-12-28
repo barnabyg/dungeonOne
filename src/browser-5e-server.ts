@@ -311,9 +311,10 @@ function earnedHandouts({ adventure, runtime, state }: FifthSession) {
 // Publish only earned artwork, offered destinations and effects already
 // visible. The authored mechanism (including its solution) stays here.
 function mechanismViews(
-  { adventure, state, runtime }: FifthSession,
+  session: FifthSession,
   actions: ReturnType<FifthSession["runtime"]["projectActions"]>,
 ) {
+  const { adventure, state, runtime } = session;
   const room = adventure.rooms.find((r) => r.id === state.roomId)!;
   const offered = new Set(
     actions
@@ -358,6 +359,9 @@ function mechanismViews(
             ? (failedDisturbance(mechanism, progress)?.failure ??
               mechanism.failure)
             : undefined,
+        ...(visual.kind === "discs" && session.hasFailedAttempt(id)
+          ? { linked: true }
+          : {}),
         ...(disturbed
           ? {
               mark: "disturbance" in effects ? effects.disturbance : undefined,

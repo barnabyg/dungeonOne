@@ -102,6 +102,32 @@ test("a working shutter requires one four-position disc and two distinct areas o
 
 const liftFile = moduleFile("freight-lift");
 
+test("a relief binds all three discs once with artwork for every emblem", () => {
+  const file = moduleFile("royal-doors");
+  const seal = file.rooms[1].features[0];
+  seal.handout = { file: "panel.png", label: "A relief" };
+  seal.mechanism.visual = {
+    kind: "discs",
+    handout: "seal",
+    rotations: ["left", "centre", "right"],
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const change of [
+    (m) => m.visual.rotations.pop(),
+    (m) => (m.visual.rotations[1] = "left"),
+    (m) => (m.visual.rotations[2] = "unknown"),
+    (m) => (m.controls[0].positions[1] = "axe"),
+    (m) => m.controls[1].positions.push("axe"),
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism);
+    assert.throws(
+      () => validateModule(copy),
+      /royal-doors.*feature seal.*visual.*rotations/iu,
+    );
+  }
+});
+
 test("every disc and destination is distinguishable, even after turning", () => {
   for (const [why, change] of [
     ["same neighbour in both directions", (_, c) => c.positions.pop()],

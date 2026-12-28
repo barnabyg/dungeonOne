@@ -22,7 +22,7 @@ export async function startGold(
   t,
   browser,
   seed,
-  { classId = "fighter", extra = [], kit, order } = {},
+  { classId = "fighter", extra = [], kit, order, hasTouch = false } = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), "goblin-kings-gold-"));
   const libraryPath = join(directory, "characters.json");
@@ -49,6 +49,7 @@ export async function startGold(
   });
   await start();
   const page = await browser.newPage({
+    hasTouch,
     viewport: { width: 1100, height: 850 },
   });
   page.setDefaultTimeout(15000);

@@ -98,7 +98,37 @@ function readShutter(value: unknown, controls: Controls, where: string) {
   } as const;
 }
 
+function readDiscs(value: unknown, controls: Controls, where: string) {
+  const source = exactKeys(value, ["kind", "handout", "rotations"], where);
+  const at = where + " rotations";
+  const rotations = list(source.rotations, at, 3, 3).map((entry, index) =>
+    readRotation(entry, controls, at + " " + (index + 1)),
+  );
+  distinct(
+    rotations,
+    (binding) => binding.control,
+    () => at + " must bind each disc exactly once.",
+  );
+  for (const { control, positions } of rotations) {
+    if (
+      positions.length !== 3 ||
+      !positions.every((symbol) => ["hammer", "pick", "crown"].includes(symbol))
+    ) {
+      fail(at + " " + control + " requires hammer, pick and crown.");
+    }
+  }
+  return {
+    kind: "discs",
+    handout: id(source.handout, where + " handout"),
+    rotations,
+    effects: { failure: "link", success: "withdraw" },
+  } as const;
+}
+
 export function readVisual(value: unknown, controls: Controls, where: string) {
+  if (isRecord(value) && value.kind === "discs") {
+    return readDiscs(value, controls, where);
+  }
   if (isRecord(value) && value.kind === "shutter") {
     return readShutter(value, controls, where);
   }

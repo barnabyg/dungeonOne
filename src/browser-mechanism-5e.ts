@@ -35,6 +35,23 @@ export const MECHANISM_CSS = `
 .shadow-cast{position:absolute;inset:0;background:radial-gradient(circle at 12% 50%,#fffce0 0 2%,#ffde7c 2.6%,#ffa21f44 4%,transparent 10%),linear-gradient(135deg,#ffdc82dd 11.5%,#0006 11.6%);box-shadow:0 0 18px #ffda8244}
 .shadow-cast::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffe9ac 11.5%,transparent 11.6%);opacity:.4}
 @media(max-width:520px){#mechanism-board.shutter{grid-template-columns:repeat(2,1fr)}.shutter section.sample{grid-column:1/-1;justify-self:center;width:32%}.shutter .stamp-tools{margin-inline:0}}
+#mechanism-board.discs{display:block;margin:auto;width:min(100%,max(280px,54dvh))}
+#mechanism-board.discs.enlarged{width:min(180%,105dvh)}
+.discs .mechanism-art{aspect-ratio:3/2;border-radius:8px 8px 0 0}
+.discs .mechanism-art img{width:100%}
+.discs strong{display:block;margin:6px 0;text-transform:capitalize;font:bold .85rem var(--font-sans);color:#ffe0a5}
+.disc-rack{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(#29190a,transparent)}
+.seal-wheel{width:61%;aspect-ratio:1;position:relative;margin:-25% auto 0;border-radius:50%;background:radial-gradient(ellipse at 45% 25%,#664325,#241205 74%);box-shadow:0 0 0 2px #cd8c3d,0 4px 10px #000}
+.disc-rack.linked .seal-wheel:before{content:"";position:absolute;bottom:100%;height:49%;left:48%;width:4%;background:#fff390;box-shadow:0 0 6px 2px #ffb700;border-radius:8px}
+.seal-wheel .stamp-plate{border-radius:50%;border:3px dashed #ae7535}
+.seal-wheel .stamp-plate:before{content:"";position:absolute;left:45%;top:-5%;width:10%;height:10%;border-radius:50%;background:#ffe699}
+.seal-wheel svg{position:absolute;inset:14%;width:72%;fill:#ffe19c;filter:drop-shadow(0 3px 1px #160901);pointer-events:none}
+.discs .stamp-tools{gap:2px;margin:4px 0 8px}
+#mechanism-dialog .discs button{font-size:1.25rem;padding:0}
+.seal-bolt{width:60%;height:16px;border-radius:4px;margin:4px auto 10px;background:linear-gradient(90deg,#382810 49%,black 49% 51%,#382810 51%);box-shadow:0 0 0 2px #956533}
+.seal-bolt:before{display:block;content:"";height:100%;width:48%;margin-left:26%;border-radius:4px;background:linear-gradient(#ffc875,#94612b,#583209)}
+.seal-bolt.released:before{transform:translateX(-54%)}
+@media(prefers-reduced-motion:no-preference){.seal-bolt:before{transition:transform .45s}}
 .socket-bed img{left:-100%}
 .stamp-plate{position:absolute;inset:0;cursor:grab;touch-action:none}
 .stamp-tools{justify-content:center;flex-wrap:wrap;margin:10px 0}
@@ -82,7 +99,7 @@ function mechanismOpener(view) {
     element("mechanism-details").open = false;
     mechanismBoard.replaceChildren();
     mechanismBoard.className = view.visual.kind;
-    const panel = view.visual.kind === "shutter" ? shutterPanel : socketPanel;
+    const panel = {shutter: shutterPanel, sockets: socketPanel, discs: discPanel}[view.visual.kind];
     openMechanism = { id: view.id, render: panel(view.visual, handout) };
     zoomMechanism(false);
     mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
@@ -119,9 +136,12 @@ function renderMechanism() {
   if (!view) return mechanismDialog.close();
   const handout = session.handouts.find(entry => entry.id === view.visual.handout);
   element("mechanism-description").textContent = handout.discovery;
-  element("mechanism-hint").textContent = view.solved ? "Released" : view.visual.kind === "shutter"
-    ? "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit."
-    : "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.";
+  const hints = {
+    discs: "Turn each disc under its figure. Only pressing the seal tests the emblems.",
+    shutter: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit.",
+    sockets: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it."
+  };
+  element("mechanism-hint").textContent = view.solved ? "Released" : hints[view.visual.kind];
   const attempt = session.actions.find(a => a.action === "operate" && a.target.id === view.attempt);
   attemptButton.hidden = !attempt;
   attemptButton.textContent = attempt?.target.name || "";
@@ -144,7 +164,8 @@ function picturePanel(title, handout, extraClass) {
   };
   picture.src = handout.url;
   art.append(picture);
-  section.append(make("h4", title), art);
+  if (title) section.append(make("h4", title));
+  section.append(art);
   mechanismBoard.append(section);
   return { section, art, picture };
 }
@@ -226,12 +247,13 @@ function rotationGesture(art, plate, current, step, turn) {
   });
 }
 
-function boundRotator(section, art, plate, {control, disc, positions}) {
+function boundRotator(section, art, plate, {control, disc, positions}, symbols = false) {
   const count = positions.length;
   const tools = make("div", undefined, "stamp-tools");
   const buttons = [-1,1].map(direction => {
-    const button = make("button", direction < 0 ? "↶ " + 360/count + "°" : 360/count + "° ↷");
-    button.setAttribute("aria-label", "Turn " + disc + (direction < 0 ? " left" : " right"));
+    const degrees = symbols ? "" : 360/count + "°";
+    const button = make("button", (direction < 0 ? "↶ " + degrees : degrees + " ↷").trim());
+    if (!symbols) button.setAttribute("aria-label", "Turn " + disc + (direction < 0 ? " left" : " right"));
     tools.append(button);
     return {button, direction};
   });
@@ -252,6 +274,10 @@ function boundRotator(section, art, plate, {control, disc, positions}) {
     plate.style.transform = "rotate(" + angle + "deg)";
     for (const {button, direction} of buttons) {
       const destination = (index + direction + count) % count;
+      if (symbols) {
+        button.title = "Turn " + disc + (direction < 0 ? " back" : " forward") + " to " + positions[destination];
+        button.setAttribute("aria-label",button.title);
+      }
       const move = view.moves.find(m => m.settings[control] === destination);
       button.disabled = acting || !move;
       button.onclick = () => sendOperation(move?.target);
@@ -259,6 +285,54 @@ function boundRotator(section, art, plate, {control, disc, positions}) {
     const description = disc.charAt(0).toUpperCase() + disc.slice(1) + ": " + positions[index];
     art.setAttribute("aria-label", description);
     return description + ".";
+  };
+}
+
+function discPanel(visual, handout) {
+  const {section, art} = picturePanel("", handout, "relief");
+  art.setAttribute("role","img");
+  art.setAttribute("aria-label", handout.label);
+  art.setAttribute("aria-describedby","mechanism-description");
+  const rack = make("div",undefined,"disc-rack");
+  const bolt = make("div",undefined,"seal-bolt");
+  bolt.setAttribute("role","img");
+  section.append(rack,bolt);
+  // Keep the face upright after the rim snaps into its next detent.
+  const emblems = {
+    hammer:"M8 30 30 8 61 39 39 61ZM47 58 58 47 93 82 82 93Z",
+    pick:"M7 13 Q65 5 88 90 Q53 37 7 13ZM10 81 50 35 61 46 21 92Z",
+    crown:"M8 27 32 49 50 13 68 49 92 27 82 70H18ZM19 76H81V86H19Z"
+  };
+  const update = visual.rotations.map(binding => {
+    const column = make("section");
+    const wheel = make("div",undefined,"seal-wheel");
+    const plate = make("div",undefined,"stamp-plate");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    icon.setAttribute("viewBox","0 0 100 100");
+    const path = document.createElementNS(icon.namespaceURI,"path");
+    icon.append(path);
+    plate.append(icon);
+    wheel.append(plate);
+    const caption = make("strong");
+    column.append(wheel,caption);
+    rack.append(column);
+    const rotate = boundRotator(column, wheel, plate, binding, true);
+    return view => {
+      const index = view.settings[binding.control];
+      caption.textContent = binding.positions[index];
+      path.setAttribute("d", emblems[caption.textContent]);
+      icon.style.transform = "rotate(" + (-120 * index) + "deg)";
+      return rotate(view);
+    };
+  });
+  return view => {
+    rack.classList.toggle("linked", !!view.linked);
+    bolt.classList.toggle("released",view.effect === "withdraw");
+    bolt.setAttribute("aria-label",view.solved ? "Bolt withdrawn" : "Bolt engaged");
+    const settings = update.map(render => render(view)).join(" ");
+    return view.linked && view.effect !== "link"
+      ? settings + " A line of gold links each disc to its figure."
+      : settings;
   };
 }
 

@@ -363,6 +363,36 @@ examining the study. The picture becomes available after discovery.
   spot after a wrong cast and a restart. Turning again should clear the
   projection. Verify the ladder stays free after a successful cast.
 
+### Three emblem discs
+
+The [Royal seal](../../adventures/5e/goblin-kings-gold.json) uses the
+same wrapping turn controls as the shutter. Bind the three disc IDs in
+left-to-right artwork order, once each.
+
+```json
+{
+  "kind": "discs",
+  "handout": "seal",
+  "rotations": ["left", "centre", "right"]
+}
+```
+
+- Each disc has one each of `hammer`, `pick` and `crown` in its own
+  forward order. This panel supplies those three symbols. Keep the
+  starting positions and solution on the controls.
+- Use a front-facing 3:2 handout. Centre a figure in each third and
+  leave the bottom 13% for the tops of the three empty housings.
+  Align the centres horizontally at 1/6, 1/2 and 5/6 of the width.
+  Each wheel spans about one fifth of the picture width. Keep emblems,
+  gold lines and the sliding bolt out of the background. Describe the
+  inscription, figures and tools from left to right in the discovery.
+- Check that each pair of arrows names the next emblems and wraps
+  both ways. Compare a text turn with a tap at narrow width. Only
+  pressing the seal tests the arrangement. Fail once, change a disc
+  and restart. The gold lines should still be visible, even after the
+  bolt slides clear. Solve on the first press in a fresh run and check
+  that no gold lines appear.
+
 ## What the validator refuses
 
 Unknown references and malformed fields are refused with a message naming them.

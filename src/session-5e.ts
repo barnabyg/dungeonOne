@@ -316,6 +316,14 @@ function validRollGroup(value: unknown): boolean {
 
 export class FifthSession {
   readonly runtime: FifthRuntime;
+  // Rebuilt from accepted actions on resume. The most recent result clears
+  // on adjustment, but a clue revealed by a failed attempt stays visible.
+  private readonly failedMechanisms = new Set<string>();
+
+  hasFailedAttempt(featureId: string) {
+    return this.failedMechanisms.has(featureId);
+  }
+
   /** The latest arrival can be rendered again with new prose and the original events and dice. */
   arrivalCard?: Readonly<{
     original: HistoryCard;
@@ -376,6 +384,13 @@ export class FifthSession {
     state: FifthState,
     rolls: readonly RollRecord[],
   ): void {
+    if (action.type === "operate") {
+      for (const progress of state.mechanisms) {
+        if (progress.failed) {
+          this.failedMechanisms.add(progress.id);
+        }
+      }
+    }
     this.transitions.push({
       sequence: this.transitions.length + 1,
       source,
