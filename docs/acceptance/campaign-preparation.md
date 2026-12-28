@@ -598,7 +598,7 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'ash runner pour stair bank pipes station fan shelter drum watch mould watch drum shelter freight',
       'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter span shelter rack shelter drum watch mould watch drum shelter freight')
     l = @('smugglers-lantern', 'lantern-lens',
-      'beach boats flour arch gallery wick bucket keeper lens keeper bucket wick bluff',
+      'beach boats flour gallery wick bucket keeper lens keeper bucket wick bluff',
       'beach line locker boats flour rung lookout rung flour stores gallery wick bucket keeper lens keeper bucket wick bluff')
     s = @('starless-menagerie', 'sapphire',
       'canopy rail cast tracks stair landing bed lodge arc den nest den arc lodge drain',

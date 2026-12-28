@@ -57,7 +57,7 @@ async function depart(page) {
 async function lantern(page, { scarce = false } = {}) {
   const { walk, press, take, click } = mawActions(page);
   await startAdventure(page, "smugglers-lantern");
-  await walk("beach", "boats", "flour", "arch", "gallery");
+  await walk("beach", "boats", "flour", "gallery");
   await press("Turn shutter forward to chip top right, hole at top");
   await press("Cast the shadow");
   await walk("wick");

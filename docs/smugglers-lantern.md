@@ -20,33 +20,33 @@ records design approval only. Fresh play and release gates remain.
 [Sketch](smugglers-lantern.sketch.json) ·
 [SVG](images/smugglers-lantern.svg) ·
 `npm.cmd run map -- docs/smugglers-lantern.sketch.json` checked
-16 rooms and 17 passages without layout errors or warnings.
+15 rooms and 17 passages without layout errors or warnings.
+
+[One last flash](https://github.com/barnabyg/dungeonOne/issues/820) · [Revised routes and choices](acceptance/smugglers-lantern.md)
 
 ```text
 Floor 1
       0   1   2   3   4   5
-  1                      [M]
+  1                      [L]
                           |
-  2          [P]-[O]-[N]-[L]
+  2          [O]-[N]-[M]-[K]
 
 Floor 0
       0   1   2   3   4   5
   1      [D]-[E]     [I]
           |   |     /   \
-  2  [A]-[B]-[C]-[F]     [K]
-                  | \   /
-  3              [G] [J]
-                  |
-  4              [H]
+  2  [A]-[B]-[C]-[F]-----[J]
+                / |
+  3          [H]-[G]
 ```
 
-**Reef Caves** A–K uses culvert, with weir at A and cellar at C.
-**False Beacon** L–P uses ruin. Climb K–L by ladder. Put sounds
+**Reef Caves** A–J uses culvert, with weir at A and cellar at C.
+**False Beacon** K–O uses ruin. Climb J–K by ladder. Put sounds
 and sightings of active enemies in encounter presence. The stripe
 of light is strongest towards the lamp. After snuffing it, use the
 shells inlaid on both sides of the safe path as the way back.
 Keep the shells visible throughout and the light on features that
-can change. These are all the features.
+can change. Read the pilot marks at C and the scuffs at M.
 
 | Walk | Landmarks and features |
 | --- | --- |
@@ -54,13 +54,13 @@ can change. These are all the features.
 | B–D–E–C | A sailor waves from a stranded skiff until freed. Brass trim glitters behind netting in the sail loft. Snagged mooring · lever and clue. Locker seam · clue and reward. A sailor’s knot marks the loop from both ends. |
 | C–F | The shell trail crosses a flour bench. Flour tracks · clue. A stripe on the rock · clue. |
 | F–G–H and back | A glint overhead beckons up an old lookout. Splinters and a sagging rung are visible before crossing from G. Watch glass · reward. |
-| F–I–K | From **either end** see the white prints and a small purse under a sack. Listen for an angry growl. Meal sack · reward. |
-| F–J–K | From **either end** a continuous line of shells passes through the open rock arch beyond the paw marks. Shutter test · clue and lever. |
-| K–L–M | Climb the ladder to the wick room. Rest there. Medicine satchel · reward. Daylight spills in from the cliff path, an exit. |
-| L–N–O–P | A wick trails under a suspended oil bucket. The click of a tinderbox warns of the keeper at the rail. Swinging bucket · lever and risk. Beyond the rail enter the lantern. Ruby cut · clue. Lens clips and pay drawer · separate rewards. |
+| F–I–J | From **either end** see the white prints and a small purse under a sack. Listen for an angry growl. Meal sack · reward. |
+| F–J | From **either end** a continuous line of shells passes through the open rock arch beyond the paw marks. Shutter test · clue and lever. |
+| J–K–L | Climb the ladder to the wick room. Rest there. Medicine satchel · reward. Daylight spills in from the cliff path, an exit. |
+| K–M–N–O | A wick trails under a suspended oil bucket. The click of a tinderbox warns of the keeper at the rail. Swinging bucket · lever and risk. Beyond the rail enter the lantern. Ruby cut · clue. Lens clips and pay drawer · separate rewards. |
 
-**Direct and fewest fights** A–B–C–F–J–K–L–N–O–P, then P–O–N–L–M.
-Declare F–J–K–L–O and a second route via D–E before F. The arch
+**Direct and fewest fights** A–B–C–F–J–K–M–N–O, then O–N–M–K–L.
+Declare F–J–K–N and a second route via D–E before F. The arch
 and test lamp are open to all classes even after every roll fails
 and every optional branch is removed. No special training, item,
 payment or conversation needed. Only the keeper must be beaten.
@@ -73,7 +73,7 @@ or take J freely. A bypassed Mastiff can still be there on return.
 Stand behind a **separate test lamp**, looking straight along its
 beam at the wall. The shutter sits between flame and wall. This is a
 direct shadow with no mirror or lens. Give both the reference and
-wall evidence in K before any adjustment even if the player missed C.
+wall evidence in J before any adjustment even if the player missed C.
 The square plate turns about its centre. The small hole sits just
 inside an edge. Its spot of light must land in a chalk ring and
 the shadow must fit the chalk outline.
@@ -94,7 +94,7 @@ triangle cuts into the chalk square away from the missing corner.
 Keep the setting across restart and movement. Turn either way freely
 from any miss. There is no disturbance. A correct cast releases
 the ladder permanently both ways and retires the test. The main
-beam stays lit until the character enters P.
+beam stays lit until the character enters O.
 
 **Four handouts**, each a free Examine discovery. Use these same
 observations and exact inscriptions for the drawings and equivalent
@@ -103,10 +103,10 @@ in the illustrations.
 
 | Place | Composition and lettering | Player’s inference and fallback |
 | --- | --- | --- |
-| C · Spare shutter | Square sample riveted to a board. A triangle is clipped from the upper left. A small round hole is just in from the midpoint of the left edge. “SAMPLE” above. | What happens to the hole as the plate turns? Repeat the fixed sample at K. |
-| K · Shadow study | Look from behind the lamp. Draw an empty square chalk outline with its upper right corner clipped and a ring just below the midpoint of the top edge. Beside it repeat C on a separate board labelled “SAMPLE”. Above the outline write “FROM THE LAMP”. | Which turn fits both marks? Keep the actual shadow and disc out. The lamp’s position and all marks remain in the initial description. |
-| F · Flour tracks | Look down on overlapping boot soles and paw prints. A pad erases the heel lines. Prints run to sacks, clear of the inlaid shells through the arch. No text. | Who came last? Repeat the growl when present and the safe shell trail at K. |
-| P · Ruby cut | A fixed copper study shows a faceted lens over a tiny boat sailing between jagged reefs. Behind the boat the keel line ends against a tooth. “SAFE WATER.” | Where did the light lead? Keep the actual clips, flame and drawer out. |
+| C · Spare shutter | Square sample riveted to a board. A triangle is clipped from the upper left. A small round hole is just in from the midpoint of the left edge. “SAMPLE” above. | What happens to the hole as the plate turns? Repeat the fixed sample at J. |
+| J · Shadow study | Look from behind the lamp. Draw an empty square chalk outline with its upper right corner clipped and a ring just below the midpoint of the top edge. Beside it repeat C on a separate board labelled “SAMPLE”. Above the outline write “FROM THE LAMP”. | Which turn fits both marks? Keep the actual shadow and disc out. The lamp’s position and all marks remain in the initial description. |
+| F · Flour tracks | Look down on overlapping boot soles and paw prints. A pad erases the heel lines. Prints run to sacks, clear of the inlaid shells through the arch. No text. | Who came last? Repeat the growl when present and the safe shell trail at J. |
+| O · Ruby cut | A fixed copper study shows a faceted lens over a tiny boat sailing between jagged reefs. Behind the boat the keel line ends against a tooth. “SAFE WATER.” | Where did the light lead? Keep the actual clips, flame and drawer out. |
 
 At D let the sailor explain how the skiff fouled its line.
 Examine the snagged mooring to unhook it. The sailor slips away,
@@ -119,25 +119,27 @@ G–H warns of a split rung even after a failed Investigation or
 Perception DC 10 search. Disarm with Dexterity DC 10, turn back or
 take 1d4 bludgeoning once, Dexterity save DC 10 halves. A safety
 rope catches the climber and the broken rung is safe to skip
-thereafter. At O swing the heavy bucket by its wick once per
+thereafter. At N swing the heavy bucket by its wick once per
 adventure. Use Athletics or Investigation DC 10 for 1d6 bludgeoning
 and prone for one turn. On a miss oil spills harmlessly. Compare
 the lost action with straightforward attacks and first-level spells
 on each initiative order. The oil never ignites.
 
-Flee I to F or K, O to N. Allow for a parting blow, persistent
+Flee I to F or J, N to M. Allow for a parting blow, persistent
 wounds and a spent bucket. No pursuit. Return to B–A via J or
-L–M by ladder. Only a win opens O–P. Entering P snuffs the flame
+K–L by ladder. Only a win opens N–O. Entering O snuffs the flame
 and secures victory on leaving even empty-handed. Search before
-walking out safely by M or A. Earlier departure is escape. Defeat
+walking out safely by L or A. Earlier departure is escape. Defeat
 or abandonment loses the trip’s finds.
 
 | Flag | Set by and used for |
 | --- | --- |
 | `line-free` | Examine D to withdraw sailor and change mooring and E seam. Use the D discovery for E noRollWhen. |
-| `aligned` | K success opens K–L permanently |
-| `keeper-beaten` | O won opens O–P |
-| `dark` | P entry changes the light at C and F and grants objective victory on departure |
+| `aligned` | J success opens J–K permanently |
+| `keeper-beaten` | N won opens N–O |
+| `line-rigged` | Cut the line from D at F for the safe pulley to H |
+| `warned` | Spend the same line at O instead for the warning ending |
+| `dark` | O entry changes the light at C and F and grants objective victory on departure |
 
 ## First fight and first purse
 
@@ -149,7 +151,7 @@ Fighter kit’s raw survival, HP lost and rounds, then best
 | Room and attack | XP | Survival / HP / rounds | One hit |
 | --- | ---: | --- | ---: |
 | I `mastiff`, bite and knockdown | 25 | 98.5% / 3.4 / 1.6 | 75% |
-| O `bandit`, scimitar | 25 | 91% / 6.3 / 2.9 | 2.9% |
+| N `bandit`, scimitar | 25 | 91% / 6.3 / 2.9 | 2.9% |
 
 Keep **both** subject to the ordinary one-hit and control tests.
 The keeper needs no boss exemption. Only one of two exceeds the
@@ -168,7 +170,7 @@ kit survival from `gateModule`, seeded and always-fail identical,
 | Bandit, one | 94.5% | 92.5% | 91% | 84.5% |
 | Bandit, two | 94.5% | 95% | 93.5% | 87.5% |
 
-Try **Medium** with two bottles in the unchecked satchel at L.
+Try **Medium** with two bottles in the unchecked satchel at K.
 The weakest judged figure credits to 96.5%, below Easy’s 98%
 house target. Both early casters remain advisory. Test every kit,
 sweeps including I and the rung, failed checks, Scarce and depleted
@@ -180,7 +182,7 @@ credit. Both fights together add at most 50, inside the long
 ceiling even from 299. Verify the Leave preview, return for missed
 finds and once-only awards including a career that plays both openers.
 
-Place **100 of 100 gp**. P holds 50 gp wages and a detachable ruby
+Place **100 of 100 gp**. O holds 50 gp wages and a detachable ruby
 lens valued as a crafted art-25gp object. E holds a 10 gp turquoise,
 H a 10 gp quartz and I 50 sp worth 5 gp. Three trade goods use three
 of [five places](rules/treasure.md#treasure) at level 1 long.

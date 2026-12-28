@@ -14,6 +14,7 @@ import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { replayFifthTrace } from "../dist/trace-5e.js";
 import { reports } from "../scripts/compare-preparation-5e.mjs";
+import { testFighterAt } from "../dist/test-fighter-5e.js";
 import { expedition } from "./fixtures/gold-expedition.mjs";
 
 const lantern = await loadFifthAdventure(
@@ -40,7 +41,7 @@ test("preparation counts the keeper when the Lantern opens a career before the M
 });
 
 function climb(game) {
-  game.move("beach", "boats", "flour", "arch", "gallery");
+  game.move("beach", "boats", "flour", "gallery");
   game.operate(clockwise);
   game.operate(cast);
   game.move("wick", "bucket");
@@ -51,7 +52,7 @@ test("a corrected shadow releases the ladder, but only defeating the keeper open
     lantern,
     1,
   );
-  move("beach", "boats", "flour", "arch", "gallery");
+  move("beach", "boats", "flour", "gallery");
   click({ type: "examine", targetId: "study" });
   operate(cast);
   assert.match(run.trace.turns.at(-1).card.text, /outside the ring/u);
@@ -136,7 +137,7 @@ test("either end of the store warns of the dog and the purse until the dog is be
       .exits.find((e) => e.id === "stores").description;
   move("beach", "boats", "flour");
   assert.match(description(), /purse.*growl/su);
-  move("arch", "gallery");
+  move("gallery");
   assert.match(description(), /purse.*growl/su);
   fight("stores");
   recover("sack", "silver");
@@ -159,7 +160,7 @@ test("inspect all four drawings on foot, from the spare shutter to the copper pl
   study("sample");
   move("flour");
   study("tracks");
-  move("arch", "gallery");
+  move("gallery");
   study("study");
   operate(clockwise);
   operate(cast);
@@ -183,7 +184,7 @@ test("the checked map keeps an open arch and a certain route even without suppli
   assert.deepEqual(path.departure, { flag: "dark", planned: true });
   assert.equal(
     path.roomIds.join(" "),
-    "jetty beach boats flour arch gallery wick bucket keeper lens bluff",
+    "jetty beach boats flour gallery wick bucket keeper lens bluff",
   );
   const seed = 8;
   assert.deepEqual(scarceItemIds(lantern, seed), new Set(["rose", "pink"]));
@@ -333,7 +334,7 @@ test("a keeper victory alone means escape and entering the lantern earns victory
     if (snuff) {
       move("lens", "keeper");
     }
-    move("bucket", "wick", "gallery", "arch", "flour", "boats");
+    move("bucket", "wick", "gallery", "flour", "boats");
     const hull = run.session.runtime
       .projectRoom(run.session.state)
       .features.find((f) => f.id === "beam-mark");
@@ -353,7 +354,7 @@ test("a keeper victory alone means escape and entering the lantern earns victory
 test("each wrong rotation explains the mismatch, remains reversible and never calls a guard", () => {
   const game = expedition(lantern, 1);
   const { operate, move, run, blocked, actions } = game;
-  move("beach", "boats", "flour", "arch", "gallery");
+  move("beach", "boats", "flour", "gallery");
   for (const choice of [
     "Turn shutter back to chip bottom left, hole at bottom",
     "Turn shutter back to chip bottom right, hole at right",
@@ -365,7 +366,7 @@ test("each wrong rotation explains the mismatch, remains reversible and never ca
       /outside the ring.*triangle of light/u,
     );
     blocked("wick");
-    move("arch", "gallery");
+    move("flour", "gallery");
   }
   operate("Turn shutter back to chip top right, hole at top");
   operate(cast);
@@ -387,5 +388,76 @@ test("the mastiff can be left on watch by fleeing towards either entrance", () =
     );
     move("stores");
     assert.equal(run.session.state.encounter.outcome, "ongoing");
+  }
+});
+
+for (const cut of [true, false]) {
+  test(
+    cut
+      ? "the pulley avoids the rung but costs the warning"
+      : "a saved line warns the mail boat without the ruby",
+    () => {
+      const { move, click, run, recover, blocked, operate, fight, actions } =
+        expedition(lantern, 1);
+      move("beach", "line");
+      recover("snag", "pilot-line");
+      move("locker", "boats");
+      click({ type: "examine", targetId: "sights" });
+      assert.match(
+        run.trace.turns.at(-1).card.text,
+        /Two short flashes.*long/u,
+      );
+      move("flour");
+      blocked("lookout");
+      const use = (featureId) =>
+        click({ type: "use-on", itemId: "pilot-line", featureId });
+      if (cut) {
+        use("pulley");
+        move("lookout", "flour");
+      }
+      move("gallery");
+      operate(clockwise);
+      operate(cast);
+      move("wick", "bucket");
+      click({ type: "examine", targetId: "scuffs" });
+      assert.match(run.trace.turns.at(-1).card.text, /knees.*drain/u);
+      fight("keeper");
+      move("lens");
+      assert.equal(
+        actions().some((a) => a.action === "use-on"),
+        !cut,
+      );
+      if (!cut) {
+        use("hood");
+        assert.match(run.trace.turns.at(-1).card.text, /skipper answers/u);
+      }
+      move(
+        "keeper",
+        "bucket",
+        "wick",
+        "gallery",
+        "flour",
+        "gallery",
+        "wick",
+        "bluff",
+      );
+      click({ type: "leave", roomId: "bluff" });
+      assert.equal(run.session.state.endingId, cut ? "victory" : "warning");
+      assert.deepEqual(
+        run.session.runtime
+          .projectSettlement(run.session.state)
+          .xp.map((a) => a.xp),
+        [25, 300],
+      );
+    },
+  );
+}
+
+test("using everything spends the pilot line on the pulley before reaching the hood", () => {
+  const runtime = createFifthRuntime(lantern, testFighterAt(1));
+  for (const route of [undefined, ...lantern.routes]) {
+    const run = playAdventure(runtime, "cautious", 1, { route });
+    assert.equal(run.endingId, "victory");
+    assert.ok(run.uses.includes("pulley:pilot-line"));
   }
 });

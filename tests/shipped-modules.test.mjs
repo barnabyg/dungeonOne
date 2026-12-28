@@ -70,13 +70,15 @@ const opponents = (module) =>
 const pendingReview = {
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "last-furnace": ["stair", "pipes", "fan", "drum"],
-  "smugglers-lantern": ["rung", "arch", "bucket"],
   "golden-eel": ["hatch", "hold", "run"],
   "goblin-kings-gold": ["warrens-crossing", "gate"],
 };
 
 // Module ID -> room ID -> what the player gains by stopping here.
 const reviewedQuietRooms = {
+  "smugglers-lantern": {
+    rung: "Search the ladder for a split and disarm it, risk the climb for the spyglass or return to the pulley.",
+  },
   "starless-menagerie": {
     antler:
       "Search for and disarm the spring bow or turn back before risking the armoury and its possible hunter.",
@@ -765,63 +767,63 @@ const QUOTED_FIGURES = {
   // The Smugglers’ Lantern · docs/acceptance/smugglers-lantern.md
   "smugglers-lantern": {
     fighter: {
-      survival: [1, "mace", 0.915],
-      alwaysFail: [1, 0.9],
+      survival: [1, "mace", 0.94],
+      alwaysFail: [1, 0.93],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "mace", 0.915],
-        ["shore", 1, "mace", 0.915],
+        ["shells", 1, "mace", 0.94],
+        ["shore", 1, "mace", 0.94],
       ],
       sweeps: [
-        ["caves", 1, "mace", 0.885],
-        ["beacon", 1, "mace", 0.915],
+        ["caves", 1, "mace", 0.9],
+        ["beacon", 1, "mace", 0.94],
       ],
     },
     rogue: {
-      survival: [1, "shortsword", 0.93],
-      alwaysFail: [1, 0.9],
+      survival: [1, "shortsword", 0.935],
+      alwaysFail: [1, 0.92],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "shortsword", 0.93],
-        ["shore", 1, "shortsword", 0.93],
+        ["shells", 1, "shortsword", 0.935],
+        ["shore", 1, "shortsword", 0.935],
       ],
       sweeps: [
-        ["caves", 1, "shortsword", 0.875],
-        ["beacon", 1, "shortsword", 0.93],
+        ["caves", 1, "shortsword", 0.885],
+        ["beacon", 1, "shortsword", 0.935],
       ],
     },
     cleric: {
-      survival: [1, "mace-and-shield", 0.92],
+      survival: [1, "mace-and-shield", 0.9],
       alwaysFail: [1, 0.905],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "mace-and-shield", 0.92],
-        ["shore", 1, "mace-and-shield", 0.92],
+        ["shells", 1, "mace-and-shield", 0.9],
+        ["shore", 1, "mace-and-shield", 0.9],
       ],
       sweeps: [
-        ["caves", 1, "mace-and-shield", 0.815],
-        ["beacon", 1, "mace-and-shield", 0.92],
+        ["caves", 1, "mace-and-shield", 0.77],
+        ["beacon", 1, "mace-and-shield", 0.9],
       ],
     },
     wizard: {
-      survival: [1, "quarterstaff-and-dagger", 0.855],
-      alwaysFail: [1, 0.865],
+      survival: [1, "quarterstaff-and-dagger", 0.88],
+      alwaysFail: [1, 0.88],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "quarterstaff-and-dagger", 0.855],
-        ["shore", 1, "quarterstaff-and-dagger", 0.855],
+        ["shells", 1, "quarterstaff-and-dagger", 0.88],
+        ["shore", 1, "quarterstaff-and-dagger", 0.88],
       ],
       sweeps: [
-        ["caves", 1, "quarterstaff-and-dagger", 0.735],
-        ["beacon", 1, "quarterstaff-and-dagger", 0.855],
+        ["caves", 1, "quarterstaff-and-dagger", 0.75],
+        ["beacon", 1, "quarterstaff-and-dagger", 0.88],
       ],
     },
   },
