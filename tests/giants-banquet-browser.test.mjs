@@ -10,6 +10,7 @@ import {
   actionButton,
   clickAction,
   fight,
+  pressAction,
   settled,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
@@ -63,10 +64,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
             await click("move", id);
           }
         };
-        const press = (name) =>
-          settled(page, () =>
-            page.getByRole("button", { name, exact: true }).press("Enter"),
-          );
+        const press = (name) => pressAction(page, name);
         const room = page.locator("#room");
         async function open(resume = false) {
           server = await startFifthBrowserServer({
@@ -138,7 +136,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await click("long-rest");
         await walk("dresser", "board", "crack", "lift");
         const launchPanel = page.getByRole("button", {
-          name: "Operate Serving balance",
+          name: "Examine Serving balance",
         });
         const panel = page.getByRole("dialog", { name: "Serving balance" });
         const result = panel.getByRole("status");
@@ -274,7 +272,7 @@ test(
     await page.setViewportSize({ width: 390, height: 800 });
     const show = () =>
       page
-        .getByRole("button", { name: "Operate Serving balance" })
+        .getByRole("button", { name: "Examine Serving balance" })
         .press("Enter");
     const panel = page.getByRole("dialog", { name: "Serving balance" });
     const result = panel.getByRole("status");

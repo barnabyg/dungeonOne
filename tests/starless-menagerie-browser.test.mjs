@@ -66,7 +66,7 @@ async function journey(t, mode) {
   await read("trails");
   await walk("tracks");
   await read("plan");
-  const opener = page.getByRole("button", { name: "Operate Spare screen" });
+  const opener = page.getByRole("button", { name: "Examine Spare screen" });
   await opener.press("Enter");
   const panel = page.getByRole("dialog", { name: "Spare screen" });
   if (mode === "blocked" || mode === "invalid") {
@@ -168,7 +168,7 @@ for (const disturbed of [false, true]) {
       await page.locator("#characters .open-character").click();
       await startAdventure(page, menagerie.id);
       await walk("canopy", "rail", "cast", "tracks");
-      const show = page.getByRole("button", { name: "Operate Spare screen" });
+      const show = page.getByRole("button", { name: "Examine Spare screen" });
       assert.ok(await show.isVisible());
       await show.press("Enter");
       const panel = page.getByRole("dialog", { name: "Spare screen" });

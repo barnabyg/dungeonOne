@@ -58,6 +58,20 @@ export async function settled(page, run) {
   );
 }
 
+/** Use the current panel, or reveal a room's alternative text controls. */
+export async function pressAction(page, name) {
+  const button = page.getByRole("button", { name, exact: true });
+  if (!(await button.isVisible())) {
+    const details = page.locator("#room details:not([open])").filter({
+      has: page
+        .locator('[data-action="operate"]')
+        .getByText(name, { exact: true }),
+    });
+    await details.getByText("Text controls", { exact: true }).click();
+  }
+  await settled(page, () => button.press("Enter"));
+}
+
 /** Click a game action. Only an intentional End turn can confirm giving up actions. */
 export async function clickGameAction(button) {
   const endingTurn = (await button.getAttribute("data-action")) === "end-turn";

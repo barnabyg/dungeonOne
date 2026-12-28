@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
-import { clickAction, settled } from "./browser-journey.mjs";
+import { clickAction, pressAction } from "./browser-journey.mjs";
 import { launch } from "./session-layout.mjs";
 
 // Each mode starts a separate browser and library. Keep the two pairs
@@ -55,10 +55,7 @@ export async function handoutJourney(
       await click("move", id);
     }
   };
-  const press = (name) =>
-    settled(page, () =>
-      page.getByRole("button", { name, exact: true }).press("Enter"),
-    );
+  const press = (name) => pressAction(page, name);
   const room = page.locator("#room");
 
   async function open() {

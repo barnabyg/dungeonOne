@@ -36,10 +36,12 @@ checking that run.
    seal**. The lift and bridge are puzzles on this route. Their room
    descriptions supply the evidence.
 
-Close the picture and immediately choose **Operate** on the feature.
+Examine the mechanism to open the interactive view directly. For the
+shutter, close the separate study and examine **Shutter test**.
 Confirm which part moves, where it is now and which button will test
-it. Make one adjustment. Escape should return focus to **Operate**.
-Check the room text, change a setting there and reopen. Only the named
+it. Make one adjustment. Escape should return focus to **Examine**.
+Expand **Text controls** in the room, change a setting and examine again.
+Reopening the view should add no history entry. Only the named
 test button should resolve an attempt. After a failure, compare the
 setting and consequence before and after continuing.
 

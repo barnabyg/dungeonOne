@@ -3,7 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFifthBrowserServer } from "../../dist/browser-5e-server.js";
 
-import { clickAction, settled, startAdventure } from "./browser-journey.mjs";
+import {
+  clickAction,
+  pressAction,
+  startAdventure,
+} from "./browser-journey.mjs";
 
 export function reachHead({ move, operate }, ring = false) {
   move("shelter", "band", "catches");
@@ -60,10 +64,7 @@ export async function atBand(t, browser, seed = 0, context = {}) {
 export function mawActions(page) {
   const room = page.locator("#room");
   const recent = page.locator("#log li").last();
-  const press = (name) =>
-    settled(page, () =>
-      page.getByRole("button", { name, exact: true }).press("Enter"),
-    );
+  const press = (name) => pressAction(page, name);
   const click = (action, id) => clickAction(page, action, id);
   const walk = async (...rooms) => {
     for (const id of rooms) {

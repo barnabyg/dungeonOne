@@ -53,7 +53,7 @@ test(
       /left ear.*underside of the right.*right takes the strain first.*gallery guard/isu,
     );
     const dialog = page.getByRole("dialog", { name: "Throat winch" });
-    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const open = page.getByRole("button", { name: "Examine Throat winch" });
     const result = dialog.getByRole("status");
     const saved = () => sessionFile(dirname(libraryPath));
     const before = await saved();
@@ -201,7 +201,7 @@ test(
       await room.innerText(),
       /bell tongue.*call the gallery guard/u,
     );
-    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const open = page.getByRole("button", { name: "Examine Throat winch" });
     const dialog = page.getByRole("dialog", { name: "Throat winch" });
     const result = dialog.getByRole("status");
     const attempt = () =>
@@ -296,7 +296,7 @@ test(
     );
     const saved = () => sessionFile(dirname(libraryPath));
     await walk("catches");
-    const open = page.getByRole("button", { name: "Operate Throat winch" });
+    const open = page.getByRole("button", { name: "Examine Throat winch" });
     const dialog = page.getByRole("dialog", { name: "Throat winch" });
     const button = (name) => dialog.getByRole("button", { name });
     await open.tap();

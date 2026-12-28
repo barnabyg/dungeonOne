@@ -60,8 +60,7 @@ npm.cmd run build && npm.cmd run browser -- --seed 1 --characters "$banquet/char
 ```
 
 Choose Ada and The Giant’s Banquet. Follow Flour Pantry → Under the
-Dresser → Chopping Block → Split Board → Dumbwaiter. Open **Operate
-Serving balance** before examining the plan.
+Dresser → Chopping Block → Split Board → Dumbwaiter. Examine **Serving balance** before examining the plan.
 
 1. Drag Brass onto the plate ring and tap Two plums. No sound or tilt
    should occur. Choose **Weigh** twice. The lip hits first and only one

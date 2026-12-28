@@ -5,7 +5,7 @@ export const MECHANISM_HTML = `
 <header><h3 id="mechanism-title"></h3><button id="mechanism-zoom" type="button" aria-label="Zoom in">+</button><form method="dialog"><button class="secondary" autofocus>Close</button></form></header>
 <p id="mechanism-hint"></p>
 <div id="mechanism-scroll" tabindex="0" role="region" aria-label="Illustrated mechanism"><div id="mechanism-board"></div></div>
-<p id="mechanism-fallback" hidden>Picture unavailable. Read the description below or close to use the text controls.</p>
+<p id="mechanism-fallback" hidden>Picture unavailable. Read the description below or close and expand Text controls.</p>
 <div id="mechanism-bar"><div id="mechanism-result" role="status" aria-atomic="true"></div>
 <button class="primary" id="mechanism-attempt"></button></div>
 <details id="mechanism-details"><summary>Read the mechanism</summary><p id="mechanism-description"></p></details>
@@ -92,30 +92,57 @@ function zoomMechanism(enlarged) {
 element("mechanism-zoom").onclick = () => zoomMechanism(!mechanismBoard.classList.contains("enlarged"));
 
 
-function mechanismOpener(view) {
-  const button = make("button", "Operate " + view.name, "secondary");
-  button.disabled = acting;
-  button.dataset.mechanism = view.id;
-  button.addEventListener("click", () => {
-    const handout = session.handouts.find(entry => entry.id === view.visual.handout);
-    element("mechanism-title").textContent = view.name;
-    element("mechanism-fallback").hidden = true;
-    element("mechanism-details").open = false;
-    mechanismBoard.replaceChildren();
-    mechanismBoard.className = view.visual.kind;
-    const { panel, hint } = {
-      board: { panel: boardPanel, hint: boardHint(view.visual.bindings ?? []) },
-      discs: { panel: discPanel, hint: "Turn each disc under its figure. Only pressing the seal tests the emblems." },
-      shutter: { panel: shutterPanel, hint: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit." },
-      sockets: { panel: socketPanel, hint: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it." }
-    }[view.visual.kind];
-    openMechanism = { id: view.id, hint, render: panel(view.visual, handout) };
-    zoomMechanism(false);
-    mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
-    mechanismDialog.showModal();
-    renderMechanism();
-  });
-  return button;
+const openTextControls = new Set();
+function renderMechanismControls(controls, id, verbs) {
+  const view = session.mechanisms.find(entry => entry.id === id);
+  const operations = verbs.filter(wrap => wrap.querySelector('[data-action="operate"]'));
+  const other = verbs.filter(wrap => !operations.includes(wrap));
+  const examine = other.find(wrap => wrap.querySelector('[data-action="examine"]'));
+  // The first examination earns the clue through the engine. Reopening
+  // an earned view is local, as is inspecting a board with no discovery.
+  controls.replaceChildren(...other);
+  if (view && !view.needsExamination) {
+    const button = make("button", "Examine", "secondary");
+    button.setAttribute("aria-label", "Examine " + view.name);
+    button.disabled = acting;
+    button.dataset.mechanism = id;
+    button.addEventListener("click", () => showMechanism(view));
+    if (examine) examine.replaceWith(button);
+    else controls.prepend(button);
+  }
+  if (operations.length) {
+    const more = make("details");
+    more.open = openTextControls.has(id);
+    const summary = make("summary", "Text controls");
+    summary.addEventListener("click", () => {
+      if (more.open) openTextControls.delete(id);
+      else openTextControls.add(id);
+    });
+    const row = make("div", undefined, "controls");
+    row.append(...operations);
+    more.append(summary, row);
+    controls.append(more);
+  }
+}
+
+function showMechanism(view) {
+  const handout = session.handouts.find(entry => entry.id === view.visual.handout);
+  element("mechanism-title").textContent = view.name;
+  element("mechanism-fallback").hidden = true;
+  element("mechanism-details").open = false;
+  mechanismBoard.replaceChildren();
+  mechanismBoard.className = view.visual.kind;
+  const { panel, hint } = {
+    board: { panel: boardPanel, hint: boardHint(view.visual.bindings ?? []) },
+    discs: { panel: discPanel, hint: "Turn each disc under its figure. Only pressing the seal tests the emblems." },
+    shutter: { panel: shutterPanel, hint: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit." },
+    sockets: { panel: socketPanel, hint: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it." }
+  }[view.visual.kind];
+  openMechanism = { id: view.id, hint, render: panel(view.visual, handout) };
+  zoomMechanism(false);
+  mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
+  mechanismDialog.showModal();
+  renderMechanism();
 }
 
 mechanismDialog.addEventListener("close", () => {

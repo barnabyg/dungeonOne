@@ -137,7 +137,7 @@ for (const disturbed of [false, true]) {
       }
       const show = () =>
         page
-          .getByRole("button", { name: "Operate Sluice controls" })
+          .getByRole("button", { name: "Examine Sluice controls" })
           .press("Enter");
       const panel = page.getByRole("dialog", { name: "Sluice controls" });
       const status = panel.getByRole("status");

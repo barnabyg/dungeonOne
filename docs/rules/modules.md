@@ -297,9 +297,10 @@ shows that the route works. Check the clarity of the clues with players.
 
 Adventure format 55 adds an optional `mechanism.visual`. The
 [Inverted lockers](../../adventures/5e/golden-eel.json) bind the probe to
-`rail` and `height`. Their text controls stay available before the
-player examines the lockers. The illustration appears on the feature
-once its handout has been earned. Journal recall remains read-only.
+`rail` and `height`. **Examine** opens the interactive view directly.
+The first examination earns the handout. Reopening the view adds no
+adventure action. **Text controls** expands the alternative actions
+even before examination. Journal recall remains read-only.
 
 - Set `kind` to `sockets` and `handout` to the feature ID of the
   [packaged handout](#handouts). Use a 2:1 PNG with square halves.

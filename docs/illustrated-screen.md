@@ -45,7 +45,7 @@ npm.cmd run build && npm.cmd run browser -- --seed 1 --characters "$screen/chara
 
 1. Open the printed URL. Choose Ada and **The Starless Menagerie**.
    Follow Pinprick Sky → Silver Rail → Sand Cast → Track Crossing.
-   Open **Operate Spare screen** before examining Gate plan. Check for
+   **Examine Spare screen** before examining Gate plan. Check for
    Thorn and Head, the wire and the hunter warning.
 2. Drag Thorn to Reed. No gong or stair release should follow. Test at
    Head. The brace should slip. Close and use **Lower to Foot** in the
