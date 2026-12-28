@@ -310,6 +310,12 @@ once its handout has been earned. Journal recall remains read-only.
   for every position in control order. Measure from the left or top
   of the right panel in thousandths. Centres must be 170 to 830 and
   at least 340 apart so the touch targets stay separate.
+- These bounds fit two stops per axis. Every row and column pair is
+  a legal destination. A neighbour uses the existing slide action.
+  The opposite corner offers one `Move probe to <row> <column>` action
+  that sets both controls together. Keep these names distinct from
+  other actions in the room. Never add a second solution or an
+  intermediate stop. Only the separate attempt tests the setting.
 - Set `effects.failure` to `impression`, `effects.success` to
   `release` and `effects.disturbance` to a `dent` (the `type`)
   with `x` and `y` each from 40 to 960 in the same units. This panel

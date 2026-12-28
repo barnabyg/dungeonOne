@@ -276,3 +276,51 @@ test("a missed skid can only roll once, and the ship can be left from the upper 
   click({ type: "leave", roomId: "mooring" });
   assert.equal(run.session.state.status, "escaped");
 });
+
+test("diagonal aim is one reversible adjustment, rejecting duplicates and stale presses atomically", async () => {
+  const { run, move, actions, click, blocked } = play();
+  const { session } = run;
+  const choice = (name) => {
+    const view = actions().find(
+      (a) => a.action === "operate" && a.target.name === name,
+    );
+    assert.ok(view, name);
+    return session.runtime.actionOf(view);
+  };
+  const reject = (action) => {
+    const before = structuredClone(session.state);
+    assert.ok(run.click(action).result.rejection);
+    assert.deepEqual(session.state, before);
+  };
+  move("keel", "rib", "lockers");
+  const diagonal = choice("Move probe to Lower right");
+  const attempt = choice("Press the stud");
+  move("rib");
+  reject(diagonal);
+  move("lockers");
+  const adjust = (action, revision, positions) => {
+    const count = run.trace.turns.length;
+    click(action);
+    assert.equal(run.trace.turns.length, count + 1);
+    assert.deepEqual(session.state.mechanisms, [
+      { id: "bank", revision, positions, failed: false },
+    ]);
+    assert.ok(!session.state.flags.includes("gong"));
+    blocked("hatch");
+  };
+  adjust(diagonal, 1, [1, 1]);
+  reject(diagonal);
+  reject(attempt);
+  const back = choice("Move probe to Upper left");
+  reject({ ...back, positions: [0, 0] });
+  adjust(back, 2, [0, 0]);
+  reject(diagonal);
+  adjust(choice("Move probe to Lower right"), 3, [1, 1]);
+  click(choice("Press the stud"));
+  reject(back);
+  move("hatch");
+  const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
+    wreck,
+  ]);
+  assert.deepEqual(replay.state, session.state);
+});

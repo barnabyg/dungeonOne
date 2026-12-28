@@ -1,7 +1,7 @@
 export const MECHANISM_HTML = `
 <dialog id="mechanism-dialog" aria-labelledby="mechanism-title" aria-describedby="mechanism-hint">
 <header><h3 id="mechanism-title"></h3><button id="mechanism-zoom" type="button" aria-label="Zoom in">+</button><form method="dialog"><button class="secondary" autofocus>Close</button></form></header>
-<p id="mechanism-hint">Turn the stamp. Tap a socket or drag the probe one slide at a time. Only pressing the stud tests it.</p>
+<p id="mechanism-hint">Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.</p>
 <div id="mechanism-scroll" tabindex="0" role="region" aria-label="Illustrated mechanism"><div id="mechanism-board"></div></div>
 <p id="mechanism-fallback" hidden>Picture unavailable. Read the description below or close to use the text controls.</p>
 <div id="mechanism-bar"><div id="mechanism-result" role="status" aria-atomic="true"></div>
@@ -89,7 +89,7 @@ mechanismDialog.addEventListener("close", () => {
 });
 
 function sendOperation(id) {
-  if (acting || !mechanismDialog.open) return;
+  if (acting || !mechanismDialog.open || openMechanism.aiming) return;
   const option = session.actions.find(a => a.action === "operate" && a.available && a.target.id === id);
   if (!option) return;
   const panel = openMechanism;
@@ -107,11 +107,11 @@ function renderMechanism() {
   if (!view) return mechanismDialog.close();
   const handout = session.handouts.find(entry => entry.id === view.visual.handout);
   element("mechanism-description").textContent = handout.discovery;
-  element("mechanism-hint").textContent = view.solved ? "Released" : "Turn the stamp. Tap a socket or drag the probe one slide at a time. Only pressing the stud tests it.";
+  element("mechanism-hint").textContent = view.solved ? "Released" : "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.";
   const attempt = session.actions.find(a => a.action === "operate" && a.target.id === view.attempt);
   attemptButton.hidden = !attempt;
   attemptButton.textContent = attempt?.target.name || "";
-  attemptButton.disabled = acting || !attempt;
+  attemptButton.disabled = acting || !attempt || Boolean(openMechanism.aiming);
   attemptButton.onclick = () => sendOperation(view.attempt);
   const position = openMechanism.render(view);
   element("mechanism-result").textContent = [position, view.result, view.evidence || (!view.solved && view.visual.warning), element("adventure-error").textContent].filter(Boolean).join(" ");
@@ -233,6 +233,10 @@ function socketPanel(visual, handout) {
   for (const source of sockets) {
     gesture(source.button, () => {
       if (source.button.getAttribute("aria-pressed") !== "true") return;
+      const panel = openMechanism;
+      if (panel.aiming) return;
+      panel.aiming = true;
+      attemptButton.disabled = true;
       const revision = session.sequence;
       probe.classList.add("dragging");
       return {
@@ -242,8 +246,10 @@ function socketPanel(visual, handout) {
         },
         finish(event) {
           probe.classList.remove("dragging");
+          if (panel !== openMechanism) return;
+          panel.aiming = false;
+          renderMechanism();
           if (revision !== session.sequence) return;
-          position(probe, columns.centres[source.x], rows.centres[source.y]);
           if (!event) return;
           const target = sockets.find(({button}) => {
             const box = button.getBoundingClientRect();

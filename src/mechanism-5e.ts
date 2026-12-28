@@ -230,11 +230,30 @@ function moveName(
   );
 }
 
+// Socket axes each have two stops. Single-axis destinations already
+// have slide operations, so only the opposite corner needs another.
+function sockets(mechanism: Mechanism) {
+  const visual = mechanism.visual;
+  if (visual?.kind !== "sockets") {
+    return [];
+  }
+  const { columns, rows } = visual;
+  return rows.labels.flatMap((row, y) =>
+    columns.labels.map((column, x) => ({
+      name: "Move probe to " + row + " " + column,
+      positions: mechanism.controls.map((c) =>
+        c.id === columns.control ? x : y,
+      ),
+    })),
+  );
+}
+
 // Reserve each disc's own directions as well as its displayed choices.
 // Even discs with disjoint sets of symbols need distinct names.
 export function mechanismLabels(mechanism: Mechanism) {
   return [
     mechanism.attempt,
+    ...sockets(mechanism).map((socket) => socket.name),
     ...mechanism.controls.flatMap((control) => [
       control.forward,
       control.backward,
@@ -278,6 +297,16 @@ export function operations(mechanism: Mechanism, state: MechanismState) {
         : []),
     ];
   });
+  for (const socket of sockets(mechanism)) {
+    if (
+      socket.positions.every((position, i) => position !== state.positions[i])
+    ) {
+      moves.push({
+        ...identify("socket:" + socket.positions.join(":")),
+        ...socket,
+      });
+    }
+  }
   return [
     ...moves.map((move) => ({ ...move, attempt: false })),
     {

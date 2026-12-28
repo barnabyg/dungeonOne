@@ -1288,6 +1288,18 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
   const click = (body: Record<string, unknown>, action: FifthAction) =>
     serialized(async () => {
       const session = await openSession(body.sessionId);
+      // A second page may have adjusted the mechanism while this one
+      // was open. Return the current settings without retrying a press.
+      if (
+        action.type === "operate" &&
+        body.sequence !== session.transitions.length
+      ) {
+        return {
+          ...(await respondWith(session)),
+          rejection:
+            "The adventure moved on. Settings refreshed. No action taken.",
+        };
+      }
       requireCurrent(session, body.sequence);
       const previouslyVisited = session.state.visitedRoomIds.length;
       const { result, rolls } = session.act(action, "click");

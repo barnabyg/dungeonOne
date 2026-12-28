@@ -5,7 +5,8 @@ import {
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { startFifthBrowserServer } from "../dist/browser-5e-server.js";
@@ -321,5 +322,87 @@ test(
       assert.match((await response.json()).error, error);
     }
     assert.deepEqual(JSON.parse(await readFile(libraryPath, "utf8")), saved);
+  },
+);
+
+test(
+  "aim diagonally by drag and tap, resynchronise a stale press and resume through text and keyboard",
+  { timeout: 360000 },
+  async (t) => {
+    const { page, libraryPath, walk, press, open, resume, read, room } =
+      await handoutJourney(t, "ignored", { seed: 1, evidence });
+    const library = libraryAt(2);
+    library.characters[0].ferryCharter = "paid";
+    await writeFile(libraryPath, JSON.stringify(library));
+    const saved = () => sessionFile(dirname(libraryPath));
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, wreck.id);
+    await walk("keel", "rib", "lockers");
+    await read("bank");
+    const stale = await page.context().browser().newPage();
+    await stale.goto(page.url());
+    const show = (tab) =>
+      tab
+        .getByRole("button", { name: "Operate Inverted lockers" })
+        .press("Enter");
+    await show(stale);
+    await show(page);
+    const panel = page.getByRole("dialog", { name: "Inverted lockers" });
+    const button = (name) => panel.getByRole("button", { name, exact: true });
+    const upper = button("Aim at Upper left");
+    const lower = button("Aim at Lower right");
+    const before = await saved();
+    await upper.tap();
+    const attempt = button("Press the stud");
+    await upper.dragTo(attempt);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = async (type, target) => {
+      const box = await target?.boundingBox();
+      await cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: box
+          ? [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+          : [],
+      });
+    };
+    await touch("touchStart", upper);
+    await touch("touchMove", lower);
+    assert.ok(await attempt.isDisabled());
+    await touch("touchCancel");
+    await cdp.detach();
+    assert.ok(await attempt.isEnabled());
+    assert.equal(await upper.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await saved(), before);
+    await settled(page, () => upper.dragTo(lower));
+    const after = await saved();
+    assert.equal(after.transitions.length, before.transitions.length + 1);
+    assert.deepEqual(after.state.mechanisms, [
+      { id: "bank", revision: 1, positions: [1, 1], failed: false },
+    ]);
+    assert.deepEqual(after.state.flags, before.state.flags);
+    const other = stale.getByRole("dialog", { name: "Inverted lockers" });
+    await other.getByRole("button", { name: "Press the stud" }).click();
+    await other
+      .getByRole("status")
+      .filter({ hasText: /moved on/ })
+      .waitFor();
+    assert.match(await other.getByRole("status").innerText(), /Lower right/u);
+    assert.deepEqual(await saved(), after);
+    await stale.close();
+    await resume();
+    assert.match(await room.innerText(), /Probe on the right.*Lower row/su);
+    await page.setViewportSize({ width: 390, height: 780 });
+    await show(page);
+    await settled(page, () => upper.tap());
+    assert.match(await panel.getByRole("status").innerText(), /Upper left/u);
+    await page.keyboard.press("Escape");
+    await press("Slide right");
+    await show(page);
+    assert.match(await panel.getByRole("status").innerText(), /Upper right/u);
+    await press("Aim at Lower left");
+    await page.keyboard.press("Escape");
+    assert.match(await room.innerText(), /Probe on the left.*Lower row/su);
+    assert.deepEqual((await saved()).state.flags, before.state.flags);
   },
 );
