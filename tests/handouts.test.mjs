@@ -149,10 +149,10 @@ test("new art at the same path changes the continuation digest, and the previous
     adventureDigest(first),
     adventureDigest(await loadFifthAdventure(path)),
   );
-  module.formatVersion = 53;
+  module.formatVersion = 54;
   await save();
   await assert.rejects(
     loadFifthAdventure(path),
-    /plaque-hall\.json.*version 53.*move it aside/iu,
+    /plaque-hall\.json.*version 54.*move it aside/iu,
   );
 });

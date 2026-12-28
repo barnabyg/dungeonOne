@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 54,
+  "formatVersion": 55,
   "id": "lever-weir",
   "title": "The Lever Weir",
   "objective": "Throw the weir's lever to drain the mill pond, and get out.",

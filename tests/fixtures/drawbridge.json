@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 54,
+  "formatVersion": 55,
   "id": "drawbridge",
   "title": "The Drawbridge",
   "objective": "Reach the Dwarven Gate and return to the Warrens.",

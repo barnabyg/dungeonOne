@@ -97,7 +97,7 @@ file. The shape, in short:
 
 ## Handouts
 
-In adventure format 54 a room feature with a `discovery` may have one
+In adventure format 55 a room feature with a `discovery` may have one
 [handout](../module-authoring.md#designing-handouts). The feature supplies its
 module-wide id, name and room. Use `description` for what is visible on arrival.
 Give the picture a short accessible `label` (1–160 characters). **Read
@@ -289,6 +289,37 @@ Successful activation sets the flag once and
 withdraws all operations. Saves and traces preserve progress. The balance
 harness chooses legal operations using the authored solution. Its victory
 shows that the route works. Check the clarity of the clues with players.
+
+### Illustrated sockets
+
+Adventure format 55 adds an optional `mechanism.visual`. The
+[Inverted lockers](../../adventures/5e/golden-eel.json) bind the probe to
+`rail` and `height`. Their text controls stay available before the
+player examines the lockers. The illustration appears on the feature
+once its handout has been earned. Journal recall remains read-only.
+
+- Set `kind` to `sockets` and `handout` to the feature ID of the
+  [packaged handout](#handouts). Use a 2:1 PNG with square halves.
+  Centre the rotating stamp on the left half and paint the sockets on
+  the fixed right half. Leave out the probe, dent and impression.
+  Describe the original orientation, identifying details and wires in
+  the discovery. Put the consequence of pressing a wired stud in
+  `warning`, which appears before a disturbance.
+- Bind `columns.control` and `rows.control` to distinct control IDs.
+  List one short distinct `labels` entry and one `centres` coordinate
+  for every position in control order. Measure from the left or top
+  of the right panel in thousandths. Centres must be 170 to 830 and
+  at least 340 apart so the touch targets stay separate.
+- Set `effects.failure` to `impression`, `effects.success` to
+  `release` and `effects.disturbance` to a `dent` (the `type`)
+  with `x` and `y` each from 40 to 960 in the same units. This panel
+  requires a disturbance. Keep its trigger and the solution in the
+  existing mechanism rules.
+- Check both rotations, every socket and the separate attempt on a
+  narrow screen, with zoom, keyboard and touch. Cancel a drag and
+  confirm that no move occurred. Compare text positions with the probe,
+  try the blind stud, then replay the quiet and noisy routes separately.
+  Reopen the save after a disturbance to check the dent and encounter.
 
 ## What the validator refuses
 

@@ -11,6 +11,8 @@ import {
   text,
 } from "./json-shape.js";
 
+import { readVisual } from "./mechanism-visual-5e.js";
+
 type Control = Readonly<{
   id: string;
   positions: readonly string[];
@@ -23,6 +25,7 @@ type Control = Readonly<{
 
 export type Mechanism = Readonly<{
   controls: readonly Control[];
+  visual?: ReturnType<typeof readVisual>;
   attempt: string;
   success: string;
   failure: string;
@@ -47,7 +50,7 @@ export function readMechanism(value: unknown, where: string): Mechanism {
   const source = knownKeys(
     value,
     ["controls", "attempt", "success", "failure", "sets"],
-    ["disturbance"],
+    ["disturbance", "visual"],
     where,
   );
   const controls = list(source.controls, where + " controls", 3).map(
@@ -113,6 +116,9 @@ export function readMechanism(value: unknown, where: string): Mechanism {
   }
   return {
     controls,
+    ...(source.visual === undefined
+      ? {}
+      : { visual: readVisual(source.visual, controls, where + " visual") }),
     attempt: text(source.attempt, where + " attempt", 60),
     success: text(source.success, where + " success"),
     failure: text(source.failure, where + " failure"),

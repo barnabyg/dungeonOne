@@ -20,6 +20,54 @@ import { FifthSession } from "../dist/session-5e.js";
 import { FifthTraceRun, replayFifthTrace } from "../dist/trace-5e.js";
 import { createSeededRandom } from "../dist/random.js";
 
+test("socket artwork binds each axis once with complete, distinct targets and known effects", () => {
+  const file = moduleFile("drawbridge");
+  const feature = file.rooms[1].features[0];
+  feature.handout = { file: "panel.png", label: "A panel" };
+  feature.mechanism.controls.pop();
+  feature.mechanism.visual = {
+    kind: "sockets",
+    warning:
+      "Pressing either upper stud strikes the gong and calls a Bandit to Rolling Casks.",
+    handout: "winch",
+    columns: {
+      control: "left",
+      centres: [230, 770],
+      labels: ["left", "right"],
+    },
+    rows: {
+      control: "middle",
+      centres: [264, 805],
+      labels: ["Upper", "Lower"],
+    },
+    effects: {
+      failure: "impression",
+      disturbance: { type: "dent", x: 500, y: 90 },
+      success: "release",
+    },
+  };
+  assert.doesNotThrow(() => validateModule(file));
+  for (const [field, change] of [
+    ["handout", (v) => (v.handout = "../panel.png")],
+    ["handout", (v) => (v.handout = "absent")],
+    ["columns", (v) => (v.columns.control = "unknown")],
+    ["axes", (v) => (v.columns.control = "middle")],
+    ["centres", (v) => v.rows.centres.pop()],
+    ["centres", (v) => (v.rows.centres[1] = 1004)],
+    ["centres", (v) => (v.columns.centres[0] = 760)],
+    ["labels", (v) => v.rows.labels.fill("down")],
+    ["failure", (v) => (v.effects.failure = "release")],
+    ["disturbance", (v) => (v.effects.disturbance.y = -1)],
+  ]) {
+    const copy = structuredClone(file);
+    change(copy.rooms[1].features[0].mechanism.visual);
+    assert.throws(
+      () => validateModule(copy),
+      new RegExp("drawbridge.*feature winch.*visual.*" + field, "iu"),
+    );
+  }
+});
+
 const liftFile = moduleFile("freight-lift");
 
 test("every disc and destination is distinguishable, even after turning", () => {

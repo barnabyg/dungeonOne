@@ -282,7 +282,7 @@ import {
 
 export type { StatBlock, StatBlockAttack } from "./bestiary-5e.js";
 
-export const FIFTH_ADVENTURE_FORMAT = 54;
+export const FIFTH_ADVENTURE_FORMAT = 55;
 /** The `kind` every adventure module file declares. */
 export const FIFTH_ADVENTURE_KIND = "dungeon-one-5e-adventure";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
@@ -2957,7 +2957,10 @@ function validateModule(
           ...(feature.mechanism === undefined
             ? {}
             : {
-                mechanism: readMechanism(feature.mechanism, at + " mechanism"),
+                mechanism: readMechanism(
+                  feature.mechanism,
+                  `${moduleId} feature ${String(feature.id)} mechanism`,
+                ),
               }),
           ...(feature.fightAction === undefined
             ? {}
@@ -4198,6 +4201,16 @@ function validateModule(
   );
   for (const { feature, room, flag } of mechanismSites) {
     const site = "mechanism " + feature.id;
+    const visual = feature.mechanism!.visual;
+    if (visual) {
+      const where = `${moduleId} feature ${feature.id} mechanism visual`;
+      if (!featureById.get(visual.handout)?.handout) {
+        fail(where + " handout must name a feature with artwork.");
+      }
+      if (!feature.mechanism!.disturbance) {
+        fail(where + " effects disturbance needs a disturbance.");
+      }
+    }
     if (feature.check !== undefined || feature.sets !== undefined) {
       fail(site + " must be free to inspect.");
     }

@@ -23,6 +23,11 @@
  * the choice; until then the character starts no adventure.
  * A library in another format is refused before the server listens.
  */
+import {
+  currentMechanism,
+  failedDisturbance,
+  operations,
+} from "./mechanism-5e.js";
 import { handoutPicture } from "./handouts-5e.js";
 import { readMarketArt } from "./market-art-5e.js";
 import { journalView } from "./journal-5e.js";
@@ -303,7 +308,71 @@ function earnedHandouts({ adventure, runtime, state }: FifthSession) {
   );
 }
 
+// Publish only earned artwork, offered destinations and effects already
+// visible. The authored mechanism (including its solution) stays here.
+function mechanismViews(
+  { adventure, state, runtime }: FifthSession,
+  actions: ReturnType<FifthSession["runtime"]["projectActions"]>,
+) {
+  const room = adventure.rooms.find((r) => r.id === state.roomId)!;
+  const offered = new Set(
+    actions
+      .filter((a) => a.action === "operate" && a.available)
+      .map((a) => a.target?.id),
+  );
+  return room.features.flatMap(({ id, name, mechanism }) => {
+    const visual = mechanism?.visual;
+    if (
+      !mechanism ||
+      !visual ||
+      !runtime.discoveryMade(state, visual.handout)
+    ) {
+      return [];
+    }
+    const progress = currentMechanism(state.mechanisms, id, mechanism);
+    const solved = state.flags.includes(mechanism.sets);
+    const disturbed =
+      mechanism.disturbance && state.flags.includes(mechanism.disturbance.sets);
+    const moves = solved
+      ? []
+      : operations(mechanism, progress).filter((move) => offered.has(move.id));
+    const settings = (positions: readonly number[]) =>
+      Object.fromEntries(
+        mechanism.controls.map((control, i) => [control.id, positions[i]!]),
+      );
+    const { effects, ...art } = visual;
+    return [
+      {
+        id,
+        name,
+        visual: art,
+        solved,
+        settings: settings(progress.positions),
+        moves: moves
+          .filter((m) => !m.attempt)
+          .map((m) => ({ target: m.id, settings: settings(m.positions) })),
+        attempt: moves.find((m) => m.attempt)?.id,
+        result: solved
+          ? mechanism.success
+          : progress.failed
+            ? (failedDisturbance(mechanism, progress)?.failure ??
+              mechanism.failure)
+            : undefined,
+        ...(disturbed
+          ? { mark: effects.disturbance, evidence: mechanism.disturbance!.text }
+          : {}),
+        ...(solved
+          ? { effect: effects.success }
+          : progress.failed && !failedDisturbance(mechanism, progress)
+            ? { effect: effects.failure }
+            : {}),
+      },
+    ];
+  });
+}
+
 function sessionView(session: FifthSession) {
+  const actions = session.runtime.projectActions(session.state);
   const { state, runtime, adventure } = session;
   const ending = adventure.endings.find(({ id }) => id === state.endingId);
   const rewards = rewardsView(session);
@@ -345,7 +414,8 @@ function sessionView(session: FifthSession) {
     effects: runtime.projectEffects(state),
     shortRests: runtime.projectRests(state, "short"),
     longRests: runtime.projectRests(state, "long"),
-    actions: runtime.projectActions(state),
+    actions,
+    mechanisms: mechanismViews(session, actions),
     history: session.history,
   };
 }

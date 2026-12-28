@@ -1,6 +1,6 @@
 {
   "kind": "dungeon-one-5e-adventure",
-  "formatVersion": 54,
+  "formatVersion": 55,
   "id": "smugglers-lantern",
   "title": "The Smugglers’ Lantern",
   "startRoomId": "jetty",
