@@ -127,14 +127,14 @@ function readDiscs(value: unknown, controls: Controls, where: string) {
   } as const;
 }
 
-function readFrame(value: unknown, where: string) {
+function readFrame(value: unknown, where: string, confirmed: boolean) {
   if (value === null) {
     return null;
   }
   const frame = knownKeys(
     value,
     ["x", "y", "width", "height", "paint"],
-    ["shape", "label"],
+    ["shape", "label", ...(confirmed ? ["description"] : [])],
     where,
   );
   const x = integer(frame.x, where + " x", 1, 999);
@@ -173,6 +173,9 @@ function readFrame(value: unknown, where: string) {
       1,
       2 * Math.min(y, 600 - y),
     ),
+    ...(frame.description === undefined
+      ? {}
+      : { description: text(frame.description, where + " description", 180) }),
     ...(frame.label !== undefined || shape === "text"
       ? { label: text(frame.label, where + " label", 30) }
       : {}),
@@ -279,7 +282,12 @@ function readBoard(value: unknown, controls: Controls, where: string) {
         layer.control === undefined ? undefined : bound(layer.control, site);
       const count = control?.positions.length ?? 1;
       const frames = list(layer.frames, site + " frames", count, count).map(
-        (f, index) => readFrame(f, site + " frames " + (index + 1)),
+        (f, index) =>
+          readFrame(
+            f,
+            site + " frames " + (index + 1),
+            field === "effects failure",
+          ),
       );
       if (!frames.some(Boolean)) {
         fail(site + " frames must include visible artwork.");

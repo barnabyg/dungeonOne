@@ -167,7 +167,8 @@ function boardPanel(visual){
         button.disabled=acting||view.solved||(!selected&&!offered(control,index));
       });
     }
-    return view.position;
+    const details = view.effect.map(frame => frame.description).filter(Boolean);
+    return [view.position, ...details].join(" ");
   };
 }
 `;

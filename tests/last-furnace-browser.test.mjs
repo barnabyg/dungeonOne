@@ -182,13 +182,14 @@ test(
       settled(page, () => button("Test a bead").press("Enter"));
     await testBead();
     assert.match(await status.innerText(), /No bead can escape.*latch holds/su);
+    assert.doesNotMatch(await status.innerText(), /crosses the arch/u);
     await settled(page, () => button("Shut").dragTo(button("Left")));
     assert.ok(await button("Right").isDisabled());
     assert.doesNotMatch(await status.innerText(), /latch holds/u);
     await testBead();
     assert.match(
       await status.innerText(),
-      /on the left.*ridge.*tray.*latch holds/su,
+      /on the left.*ridge.*tray.*bead crosses the arch.*falls into the tray.*latch holds/su,
     );
     const before = await saved();
     await button("Left").dragTo(button("Right"));

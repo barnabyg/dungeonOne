@@ -735,7 +735,8 @@
                         "height": 46,
                         "paint": "iron",
                         "shape": "box",
-                        "label": "No bead"
+                        "label": "No bead",
+                        "description": "The shut lip holds the bead back."
                       },
                       null
                     ]
@@ -801,7 +802,8 @@
                         "height": 48,
                         "paint": "wood",
                         "shape": "box",
-                        "label": "Caught"
+                        "label": "Caught",
+                        "description": "The bead crosses the arch and falls into the tray."
                       }
                     ]
                   }

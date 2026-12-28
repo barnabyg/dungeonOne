@@ -104,7 +104,9 @@ shaft. Keep the ear and its wear fixed while adjusting.
   At every applicable setting, at least one layer in each effect must be
   visible. Individual layers may be hidden.
   Make the final still readable on its own. The next adjustment clears
-  failure feedback.
+  failure feedback. When a failed test can follow different routes, add
+  a short `description` to a frame in `effects.failure` for each route.
+  The status announces only descriptions on the confirmed frames.
 - Put lasting marks in `effects.damage` and describe them in
   `effects.damageText`. The first strike uses the engine's disturbance text.
   Subsequent visits show the damage. Never put future outcomes or undiscovered
