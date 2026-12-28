@@ -21,7 +21,7 @@ with the mace and end the turn after each attack unless directed otherwise.
    the flue into the [Warrens](goblin-kings-warrens.md) and follow the
    painted crowns to the Great Chasm. Lower the left and right levers,
    leaving the middle up. Try the winch.
-3. Cross to the Dwarven Gate and descend to the Hall of Kings. The gallery
+3. Cross the lowered bridge to the Hall of Kings. The gallery
    offers rest and an exit. Listen for a scimitar between the pillars.
    Leave the Carved procession unexamined for the first run.
 
@@ -153,7 +153,7 @@ also cover Borin's directions, abandonment and defeat. The
 through the three watches, or 660 XP and 100 gp with all nine fights,
 including the sentry called by the bridge. These sums include the sale
 value of each recovered gem and art object. The [approved map](../goblin-kings-gold.md)
-matches all 26 rooms and 28 passages. The Halls hold 85 gp of the 100 gp
+matches all 25 rooms and 27 passages. The Halls hold 85 gp of the 100 gp
 budget, including the optional 10 gp agate. Check the map and budget with
 
 ```powershell

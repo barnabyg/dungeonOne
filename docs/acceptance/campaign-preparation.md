@@ -608,7 +608,7 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'keel rib net casks net rib lockers hold stores hammocks cabin chest cabin hammocks port')
   }
   $detours = @{
-    g = 'sorting-shed loading-bay landing warrens-crossing chasm gate gallery royal-doors throne treasury service-exit'
+    g = 'sorting-shed loading-bay landing warrens-crossing chasm gallery royal-doors throne treasury service-exit'
     d = 'shelter belfry diver chain cache chain diver belfry sluice stair choir crossing vestry lights altar bell altar lights vestry boathouse'
     b = 'pantry dresser board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
     f = 'ash runner stamp pin stamp runner pour cradle gold cradle pour bank station fan shelter rack shelter watch mould watch shelter freight'

@@ -318,7 +318,7 @@ test(
 );
 
 test(
-  "the flue bypasses the post after a missed catch and the crowns lead straight to the gate",
+  "the flue bypasses the post after a missed catch and the crowns lead straight to the Hall of Kings",
   { timeout: 120000 },
   async (t) => {
     const { page } = await startGold(t, await launch(), 0);
@@ -339,8 +339,13 @@ test(
     await clickAction(page, "move", "warrens-crossing");
     assert.match(await room.innerText(), /voices/iu);
     assert.match(await room.innerText(), /crown.*chasm/iu);
+    await inspect(page, "succession-tally");
+    assert.match(
+      await latest.innerText(),
+      /same crooked crown.*Borin Flintpick/isu,
+    );
     await clickAction(page, "move", "chasm");
-    assert.match(await room.innerText(), /crown.*bronze/iu);
+    assert.match(await room.innerText(), /bronze gate.*crown.*nick/iu);
     assert.match(await room.innerText(), /calls the footbridge watch/iu);
     const { open, board, button, status, press, close } = drawbridge(page);
     assert.equal(await open.count(), 1);
@@ -376,8 +381,9 @@ test(
     await close();
     assert.match(await latest.innerText(), /drawbridge locks level/iu);
     assert.doesNotMatch(await room.innerText(), /footfalls/iu);
-    await clickAction(page, "move", "gate");
-    assert.match(await latest.innerText(), /defaced/iu);
+    assert.match(await room.innerText(), /defaced.*nick/isu);
+    await clickAction(page, "move", "gallery");
+    assert.match(await room.innerText(), /Hall of Kings/iu);
     await clickAction(page, "move", "chasm");
     await clickAction(page, "move", "rope-bridge");
     assert.match(await room.innerText(), /silver/iu);
@@ -499,7 +505,7 @@ test(
     assert.match(await status(), /locks level.*Fresh boot marks/isu);
     assert.equal(await button("Try the winch").count(), 0);
     await close();
-    await clickAction(page, "move", "gate");
+    await clickAction(page, "move", "gallery");
     await clickAction(page, "move", "chasm");
     await clickAction(page, "move", "rope-bridge");
     assert.match(await room.innerText(), /silver/iu);
@@ -561,6 +567,8 @@ test(
     assert.equal(await actionButton(page, "use-on", "tunnel-catch").count(), 0);
     await clickAction(page, "use-on", "shackles");
     assert.equal(await actionButton(page, "use-on", "shackles").count(), 0);
+    await clickAction(page, "talk", "succession");
+    assert.match(await latest.innerText(), /Longnose.*wears it.*wax/isu);
     await clickAction(page, "talk", "royal-guard");
     assert.match(await latest.innerText(), /pillars/iu);
     await clickAction(page, "talk", "armoury-tip");
@@ -579,7 +587,6 @@ test(
     assert.match(await latest.innerText(), /No roll needed/iu);
     await clickAction(page, "move", "armoury");
     await clickAction(page, "move", "gallery");
-    await clickAction(page, "move", "gate");
     await clickAction(page, "move", "chasm");
     await clickAction(page, "move", "warrens-crossing");
     await clickAction(page, "move", "pens");
@@ -756,6 +763,10 @@ test(
       /examining.*bell.*sentry.*chance to fight/iu,
     );
     await inspect(page, "dinner-bell");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /wears the crown.*pass it down/isu,
+    );
     await restart();
     assert.doesNotMatch(await room.innerText(), /voices/iu);
     await clickAction(page, "move", "guard-post");
@@ -1021,6 +1032,58 @@ async function returnToGallery(page) {
   await page.locator("#leave-controls button").click();
 }
 
+for (const takeGold of [false, true]) {
+  test(
+    takeGold
+      ? "taking caravan gold breaks the proof even after stamping"
+      : "a crown impression and intact pockets stop the next king",
+    { timeout: 180000 },
+    async (t) => {
+      const { page, restart } = await startGold(t, await launch(), 1, {
+        extra: [goblinBand],
+      });
+      const room = page.locator("#room");
+      await defeatKing(page);
+      await inspect(page, "throne-back");
+      await clickAction(page, "take", "crown");
+      await enterTreasury(page);
+      assert.match(
+        await room.innerText(),
+        /Taking the caravan gold breaks the seals/iu,
+      );
+      await inspect(page, "chest");
+      await clickAction(page, "use-on", "chest");
+      await restart();
+      assert.match(await room.innerText(), /imprint.*break the proof/isu);
+      assert.ok(await actionButton(page, "use-on", "chest").isDisabled());
+      if (takeGold) {
+        await clickAction(page, "take", "caravan-gold");
+        assert.match(await room.innerText(), /pockets have been slit/iu);
+        assert.equal(await actionButton(page, "use-on", "chest").count(), 0);
+      }
+      await clickAction(page, "move", "service-exit");
+      await page.locator("#leave-controls button").click();
+      await page.locator("#confirm-leave").click();
+      await page.locator("#ending").waitFor();
+      assert.equal(
+        await page.locator("#ending-title").innerText(),
+        takeGold ? "A disputed claim" : "The last king",
+      );
+      assert.match(await page.locator("#ending-xp").innerText(), /\+300 XP/u);
+      await page.locator("#ending-next").click();
+      await page.locator("#sheet-name").waitFor();
+      assert.match(
+        await page.locator("#sheet-purse").innerText(),
+        takeGold ? /^15 gp$/u : /^No coin yet/u,
+      );
+      assert.match(
+        await page.locator("#sheet").innerText(),
+        /350 XP.*crown/isu,
+      );
+    },
+  );
+}
+
 test(
   "retreat with the crown, sell it and return for the key, a single find and the outstanding victory award",
   { timeout: 240000 },
@@ -1075,6 +1138,7 @@ test(
       assert.equal(await actionButton(page, "take", "crown").count(), 0);
       await enterTreasury(page);
       await inspect(page, "chest");
+      assert.equal(await actionButton(page, "use-on", "chest").count(), 0);
       if (visit === 2) {
         await clickAction(page, "take", "caravan-gold");
         await restart();
@@ -1092,6 +1156,10 @@ test(
       await page.locator("#confirm-leave").click();
       const ending = page.locator("#ending");
       await ending.waitFor();
+      assert.match(
+        await ending.innerText(),
+        visit === 2 ? /A disputed claim/u : /The fall of Grubnak/u,
+      );
       assert.match(
         await ending.innerText(),
         /Recommended next.*The Goblin Band.*Level 2.*Medium.*goblin band.*mill/su,

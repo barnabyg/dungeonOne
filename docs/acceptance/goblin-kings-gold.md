@@ -1,6 +1,6 @@
 # The Goblin King's Gold
 
-**Medium, level 1.** The mine has 26 rooms across three floors. A first
+**Medium, level 1.** The mine has 25 rooms across three floors. A first
 victory takes a fresh adventurer to level 2. You can trade and revisit
 the mine or take the same character to [The Iron Maw](iron-maw-handoff.md).
 
@@ -11,7 +11,9 @@ installed. The buttons work without an API key. Set `OPENAI_API_KEY`
 only for an AI Dungeon Master. Start with a fresh library.
 
 ```powershell
-npm.cmd run build && npm.cmd run browser -- --seed 8 --characters ./.scratch/gold-751-review/characters.json
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('gold-' + [guid]::NewGuid())) -Force
+$library = Join-Path $d.FullName characters.json
+npm.cmd run build && npm.cmd run browser -- --seed 8 --characters $library
 ```
 
 Open the local URL and create a Fighter with the defaults. Start **The Goblin King's Gold**.
@@ -48,13 +50,15 @@ The rest of this page includes solutions, expected combat outcomes and rewards.
    see how the plate explained the latch. Close it before continuing.
 2. Examine the brake. Add one basket and try it. The needle is still
    too high. After the reply finishes and input is enabled, press Ctrl+C,
-   repeat the same command and select **Continue** at the new URL. The pan
+   repeat the npm line with the same $library and select **Continue** at the new URL. The pan
    still holds two baskets. Add a third and try the brake. Ride down to
    see the fires.
 3. In the [Warrens](goblin-kings-warrens.md), examine the smoky draught
-   cloth and flue catch. Follow the flue and the painted crowns to the
+   cloth and flue catch. Follow the flue to the Warrens. Examine the soot tally and
+   look for Borin’s mark. Follow the painted crown to the
    Great Chasm. Examine the winch. Lower the outer levers, leave the
-   middle up and try the winch. Cross to the Dwarven Gate and go down.
+   middle up and try the winch. Check the defaced seals before
+   crossing directly to the Hall of Kings.
 4. In the [Halls](goblin-kings-halls.md), skip the procession. Inspect
    the hollow plinth and stair pin. Take the masons' stair. Examine the
    seal and choose an emblem for each figure before turning any discs.
@@ -69,12 +73,57 @@ The rest of this page includes solutions, expected combat outcomes and rewards.
    **2 of 2 (Grubnak defeated, Treasury reached)**. Inspect the chest, gem case,
    drinking stand and wrapped prize separately. Take the gold, turquoise,
    horn and potion. Head out through the Service Passage. Leave should
-   show victory. Expect 350 XP, level 2, 15 gp and valuables worth 60 gp.
+   show **A disputed claim**. Expect 350 XP, level 2, 15 gp and valuables worth 60 gp.
    A potion found on the expedition lasts only for this visit.
 7. Choose **Visit town** from the ending. Inspect a shield and check the
    purse still holds 15 gp. **Buy for 10 gp** leaves 5 gp and a stowed
    shield. Choose **Equip Shield** beside the mace. Check AC rises from
    14 to 16. Leave town and reload. The shield stays equipped.
+
+### Who gets the caravan gold?
+
+On a fresh run follow the same route. Look at the haulage sign on arrival
+and compare its advice with the chest warning before taking anything.
+Use the crown on the chest. Restart with the same library. The wax should
+still bear its imprint and the warning about breaking the proof should remain.
+
+- Leave the caravan gold sealed and take the service passage. Expect
+  **The last king**, the crown, 350 XP and no coins.
+- On another run, take the gold after stamping. The pockets are slit,
+  the proof is lost and **A disputed claim** pays the usual 15 gp.
+- Leave the throne untouched and take nothing from the Treasury for
+  **The fall of Grubnak**. All three qualify for the same victory award
+  once per character. Leaving before reaching the Treasury is an escape.
+  If you took the crown out on that escape, even selling it in town
+  cannot put another one on the throne. The ordinary victory still works.
+
+### Compare the retreat
+
+Use the launch block above with seed 0, a fresh library and a default
+Fighter. Follow the direct route to the Warrens. Visit the Mushroom
+Farm and Prison Pens in that order, returning to the Warrens after each.
+Check the seals before crossing to the Hall of Kings. Go back through
+the chasm, Warrens, lift and shed to the entrance. Expect 16 moves in
+place of 18. The bridge stays down. Choose Leave and cancel the warning
+that the objective is incomplete.
+
+The [review](https://github.com/barnabyg/dungeonOne/issues/822) found
+three rooms without an interaction in the original 26. The Warrens now
+offer the tally. The gate is part of the crossing. The only remaining
+one in 25 rooms is the Service Passage, a deliberate exit for deciding
+whether to leave or go back for treasure.
+
+### Evidence for #830
+
+The original offline browser run used seed 0 and a fresh level 1 Fighter.
+It took 18 moves with both side trips. Removing the gate saves one move
+in each direction. The same itinerary now takes 16 moves.
+
+An uncoached GPT-5.4 nano player on seed 0 rang the supper bell and
+followed the chant to check whether the Guard Post was empty. It reached
+the 80-action limit fighting in the shrine. This provides evidence for
+the diversion only. It does not establish that a player will understand
+the chest choice or complete the adventure. Human sign-off is pending.
 
 ### Optional route through all six handouts
 

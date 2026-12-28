@@ -1,6 +1,6 @@
 # The Goblin King's Gold — Goblin Warrens walkthrough
 
-[The adventure](goblin-kings-gold.md) continues beyond the Dwarven Gate into the
+[The adventure](goblin-kings-gold.md) continues across the drawbridge into the
 [Halls of Stone](goblin-kings-halls.md). Use PowerShell 7 in the
 repository root with Node 24 and dependencies installed. No AI key is needed.
 Use a fresh library path for each run, keeping it and the seed for a restart.
@@ -31,8 +31,8 @@ walk to the Loading Bay. Add two baskets, try the brake and descend.
    settings you would try. Zoom in, then choose **Read description**.
    Compare the two accounts and close the picture.
 4. Lower the left and right levers, leaving the middle up. Try the winch.
-   The bridge locks level without a sound from the watch. Cross to the
-   defaced Dwarven Gate and descend to the [Hall of Kings](goblin-kings-halls.md#beat-grubnak-and-leave-empty-handed)
+   The bridge locks level without a sound from the watch. Look for the nicked crowns on the
+   defaced seals before crossing directly to the [Hall of Kings](goblin-kings-halls.md#beat-grubnak-and-leave-empty-handed)
    to study the Hollow plinth. Alternatively, return without resetting
    the bridge and take the flue back to the landing.
 
@@ -67,10 +67,10 @@ each turn after attacking.
 - **Prison Pens** — take the flue and follow the rattling chains.
   You can leave through the tunnel immediately. To help Borin, examine
   the loose hinge, take the pin and use it on the shackles. Ask about the
-  guard and armoury. Use the pin on the tunnel catch to let him go.
+  next king, guard and armoury. Borin explains the nick in the crown. Use the pin on the tunnel catch to let him go.
   He repeats the tip about the stepped seam and leaves. Go back to the
   Warrens or take the exit. The rescue alone pays no XP. After sending
-  Borin away, descend through the Dwarven Gate and inspect the gallery
+  Borin away, cross the drawbridge and inspect the gallery
   wall panel. His directions open the armoury without a roll.
 - **Mushroom Farm** — take the flue and follow the stained bowls.
   Examine them before touching the crop. Study both surfaces. What has

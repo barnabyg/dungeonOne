@@ -196,7 +196,7 @@ Go to the Warrens and the Great Chasm.
 2. Close the board, expand **Text controls** and choose **Lower right lever**.
    Reopen the board and expand **Drawbridge winch** below the controls to
    compare the carving with the working bridge. Both leaves should be low.
-   **Try the winch** with the clapper bound. Cross to the Dwarven Gate and
+   **Try the winch** with the clapper bound. Cross to the Hall of Kings and
    back. The bridge stays locked level and the rope bridge stays quiet.
 3. On a fresh run, tap **Middle down**. The clapper hangs loose and the
    watch stays away. **Try the winch**. The catch trips and footsteps answer.

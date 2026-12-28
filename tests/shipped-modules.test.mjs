@@ -67,9 +67,7 @@ const opponents = (module) =>
 
 // Temporary inventory from 38817c5 (#813). Retire IDs as each review lands.
 // Never extend this list to accommodate a new empty stop.
-const pendingReview = {
-  "goblin-kings-gold": ["warrens-crossing", "gate"],
-};
+const pendingReview = {};
 
 // Module ID -> room ID -> what the player gains by stopping here.
 const reviewedQuietRooms = {
