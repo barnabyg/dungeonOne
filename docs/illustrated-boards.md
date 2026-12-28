@@ -158,3 +158,46 @@ From the repository root with PowerShell 7, Node 24 and dependencies installed
    after the jam.
 5. Use Enter on **3 on pan** and then **Try the brake**. The cage releases.
    Ride to the Landing and back. The brake stays open after restarting.
+
+## Link a lever to several parts
+
+The [drawbridge winch](../adventures/5e/goblin-kings-gold.json) has one binding
+for each lever. Each binding lists its up and down stops in the order of the
+control’s positions. A single adjustment moves every layer with that control
+ID. For example, follow `left` through these layers.
+
+| Layer | Up | Down |
+| --- | --- | --- |
+| `left-grip` and `left-handle` | Above the pivot | Below the pivot |
+| `left-rope` | Straight to the raised leaf | Hangs from the wheel |
+| `left-slack` | Hidden | Completes the bend to the ring |
+| `left-ring` and `left-leaf` | High | Low |
+| `left-load` in `effects.failure` | Strain | Hidden |
+
+The right lever mirrors the left. The middle lever binds or frees the
+clapper. Keep the stone carving in `handouts` so the working parts move
+independently and the carving stays hidden until examined. Only a confirmed
+winch attempt shows strain, a tripped catch or a lock. Put the lasting
+evidence of the watch in `effects.damage` and `effects.damageText`.
+
+### Try the drawbridge
+
+Use the [freight lift launch command](#try-the-freight-lift) and follow its
+route to the Lift Landing. Examine the draught cloth, then the flue catch.
+Go to the Warrens and the Great Chasm.
+
+1. **Operate Drawbridge winch** before examining it. Drag **Left up** to
+   **Left down**. The rope sags and the leaf dips. **Try the winch**.
+   Only the raised right leaf should strain.
+2. Close and examine the winch. Choose **Lower right lever** in the room.
+   Reopen the board and expand **Drawbridge winch** below the controls to
+   compare the carving with the working bridge. Both leaves should be low.
+   **Try the winch** with the clapper bound. Cross to the Dwarven Gate and
+   back. The bridge stays locked level and the rope bridge stays quiet.
+3. On a fresh run, tap **Middle down**. The clapper hangs loose and the
+   watch stays away. **Try the winch**. The catch trips and footsteps answer.
+   Once input returns, stop with Ctrl+C and run the printed continuation
+   command. Check the boot marks. Try again. Only one Goblin Warrior should
+   be waiting on the rope bridge. After defeating it, return, raise the
+   middle lever, lower both outer levers and try again. The crossing opens
+   and the marks remain.
