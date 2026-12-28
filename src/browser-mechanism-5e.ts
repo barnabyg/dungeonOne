@@ -3,7 +3,7 @@ import { BOARD_CSS, BOARD_SCRIPT } from "./browser-board-5e.js";
 export const MECHANISM_HTML = `
 <dialog id="mechanism-dialog" aria-labelledby="mechanism-title" aria-describedby="mechanism-hint">
 <header><h3 id="mechanism-title"></h3><button id="mechanism-zoom" type="button" aria-label="Zoom in">+</button><form method="dialog"><button class="secondary" autofocus>Close</button></form></header>
-<p id="mechanism-hint">Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it.</p>
+<p id="mechanism-hint"></p>
 <div id="mechanism-scroll" tabindex="0" role="region" aria-label="Illustrated mechanism"><div id="mechanism-board"></div></div>
 <p id="mechanism-fallback" hidden>Picture unavailable. Read the description below or close to use the text controls.</p>
 <div id="mechanism-bar"><div id="mechanism-result" role="status" aria-atomic="true"></div>
@@ -103,8 +103,13 @@ function mechanismOpener(view) {
     element("mechanism-details").open = false;
     mechanismBoard.replaceChildren();
     mechanismBoard.className = view.visual.kind;
-    const panel = {board:boardPanel, shutter: shutterPanel, sockets: socketPanel, discs: discPanel}[view.visual.kind];
-    openMechanism = { id: view.id, render: panel(view.visual, handout) };
+    const { panel, hint } = {
+      board: { panel: boardPanel, hint: boardHint(view.visual.bindings ?? []) },
+      discs: { panel: discPanel, hint: "Turn each disc under its figure. Only pressing the seal tests the emblems." },
+      shutter: { panel: shutterPanel, hint: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit." },
+      sockets: { panel: socketPanel, hint: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it." }
+    }[view.visual.kind];
+    openMechanism = { id: view.id, hint, render: panel(view.visual, handout) };
     zoomMechanism(false);
     mechanismDialog.style.setProperty("--mechanism-scale", Math.max(1, 1 / (window.visualViewport?.scale || 1)));
     mechanismDialog.showModal();
@@ -149,13 +154,7 @@ function renderMechanism() {
     view.visual.description,session.room.features.find(feature=>feature.id===view.id)?.description,
     ...session.handouts.filter(h=>view.visual.handouts.includes(h.id)).map(h=>h.discovery)
   ].join(" ");
-  const hints = {
-    board: boardHint(view.visual.bindings ?? []),
-    discs: "Turn each disc under its figure. Only pressing the seal tests the emblems.",
-    shutter: "Turn the working shutter one quarter turn at a time. Cast the shadow to test the fit.",
-    sockets: "Turn the stamp. Tap any socket or drag the probe to it. Only pressing the stud tests it."
-  };
-  element("mechanism-hint").textContent = view.solved ? "Released" : hints[view.visual.kind];
+  element("mechanism-hint").textContent = view.solved ? "Released" : openMechanism.hint;
   const attempt = session.actions.find(a => a.action === "operate" && a.target.id === view.attempt);
   attemptButton.hidden = !attempt;
   attemptButton.textContent = attempt?.target.name || "";
