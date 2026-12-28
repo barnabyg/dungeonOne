@@ -218,6 +218,534 @@
                 "backward": "Raise to Head"
               }
             ],
+            "visual": {
+              "kind": "board",
+              "description": "Reed is the left run. A wire crosses Thorn on the right and leads to the feeding gong. Beside the runs, a side view of Reed shows a split Head socket above an unbroken Foot channel. Slide the screen across the runs and the brace up or down.",
+              "warning": "Testing at Thorn rings the feeding gong and calls a hunter to the armoury.",
+              "handouts": ["plan"],
+              "bindings": [
+                {
+                  "control": "slide",
+                  "name": "Screen",
+                  "stops": [
+                    { "x": 435, "y": 120, "label": "Thorn" },
+                    { "x": 155, "y": 120, "label": "Reed" }
+                  ]
+                },
+                {
+                  "control": "brace",
+                  "name": "Brace",
+                  "stops": [
+                    { "x": 900, "y": 180, "label": "Head" },
+                    { "x": 900, "y": 420, "label": "Foot" }
+                  ]
+                }
+              ],
+              "layers": [
+                {
+                  "id": "runs",
+                  "frames": [
+                    {
+                      "x": 295,
+                      "y": 46,
+                      "width": 560,
+                      "height": 44,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "SCREEN  ·  RUNS"
+                    }
+                  ]
+                },
+                {
+                  "id": "support",
+                  "frames": [
+                    {
+                      "x": 802,
+                      "y": 46,
+                      "width": 380,
+                      "height": 44,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "BRACE  ·  REED"
+                    }
+                  ]
+                },
+                {
+                  "id": "reed",
+                  "frames": [
+                    {
+                      "x": 155,
+                      "y": 265,
+                      "width": 226,
+                      "height": 240,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "thorn",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 265,
+                      "width": 226,
+                      "height": 240,
+                      "paint": "stone"
+                    }
+                  ]
+                },
+                {
+                  "id": "reed-mouth",
+                  "frames": [
+                    {
+                      "x": 155,
+                      "y": 265,
+                      "width": 190,
+                      "height": 240,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "thorn-mouth",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 265,
+                      "width": 190,
+                      "height": 240,
+                      "paint": "ink"
+                    }
+                  ]
+                },
+                {
+                  "id": "rail",
+                  "frames": [
+                    {
+                      "x": 295,
+                      "y": 120,
+                      "width": 500,
+                      "height": 16,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "shutter",
+                  "control": "slide",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 223,
+                      "width": 188,
+                      "height": 166,
+                      "paint": "wood"
+                    },
+                    {
+                      "x": 155,
+                      "y": 223,
+                      "width": 188,
+                      "height": 166,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "crown",
+                  "control": "slide",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 168,
+                      "width": 190,
+                      "height": 18,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 155,
+                      "y": 168,
+                      "width": 190,
+                      "height": 18,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "crossbar",
+                  "control": "slide",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 222,
+                      "width": 146,
+                      "height": 100,
+                      "paint": "brass",
+                      "shape": "rise"
+                    },
+                    {
+                      "x": 155,
+                      "y": 222,
+                      "width": 146,
+                      "height": 100,
+                      "paint": "brass",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "band",
+                  "control": "slide",
+                  "frames": [
+                    {
+                      "x": 435,
+                      "y": 286,
+                      "width": 190,
+                      "height": 18,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 155,
+                      "y": 286,
+                      "width": 190,
+                      "height": 18,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "wire",
+                  "frames": [
+                    {
+                      "x": 449,
+                      "y": 344,
+                      "width": 238,
+                      "height": 11,
+                      "paint": "red"
+                    }
+                  ]
+                },
+                {
+                  "id": "cord",
+                  "frames": [
+                    {
+                      "x": 568,
+                      "y": 374,
+                      "width": 11,
+                      "height": 60,
+                      "paint": "red"
+                    }
+                  ]
+                },
+                {
+                  "id": "gong",
+                  "frames": [
+                    {
+                      "x": 568,
+                      "y": 452,
+                      "width": 124,
+                      "height": 124,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "boss",
+                  "frames": [
+                    {
+                      "x": 568,
+                      "y": 452,
+                      "width": 56,
+                      "height": 56,
+                      "paint": "wood",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "gong-label",
+                  "frames": [
+                    {
+                      "x": 552,
+                      "y": 548,
+                      "width": 206,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "GONG"
+                    }
+                  ]
+                },
+                {
+                  "id": "catch",
+                  "frames": [
+                    {
+                      "x": 210,
+                      "y": 463,
+                      "width": 254,
+                      "height": 42,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "bolt",
+                  "frames": [
+                    {
+                      "x": 210,
+                      "y": 463,
+                      "width": 46,
+                      "height": 92,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "stair-label",
+                  "frames": [
+                    {
+                      "x": 210,
+                      "y": 548,
+                      "width": 360,
+                      "height": 42,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "STAIR CATCH"
+                    }
+                  ]
+                },
+                {
+                  "id": "brace-track",
+                  "frames": [
+                    {
+                      "x": 900,
+                      "y": 300,
+                      "width": 12,
+                      "height": 255,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "post",
+                  "frames": [
+                    {
+                      "x": 675,
+                      "y": 300,
+                      "width": 20,
+                      "height": 270,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "socket-top",
+                  "frames": [
+                    {
+                      "x": 733,
+                      "y": 150,
+                      "width": 160,
+                      "height": 20,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "jaw",
+                  "frames": [
+                    {
+                      "x": 673,
+                      "y": 210,
+                      "width": 40,
+                      "height": 20,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "split",
+                  "frames": [
+                    {
+                      "x": 788,
+                      "y": 210,
+                      "width": 50,
+                      "height": 20,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "channel",
+                  "frames": [
+                    {
+                      "x": 733,
+                      "y": 450,
+                      "width": 160,
+                      "height": 20,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "brace",
+                  "control": "brace",
+                  "frames": [
+                    {
+                      "x": 772,
+                      "y": 180,
+                      "width": 208,
+                      "height": 26,
+                      "paint": "brass"
+                    },
+                    {
+                      "x": 772,
+                      "y": 420,
+                      "width": 208,
+                      "height": 26,
+                      "paint": "brass"
+                    }
+                  ]
+                }
+              ],
+              "effects": {
+                "damageText": "The feeding gong hangs cracked at Thorn.",
+                "failure": [
+                  {
+                    "id": "empty-jaws",
+                    "frames": [
+                      {
+                        "x": 734,
+                        "y": 180,
+                        "width": 160,
+                        "height": 26,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "slipped",
+                    "frames": [
+                      {
+                        "x": 772,
+                        "y": 305,
+                        "width": 116,
+                        "height": 250,
+                        "paint": "brass",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scrape",
+                    "frames": [
+                      {
+                        "x": 726,
+                        "y": 435,
+                        "width": 48,
+                        "height": 9,
+                        "paint": "red"
+                      }
+                    ]
+                  }
+                ],
+                "success": [
+                  {
+                    "id": "clear",
+                    "frames": [
+                      {
+                        "x": 210,
+                        "y": 464,
+                        "width": 62,
+                        "height": 98,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "dropped",
+                    "frames": [
+                      {
+                        "x": 210,
+                        "y": 488,
+                        "width": 46,
+                        "height": 50,
+                        "paint": "brass"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "open",
+                    "frames": [
+                      {
+                        "x": 290,
+                        "y": 463,
+                        "width": 108,
+                        "height": 40,
+                        "paint": "green",
+                        "shape": "text",
+                        "label": "OPEN"
+                      }
+                    ]
+                  }
+                ],
+                "disturbance": [
+                  {
+                    "id": "twang",
+                    "frames": [
+                      {
+                        "x": 449,
+                        "y": 338,
+                        "width": 220,
+                        "height": 20,
+                        "paint": "paper",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "hum",
+                    "frames": [
+                      {
+                        "x": 449,
+                        "y": 350,
+                        "width": 220,
+                        "height": 20,
+                        "paint": "paper",
+                        "shape": "line"
+                      }
+                    ]
+                  }
+                ],
+                "damage": [
+                  {
+                    "id": "fracture",
+                    "frames": [
+                      {
+                        "x": 590,
+                        "y": 483,
+                        "width": 34,
+                        "height": 44,
+                        "paint": "ink",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "crack",
+                    "frames": [
+                      {
+                        "x": 590,
+                        "y": 454,
+                        "width": 34,
+                        "height": 14,
+                        "paint": "ink",
+                        "shape": "rise"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
             "attempt": "Test the screen",
             "failure": "The brace slips through the split socket. As the screen tips, the foot of the brace scrapes along an unbroken channel.",
             "success": "The brace slides along the unbroken channel. The screen catches and the latch drops, releasing the stair.",

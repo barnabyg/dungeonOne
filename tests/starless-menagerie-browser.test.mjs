@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dirname } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
 import { copyFile, readFile } from "node:fs/promises";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import {
   actionButton,
   fight,
+  settled,
   startAdventure,
 } from "./fixtures/browser-journey.mjs";
 import {
@@ -63,6 +66,20 @@ async function journey(t, mode) {
   await read("trails");
   await walk("tracks");
   await read("plan");
+  const opener = page.getByRole("button", { name: "Operate Spare screen" });
+  await opener.press("Enter");
+  const panel = page.getByRole("dialog", { name: "Spare screen" });
+  if (mode === "blocked" || mode === "invalid") {
+    await panel.getByText(/Picture unavailable/u).waitFor();
+  } else {
+    await panel.getByText("Read the mechanism").press("Enter");
+  }
+  assert.match(await panel.innerText(), evidence.plan);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    (button) => button === document.activeElement,
+    await opener.elementHandle(),
+  );
   assert.match(await room.innerText(), /gong.*hunter.*armoury/isu);
   await press("Slide to Reed");
   await press("Test the screen");
@@ -135,3 +152,129 @@ test(
   { timeout: 720000 },
   (t) => compareHandouts(t, journey),
 );
+
+for (const disturbed of [false, true]) {
+  test(
+    "the spare screen restores both bounded sliders and opens the stair " +
+      (disturbed
+        ? "with a single hunter after two tests at Thorn"
+        : "without summoning a hunter"),
+    { timeout: 360000 },
+    async (t) => {
+      const { page, libraryPath, walk, open, press, room, resume } =
+        await handoutJourney(t, "ignored", { seed: 1, evidence });
+      await copyFile("tests/fixtures/libraries/level-5-ada.json", libraryPath);
+      await open();
+      await page.locator("#characters .open-character").click();
+      await startAdventure(page, menagerie.id);
+      await walk("canopy", "rail", "cast", "tracks");
+      const show = page.getByRole("button", { name: "Operate Spare screen" });
+      assert.ok(await show.isVisible());
+      await show.press("Enter");
+      const panel = page.getByRole("dialog", { name: "Spare screen" });
+      const status = panel.getByRole("status");
+      assert.match(
+        await status.innerText(),
+        /Screen at Thorn.*Brace at Head.*gong.*hunter/su,
+      );
+      assert.doesNotMatch(
+        await panel.textContent(),
+        /OWLBEAR|WOLF|great clang|latch drops/u,
+      );
+      const button = (name) => panel.getByRole("button", { name, exact: true });
+      const saved = () => sessionFile(dirname(libraryPath));
+      const before = await saved();
+      const thorn = button("Thorn");
+      const reed = button("Reed");
+      const head = button("Head");
+      const foot = button("Foot");
+      assert.ok(
+        await panel
+          .getByRole("img", {
+            name: /wire.*split Head socket.*unbroken Foot channel/isu,
+          })
+          .isVisible(),
+      );
+      // The ends neither wrap nor accept a drop on the other axis.
+      await thorn.tap();
+      await head.dragTo(reed);
+      assert.deepEqual(await saved(), before);
+      await settled(page, () => thorn.dragTo(reed));
+      assert.equal(await reed.getAttribute("aria-pressed"), "true");
+      assert.equal(await head.getAttribute("aria-pressed"), "true");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 390, height: 780 });
+      await settled(page, () => foot.tap());
+      const after = await saved();
+      assert.equal(after.transitions.length, before.transitions.length + 2);
+      assert.deepEqual(after.state.flags, before.state.flags);
+      assert.match(await status.innerText(), /Screen at Reed.*Brace at Foot/su);
+      await foot.tap();
+      await reed.dragTo(button("Test the screen"));
+      assert.deepEqual(await saved(), after);
+      await page.keyboard.press("Escape");
+      await walk("cast");
+      const replay = await saved();
+      await resume();
+      const resumed = await saved();
+      assert.deepEqual(resumed.state, replay.state);
+      assert.deepEqual(resumed.random, replay.random);
+      await walk("tracks");
+      assert.match(await room.innerText(), /Screen at Reed.*Brace at Foot/su);
+      await press("Raise to Head");
+      await show.press("Enter");
+      assert.equal(await head.getAttribute("aria-pressed"), "true");
+      assert.equal(await reed.getAttribute("aria-pressed"), "true");
+      const attempt = button("Test the screen");
+      const testScreen = () => settled(page, () => attempt.press("Enter"));
+      await testScreen();
+      assert.match(
+        await status.innerText(),
+        /Reed.*Head.*slips through the split socket/su,
+      );
+      if (disturbed) {
+        await press("Thorn");
+        await testScreen();
+        assert.match(
+          await status.innerText(),
+          /wire hums.*great clang.*hunter/su,
+        );
+        await testScreen();
+        assert.doesNotMatch(await status.innerText(), /great clang/u);
+        assert.equal(
+          (await page.locator("#log").innerText()).match(/great clang/gu)
+            ?.length,
+          1,
+        );
+        await resume();
+        await show.press("Enter");
+        assert.match(await status.innerText(), /Thorn.*Head.*cracked/isu);
+        await press("Reed");
+      }
+      await press("Foot");
+      await testScreen();
+      assert.match(
+        await status.innerText(),
+        /latch drops.*releasing the stair/su,
+      );
+      assert.ok(await attempt.isHidden());
+      await page.keyboard.press("Escape");
+      await walk("stair");
+      await resume();
+      await walk("tracks");
+      assert.equal(
+        await room.getByRole("button", { name: "Test the screen" }).count(),
+        0,
+      );
+      await walk("stair", "tracks", "cast", "antler", "rack");
+      assert.match(await room.innerText(), /Armoury/u);
+      assert.equal(
+        await page
+          .locator("#foe-cards")
+          .getByText(/Bugbear Warrior/u)
+          .count(),
+        disturbed ? 1 : 0,
+      );
+    },
+  );
+}
