@@ -592,8 +592,8 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'shelter belfry sluice stair choir stalls crossing vestry lights altar bell altar lights vestry boathouse',
       'shelter belfry diver chain cache chain diver belfry sluice stair choir font crossing pipes loft hatch loft pipes crossing vestry lights altar bell altar lights vestry boathouse')
     b = @('giants-banquet', 'bowl',
-      'pantry dresser board crack lift hatch fork millstone napkin spoon trencher cellar trencher spoon napkin awning',
-      'pantry dresser wicket kennel wicket dresser board cleaver board crack lift hatch fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning')
+      'pantry dresser board lift fork millstone napkin spoon trencher cellar trencher spoon napkin awning',
+      'pantry dresser kennel dresser board cleaver board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning')
     f = @('last-furnace', 'gold-hilt',
       'ash runner pour stair bank pipes station fan shelter drum watch mould watch drum shelter freight',
       'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter span shelter rack shelter drum watch mould watch drum shelter freight')
@@ -610,7 +610,7 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
   $detours = @{
     g = 'sorting-shed loading-bay landing warrens-crossing chasm gate gallery royal-doors throne treasury service-exit'
     d = 'shelter belfry diver chain cache chain diver belfry sluice stair choir stalls crossing vestry lights altar bell altar lights vestry boathouse'
-    b = 'pantry dresser board crack lift hatch fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
+    b = 'pantry dresser board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
     f = 'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter rack shelter drum watch mould watch drum shelter freight'
   }
   foreach ($key in $path.ToCharArray()) {

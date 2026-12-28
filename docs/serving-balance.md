@@ -60,18 +60,18 @@ npm.cmd run build && npm.cmd run browser -- --seed 1 --characters "$banquet/char
 ```
 
 Choose Ada and The Giant’s Banquet. Follow Flour Pantry → Under the
-Dresser → Chopping Block → Split Board → Dumbwaiter. Examine **Serving balance** before examining the plan.
+Dresser → Chopping Block → Dumbwaiter. Examine **Serving balance** before examining the plan.
 
 1. Drag Brass onto the plate ring and tap Two plums. No sound or tilt
    should occur. Choose **Weigh** twice. The lip hits first and only one
    scavenger answers.
-2. Close the panel and return to Split Board. Wait for the input to
+2. Close the panel and return to Chopping Block. Wait for the input to
    re-enable. Press Ctrl+C and rerun the browser command in the same shell
    with the same library. Continue and return to verify the dent, brass
    plate and two plums.
 3. Choose Tin, then **Weigh**. The tray rises. Choose Pie and **Weigh**.
-   The level beam releases the lift. Ride to Serving Hatch and back.
-   Return through Serving Hatch → Fork Bridge → Pepper Mill → Dripping Pan.
+   The level beam releases the lift. Ride to Fork Bridge and back.
+   Return through Fork Bridge → Pepper Mill → Dripping Pan.
    Expect one Bugbear Warrior there.
 4. On a fresh run, keep Tin and drag Pie directly to the helping ring. Weigh once.
-   The lift opens and the Dripping Pan is empty.
+   The lift opens and the Dripping Pan shows tracks but no scavenger.

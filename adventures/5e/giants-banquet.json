@@ -23,18 +23,26 @@
       "backdrop": "hall"
     }
   ],
-  "flags": ["balanced", "gong", "rescued", "bear-beaten", "salt-reached"],
+  "flags": [
+    "balanced",
+    "gong",
+    "rescued",
+    "bear-beaten",
+    "salt-reached",
+    "marked",
+    "pocketed"
+  ],
   "routes": [
     {
       "id": "split",
       "name": "Through the split",
-      "rooms": ["crack", "lift", "fork", "millstone", "napkin", "trencher"]
+      "rooms": ["board", "lift", "fork", "millstone", "napkin", "trencher"]
     },
     {
       "id": "tankard",
       "name": "Over the tankard",
       "rooms": [
-        "crack",
+        "board",
         "lift",
         "fork",
         "ale",
@@ -52,7 +60,14 @@
       "region": "pantry",
       "exit": true,
       "description": "The Ogre has underlined the last line of the menu twice. “ONLY HONEYJAW MAY LICK THE SPOON.” A floury thumbprint the size of a bed curls over the sill into the pantry.",
-      "features": [],
+      "features": [
+        {
+          "id": "notice",
+          "name": "Village notice",
+          "description": "A scrap of sailcloth stamped with a seahorse hangs beneath the menu.",
+          "discovery": "Three fishing villages have signed the appeal. “The Ogre took our salt money. Look for a seahorse on the coins. Leave the money where it lies and tie green thread to the handle so Nell can lead us back to it.”"
+        }
+      ],
       "items": [],
       "backdrop": "farmyard"
     },
@@ -84,15 +99,6 @@
           }
         }
       ],
-      "items": []
-    },
-    {
-      "id": "wicket",
-      "name": "Kennel Wicket",
-      "at": [2, 1],
-      "region": "pantry",
-      "description": "You could slip between these bars without turning sideways. Beyond them a splash of golden light plays across deep tooth marks in the wood.",
-      "features": [],
       "items": []
     },
     {
@@ -137,7 +143,14 @@
       "at": [3, 2],
       "region": "pantry",
       "description": "Through a split in the block you can see right down a line of floury prints to the sunlit serving balance.",
-      "features": [],
+      "features": [
+        {
+          "id": "grooves",
+          "name": "Practice grooves",
+          "description": "A wooden training spoon lies in a pair of sticky grooves. A painted bear hangs on a hinge above it.",
+          "discovery": "You dip the handle a finger’s breadth. The bear bows to lick a dab of honey. Press harder and the bowl smacks the underside of its chin, right where the paint has worn away."
+        }
+      ],
       "items": []
     },
     {
@@ -151,7 +164,7 @@
           "id": "box",
           "name": "Tip box",
           "description": "A lock the size of a barrel hangs open under the slot.",
-          "discovery": "You heave the lid up and peer down at a row of little drawers, each marked with a different thumbprint."
+          "discovery": "You heave the lid up. A strip of sailcloth lines the coin tray. Someone has cut through a seahorse stamp to separate one village’s tally from the next."
         }
       ],
       "items": [
@@ -168,15 +181,6 @@
       ],
       "encounterId": "cook",
       "avoidable": true
-    },
-    {
-      "id": "crack",
-      "name": "Split Board",
-      "at": [4, 3],
-      "region": "pantry",
-      "description": "The cut is so deep that you can walk upright along its length. Shafts of daylight stripe the way to the dumbwaiter.",
-      "features": [],
-      "items": []
     },
     {
       "id": "lift",
@@ -1369,22 +1373,12 @@
       "items": []
     },
     {
-      "id": "hatch",
-      "name": "Serving Hatch",
-      "at": [5, 2],
-      "floor": 1,
-      "region": "table",
-      "description": "Warm air rushes up the shaft and lifts a fringe of parsley. A floury thumbprint spans the fork tines that bridge the drop to the table.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "fork",
       "name": "Fork Bridge",
       "at": [4, 2],
       "floor": 1,
       "region": "table",
-      "description": "Crumbs the size of loaves lie along the fork. A thumbprint on its handle is speckled with black pepper. An ale-stained rope leads up to a tankard where a little green hat bobs in the foam beside a climbing hook.",
+      "description": "The fork spans the drop beside the lift. A floury thumbprint on its handle is speckled with pepper. An ale-stained rope leads up to a tankard where a little green hat bobs in the foam beside a climbing hook.",
       "features": [],
       "items": []
     },
@@ -1405,7 +1399,7 @@
               "item": "ladle",
               "consumes": true,
               "offeredUntil": "rescued",
-              "text": "Nell scurries up the ladle, shakes herself like a spaniel and tips an imaginary hat as she heads for the window. “Lift the third rib from the pepper mill. I stashed a blade there.”",
+              "text": "Nell scurries up the ladle. “Lift the third rib from the pepper mill for my blade. Dip the spoon handle and Honeyjaw bows for honey. Then stamp on it! Tie green thread on the tribute drawer and leave the coins for the villages. I’ll bring them back.” She slips out of the window.",
               "effects": [
                 {
                   "type": "set",
@@ -1417,7 +1411,7 @@
           "changed": [
             {
               "when": "rescued",
-              "description": "A wet handprint marks the handle where Nell climbed out. You remember her parting words. “Lift the third rib from the pepper mill. I stashed a blade there.”"
+              "description": "A wet handprint marks the handle where Nell climbed out. She told you to lift the third rib from the pepper mill, dip the spoon handle to make Honeyjaw bow and mark the tribute drawer with green thread for the villages."
             }
           ]
         }
@@ -1428,6 +1422,12 @@
           "kind": "tool",
           "name": "Long ladle",
           "description": "This ladle has a notched neck and a flat handle as long as a ladder."
+        },
+        {
+          "id": "thread",
+          "kind": "tool",
+          "name": "Green thread",
+          "description": "A length of bright green thread trails from the brim of a little hat. It would make a good signal."
         }
       ],
       "creatures": [
@@ -1479,7 +1479,14 @@
       "floor": 1,
       "region": "table",
       "description": "A sword has scored the pan all the way to a rib the size of a ship’s keel. A coating of fat gleams on the lower bones.",
-      "features": [],
+      "features": [
+        {
+          "id": "trail",
+          "name": "Greasy tracks",
+          "description": "Two streaks cut across the sword marks.",
+          "discovery": "Heel prints run together into a single skid down the sloping rib. A dent in the next bone marks where the unlucky climber landed."
+        }
+      ],
       "items": [],
       "encounterId": "scavenger"
     },
@@ -1691,13 +1698,42 @@
           "id": "foot",
           "name": "Gilt foot",
           "description": "A screw shaped like a seahorse tail sticks out of one gilded corner of the base.",
-          "discovery": "You turn a little screw in the tail and find a second foot of plain oak underneath."
+          "discovery": "You turn the screw in the seahorse tail. Under the gilt foot lies a plain oak one, branded with the same seahorse as the tribute tallies."
         },
         {
           "id": "drawer",
           "name": "Tribute drawer",
           "description": "The drawer has a handle shaped like a fish.",
-          "discovery": "You pull out a drawer lined with scraps of sailcloth. Each bears the tally of a different port."
+          "discovery": "Three strips of sailcloth bear the tallies of the fishing villages under a gold seahorse. A green knot is drawn beside the handle. Taking the tribute would cancel the signal, even after tying the thread.",
+          "uses": [
+            {
+              "item": "thread",
+              "consumes": true,
+              "offeredWhile": "rescued",
+              "offeredUntil": "pocketed",
+              "text": "You knot the thread around the fish’s tail. Nell can show the villages where their tribute went. Taking the coins would undo the signal.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "marked"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "pocketed",
+              "description": "The tribute is in your purse. There’s nothing left here for Nell to claim."
+            },
+            {
+              "when": "marked",
+              "description": "The green knot signals the villages. Taking the tribute now will cancel their claim."
+            },
+            {
+              "when": "rescued",
+              "description": "Tie green thread to the fish handle to mark the drawer for Nell. Taking the tribute cancels the signal."
+            }
+          ]
         },
         {
           "id": "cradle",
@@ -1723,7 +1759,8 @@
           "coins": {
             "gp": 400
           },
-          "hiddenIn": "drawer"
+          "hiddenIn": "drawer",
+          "sets": "pocketed"
         },
         {
           "id": "bowl",
@@ -1749,14 +1786,9 @@
       "description": "Prints in flour lead under the dresser."
     },
     {
-      "id": "paw",
-      "between": ["dresser", "wicket"],
-      "description": "A line of paw prints heads under the kennel wicket towards a glittering collar."
-    },
-    {
       "id": "bars",
-      "between": ["wicket", "kennel"],
-      "description": "Bars as thick as trees frame the collar rack.",
+      "between": ["dresser", "kennel"],
+      "description": "Paw prints lead down the length of the kennel run to a glittering collar behind the bars.",
       "presence": {
         "encounter": "hound",
         "text": "A low growl rolls out from behind the bars. A Dire Wolf bares its teeth."
@@ -1773,7 +1805,7 @@
       "description": "A copper tip box sits under the cleaver. You can also follow the prints through the split.",
       "presence": {
         "encounter": "cook",
-        "text": "An Ogre pounds an iron pot flat with a greatclub."
+        "text": "An Ogre pounds an iron pot flat with a greatclub. Between blows he bellows for a relief server."
       }
     },
     {
@@ -1782,30 +1814,20 @@
       "description": "A copper tip box sits under the cleaver. You can also follow the prints through the split.",
       "presence": {
         "encounter": "cook",
-        "text": "An Ogre pounds an iron pot flat with a greatclub."
+        "text": "An Ogre pounds an iron pot flat with a greatclub. Between blows he bellows for a relief server."
       }
     },
     {
-      "id": "under",
-      "between": ["board", "crack"],
-      "description": "Flour dust hangs in a sunlit split beneath the chopping block."
-    },
-    {
       "id": "lift-shaft",
-      "between": ["crack", "lift"],
-      "description": "The split opens beside the foot of the lift."
+      "between": ["board", "lift"],
+      "description": "A long split in the chopping block runs straight to the serving balance, out of reach of the cleaver."
     },
     {
       "id": "dumbwaiter",
-      "between": ["lift", "hatch"],
+      "between": ["lift", "fork"],
       "openWhen": "balanced",
       "vertical": "shaft",
-      "description": "A lift hangs in the shaft between the balance and the table."
-    },
-    {
-      "id": "prongs",
-      "between": ["hatch", "fork"],
-      "description": "Fork tines bridge the gap beside the hatch."
+      "description": "The dumbwaiter runs between the serving balance and a fork laid across the lip of the shaft."
     },
     {
       "id": "foam",
@@ -1880,7 +1902,7 @@
       "description": "Claw marks score the trencher by the spoon handle.",
       "presence": {
         "encounter": "guardian",
-        "text": "Honeyjaw, a great Brown Bear, sniffs the air between you and the salt."
+        "text": "Honeyjaw, a great Brown Bear, crouches between you and the salt. As the spoon handle dips in the breeze, he lowers his sticky chin over the bowl."
       }
     },
     {
@@ -1939,10 +1961,64 @@
           "description": "The Ogre raises a greatclub still trailing the iron handle of a cooking pot."
         }
       ],
-      "defeatEndingId": "fallen"
+      "defeatEndingId": "fallen",
+      "reaction": {
+        "parley": {
+          "approaches": [
+            {
+              "skill": "deception",
+              "dc": 12
+            }
+          ],
+          "bands": {
+            "failure": {
+              "text": "“A server with clean hands? You haven’t touched the flour!” The Ogre swings his greatclub.",
+              "outcome": "fight"
+            },
+            "success": {
+              "text": "“About time you came to serve!” The Ogre waves you through. “Dip the spoon handle and Honeyjaw puts his chin over the bowl for the honey. Mind you press gently!”",
+              "outcome": "let-pass"
+            }
+          }
+        },
+        "bands": {
+          "unfriendly": {
+            "options": ["attack", "parley"],
+            "text": "“Where’s my relief server? You’d best have a good answer.”"
+          },
+          "uncertain": {
+            "options": ["attack", "parley"],
+            "text": "“Are you the new server? You’re a bit small.”"
+          },
+          "indifferent": {
+            "options": ["attack", "parley"],
+            "text": "“Relief server, are you? Tell me who sent you.”"
+          },
+          "friendly": {
+            "options": ["attack", "parley"],
+            "text": "“There you are! Have you come to serve supper?”"
+          }
+        }
+      }
     }
   ],
   "endings": [
+    {
+      "id": "haul",
+      "kind": "victory",
+      "onEscapeWhen": "pocketed",
+      "title": "The thief’s haul",
+      "text": "You tip a handful of gold onto the miller’s table. He turns over a coin, sees the seahorse and quietly shuts the door.",
+      "xp": 3800
+    },
+    {
+      "id": "claim",
+      "kind": "victory",
+      "onEscapeWhen": "marked",
+      "title": "A green knot",
+      "text": "At dawn Nell brings three fishing boats to the mill. By noon each village has a copy of its tally and the proof of what the Ogre took.",
+      "xp": 3800
+    },
     {
       "id": "victory",
       "kind": "victory",

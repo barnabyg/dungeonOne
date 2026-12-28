@@ -609,11 +609,11 @@ async function throughBanquet(page, restart, hero) {
     await click("read", "town:1");
     assert.match(await recent.innerText(), /Aid.*used up.*44\/44 HP/su);
   }
-  await walk("pantry", "dresser", "board", "crack", "lift");
+  await walk("pantry", "dresser", "board", "lift");
   await press("Next helping");
   await press("Next helping");
   await press("Weigh");
-  await walk("hatch", "fork", "millstone");
+  await walk("fork", "millstone");
   const caster = hero === "wizard" || hero === "cleric";
   if (caster) {
     await take("cap", "mill-pearl");

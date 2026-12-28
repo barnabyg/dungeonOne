@@ -26,11 +26,17 @@ export function expedition(
       click({ type: "move", destinationId });
     }
   }
-  function fight(destinationId) {
+  function fight(destinationId, { attackOnReaction = false } = {}) {
     move(destinationId);
     for (let turn = 0; turn < 40; turn++) {
       const available = actions();
       const next =
+        available.find(
+          (view) =>
+            attackOnReaction &&
+            view.action === "react" &&
+            view.target.id === "attack",
+        ) ??
         available.find((view) => view.action === "attack") ??
         available.find((view) => view.action === "end-turn");
       if (!next) {

@@ -85,7 +85,6 @@ const pendingReview = {
     "pipes",
     "hatch",
   ],
-  "giants-banquet": ["wicket", "board", "crack", "hatch", "fork", "spoon"],
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "last-furnace": ["stair", "pipes", "fan", "drum"],
   "smugglers-lantern": ["rung", "arch", "bucket"],
@@ -94,7 +93,13 @@ const pendingReview = {
 };
 
 // Module ID -> room ID -> what the player gains by stopping here.
-const reviewedQuietRooms = {};
+const reviewedQuietRooms = {
+  "giants-banquet": {
+    fork: "The green hat and climbing hook let the player choose between a rescue detour and following the pepper prints.",
+    spoon:
+      "The player can read the pivot and see Honeyjaw bow before committing to the fight, or flee back here.",
+  },
+};
 
 function roomFindings(catalogue, selected, pending, reviewed) {
   const findings = [];
@@ -640,63 +645,63 @@ const QUOTED_FIGURES = {
   // Banquet (#787). The kitchen sweep adds the kennel.
   "giants-banquet": {
     fighter: {
-      survival: [4, "mace", 0.965],
+      survival: [4, "mace", 0.97],
       alwaysFail: [4, 0.95],
       xp: 4850,
       overCap: [],
       enemyCount: 3,
       routes: [
-        ["split", 4, "mace", 0.965],
-        ["tankard", 4, "mace", 0.965],
+        ["split", 4, "mace", 0.97],
+        ["tankard", 4, "mace", 0.97],
       ],
       sweeps: [
-        ["pantry", 4, "mace", 0.905],
-        ["table", 4, "mace", 0.965],
+        ["pantry", 4, "two-daggers", 0.89],
+        ["table", 4, "mace", 0.97],
       ],
     },
     rogue: {
-      survival: [4, "shortsword", 0.955],
-      alwaysFail: [4, 0.935],
-      xp: 4850,
-      overCap: [],
-      enemyCount: 3,
-      routes: [
-        ["split", 4, "shortsword", 0.955],
-        ["tankard", 4, "shortsword", 0.955],
-      ],
-      sweeps: [
-        ["pantry", 4, "shortsword", 0.865],
-        ["table", 4, "shortsword", 0.955],
-      ],
-    },
-    cleric: {
-      survival: [4, "mace-and-shield", 0.96],
+      survival: [4, "shortsword", 0.97],
       alwaysFail: [4, 0.96],
       xp: 4850,
       overCap: [],
       enemyCount: 3,
       routes: [
-        ["split", 4, "mace-and-shield", 0.96],
-        ["tankard", 4, "mace-and-shield", 0.96],
+        ["split", 4, "shortsword", 0.97],
+        ["tankard", 4, "shortsword", 0.97],
       ],
       sweeps: [
-        ["pantry", 4, "mace-and-shield", 0.865],
-        ["table", 4, "mace-and-shield", 0.96],
+        ["pantry", 4, "shortsword", 0.89],
+        ["table", 4, "shortsword", 0.97],
       ],
     },
-    wizard: {
-      survival: [4, "quarterstaff-and-dagger", 0.975],
-      alwaysFail: [4, 0.93],
+    cleric: {
+      survival: [4, "mace-and-shield", 0.91],
+      alwaysFail: [4, 0.94],
       xp: 4850,
       overCap: [],
       enemyCount: 3,
       routes: [
-        ["split", 4, "quarterstaff-and-dagger", 0.975],
-        ["tankard", 4, "quarterstaff-and-dagger", 0.975],
+        ["split", 4, "mace-and-shield", 0.91],
+        ["tankard", 4, "mace-and-shield", 0.91],
       ],
       sweeps: [
-        ["pantry", 4, "quarterstaff-and-dagger", 0.78],
-        ["table", 4, "quarterstaff-and-dagger", 0.975],
+        ["pantry", 4, "mace-and-shield", 0.815],
+        ["table", 4, "mace-and-shield", 0.91],
+      ],
+    },
+    wizard: {
+      survival: [4, "quarterstaff-and-dagger", 0.96],
+      alwaysFail: [4, 0.97],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "quarterstaff-and-dagger", 0.96],
+        ["tankard", 4, "quarterstaff-and-dagger", 0.96],
+      ],
+      sweeps: [
+        ["pantry", 4, "quarterstaff-and-dagger", 0.805],
+        ["table", 4, "quarterstaff-and-dagger", 0.96],
       ],
     },
   },

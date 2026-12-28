@@ -1,5 +1,6 @@
 # The Giant’s Banquet · level 4–5, Medium
 
+[Rework #825](https://github.com/barnabyg/dungeonOne/issues/825) ·
 [Build #787](https://github.com/barnabyg/dungeonOne/issues/787) ·
 [Campaign #741](https://github.com/barnabyg/dungeonOne/issues/741)
 
@@ -12,7 +13,7 @@ library holding Ada, a level-four Fighter at 2,700 XP with her level
 choices made. It leaves your usual library alone.
 
 ```powershell
-$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('banquet-787-' + [guid]::NewGuid())) -Force
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('banquet-825-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-4-ada.json $p
 .\run --seed 1 --characters $p
@@ -31,11 +32,29 @@ before starting.
 
 **Stop here for uncoached play.**
 
+## Room review
+
+The original scan at 38817c5 flagged nine of twenty rooms. Four of
+seventeen remain after #825. Flour Pantry and Window Awning provide rest
+and escape. Fork Bridge offers the green hat detour, and Pepper Spoon
+gives a last warning and a place to flee. The mill now carries a village
+notice and Chopping Block has a practice spoon. The dresser approach
+warns of the Dire Wolf in place of Kennel Wicket. Split Board is now a
+passage, and the lift goes straight to the fork without Serving Hatch.
+
+On seed 1, check the wolf warning from the dresser and stay out of the
+kennel. At the block try the practice spoon, then follow the split.
+Solve the balance as below. Detour from the fork to the tankard, rescue
+Nell, return to the fork and follow the pepper trail to the spoon.
+Honeyjaw lowers his chin. Retrace this route without the tankard detour.
+The mill offers a Leave warning. Cancel it to continue. This takes 18
+moves instead of 24. The earlier walk included a trip to the wicket and back.
+
 ## Walkthrough and earnings
 
 The [checked design](../giants-banquet.md) and [map](../images/giants-banquet.svg)
-agree with the module on the starting point, 20 cells, both floors,
-regions, both exits and all 20 passages. The map command reported no
+agree with the module on the starting point, 17 cells, both floors,
+regions, both exits and all 17 passages. The map command reported no
 warnings or errors. The connected pilot used the marked path, with the
 scales and serving illustration, before adding the branches. A traced
 level-four Fighter on session seed 1 tried the light load, recovered,
@@ -46,18 +65,18 @@ seeds differ.
 The direct walk, including the walk home, is
 
 ```text
-mill pantry dresser board crack lift hatch fork millstone napkin
+mill pantry dresser board lift fork millstone napkin
 spoon trencher cellar trencher spoon napkin awning
 ```
 
 1. Follow the floury thumbprints. Under the dresser, examine the cook’s
-   scales. Choose Split Board at the cleaver. The other way risks an
-   Ogre. The split stays open after every mistake.
+   scales. Examine the practice grooves and take the split to the lift.
+   The other way risks an Ogre. The split stays open after every mistake.
 2. Examine Serving weights. The tin plate already on the pan weighs
    one plum and the pie weighs three. Press **Next helping** twice,
    then **Weigh**. The lift works both ways and the controls retire.
    To test recovery, weigh after the first step. The tray rises.
-   Walk back to the split and restart. **Journal** recalls the plan.
+   Walk back to Chopping Block and restart. **Journal** recalls the plan.
    On return the tin plate still holds two plums. Press **Next helping**
    once to reach the pie and weigh again.
    Alternatively, before unlocking the lift, try brass with two plums.
@@ -80,7 +99,7 @@ spoon trencher cellar trencher spoon napkin awning
    before reaching the salt gives an escape warning. After reaching
    it, Leave gives victory even empty-handed.
 
-The browser test on seed 1 inserts **Kennel Wicket → Collar Rack** at
+The browser test on seed 1 inserts **Collar Rack** at
 the dresser. Attack the Dire Wolf, read the collar and return to Flour
 Pantry for a long rest. Resume at the dresser. Leave with only the
 400 gp tribute. The sheet reaches 6,900 XP and level five. On the next
@@ -91,21 +110,35 @@ browser server. Eligibility is checked separately by the gate.
 A full walk with the optional Ogre is
 
 ```text
-mill pantry dresser wicket kennel wicket dresser board cleaver board
-crack lift hatch fork ale fork millstone roast ribs roast millstone
+mill pantry dresser kennel dresser board cleaver board
+lift fork ale fork millstone roast ribs roast millstone
 napkin spoon trencher cellar trencher spoon napkin awning
 ```
 
 For selective exploration omit `cleaver board`. The Ogre and tip box are
 visible from either approach. A successful sneak earns no tips. In the
 tankard, take the ladle and prop it on the rest. Nell leaves a handprint
-and directions. At the roast search for grease, then disarm or risk a
-slide. The patch clears on a skid. At the ribs, try Perception or
+and directions. Take the green thread at the rim. At the roast search
+for grease, then disarm or risk a slide. The patch clears on a skid. At the ribs, try Perception or
 Investigation. A failed search can be revisited after freeing Nell, who
 makes the find certain if present. The +1 Longsword can replace Ada’s
 mace with **Swap**. It is protected from sale. On Scarce seed 17, with
 both sword and potion missing and every check failing, all four default
 kits won the direct route in the harness at the fifth percentile.
+
+### Who gets the tribute?
+
+Before leaving the mill, read the village notice. At Cleaver Run, a
+hostile Ogre attacks. Otherwise try Deception as the relief server.
+Success teaches the serving cue and gets you past. Failure starts a fight.
+Taking the split instead leaves the spoon usable, even without a clue.
+
+With Nell rescued, use the thread on the drawer. Leave the tribute behind
+for **A green knot**, or take the coins before departure for **The thief’s
+haul**. Taking them first prevents marking. Without either action the
+result is **A pinch of salt**. Leave previews the winning result at
+either exit. The three victories share one XP award. On a later visit
+the thread can still identify the records but cannot replenish the coins.
 
 ### Paying for the next expedition
 
@@ -144,18 +177,25 @@ The Giant’s Kitchen sweep includes the kennel. The Ogre is avoidable.
 
 | Class | Level 4 | Level 5 | Kitchen 4 | Kitchen 5 |
 | --- | ---: | ---: | ---: | ---: |
-| Fighter | 96.5 / 95 | 100 / 100 | 90.5 / 88 | 100 / 100 |
-| Rogue | 95.5 / 93.5 | 100 / 100 | 86.5 / 89.5 | 100 / 100 |
-| Cleric | 96 / 96 | 98.5 / 97 | 86.5 / 86.5 | 98 / 97 |
-| Wizard | 97.5 / 93 | 98 / 99.5 | 78 / 78 | 95 / 96 |
+| Fighter | 97 / 95 | 100 / 100 | 89 / 86 | 100 / 100 |
+| Rogue | 97 / 96 | 99.5 / 100 | 89 / 89.5 | 99.5 / 100 |
+| Cleric | 91 / 94 | 99.5 / 100 | 81.5 / 83 | 99.5 / 100 |
+| Wizard | 96 / 97 | 100 / 99.5 | 80.5 / 78.5 | 98.5 / 98.5 |
 
-The Rogue’s weakest seeded result plus the two-point allowance reaches
-97.5%, below Easy’s 98% house margin. Medium clears the 85% threshold
-plus three. The Wizard’s weakest sweep counts as 80% against 75%.
+The Cleric’s weakest seeded result plus the two-point allowance reaches
+93%, below Easy’s 98% house margin. Medium clears the 85% threshold
+plus three. The Wizard’s weakest sweep counts as 82.5% against 75%.
 Survival assumes no earlier caster item. With the Cathedral’s sure-held
 Wand of the War Mage +1, the largest caster deficits against the Fighter
-at levels four and five were 0.5 and 3 points, within five. The unchecked
+at levels four and five were 2.5 and 0.5 points, within five. The unchecked
 Pearl at the mill qualifies for both casters on subsequent trips.
+
+The cautious player searches each room. Shortening the walk changes
+which rolls go to the fight. In a comparison over seeds 0–199 the
+level-four Fighter with a mace won 193 times on the old map and 194
+on the new one. Changing only the layout and routes produced exactly
+the same winning seeds as the completed rework. On seed 1 the number
+of searches fell from 18 to 15.
 
 The Goblin Boss proposed for the gong put two of three ordinary enemies
 above the Wizard’s 40% control cap with Sleep (41.0% and the Ogre’s
@@ -181,20 +221,19 @@ resort, independent of the gate and of real campaign arrivals.
 
 | Hero | Ordinary wins | Athletics wins | Investigation wins | Gains / reversals for the named approach |
 | --- | ---: | ---: | ---: | --- |
-| Fighter | 193 | 193 | 188 | 6 / 6 Athletics |
-| Rogue | 195 | 188 | 188 | 3 / 10 Athletics |
-| Cleric | 192 | 198 | 197 | 7 / 1 Athletics |
-| Wizard | 195 | 193 | 195 | 3 / 3 Investigation |
-| Cleric without slots | 48 | 70 | 64 | 40 / 18 Athletics |
-| Wizard without slots | 74 | 76 | 89 | 44 / 29 Investigation |
+| Fighter | 194 | 195 | 196 | 5 / 4 Athletics |
+| Rogue | 197 | 192 | 192 | 2 / 7 Athletics |
+| Cleric | 182 | 192 | 191 | 14 / 4 Athletics |
+| Wizard | 192 | 191 | 196 | 8 / 4 Investigation |
+| Cleric without slots | 55 | 63 | 65 | 29 / 21 Athletics |
+| Wizard without slots | 74 | 77 | 101 | 52 / 25 Investigation |
 
-For the Fighter, Athletics raised mean HP after the fight from 19.16 to
-20.64 and cut potion use from 16 to 9 bottles. Keep the spoon for a
-Cleric or depleted Wizard. With the player first, the depleted Wizard
-won 50 of 113 normally and 58 using Investigation. With Honeyjaw first
-it was 24 of 87 and 31. The Rogue’s ordinary attacks were better in
-both orders (130 vs 127 of 131 and 65 vs 61 of 69). The lever is a
-choice, with no requirement to spend a turn on it.
+In the #825 rerun, Athletics raised mean Fighter HP after the fight
+from 20.53 to 20.77 and cut potion use from 16 to 9 bottles. With
+the player first, the depleted Wizard won 56 of 121 normally and 73
+using Investigation. With Honeyjaw first the figures were 18 and 28
+of 79. The Rogue’s ordinary attacks beat Athletics in both orders
+(141 vs 139 of 142 and 56 vs 53 of 58). The lever remains optional.
 
 Separate mace-only trials with Ada isolate the risk of a mistake.
 With the gong silent all 200 reached the pan unhurt. Weighing brass
@@ -202,7 +241,7 @@ with two plums once or twice reproduced the earlier
 gong totals of 15 unhurt, 129 wounded and 56 defeated at the pan.
 The direct route avoids that fight even after a clang. For the cleaver
 Ada took +2 Constitution and greatsword mastery, keeping the mace.
-Only 14 of 200 survived a head-on attack without healing or Action
+Only 18 of 200 survived a head-on attack without healing or Action
 Surge. A Stealth attempt let 143 through without a fight or the tips.
 The other 57 were noticed. Never budget the tips on a direct return.
 
