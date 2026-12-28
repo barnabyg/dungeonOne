@@ -31,7 +31,7 @@ function release({ operate }) {
 function descend(game) {
   game.move("keel", "rib", "lockers");
   release(game);
-  game.move("hatch", "hold", "run", "hammocks");
+  game.move("hold", "run", "hammocks");
 }
 
 test("missing the first stamp still leaves enough to reach the chart chest and win empty-handed", async () => {
@@ -42,10 +42,10 @@ test("missing the first stamp still leaves enough to reach the chart chest and w
     view(game).description + " " + view(game).features[0].description,
     /CABIN.*upper left.*feet up.*beak left.*gong.*[Bb]andit/u,
   );
-  blocked("hatch");
+  blocked("hold");
   click({ type: "examine", targetId: "bank" });
   release(game);
-  move("hatch", "hold", "run", "hammocks");
+  move("hold", "run", "hammocks");
   fight("cabin");
   move("chest", "cabin", "hammocks", "port");
   click({ type: "leave", roomId: "port" });
@@ -79,7 +79,7 @@ test("freeing the deckhand opens the canvas crawl, and both detours pay even on 
   recover("cap", "pearl-brooch");
   move("net", "rib", "lockers");
   release(game);
-  move("hatch", "hold", "hammocks");
+  move("hold", "hammocks");
   fight("stores");
   recover("quiver", "tin-arrows");
   move("hold", "run", "hammocks", "port");
@@ -144,7 +144,6 @@ test("even on Scarce with failed checks, each class can bring the compass and pa
       "keel",
       "rib",
       "lockers",
-      "hatch",
       "hold",
       "run",
       "hammocks",
@@ -172,10 +171,11 @@ test("all three misses leave the probe usable and summon only one Bandit even af
   operate("Lower the probe");
   press();
   assert.match(run.trace.turns.at(-1).card.text, /blind stud/u);
-  blocked("hatch");
+  blocked("hold");
   operate("Raise the probe");
   press();
   assert.match(run.trace.turns.at(-1).card.text, /Bandit/u);
+  assert.match(view(game).features[0].description, /release turns with them/u);
   move("rib", "net");
   const warning = () =>
     view(game).exits.find((e) => e.id === "casks").description;
@@ -187,10 +187,10 @@ test("all three misses leave the probe usable and summon only one Bandit even af
   operate("Slide right");
   press();
   assert.doesNotMatch(run.trace.turns.at(-1).card.text, /Bandit/u);
-  blocked("hatch");
+  blocked("hold");
   operate("Slide left");
   release(game);
-  move("hatch", "lockers");
+  move("hold", "lockers");
   assert.ok(!actions().some((a) => a.action === "operate"));
   move("rib", "net");
   assert.doesNotMatch(warning(), /Boots/u);
@@ -219,7 +219,7 @@ test("the canvas needs the deckhand, and both ends of the stores warn of steel a
   const { move, blocked, click } = game;
   move("keel", "rib", "lockers");
   release(game);
-  move("hatch", "hold");
+  move("hold");
   blocked("hammocks");
   for (const back of ["hold", "hammocks"]) {
     assert.match(
@@ -244,7 +244,7 @@ test("a search can make the skid safe, and a sneak past the Wolf still leaves th
   move("casks", "net", "rib", "lockers");
   assert.equal(run.session.state.character.hp, hp);
   release(game);
-  move("hatch", "hold", "run", "hammocks");
+  move("hold", "run", "hammocks");
   click({ type: "sneak", destinationId: "cabin" });
   assert.ok(actions().some((v) => v.action === "ambush"));
   blocked("chest");
@@ -306,7 +306,7 @@ test("diagonal aim is one reversible adjustment, rejecting duplicates and stale 
       { id: "bank", revision, positions, failed: false },
     ]);
     assert.ok(!session.state.flags.includes("gong"));
-    blocked("hatch");
+    blocked("hold");
   };
   adjust(diagonal, 1, [1, 1]);
   reject(diagonal);
@@ -318,9 +318,50 @@ test("diagonal aim is one reversible adjustment, rejecting duplicates and stale 
   adjust(choice("Move probe to Lower right"), 3, [1, 1]);
   click(choice("Press the stud"));
   reject(back);
-  move("hatch");
+  move("hold");
   const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
     wreck,
   ]);
   assert.deepEqual(replay.state, session.state);
+});
+
+test("the chart guides the ferry even without Pip or the compass", () => {
+  const game = play();
+  const { move, click, run, recover, fight, actions } = game;
+  click({ type: "talk", topicId: "light" });
+  assert.match(run.trace.turns.at(-1).card.text, /tracing.*pine/u);
+  move("keel", "rib", "lockers");
+  release(game);
+  move("hold", "run");
+  click({ type: "examine", targetId: "scrapes" });
+  assert.match(run.trace.turns.at(-1).card.text, /poles.*sling/u);
+  move("hammocks", "port");
+  assert.match(view(game).features[0].description, /bypasses/u);
+  move("hammocks");
+  fight("cabin");
+  move("chest");
+  recover("case", "tracing");
+  move("cabin", "hammocks", "run", "hold", "lockers", "rib", "keel", "mooring");
+  const ending = () =>
+    actions().find((a) => a.action === "leave").leaving.ending.id;
+  assert.equal(ending(), "victory");
+  click({ type: "use-on", itemId: "tracing", featureId: "board" });
+  assert.match(run.trace.turns.at(-1).card.text, /voices cheer/u);
+  assert.equal(ending(), "rescue");
+  click({ type: "leave", roomId: "mooring" });
+  assert.equal(run.session.state.endingId, "rescue");
+  assert.deepEqual(
+    run.session.runtime.projectSettlement(run.session.state).finds,
+    [],
+  );
+});
+
+test("taking everything still uses the quick exit without guiding the ferry", () => {
+  const runtime = createFifthRuntime(wreck, testFighterAt(2));
+  for (const route of [undefined, ...wreck.routes]) {
+    const run = playAdventure(runtime, "cautious", 1, { route });
+    assert.equal(run.endingId, "victory");
+    assert.ok(run.roomIds.includes("port"));
+    assert.ok(!run.uses.includes("board:tracing"));
+  }
 });

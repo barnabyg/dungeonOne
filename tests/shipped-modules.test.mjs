@@ -70,7 +70,6 @@ const opponents = (module) =>
 const pendingReview = {
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "last-furnace": ["stair", "pipes", "fan", "drum"],
-  "golden-eel": ["hatch", "hold", "run"],
   "goblin-kings-gold": ["warrens-crossing", "gate"],
 };
 
@@ -94,6 +93,9 @@ const reviewedQuietRooms = {
     fork: "The green hat and climbing hook let the player choose between a rescue detour and following the pepper prints.",
     spoon:
       "The player can read the pivot and see Honeyjaw bow before committing to the fight, or flee back here.",
+  },
+  "golden-eel": {
+    hold: "Orient yourself by the lamps underfoot and choose the painted eel, the guarded arrows or Pip’s canvas when stretched.",
   },
 };
 
@@ -830,50 +832,50 @@ const QUOTED_FIGURES = {
   // The Wreck of the Golden Eel · docs/acceptance/golden-eel.md
   "golden-eel": {
     fighter: {
-      survival: [2, "mace", 0.99],
-      alwaysFail: [2, 0.985],
+      survival: [2, "mace", 0.975],
+      alwaysFail: [2, 0.98],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "mace", 0.99],
-        ["rescue", 2, "mace", 0.99],
+        ["paint", 2, "mace", 0.975],
+        ["rescue", 2, "mace", 0.975],
       ],
       sweeps: [],
     },
     rogue: {
-      survival: [2, "shortsword", 0.915],
-      alwaysFail: [2, 0.87],
+      survival: [2, "shortsword", 0.935],
+      alwaysFail: [2, 0.885],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "shortsword", 0.915],
-        ["rescue", 2, "shortsword", 0.915],
+        ["paint", 2, "shortsword", 0.935],
+        ["rescue", 2, "shortsword", 0.935],
       ],
       sweeps: [],
     },
     cleric: {
-      survival: [2, "mace-and-shield", 0.93],
-      alwaysFail: [2, 0.915],
+      survival: [2, "mace-and-shield", 0.925],
+      alwaysFail: [2, 0.92],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "mace-and-shield", 0.93],
-        ["rescue", 2, "mace-and-shield", 0.93],
+        ["paint", 2, "mace-and-shield", 0.925],
+        ["rescue", 2, "mace-and-shield", 0.925],
       ],
       sweeps: [],
     },
     wizard: {
-      survival: [2, "quarterstaff-and-dagger", 0.845],
-      alwaysFail: [2, 0.835],
+      survival: [2, "quarterstaff-and-dagger", 0.86],
+      alwaysFail: [2, 0.805],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "quarterstaff-and-dagger", 0.845],
-        ["rescue", 2, "quarterstaff-and-dagger", 0.845],
+        ["paint", 2, "quarterstaff-and-dagger", 0.86],
+        ["rescue", 2, "quarterstaff-and-dagger", 0.86],
       ],
       sweeps: [],
     },

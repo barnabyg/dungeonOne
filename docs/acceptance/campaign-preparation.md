@@ -604,8 +604,8 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'canopy rail cast tracks stair landing bed lodge arc den nest den arc lodge drain',
       'canopy rail boot rail cast antler rack antler cast tracks stair landing bed lodge reed lodge arc den nest den arc lodge drain')
     e = @('golden-eel', 'compass',
-      'keel rib lockers hatch hold run hammocks cabin chest cabin hammocks port',
-      'keel rib net casks net rib lockers hatch hold stores hammocks cabin chest cabin hammocks port')
+      'keel rib lockers hold run hammocks cabin chest cabin hammocks port',
+      'keel rib net casks net rib lockers hold stores hammocks cabin chest cabin hammocks port')
   }
   $detours = @{
     g = 'sorting-shed loading-bay landing warrens-crossing chasm gate gallery royal-doors throne treasury service-exit'

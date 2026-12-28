@@ -81,7 +81,7 @@ async function island(page) {
   await press("Lower the probe");
   await press("Slide right");
   await press("Press the stud");
-  await walk("hatch", "hold", "run", "hammocks", "cabin");
+  await walk("hold", "run", "hammocks", "cabin");
   await fight(page);
   await walk("chest");
   await take("tube", "pay");
