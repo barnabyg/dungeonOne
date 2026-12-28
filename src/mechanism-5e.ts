@@ -248,11 +248,32 @@ function sockets(mechanism: Mechanism) {
   );
 }
 
+// Neighbouring pieces already have text steps. Reserve direct moves
+// for destinations that can be more than one step away.
+function placements(mechanism: Mechanism) {
+  const visual = mechanism.visual;
+  if (visual?.kind !== "board") {
+    return [];
+  }
+  return visual.bindings.flatMap(({ control, stops, target }) => {
+    if (!target) {
+      return [];
+    }
+    const index = mechanism.controls.findIndex((c) => c.id === control);
+    return stops.flatMap(({ label }, position) =>
+      position > 1 || position < stops.length - 2
+        ? [{ index, position, name: "Place " + label }]
+        : [],
+    );
+  });
+}
+
 // Reserve each disc's own directions as well as its displayed choices.
 // Even discs with disjoint sets of symbols need distinct names.
 export function mechanismLabels(mechanism: Mechanism) {
   return [
     mechanism.attempt,
+    ...placements(mechanism).map((piece) => piece.name),
     ...sockets(mechanism).map((socket) => socket.name),
     ...mechanism.controls.flatMap((control) => [
       control.forward,
@@ -297,6 +318,17 @@ export function operations(mechanism: Mechanism, state: MechanismState) {
         : []),
     ];
   });
+  for (const { index, position, name } of placements(mechanism)) {
+    if (Math.abs(state.positions[index]! - position) > 1) {
+      moves.push({
+        ...identify("place:" + index + ":" + position),
+        name,
+        positions: state.positions.map((old, i) =>
+          i === index ? position : old,
+        ),
+      });
+    }
+  }
   for (const socket of sockets(mechanism)) {
     if (
       socket.positions.every((position, i) => position !== state.positions[i])

@@ -164,7 +164,15 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await launchPanel.press("Enter");
         assert.match(await result.innerText(), /Tin plate.*One plum/su);
         assert.match(await panel.textContent(), evidence.weights);
-        assert.ok(await piece("Pie").isDisabled());
+        assert.ok(await piece("Pie").isEnabled());
+        await settled(page, () => piece("Pie").dragTo(helping));
+        assert.match(await result.innerText(), /A pie on the plate/u);
+        await settled(page, () => piece("One plum").tap());
+        assert.match(await result.innerText(), /One plum on the plate/u);
+        await settled(page, () => piece("Pie").press("Enter"));
+        assert.match(await result.innerText(), /A pie on the plate/u);
+        await settled(page, () => piece("One plum").dragTo(helping));
+        assert.match(await result.innerText(), /One plum on the plate/u);
         await settled(page, () => piece("Two plums").dragTo(helping));
         assert.match(await result.innerText(), /Tin plate.*Two plums/su);
         const weigh = () => settled(page, () => piece("Weigh").press("Enter"));

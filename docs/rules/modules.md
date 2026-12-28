@@ -250,7 +250,10 @@ and its [walkthrough](../acceptance/freight-lift.md).
 - For a bounded control give `forward` and `backward` button labels. Each press
   moves one position. The end positions omit the action that would go
   beyond the limit. Every step can be reversed, so every arrangement
-  can reach the solution. Keep materials local to the mechanism.
+  can reach the solution. On an [illustrated board](../illustrated-boards.md)
+  with a placement target, a player can also choose any piece directly.
+  Reserve the label `Place <stop label>` for each nonadjacent choice.
+  Keep materials local to the mechanism.
 - For a disc, supply a distinct `disc` label such as `left disc` in
   place of both button labels. Give it three to twelve different symbols
   as its `positions`, in forward order. A turn moves to the next or

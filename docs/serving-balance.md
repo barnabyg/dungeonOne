@@ -23,9 +23,9 @@ For the plate, keep the stops in the same order as the text control.
 Centre the target over the fitted piece. Leave at least 130 units between
 centres on one axis, including the other binding’s stops and target.
 A drop outside the matching ring cancels. Tapping or pressing Enter on
-an offered piece places it directly. Keep the rack in order so a player
-can step through longer controls. From one plum, choose two plums before
-the pie, just as with **Next helping**.
+a piece places it directly. From one plum, choose the pie in a single
+move. The text controls still offer **Next helping** to step through
+the rack and **Place Pie** to skip straight to the pie.
 
 ## Draw the fit
 
@@ -74,5 +74,5 @@ Serving balance** before examining the plan.
    The level beam releases the lift. Ride to Serving Hatch and back.
    Return through Serving Hatch → Fork Bridge → Pepper Mill → Dripping Pan.
    Expect one Bugbear Warrior there.
-4. On a fresh run, keep Tin, choose Two plums and then Pie. Weigh once.
+4. On a fresh run, keep Tin and drag Pie directly to the helping ring. Weigh once.
    The lift opens and the Dripping Pan is empty.
