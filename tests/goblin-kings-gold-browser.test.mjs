@@ -1,6 +1,8 @@
 import { inspectOffer, leaveTown } from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dirname } from "node:path";
+import { sessionFile } from "./fixtures/save-files.mjs";
 import { goblinBand } from "./fixtures/modules.mjs";
 import {
   actionButton,
@@ -73,7 +75,18 @@ test(
   "the lift keeps its load and then its safe passage through travel and restart",
   { timeout: 120000 },
   async (t) => {
-    const { page, restart } = await startGold(t, await launch(), 0);
+    const { page, restart, libraryPath } = await startGold(
+      t,
+      await launch(),
+      0,
+      { hasTouch: true },
+    );
+    const saved = () => sessionFile(dirname(libraryPath));
+    const replay = async () => {
+      const before = await saved();
+      await restart();
+      assert.deepEqual((await saved()).state, before.state);
+    };
     const room = page.locator("#room");
     const latest = page.locator("#log li").last();
     await clickAction(page, "move", "sorting-shed");
@@ -83,28 +96,65 @@ test(
     await inspect(page, "brake");
     assert.match(await latest.innerText(), /needle lies in the notch/iu);
     assert.match(await room.innerText(), /One basket.*too light/iu);
-    await operate(page, "Remove a basket");
+    const open = page.getByRole("button", {
+      name: "Operate Freight lift brake",
+    });
+    const board = page.getByRole("dialog", { name: "Freight lift brake" });
+    const button = (name) => board.getByRole("button", { name, exact: true });
+    const status = board.getByRole("status");
+    const setting = async (count, reading) => {
+      assert.equal(
+        await button(count + " on pan").getAttribute("aria-pressed"),
+        "true",
+      );
+      assert.match(await status.innerText(), reading);
+    };
+    const attempt = button("Try the brake");
+    assert.equal(await open.count(), 1);
+    await open.press("Enter");
+    await setting(1, /One basket.*high/iu);
+    await settled(page, () => button("1 on pan").dragTo(button("0 on pan")));
+    await setting(0, /pan is empty.*highest/iu);
+    assert.equal(await button("2 on pan").isDisabled(), true);
+    assert.doesNotMatch(await status.innerText(), /jams/iu);
+    await page.keyboard.press("Escape");
     assert.equal(
       await page.getByRole("button", { name: "Remove a basket" }).count(),
       0,
     );
-    await operate(page, "Try the brake");
+    await open.press("Enter");
+    await settled(page, () => attempt.press("Enter"));
+    await setting(0, /empty.*highest.*jams/iu);
+    await page.keyboard.press("Escape");
     assert.match(await latest.innerText(), /jams.*high.*too light/iu);
     await operate(page, "Add a basket");
     await operate(page, "Add a basket");
     await clickAction(page, "move", "sorting-shed");
     await clickAction(page, "move", "loading-bay");
-    await restart();
+    await replay();
     assert.match(await room.innerText(), /Two baskets.*too light/iu);
-    await operate(page, "Add a basket");
-    await operate(page, "Add a basket");
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open.tap();
+    await setting(2, /Two baskets.*just above/iu);
+    assert.doesNotMatch(await status.innerText(), /jams/iu);
+    await settled(page, () => button("3 on pan").tap());
+    await setting(3, /Three baskets.*level/iu);
+    assert.ok(!(await saved()).state.flags.includes("lift-ready"));
+    await settled(page, () => button("4 on pan").tap());
+    await setting(4, /Four baskets.*below/iu);
+    assert.equal(await button("2 on pan").isDisabled(), true);
+    await page.keyboard.press("Escape");
     assert.equal(
       await page.getByRole("button", { name: "Add a basket" }).count(),
       0,
     );
     await operate(page, "Try the brake");
     assert.match(await latest.innerText(), /jams.*low.*too heavy/iu);
-    await operate(page, "Remove a basket");
+    await open.press("Enter");
+    await setting(4, /Four baskets.*below.*jams/iu);
+    await settled(page, () => button("3 on pan").press("Enter"));
+    await page.keyboard.press("Escape");
     assert.match(await room.innerText(), /Three baskets.*level/iu);
     assert.equal(
       await page
@@ -112,7 +162,13 @@ test(
         .count(),
       0,
     );
-    await operate(page, "Try the brake");
+    await open.press("Enter");
+    await settled(page, () => attempt.press("Enter"));
+    await setting(3, /level.*slides free/iu);
+    assert.ok((await saved()).state.flags.includes("lift-ready"));
+    assert.equal(await attempt.count(), 0);
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1100, height: 850 });
     await clickAction(page, "move", "landing");
     assert.match(await latest.innerText(), /fires/iu);
     assert.equal(
@@ -124,7 +180,11 @@ test(
       1,
     );
     await clickAction(page, "move", "loading-bay");
-    await restart();
+    await replay();
+    await open.press("Enter");
+    await setting(3, /level.*slides free/iu);
+    assert.equal(await attempt.count(), 0);
+    await page.keyboard.press("Escape");
     assert.equal(await actionButton(page, "operate").count(), 0);
     await clickAction(page, "move", "landing");
     await page.locator("#leave-controls button").click();

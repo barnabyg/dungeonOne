@@ -106,3 +106,53 @@ shaft. Keep the ear and its wear fixed while adjusting.
   Subsequent visits show the damage. Never put future outcomes or undiscovered
   evidence in the base art, labels or descriptions. Compare the still with
   the room text and the announced result at every setting.
+
+## Drive indicators from a control
+
+The [freight lift brake](../adventures/5e/goblin-kings-gold.json) uses one
+binding, `baskets`. Its five stops show how many baskets sit on the pan.
+Each stop changes the setting by at most one. Bind the needle and its collar
+to that same control and give them matching vertical coordinates in each
+frame. Keep the brass the same colour throughout. The notch stays fixed
+at y = 318. No separate needle setting needs saving.
+
+| Baskets on pan | Baskets on floor | Needle y |
+| --- | --- | --- |
+| 0 | 4 | 108 |
+| 1 | 3 | 178 |
+| 2 | 2 | 248 |
+| 3 | 1 | 318 |
+| 4 | 0 | 388 |
+
+Give each basket one location in every frame. Its ore and hoop travel with
+it. Compare all five stills with the control’s position text, counting four
+baskets each time. Reserve the jam and release labels for confirmed attempts.
+
+### Try the freight lift
+
+From the repository root with PowerShell 7, Node 24 and dependencies installed
+(`npm.cmd ci`), start a fresh library. Buttons work offline. Set
+`OPENAI_API_KEY` for typed gameplay and AI narration.
+
+```powershell
+& {
+  $run = ".scratch/lift-$([guid]::NewGuid())"
+  New-Item -ItemType Directory $run | Out-Null
+  Write-Host "To continue later, run npm.cmd run browser -- --seed 0 --characters $run/characters.json"
+  npm.cmd run build && npm.cmd run browser -- --seed 0 --characters "$run/characters.json"
+}
+```
+
+1. Open the printed URL, create a Fighter and start **The Goblin King’s Gold**.
+   Go to the Sorting Shed. Examine the sorting table, then the inspection
+   latch. Follow the inspection walk to the Loading Bay. Examine the brake.
+2. **Operate Freight lift brake**. Drag **1 on pan** to **0 on pan**.
+   The needle rises. **Try the brake** should jam it, leaving the pan empty.
+3. Press Escape and **Add a basket** twice. Wait for the reply, stop with
+   Ctrl+C, run the printed continuation command and continue. Reopen the
+   board. Two baskets should be on each surface.
+4. Tap **3 on pan**, then **4 on pan**. The needle passes the notch and
+   the cage stays locked. Try again. All four baskets remain on the pan
+   after the jam.
+5. Use Enter on **3 on pan** and then **Try the brake**. The cage releases.
+   Ride to the Landing and back. The brake stays open after restarting.
