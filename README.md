@@ -44,7 +44,7 @@ By default, **Key rolls** animates only your first check, attack or saving throw
 
 In **Settings → Dice animation**, choose **All rolls** to include initiative, damage dice and enemy rolls, or **Off** to skip animations. Set the speed separately to **Full** or **Fast**. The browser remembers both choices and skips animations when reduced motion is enabled.
 
-The map below **What happened** shows explored rooms and the ways out of your current room. Select an adjacent room to travel, select **Key** for the symbols, or press **M** for a larger map.
+The map below **What happened** shows explored rooms and the ways out of your current room. A **⇥** marks a room where you can leave the adventure. Select an adjacent room to travel, select **Key** for the symbols, or press **M** for a larger map.
 
 On first entering any room, you can act as soon as its authored description appears. The AI receives the room’s name and description plus one visible detail, when available. Its first impression appears in **What happened** if you are still on that turn. Return visits give a brief reminder and can recall a discovery you made there. The original arrival stays in your history.
 

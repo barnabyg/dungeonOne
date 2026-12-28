@@ -5027,6 +5027,8 @@ export type MapView = Readonly<{
     region?: Readonly<{ name: string; shade: number }>;
     /** The character is here. */
     current?: true;
+    /** The character can leave the adventure here. */
+    exit?: true;
     /** A long rest may be taken here (#563). */
     restSite?: true;
   }>[];
@@ -13509,6 +13511,7 @@ export function createFifthRuntime(
         floor: of.floor,
         ...shade(of),
         ...(of.id === state.roomId ? { current: true as const } : {}),
+        ...(of.exit ? { exit: true as const } : {}),
         ...(isRestSite(of) ? { restSite: true as const } : {}),
       })),
       ...(settings.longRest === "on" ? { restSites: true as const } : {}),
