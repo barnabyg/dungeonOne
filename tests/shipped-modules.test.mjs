@@ -69,7 +69,6 @@ const opponents = (module) =>
 // Never extend this list to accommodate a new empty stop.
 const pendingReview = {
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
-  "last-furnace": ["stair", "pipes", "fan", "drum"],
   "goblin-kings-gold": ["warrens-crossing", "gate"],
 };
 
@@ -706,63 +705,63 @@ const QUOTED_FIGURES = {
   // The Last Furnace · docs/acceptance/last-furnace.md
   "last-furnace": {
     fighter: {
-      survival: [5, "two-daggers", 0.94],
-      alwaysFail: [5, 0.945],
+      survival: [5, "mace", 0.955],
+      alwaysFail: [5, 0.965],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "two-daggers", 0.94],
-        ["rescue", 5, "two-daggers", 0.94],
+        ["cool", 5, "mace", 0.955],
+        ["rescue", 5, "mace", 0.955],
       ],
       sweeps: [
-        ["forge", 5, "two-daggers", 0.94],
-        ["watch", 5, "two-daggers", 0.905],
+        ["forge", 5, "mace", 0.955],
+        ["watch", 5, "mace", 0.94],
       ],
     },
     rogue: {
-      survival: [5, "shortsword-and-dagger", 1],
-      alwaysFail: [5, 1],
+      survival: [5, "shortsword-and-dagger", 0.995],
+      alwaysFail: [5, 0.995],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "shortsword-and-dagger", 1],
-        ["rescue", 5, "shortsword-and-dagger", 1],
+        ["cool", 5, "shortsword-and-dagger", 0.995],
+        ["rescue", 5, "shortsword-and-dagger", 0.995],
       ],
       sweeps: [
-        ["forge", 5, "shortsword-and-dagger", 1],
-        ["watch", 5, "shortsword-and-dagger", 1],
+        ["forge", 5, "shortsword-and-dagger", 0.995],
+        ["watch", 5, "shortsword-and-dagger", 0.995],
       ],
     },
     cleric: {
-      survival: [5, "mace-and-shield", 0.895],
-      alwaysFail: [5, 0.895],
+      survival: [5, "mace-and-shield", 0.935],
+      alwaysFail: [5, 0.92],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "mace-and-shield", 0.895],
-        ["rescue", 5, "mace-and-shield", 0.895],
+        ["cool", 5, "mace-and-shield", 0.935],
+        ["rescue", 5, "mace-and-shield", 0.935],
       ],
       sweeps: [
-        ["forge", 5, "mace-and-shield", 0.895],
-        ["watch", 5, "mace-and-shield", 0.83],
+        ["forge", 5, "mace-and-shield", 0.935],
+        ["watch", 5, "mace-and-shield", 0.875],
       ],
     },
     wizard: {
-      survival: [5, "quarterstaff-and-dagger", 0.92],
-      alwaysFail: [5, 0.915],
+      survival: [5, "quarterstaff-and-dagger", 0.89],
+      alwaysFail: [5, 0.94],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "quarterstaff-and-dagger", 0.92],
-        ["rescue", 5, "quarterstaff-and-dagger", 0.92],
+        ["cool", 5, "quarterstaff-and-dagger", 0.89],
+        ["rescue", 5, "quarterstaff-and-dagger", 0.89],
       ],
       sweeps: [
-        ["forge", 5, "quarterstaff-and-dagger", 0.92],
-        ["watch", 5, "quarterstaff-and-dagger", 0.835],
+        ["forge", 5, "quarterstaff-and-dagger", 0.89],
+        ["watch", 5, "quarterstaff-and-dagger", 0.755],
       ],
     },
   },

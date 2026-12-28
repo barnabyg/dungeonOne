@@ -8,19 +8,17 @@
 > forge. Divert the metal, defeat the Bandit Captain and hound, and break
 > the blade mould. Get home alive. The gold hilt alone would buy a farm.
 
-The delegated reviewer chose this legend over The Wind Tax and The Ivory
-Quarry, approved the bridge and cooling works, then the stone saddle
-with a common viewpoint for both plates. At guardian review the commander
-and the independent finds were approved subject to simulation. At map
-review the Warrior Veteran moved to the optional span and the Captain
-took the last watch with a Mastiff. The decisions below authorise a
-connected trial in a separate build. They record no personal play.
+[The village below, design #819](https://github.com/barnabyg/dungeonOne/issues/819)
+builds on the original forge. Marr says stopping production will freeze the
+village. The metal diverted into the sand can heat the beds instead, if the
+player learns Linn’s setting and gives up the chance to take the hilt. Sella
+can lead an evacuation if the player missed Linn or chose the gold.
 
 ## Cross the foundry
 
 [Sketch](last-furnace.sketch.json) · [SVG](images/last-furnace.svg) ·
-`npm.cmd run map -- docs/last-furnace.sketch.json` checked 20 rooms
-and 20 passages with no layout errors or warnings.
+`npm.cmd run map -- docs/last-furnace.sketch.json` checked 17 rooms
+and 17 passages with no layout errors or warnings.
 
 ```text
 Floor 0
@@ -29,7 +27,7 @@ Floor 0
               |
   1          [D]
               |
-  2  [A]-[B]-[C]-[F]-[I]
+  2  [A]-[B]-[C]-[F]
                   |
   3              [G]
                   |
@@ -37,43 +35,35 @@ Floor 0
 
 Floor -1
       0   1   2   3   4
-  1  [T]     [Q]
+  1  [Q]     [O]
       |       |
-  2  [S]-[R]-[O]-[K]-[J]
-            / |       |
-  3      [P] [N]-[M]-[L]
+  2  [P]-----[M]-[J]-[I]
+            / |     /
+  3      [N] [L]-[K]
 ```
 
-**Buried Forge** A–I uses ruin and **Last Watch** J–T uses hall
-with culvert at L–N. Stairs descend I–J. Use encounter presence for
-every living threat. These are all the features.
+**Buried Forge** A–H uses ruin and **Last Watch** I–Q uses hall
+with culvert at K and L. The stair connects F to I after diversion.
 
 | Walk | Landmarks, features and jobs |
 | --- | --- |
-| A–B–C | Exit by the slag slide. Rest at B. Follow the glowing outline of a sword. Runner section · clue. A small hammer answers the muster. |
-| C–D–E and back | Armourer’s stamp · clue. At E a smith is pinned under a press. Broken pin · lever and clue. A jack lies loose beside it. |
-| C–F–I–J | The blade points to the pouring plate · clue, lever and risk. Divert the pour to clear the casting stair. Broken parapet · clue. |
-| F–G–H and back | Glints of gold beyond a spitting joint. Stop at G before the broken cradle. Cracked crucible · clue and risk warning. At H see the wolf’s shadow when present. Gold spill · reward. |
-| J–L–M–N–O | A sword scratched on a pipe leads below the span past a red cross. Orderly’s case · reward at M. Follow cool air from the fan to the lower shelter. Rest here or take the freight lift to exit P. |
-| J–K–O | From both banks see the pay chest and a greatsword cut through the iron rail. The Veteran swings twice before a severed link lands. This crossing is more dangerous than the final watch. Pay chest · reward. |
-| O–Q–O | A hammer rings against the rack under a bow with luminous tips. Warn of its owner before entry. Die socket · clue and reward. Quiver · reward. |
-| O–R–S–T | The blade outline resumes. A gauntlet has beaten a hollow in a brass drum. Hear barking and steel against steel. At S, moulding ram · lever and risk. In the broken mould, dedication · clue. Wage box, two seal stones and gold hilt · four independent rewards. |
+| A–B–C | Exit by the slag slide. Rest at B. Marr’s notice and runner section · clues. |
+| C–D–E and back | Armourer’s stamp · clue. At E use the jack on the broken pin · lever and clue. Linn shows the curled ray on the rack and the setting for the fan. |
+| C–F–I | Pouring plate and heat gauge · clues. Test lip · lever and risk. Follow the cooled trench down to the broken parapet · clue. |
+| F–G–H and back | Cracked crucible · clue to a scalding joint. The whistle can call the wolf to H. Gold spill · reward. |
+| I–K–L–M | Pipes shelter the way to the red cross. Orderly’s case · clue and reward. Evacuation winch and fan collar · clues and levers. Rest at M or exit at N. |
+| I–J–M | Both banks warn that the Veteran swings twice. Pay chest · reward. |
+| M–O–M | A hammer rings beneath a carving of a bow. Die socket · clue and reward. Quiver · reward. |
+| M–P–Q | The drum and ram warn before the yard. Moulding ram · lever and risk. Blade dedication · clue. Wage box and seals · rewards. Grip · clue, lever and reward. |
 
-**Direct and fewest fights** A–B–C–F–I–J–L–M–N–O–R–S–T, then
-T–S–R–O–P. Declare F–J–L–M–O–S and a second route via E before F.
-With every branch removed, the pour and cooling works stay open to
-every class after all checks fail. No item, training, spell, conversation
-or payment needed. Winning S is the stated job. K offers might or
-Stealth (skill), with the longer free route through L available from
-either bank. Slipping across gives no search and risks a return meeting.
-
-For selective exploration add E, H and Q. To clear everything, also cross
-K for pay after collecting supplies from M via J. Count deaths on K
-separately and mark K avoidable in the sweep. Test the shorter crossing
-before M too. Retreat from H to G, K to J or O, Q to O, S to R.
-Allow for parting blows, surviving foes’ wounds and spent actions.
-No pursuit. Rest at B or O and leave by A or P. Reversing the cooling
-route and stairs stays safe even with the Veteran on watch.
+**Direct and fewest fights** A–B–C–F–I–K–L–M–P–Q then Q–P–M–N.
+The second route visits E before F. Winning P and breaking the mould
+by entering Q require no successful check, item, conversation or detour.
+The optional Veteran at J guards the chest even after a successful sneak.
+The pipe way is open from both banks. Withdraw from H to G, J to I or
+M, O to M and P to M. Allow for parting blows and the spent ram.
+Rest at B or M. Both A and N offer escape before the mould and victory
+afterwards.
 
 ## Read the saddle
 
@@ -144,7 +134,7 @@ npm.cmd run build && npm.cmd run browser -- --seed 16 --characters "$furnace/cha
    command in the same shell. Continue. Expect Right, Fork and a broken
    whistle.
 4. Choose **Shut**, then **Left** and test. Follow the pour to the sand.
-   Walk down Casting Stair and back. The stair stays open. Walk through
+   Walk down to Bridgehead and back. The stair stays open. Walk through
    Crucible Cradle to Gold Spill and expect one Dire Wolf.
 
 ### Six free Examine handouts
@@ -157,35 +147,38 @@ out of every plate. No examination gates the controls.
 | --- | --- | --- |
 | C · Runner section | Look down with “FURNACE” at top and “SAND” at bottom. A transverse “STAIR” channel is dashed under the left stone arch. Both raised edges continue across the arch. At right a chute ends in the channel below. | Which paths actually meet? Repeat the cutaway at F. |
 | F · Pouring plate | Same view, labels and dashed crossing. Show the right chute above a whistle. Enlarge the break beyond the left arch, with a ridge between two sockets and a tray below. Beside it draw separate “THUMB” and “FORK” templates at the same scale, with one central and two outer lugs respectively. | Which pieces can seat flush? Give all observations and the whistle warning before testing. Omit arrows marking a route. |
-| D · Armourer’s stamp | A bow limb with a sunburst whose lowest ray curls round the end of a pin. “RETURN TO THE SUN.” | What does the smith’s punch fit? Repeat the mark at Q. Omit the catch location. |
+| D · Armourer’s stamp | A bow limb with a sunburst whose lowest ray curls round the end of a pin. “RETURN TO THE SUN.” | What does the smith’s punch fit? Repeat the mark at O. Omit the catch location. |
 | G · Cracked crucible | Side view of the suspended pot. A white split continues through the iron support to a wet seam over the tread. No text. | Where might steam escape? Repeat the spitting and heat before crossing. |
-| J · Broken parapet | View across the span. Paired diagonal cuts through the rail frame an exposed tread. A pipe walk passes under the bridge to a cross on the far bend. No text. | Who has cover? Show the pipe route and the danger from O too. |
-| T · Blade dedication | A worn negative of a sword. Within the blade a line of marching boots fades to a single paw print under a hand. “UNTIL THE LAST OF US COMES HOME.” | Who kept the watch together? Leave out the removable hilt. |
+| I · Broken parapet | View across the span. Paired diagonal cuts through the rail frame an exposed tread. A pipe walk passes under the bridge to a cross on the far bend. No text. | Who has cover? Show the pipe route and the danger from M too. |
+| Q · Blade dedication | A worn negative of a sword. Within the blade a line of marching boots fades to a single paw print under a hand. “UNTIL THE LAST OF US COMES HOME.” | Who kept the watch together? Leave out the removable hilt. |
 
 Jack the press at E to free the smith. Leave an impression identifying
-the lowest sun ray beside the pin at Q. At Q use Investigation or
+the lowest sun ray beside the pin at O. At O use Investigation or
 Perception DC 13, or the impression without a roll even after failure.
 A permanent discovery of the smith’s name survives a missing bow.
 Give the smith a topic about the stamp before release.
 
 At G–H offer Investigation or Perception DC 12 to locate the joint.
-Disarm with Dexterity DC 12, withdraw or vent it once for 2d6 fire,
+Disarm with Dexterity DC 12, withdraw or vent it once for 1d4 fire,
 Dexterity save DC 12 halves. Preserve the warning on a failed search.
-At S bring down the ram on one foe once per adventure, Athletics or
+At P bring down the ram on one foe once per adventure, Athletics or
 Investigation DC 12, 4d6 bludgeoning on success and 1d6 on failure.
 Compare spending that turn against Extra Attack, Steady Aim and
 third-level spells, including both initiative orders and spent slots.
 
 | Flag | Set by and used for |
 | --- | --- |
-| `diverted` | F success opens F–I |
+| `diverted` | F success opens F–I and changes the heat gauge |
 | `whistle` | First right test pits F and calls H via presentWhile |
-| `smith-free` | Jack used on E withdraws smith, changes pin and Q socket and supplies Q noRollWhen |
-| `watch-beaten` | S won opens S–T, with no reaction or bypass flag |
-| `mould-broken` | Entering T breaks the mould and grants objective victory on departure |
+| `smith-free` | Jack used at E frees Linn, opens the fan setting and guarantees the rack discovery at O |
+| `watch-beaten` | P won opens P–Q, with no reaction or bypass flag |
+| `mould-broken` | Entering Q breaks the mould and grants objective victory on departure |
+| `warm` | Use the spindle on the collar at L after freeing Linn and before taking the hilt |
+| `evacuated` | Commit the spindle to Sella’s litter winch at K |
+| `hilt-taken` | Prying out the gold breaks the fan coupling even after heating the beds |
 
 The victor can search freely and leave safely even empty-handed.
-Flight before T earns escape only. Test partial searches, Leave preview,
+Flight before Q earns escape only. Test partial searches, Leave preview,
 reload, missed finds on return and once-only credit. Defeat and
 abandonment forfeit this trip’s gains.
 
@@ -199,10 +192,10 @@ rounds, then best 95th-percentile Fighter one-hit chance.
 | Room and attacks | XP | Survival / HP / rounds | One hit |
 | --- | ---: | --- | ---: |
 | H conditional `dire-wolf`, knockdown | 200 | 100% / 5.3 / 1.6 | 0% |
-| K `warrior-veteran`, two greatsword attacks | 700 | 21% / 57.6 / 4.5 | 0% |
-| Q `bugbear-warrior`, Light Hammer | 200 | 99.5% / 9.3 / 2.5 | 0% |
-| S `bandit-captain`, two scimitar attacks and `mastiff`, knockdown | 475 | 89% / 40.1 / 4.6 | 0% / 85% |
-| S fallback Captain alone | 450 | 93.5% / 38.3 / 4.5 | 0% |
+| J `warrior-veteran`, two greatsword attacks | 700 | 21% / 57.6 / 4.5 | 0% |
+| O `bugbear-warrior`, Light Hammer | 200 | 99.5% / 9.3 / 2.5 | 0% |
+| P `bandit-captain`, two scimitar attacks and `mastiff`, knockdown | 475 | 89% / 40.1 / 4.6 | 0% / 85% |
+| P fallback Captain alone | 450 | 93.5% / 38.3 / 4.5 | 0% |
 
 **Isolated gate trials.** Use the two-room level-one trial at level 5.
 Remove the rug. Put the listed Potions of Greater Healing in the
@@ -235,10 +228,10 @@ before release. The isolated estimates cannot qualify the dungeon.
 
 No ending XP at the cap. All fights total at most 1,575 XP, within
 the long ceiling even from 13,999. Place **1,200 of 1,200 gp**.
-T holds 450 gp wages, a 100 gp garnet, a 100 gp pearl and an
-art-250gp gold hilt. H holds 100 gp, K 200 gp. No body loot.
-Put two Greater Healing bottles at M and a +1 Shortbow with a separate
-bundle of 20 arrows at Q. Spend only the unrestricted magic slot.
+Q holds 450 gp wages, a 100 gp garnet, a 100 gp pearl and an
+art-250gp gold hilt. H holds 100 gp, J 200 gp. No body loot.
+Put two Greater Healing bottles at K and a +1 Shortbow with a separate
+bundle of 20 arrows at O. Spend only the unrestricted magic slot.
 Do not promise a find on Scarce.
 
 A keeps the original kit, levels normally and spends nothing.

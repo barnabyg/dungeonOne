@@ -1,3 +1,8 @@
+import {
+  inspectOffer,
+  tradeInTown,
+  leaveTown,
+} from "./fixtures/town-market.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dirname } from "node:path";
@@ -32,13 +37,16 @@ async function journey(t, mode) {
   const { page, libraryPath, click, walk, press, room, open, resume, read } =
     await handoutJourney(t, mode, { seed: 16, evidence });
   await copyFile("tests/fixtures/libraries/level-5-ada.json", libraryPath);
-  async function depart() {
-    await walk("watch", "drum", "shelter", "freight");
+  async function depart(expected, fromMould = true) {
+    if (fromMould) {
+      await walk("watch", "shelter");
+    }
+    await walk("freight");
     await page.locator("#leave-controls button").click();
     assert.ok(await page.locator("#leave-warning").isHidden());
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
-    assert.match(await page.locator("#ending").innerText(), /The last sword/u);
+    assert.match(await page.locator("#ending").innerText(), expected);
     await page.locator("#ending-next").click();
     await page.locator("#sheet-name").waitFor();
     return JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;
@@ -80,13 +88,13 @@ async function journey(t, mode) {
   assert.match(await room.innerText(), /Test lip on the left.*Thumb fitted/su);
   await press("Fit the fork");
   await press("Test a bead");
-  await walk("stair", "bank");
+  await walk("bank");
   await read("rail");
-  await walk("pipes", "station", "fan", "shelter", "freight");
+  await walk("station", "fan", "shelter", "freight");
   await page.locator("#leave-controls button").click();
   assert.ok(await page.locator("#leave-warning").isVisible());
   await page.locator("#cancel-leave").click();
-  await walk("shelter", "drum", "watch");
+  await walk("shelter", "watch");
   await fight(page);
   assert.equal(await actionButton(page, "move", "mould").count(), 1);
   await walk("mould");
@@ -94,7 +102,7 @@ async function journey(t, mode) {
   await click("examine", "wages");
   await click("take", "payroll");
   const history = await page.locator("#log li").allInnerTexts();
-  const first = await depart();
+  const first = await depart(/The last sword/u);
   assert.equal(first.purse, 45000);
   assert.equal(first.level, 5);
   assert.doesNotMatch(
@@ -112,16 +120,7 @@ async function journey(t, mode) {
     await press("Slide left");
     await press("Fit the fork");
     await press("Test a bead");
-    await walk(
-      "stair",
-      "bank",
-      "pipes",
-      "station",
-      "fan",
-      "shelter",
-      "drum",
-      "watch",
-    );
+    await walk("bank", "station", "fan", "shelter", "watch");
     await fight(page);
     assert.equal(await actionButton(page, "move", "mould").count(), 1);
     await walk("mould");
@@ -129,7 +128,7 @@ async function journey(t, mode) {
     assert.equal(await actionButton(page, "take", "payroll").count(), 0);
     await click("examine", "grip");
     await click("take", "gold-hilt");
-    const second = await depart();
+    const second = await depart(/The price of gold/u);
     assert.equal(second.xp, first.xp);
     assert.deepEqual(second.xpAwards, first.xpAwards);
     assert.equal(second.purse, first.purse);
@@ -137,6 +136,35 @@ async function journey(t, mode) {
       second.treasure.map((t) => t.name),
       ["Gold hilt"],
     );
+    // A previous sale removes the gold, but the repaired brass socket still works.
+    await page.locator("#visit-town").click();
+    await inspectOffer(page, "trade:last-furnace/gold-hilt");
+    await tradeInTown(page, "Sell for 250 gp");
+    await leaveTown(page);
+    await startAdventure(page, furnace.id);
+    await walk("ash", "runner", "stamp", "pin");
+    await click("take", "jack");
+    await click("use-on", "fulcrum");
+    await walk("stamp", "runner", "pour");
+    await press("Slide left");
+    await press("Fit the fork");
+    await press("Test a bead");
+    await walk("bank", "station", "fan", "shelter", "watch");
+    await fight(page);
+    await walk("mould");
+    await click("examine", "grip");
+    assert.equal(await actionButton(page, "take", "gold-hilt").count(), 0);
+    await click("take", "spindle");
+    await walk("watch", "shelter", "fan");
+    await click("use-on", "collar");
+    await resume();
+    assert.match(await room.innerText(), /spindle turns the blades/iu);
+    await walk("shelter");
+    const third = await depart(/Warm through winter/u, false);
+    assert.deepEqual(third.xpAwards, first.xpAwards);
+    assert.equal(third.xp, first.xp);
+    assert.equal(third.purse, 70000);
+    assert.deepEqual(third.treasure, []);
   }
   return { history, first };
 }
@@ -249,14 +277,14 @@ test(
     );
     assert.ok(await button("Test a bead").isHidden());
     await page.keyboard.press("Escape");
-    await walk("stair");
+    await walk("bank");
     await resume();
     await walk("pour");
     assert.equal(
       await room.getByRole("button", { name: "Test a bead" }).count(),
       0,
     );
-    await walk("stair", "pour", "cradle", "gold");
+    await walk("bank", "pour", "cradle", "gold");
     assert.match(await room.innerText(), /Gold Spill/u);
     assert.equal(
       await page

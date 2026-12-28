@@ -32,8 +32,15 @@
       "name": "Ash Shelter",
       "at": [1, 2],
       "region": "forge",
-      "description": "The heat has baked the ash into a shell. You could sleep in its warm lee, where twin lines of light run east.",
-      "features": [],
+      "description": "You could sleep in the warm lee of the baked ash. Twin lines of light run east past a notice stamped with a gauntlet. “Stop the swords and the village freezes.”",
+      "features": [
+        {
+          "id": "notice",
+          "name": "Muster order",
+          "description": "The gauntlet has punched a hole through a page of names.",
+          "discovery": "“One more company to arm. The village refuge takes its heat from my forge. Stop the swords and the village freezes. Captain Marr.” Someone has scratched a sun in the margin and added “Ask Linn at the press.”"
+        }
+      ],
       "items": [],
       "restSite": true
     },
@@ -93,7 +100,7 @@
               "item": "jack",
               "consumes": true,
               "offeredUntil": "smith-free",
-              "text": "The screw bites and the smith wriggles free. Before she leaves she stamps a sun in the clay and presses your finger to the lowest ray. “At the rack, push the pin inside that curl.”",
+              "text": "The jack lifts the press. Linn stamps a sun in the clay. “At the rack, push the pin inside that curl. At the fan, turn the same ray towards the sand and fit the spindle from the broken mould. Leave any gold in the grip. Pulling it tears out the fan coupling.” She slips away up the slide.",
               "effects": [
                 {
                   "type": "set",
@@ -105,7 +112,7 @@
           "changed": [
             {
               "when": "smith-free",
-              "description": "The jack holds the press up. In the clay beside it a deep fingerprint marks the lowest ray of a sun, where the smith showed you how to release the rack."
+              "description": "Linn’s sunburst shows how to release the rack. Her fingerprint marks the curled ray that needs to face the hot sand when fitting the spindle to the fan."
             }
           ]
         }
@@ -121,7 +128,7 @@
       "creatures": [
         {
           "id": "smith",
-          "name": "The smith",
+          "name": "Linn the smith",
           "description": "A woman with a silver punch behind one ear taps the bed of the press with her knuckle.",
           "presentUntil": "smith-free",
           "topics": [
@@ -129,6 +136,11 @@
               "id": "punch",
               "name": "the sunburst stamp",
               "reply": "“I put that sun on every bow in the rack below. Get me out and I’ll show you what else the punch does.”"
+            },
+            {
+              "id": "winter",
+              "name": "the village refuge",
+              "reply": "“Marr wants you to think the only way to keep the sick warm is to cast another sword. I built the fan. Get this press off me and I’ll show you how to reverse it.”"
             }
           ]
         }
@@ -218,19 +230,42 @@
                   "control": "slide",
                   "name": "Lip position",
                   "stops": [
-                    { "x": 800, "y": 72, "label": "Right" },
-                    { "x": 500, "y": 72, "label": "Shut" },
-                    { "x": 200, "y": 72, "label": "Left" }
+                    {
+                      "x": 800,
+                      "y": 72,
+                      "label": "Right"
+                    },
+                    {
+                      "x": 500,
+                      "y": 72,
+                      "label": "Shut"
+                    },
+                    {
+                      "x": 200,
+                      "y": 72,
+                      "label": "Left"
+                    }
                   ]
                 },
                 {
                   "control": "spout",
                   "name": "Fitted spout",
                   "stops": [
-                    { "x": 555, "y": 523, "label": "Thumb" },
-                    { "x": 805, "y": 523, "label": "Fork" }
+                    {
+                      "x": 555,
+                      "y": 523,
+                      "label": "Thumb"
+                    },
+                    {
+                      "x": 805,
+                      "y": 523,
+                      "label": "Fork"
+                    }
                   ],
-                  "target": { "x": 200, "y": 390 }
+                  "target": {
+                    "x": 200,
+                    "y": 390
+                  }
                 }
               ],
               "layers": [
@@ -977,6 +1012,18 @@
               }
             }
           }
+        },
+        {
+          "id": "gauge",
+          "name": "Heat gauge",
+          "description": "The needle over STAIR glows red. The needle over SAND lies flat.",
+          "discovery": "A line engraved beneath the sand gauge runs to a sword-bladed fan and a row of beds. Underneath, a note in copper wire reads “Bank the heat for winter.”",
+          "changed": [
+            {
+              "when": "diverted",
+              "description": "The stair trench ticks as it cools. The needle over SAND glows red beside a picture of a fan feeding a row of beds."
+            }
+          ]
         }
       ],
       "items": []
@@ -1030,15 +1077,6 @@
       "encounterId": "wolf"
     },
     {
-      "id": "stair",
-      "name": "Casting Stair",
-      "at": [4, 2],
-      "region": "forge",
-      "description": "The glow has gone out of the trench. The stair coils around a brass shaft that hums like a drum.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "bank",
       "name": "Bridgehead",
       "at": [4, 2],
@@ -1090,29 +1128,48 @@
       "encounterId": "veteran"
     },
     {
-      "id": "pipes",
-      "name": "Cooling Pipes",
-      "at": [4, 3],
-      "floor": -1,
-      "region": "watch",
-      "description": "Water drums on the iron just above your head. Beneath the shelter of the span, a red cross marks a recess to the west.",
-      "features": [],
-      "items": [],
-      "backdrop": "culvert"
-    },
-    {
       "id": "station",
       "name": "Casualty Station",
       "at": [3, 3],
       "floor": -1,
       "region": "watch",
-      "description": "Under the cross, clean bandages flutter from a row of nails. A cool wind draws them west towards a fan.",
+      "description": "Under the red cross, strips of bandage flutter in the draught between the beds and the fan to the west. A winch cable runs out towards the freight lift.",
       "features": [
         {
           "id": "case",
           "name": "Orderly’s case",
           "description": "A faded cross marks a leather case.",
-          "discovery": "Inside you find two loops of wool sewn with red thread, each just wide enough for a bottle."
+          "discovery": "Inside are two loops of wool, each just wide enough for a bottle. The orderlies have sketched a bandage streaming towards a fan. “When the cloth flies this way the beds go cold.”"
+        },
+        {
+          "id": "winch",
+          "name": "Litter winch",
+          "description": "The winch has an empty bearing shaped like a pair of wings. It takes the same spindle as the fan.",
+          "discovery": "A line of litter hooks runs west past the fan, then north to the shelter and out to the lift. Fitting the mould spindle here commits it to evacuating the refuge. It cannot drive the fan as well.",
+          "uses": [
+            {
+              "item": "spindle",
+              "consumes": true,
+              "offeredWhile": "mould-broken",
+              "text": "The winged spindle locks into the winch. Sella fastens the first litter to the cable and leads the families out towards the lift.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "evacuated"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "evacuated",
+              "description": "The spindle turns in its bearing. Empty blankets hang beside the tracks of the last litter."
+            },
+            {
+              "when": "warm",
+              "description": "The bearing is empty. A strip of gauze streams away from the fan as warm air pours over the beds."
+            }
+          ]
         }
       ],
       "items": [
@@ -1131,7 +1188,35 @@
           "description": "A red draught sparkles in a bottle stopped with cork."
         }
       ],
-      "backdrop": "culvert"
+      "backdrop": "culvert",
+      "creatures": [
+        {
+          "id": "sella",
+          "name": "Sella the orderly",
+          "description": "An orderly checks the draught from a grille by the beds. A row of warm woollen socks hangs from her belt.",
+          "topics": [
+            {
+              "id": "patients",
+              "name": "the village families",
+              "reply": "“The little ones sleep by the vent. When the casting stops their beds go cold. Linn at the press knows how to draw heat from the sand through the fan.”"
+            },
+            {
+              "id": "march",
+              "name": "the way out",
+              "reply": "“If you can’t warm the refuge, bring the spindle from the broken mould here. I can winch the litters to the freight lift. We’ll have to march through the night, but nobody gets left behind.”",
+              "offeredUntil": "warm"
+            },
+            {
+              "id": "vent",
+              "name": "the draught",
+              "reply": "“They felt the air turn before I did. Those beds nearest the vent always tell us first.”",
+              "offeredWhile": "warm",
+              "offeredUntil": "hilt-taken"
+            }
+          ],
+          "presentUntil": "evacuated"
+        }
+      ]
     },
     {
       "id": "fan",
@@ -1139,8 +1224,48 @@
       "at": [2, 3],
       "floor": -1,
       "region": "watch",
-      "description": "Each blade is a beaten sword. With every turn a patch of lamplight sweeps out from a shelter to the north.",
-      "features": [],
+      "description": "Each fan blade is a beaten sword. A hot duct runs from the sand bed to a brass collar. The other duct leads to the village refuge. Lamplight from the shelter sweeps across both.",
+      "features": [
+        {
+          "id": "collar",
+          "name": "Reversing collar",
+          "description": "The fan sucks air away from the cold beds. A winged socket is stamped with Linn’s sunburst.",
+          "discovery": "The intake from the sand is hot enough to blister paint. Linn at the press knows the setting for the mould spindle. The brass coupling runs back to the hilt recess. Prying out the gold breaks it, even with the spindle fitted.",
+          "uses": [
+            {
+              "item": "spindle",
+              "consumes": true,
+              "offeredWhile": "smith-free",
+              "offeredUntil": "hilt-taken",
+              "text": "You turn the curled ray towards the sand as Linn showed you. The spindle locks in place and the blades send warm air towards the beds. Prying out the gold will still break the coupling.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "warm"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "evacuated",
+              "description": "The winch has the spindle. The fan draws cold air from empty beds."
+            },
+            {
+              "when": "hilt-taken",
+              "description": "The brass coupling has torn loose at the mould. The fan cannot turn towards the beds."
+            },
+            {
+              "when": "warm",
+              "description": "The spindle turns the blades towards the refuge. Pulling the gold from the hilt recess would break the coupling and stop the warm draught."
+            },
+            {
+              "when": "smith-free",
+              "description": "Linn showed you how to turn the curled ray towards the hot sand. The coupling needs the spindle from the broken mould."
+            }
+          ]
+        }
+      ],
       "items": [],
       "backdrop": "culvert"
     },
@@ -1248,16 +1373,6 @@
       "encounterId": "keeper"
     },
     {
-      "id": "drum",
-      "name": "Drum Walk",
-      "at": [1, 2],
-      "floor": -1,
-      "region": "watch",
-      "description": "Something the size of a gauntlet has beaten a hollow in the brass drum. Beyond it, an oak frame guides a heavy moulding ram. While the ram is raised, a single pin holds it in place.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "watch",
       "name": "Muster Yard",
       "at": [0, 2],
@@ -1354,18 +1469,36 @@
         {
           "id": "grip",
           "name": "Hilt recess",
-          "description": "A gold stain marks the clay where the grip should sit.",
-          "discovery": "You brush out the recess with your sleeve, tracing a pair of folded wings in the dust."
+          "description": "A brass coupling under the grip bears two folded wings. A warning reads “Prying out the gold breaks the refuge fan, even after fitting the spindle.”",
+          "discovery": "Fresh rivets secure a repaired brass socket to a shaft running back towards the fan. The spindle fits either the fan or the litter winch. You can lift it safely. Taking the gold tears out the socket.",
+          "changed": [
+            {
+              "when": "hilt-taken",
+              "description": "Ragged holes mark the broken fan coupling. The litter winch has its own bearing."
+            },
+            {
+              "when": "warm",
+              "description": "The drive shaft hums under the grip. Taking the gold now will cut the heat to the refuge."
+            }
+          ]
         }
       ],
       "items": [
         {
+          "id": "spindle",
+          "kind": "tool",
+          "name": "Winged spindle",
+          "description": "This heatproof shaft fits the sword fan or the litter winch. Once driven home it will not come out.",
+          "hiddenIn": "grip"
+        },
+        {
           "id": "gold-hilt",
           "name": "Gold hilt",
-          "description": "Two gold wings sweep back from the guard to shelter a grip of twisted gold wire.",
+          "description": "Two gold wings shelter a grip of twisted gold wire. Taking the hilt breaks the refuge fan, even after fitting the spindle. The litter winch still works.",
           "kind": "treasure",
           "treasure": "art-250gp",
-          "hiddenIn": "grip"
+          "hiddenIn": "grip",
+          "sets": "hilt-taken"
         },
         {
           "id": "payroll",
@@ -1449,7 +1582,7 @@
         },
         "damage": {
           "dice": 1,
-          "sides": 6,
+          "sides": 4,
           "modifier": 0,
           "type": "fire"
         },
@@ -1463,15 +1596,10 @@
     },
     {
       "id": "trench",
-      "between": ["pour", "stair"],
+      "between": ["pour", "bank"],
       "openWhen": "diverted",
-      "description": "A trench divides the casting stair from the pouring floor."
-    },
-    {
-      "id": "flight",
-      "between": ["stair", "bank"],
-      "vertical": "stairs",
-      "description": "Stone steps spiral down to a bridgehead."
+      "description": "The casting stair winds down around a humming brass shaft. The way to the bridgehead crosses the trench.",
+      "vertical": "stairs"
     },
     {
       "id": "parapet",
@@ -1493,13 +1621,8 @@
     },
     {
       "id": "pipes",
-      "between": ["bank", "pipes"],
-      "description": "The sword mark runs down to a sheltered pipe walk."
-    },
-    {
-      "id": "bend",
-      "between": ["pipes", "station"],
-      "description": "The red cross marks a first aid station at the bend."
+      "between": ["bank", "station"],
+      "description": "Under the bridge, water drums on the cooling pipes all the way to the red cross. No guard stands between the bridgehead and the casualty station."
     },
     {
       "id": "blades",
@@ -1527,16 +1650,11 @@
     },
     {
       "id": "muster",
-      "between": ["shelter", "drum"],
-      "description": "A sword of light points towards a brass drum."
-    },
-    {
-      "id": "ram",
-      "between": ["drum", "watch"],
-      "description": "The yard with its moulding ram lies just beyond the drum.",
+      "between": ["shelter", "watch"],
+      "description": "Follow the glowing sword past a drum dented by a gauntlet to the muster yard. A single pin holds the heavy ram when raised. It can drop only once.",
       "presence": {
         "encounter": "guardian",
-        "text": "Deep bite marks scar the door beneath a row of fresh scimitar cuts. The last watch stands between you and the mould."
+        "text": "A Bandit Captain whets his scimitar beside the mould door. A grey-muzzled Mastiff bares its teeth."
       }
     },
     {
@@ -1558,18 +1676,21 @@
     "whistle",
     "watch-beaten",
     "mould-broken",
-    "smith-free"
+    "smith-free",
+    "warm",
+    "evacuated",
+    "hilt-taken"
   ],
   "routes": [
     {
       "id": "cool",
       "name": "Along the pipes",
-      "rooms": ["pour", "bank", "pipes", "station", "shelter", "watch"]
+      "rooms": ["pour", "bank", "station", "shelter", "watch"]
     },
     {
       "id": "rescue",
       "name": "By the press",
-      "rooms": ["pin", "pour", "bank", "pipes", "station", "shelter", "watch"]
+      "rooms": ["pin", "pour", "bank", "station", "shelter", "watch"]
     }
   ],
   "encounters": [
@@ -1632,12 +1753,33 @@
   ],
   "endings": [
     {
+      "id": "march",
+      "kind": "victory",
+      "onEscapeWhen": "evacuated",
+      "title": "The night march",
+      "text": "The last litter comes up through the snow. Sella counts every patient twice before the village sets out for the lowlands. The mountain will keep their homes until spring."
+    },
+    {
+      "id": "salvage",
+      "kind": "victory",
+      "onEscapeWhen": "hilt-taken",
+      "title": "The price of gold",
+      "text": "You bring home a hilt worth a farm. No more swords come down the slide. In the refuge the broken shaft hangs still and Sella tucks cold feet under the last blanket."
+    },
+    {
+      "id": "winter",
+      "kind": "victory",
+      "onEscapeWhen": "warm",
+      "title": "Warm through winter",
+      "text": "The muster falls silent. Under the mountain the swords still turn, carrying the heat of the last pour from the sand to the refuge. Sella opens a window for the first time in weeks."
+    },
+    {
       "id": "victory",
       "kind": "victory",
       "onEscapeWhen": "mould-broken",
       "objective": true,
       "title": "The last sword",
-      "text": "When you get home, every hammer in the valley has fallen silent. For the first time in years you can hear the little bell on the milk cart."
+      "text": "Every hammer in the valley has fallen silent. For the first time in years you hear the little bell on the milk cart. At the refuge Sella drapes another layer of blankets over the cold beds."
     },
     {
       "id": "retreat",

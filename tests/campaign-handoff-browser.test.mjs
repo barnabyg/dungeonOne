@@ -762,21 +762,12 @@ async function furnace(page, engage = () => fight(page)) {
   await press("Slide left");
   await press("Fit the fork");
   await press("Test a bead");
-  await walk(
-    "stair",
-    "bank",
-    "pipes",
-    "station",
-    "fan",
-    "shelter",
-    "drum",
-    "watch",
-  );
+  await walk("bank", "station", "fan", "shelter", "watch");
   await engage();
   await walk("mould");
   await take("grip", "gold-hilt");
   await take("wages", "payroll");
-  await walk("watch", "drum", "shelter", "freight");
+  await walk("watch", "shelter", "freight");
   await page.locator("#leave-controls button").click();
   await settle(page);
 }

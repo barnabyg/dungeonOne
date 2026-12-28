@@ -11,10 +11,10 @@ level-five Ada with 6,500 XP. Buttons work offline after installation.
 Set `OPENAI_API_KEY` for live typed play.
 
 ```powershell
-$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('furnace-789-' + [guid]::NewGuid())) -Force
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('furnace-827-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-5-ada.json $p
-.\run --seed 16 --characters $p
+.\run.bat --seed 16 --characters $p
 ```
 
 Follow the printed URL, choose Ada and start The Last Furnace. At each
@@ -28,10 +28,54 @@ To restart, wait for a complete reply with controls enabled, press
 Ctrl+C and run only the last line with the same `$p`. Choose
 **Continue**. Stop here to play without a solution.
 
+## Room review and replay (#827)
+
+[Review #819](https://github.com/barnabyg/dungeonOne/issues/819) at 7a6520e
+flagged eight of twenty rooms, including four ordinary stops. The new
+scan flags three of seventeen, all functional (the two exits and Lower
+Shelter). Casting Stair is now the gated descent. Cooling Pipes is the
+guard-free approach to Sella. The drum and the one-shot ram warning
+come before the decision to enter the yard. Fan House gives the player
+a reason to return. Ash Shelter now carries Marr’s threat.
+
+Repeat the seed 16 route below. Visit Linn without freeing her. At the
+pour inspect the gauge before and after **Slide left**, **Fit the fork**,
+**Test a bead**. The hot needle moves from stair to sand. Take the
+pipe way to avoid the Veteran. At Lower Shelter look for the warning
+about the ram, Captain and Mastiff. Return to the slide, try leaving
+and cancel the objective warning. The route uses 18 moves instead of 24.
+
+```text
+ash runner stamp pin stamp runner pour bank station fan shelter
+fan station bank pour runner ash slide
+```
+
+### What the tests showed
+
+The seed 16 browser journey started fresh, tested a wrong setting and
+recovered after a restart. Three visits paid the wages once, brought
+the gold home once and heated the refuge after selling the hilt. A
+restart at the working fan kept the blades turning. Session journeys
+checked the evacuation without Linn, taking gold before and after
+evacuation, and tearing out a working coupling. Only the watch fight
+paid XP on these direct victories.
+
+One uncoached automated player (gpt-5.4-nano, blind-player-v2, Ada,
+seed 16) reached 11 of 17 rooms in 80 actions. It read Marr’s order
+on step 2, freed Linn on 10 and checked the gauge on 21. It struggled
+to position the spout and repeatedly walked between the press and
+stamp on steps 51–58. It recovered on step 69, chose the safe pipes
+and inspected both the winch and collar. It understood that the one
+spindle could heat the refuge or evacuate it, but backtracked to
+Bridgehead looking for the press again. The action limit ended play
+before the yard. That run leaves the approach to the fight and the
+hilt warning untested by an uncoached player. Human assessment of
+pacing remains open.
+
 ## Walkthrough
 
 The [sketch](../last-furnace.sketch.json) and [map](../images/last-furnace.svg)
-match the starting room, regions, exits, 20 rooms and 20 passages in
+match the starting room, regions, exits, 17 rooms and 17 passages in
 the [adventure](../../adventures/5e/last-furnace.json). The map had
 no warnings or errors. The pilot connected the pouring plate, the
 cooling route, both opponents, the hilt and the lift. On session seed
@@ -42,8 +86,8 @@ the final state. Browser and session seeds differ.
 ### Direct profile
 
 ```text
-slide ash runner pour stair bank pipes station fan shelter
-drum watch mould watch drum shelter freight
+slide ash runner pour bank station fan shelter
+watch mould watch shelter freight
 ```
 
 1. Follow the glowing sword. Compare Runner section with Pouring plate.
@@ -78,13 +122,31 @@ available weapon attack on every turn. Take only the wages and leave.
 Ada reaches town at level 5 with 6,975 XP and 450 gp. Revisit, slide
 left and fit the fork to win again. The wage box cannot
 pay twice. Take the missed hilt. The purse and XP ledger stay put.
+Sell it in town for 250 gp. On the next trip the socket has been
+repaired and the spindle is still available. No second hilt appears.
+
+### Decide the fate of the refuge
+
+- For **Warm through winter**, free Linn with the jack, win the yard
+  and examine the hilt recess. Take the spindle alone. Return through
+  the shelter to the fan and use the spindle on the reversing collar.
+  Restart here. The fan should still blow towards the refuge.
+- Taking the hilt even after fitting the spindle tears out the coupling.
+  Expect **The price of gold**. The warning appears on the recess and
+  the item before taking it. Inspecting the recess alone is safe.
+- For **The night march**, take the spindle to Sella’s litter winch.
+  This works without Linn, before or after taking the gold. Each use
+  commits the spindle, so switching to the other rescue is impossible.
+- Simply leaving after breaking the mould gives **The last sword**.
+  Every outcome allows a safe return to the lift. The mould must break
+  before victory and no ending pays XP.
 
 ### Thorough profile
 
 ```text
 slide ash runner stamp pin stamp runner pour cradle gold cradle pour
-stair bank pipes station fan shelter span shelter rack shelter
-drum watch mould watch drum shelter freight
+bank station fan shelter span shelter rack shelter
+watch mould watch shelter freight
 ```
 
 - At the press, take the jack and use it on the broken pin. The smith
@@ -94,7 +156,7 @@ drum watch mould watch drum shelter freight
   The +1 Shortbow (`sun-bow`) and 20 arrows (`sheaf`) add 3 lb.
   A traced Fighter equips the bow and fires one arrow at the Captain.
 - Before entering the spill, search the cradle and disarm the joint
-  (DC 12) or accept a single 1d6 fire vent, Dexterity DC 12 for half.
+  (DC 12) or accept a single 1d4 fire vent, Dexterity DC 12 for half.
   A failed search still leaves the scald marks visible. Return to the
   ash shelter to rest or leave by the slide. The spill pays 100 gp.
 - Both banks warn about the Veteran. A successful sneak crosses the
@@ -123,12 +185,10 @@ arrivals and spending belong to the campaign comparison.
 
 ## Qualification
 
-The unchanged level-five gate passed with the earlier sure-held
-Cathedral Wand of the War Mage +1 and Banquet Pearl of Power and
-again with neither. Each run used seeds 0–199, all nine kits and
-the engine’s check and casting policies. Load each file with
-`loadFifthAdventure`, call `gateAdventure` per class and combine with
-`moduleGateResult`. The browser journey now starts the Furnace from the full catalogue.
+The unchanged level-five gate passed on seeds 0–199, all nine kits and
+the engine’s check and casting policies. The catalogue includes the
+Cathedral Wand of the War Mage +1 and Banquet Pearl of Power for
+class parity. Run `npm.cmd test -- --modules last-furnace` to reproduce.
 
 These are raw weakest-kit percentages, seeded checks first, then
 always failed. Both routes (`cool` and `rescue`) and the Forge sweep
@@ -138,18 +198,18 @@ the bugbear.
 
 | Class and weakest kit | Core, both routes and Forge | Watch | One-hit chance on Mastiff |
 | --- | --- | --- | --- |
-| Fighter, two daggers | 94 / 94.5 | 90.5 / 91 | 95 |
-| Rogue, shortsword and dagger | 100 / 100 | 100 / 100 | 90 |
-| Cleric, mace and shield | 89.5 / 89.5 | 83 / 81 | 85 |
-| Wizard, quarterstaff and dagger | 92 / 91.5 | 83.5 / 77.5 | 91.30 |
+| Fighter, mace | 95.5 / 96.5 | 94 / 94.5 | 95 |
+| Rogue, shortsword and dagger | 99.5 / 99.5 | 99.5 / 99.5 | 90 |
+| Cleric, mace and shield | 93.5 / 92 | 87.5 / 85.5 | 85 |
+| Wizard, quarterstaff and dagger | 89 / 94 | 75.5 / 76.5 | 91.30 |
 
-Both Fighter light kits tied. The mace scored 98 / 98.5. Each other
-class tied across its two kits on the core route. Cleric conserved
-slots and Wizard spent early. Medium is the strictest passing label.
-The lowest credited core figure is 91.5 against 85, the lowest sweep
-79.5 against 75, both above the three-point margin. The Cleric
-trailed the Fighter by 4.5 / 5 points either way. The Wizard led by
-1 / 0 with the earlier items and trailed by 2 / 3 without.
+Both Fighter light kits scored 97.5 / 97.5. Cleric conserved slots
+and Wizard spent early. Medium is the strictest passing label.
+The lowest credited core figure is 91 against 85, clearing the
+three-point margin. The optional Watch sweep is tighter at 77.5
+against 75. The Cleric trailed the Fighter by 2 / 4.5 points.
+For parity with the earlier items the Wizard scored 93 / 97.5,
+trailing by 2.5 on seeded checks and leading by 1 on failed checks.
 
 Only the Mastiff exceeded 40% for a single hit. Only the Veteran
 exceeded 40% for control (42.19% for either caster). The Captain
@@ -166,8 +226,13 @@ solo Captain passed but lost the second target, and the Wizard’s
 failed-check Watch sweep fell to 74%. Giving the solo fight three
 bottles passed too. The delegated reviewer approved a smaller cost
 for exploring the spill, keeping two bottles and the original pair.
-The final vent deals **1d6**. This also changes the later random
-stream, so the narrower gap cannot be attributed solely to lost HP.
+The pilot settled on **1d6**.
+
+On the shorter route the failed-check Cleric scored 91 against
+96.5 for the Fighter, missing parity by half a point. Reducing
+the optional steam hit to **1d4** restored parity while keeping
+both opponents and both bottles. Changing the roll also changes
+later random draws, so damage alone cannot explain the difference.
 
 ### The ram and the optional fights
 
@@ -186,36 +251,36 @@ defeats.
 
 | Hero | Action | Won | Hero first | Watch first | Gains / reversals | HP | Bottles |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fighter | ordinary | 196 | 56/57 | 140/143 | 0 / 0 | 24.00 | 0.24 |
-| Fighter | athletics | 200 | 57/57 | 143/143 | 4 / 0 | 25.18 | 0.23 |
-| Fighter | investigation | 194 | 55/57 | 139/143 | 4 / 6 | 24.17 | 0.35 |
-| Rogue | ordinary | 200 | 84/84 | 116/116 | 0 / 0 | 24.39 | 0.40 |
-| Rogue | athletics | 199 | 84/84 | 115/116 | 0 / 1 | 22.86 | 0.77 |
-| Rogue | investigation | 198 | 84/84 | 114/116 | 0 / 2 | 22.59 | 0.78 |
-| Cleric | ordinary | 162 | 29/36 | 133/164 | 0 / 0 | 17.37 | 0.51 |
-| Cleric | athletics | 178 | 35/36 | 143/164 | 30 / 14 | 19.69 | 0.26 |
-| Cleric | investigation | 180 | 35/36 | 145/164 | 30 / 12 | 19.77 | 0.26 |
-| Cleric spent | ordinary | 41 | 5/36 | 36/164 | 0 / 0 | 4.60 | 1.69 |
-| Cleric spent | athletics | 45 | 8/36 | 37/164 | 34 / 30 | 4.30 | 1.77 |
-| Cleric spent | investigation | 40 | 7/36 | 33/164 | 29 / 30 | 3.77 | 1.78 |
-| Wizard | ordinary | 184 | 55/59 | 129/141 | 0 / 0 | 18.41 | 1.00 |
-| Wizard | athletics | 178 | 53/59 | 125/141 | 12 / 18 | 17.32 | 1.02 |
-| Wizard | investigation | 189 | 58/59 | 131/141 | 14 / 9 | 18.54 | 0.94 |
-| Wizard spent | ordinary | 89 | 31/59 | 58/141 | 0 / 0 | 7.47 | 1.59 |
-| Wizard spent | athletics | 61 | 21/59 | 40/141 | 24 / 52 | 4.25 | 1.68 |
-| Wizard spent | investigation | 82 | 26/59 | 56/141 | 38 / 45 | 5.61 | 1.71 |
+| Fighter | ordinary | 191 | 50/52 | 141/148 | 0 / 0 | 23.68 | 0.30 |
+| Fighter | athletics | 198 | 52/52 | 146/148 | 9 / 2 | 24.63 | 0.29 |
+| Fighter | investigation | 198 | 52/52 | 146/148 | 8 / 1 | 24.91 | 0.31 |
+| Rogue | ordinary | 199 | 90/90 | 109/110 | 0 / 0 | 24.52 | 0.47 |
+| Rogue | athletics | 200 | 90/90 | 110/110 | 1 / 0 | 22.81 | 0.79 |
+| Rogue | investigation | 200 | 90/90 | 110/110 | 1 / 0 | 22.66 | 0.81 |
+| Cleric | ordinary | 168 | 27/36 | 141/164 | 0 / 0 | 17.33 | 0.58 |
+| Cleric | athletics | 175 | 34/36 | 141/164 | 29 / 22 | 18.79 | 0.30 |
+| Cleric | investigation | 174 | 34/36 | 140/164 | 29 / 23 | 18.83 | 0.32 |
+| Cleric spent | ordinary | 39 | 9/36 | 30/164 | 0 / 0 | 4.06 | 1.77 |
+| Cleric spent | athletics | 46 | 11/36 | 35/164 | 33 / 26 | 4.17 | 1.76 |
+| Cleric spent | investigation | 45 | 10/36 | 35/164 | 32 / 26 | 4.06 | 1.76 |
+| Wizard | ordinary | 178 | 55/62 | 123/138 | 0 / 0 | 17.80 | 1.02 |
+| Wizard | athletics | 180 | 54/62 | 126/138 | 20 / 18 | 17.21 | 1.05 |
+| Wizard | investigation | 187 | 58/62 | 129/138 | 20 / 11 | 18.07 | 0.86 |
+| Wizard spent | ordinary | 88 | 35/62 | 53/138 | 0 / 0 | 7.32 | 1.64 |
+| Wizard spent | athletics | 75 | 34/62 | 41/138 | 40 / 53 | 5.50 | 1.65 |
+| Wizard spent | investigation | 76 | 28/62 | 48/138 | 43 / 55 | 5.45 | 1.72 |
 
 Athletics helped the Fighter while displacing Extra Attack on the
-first turn (8.27 attacks per fight against 10.64). The Rogue had
-3.66 Steady Aim uses on average without the ram and spent fewer
-bottles. Without the ram, early-spending Clerics and Wizards made
-1.68 and 1.84 third-level casts per fight. Investigation improved
-their results by 9 and 2.5 points respectively. A depleted caster
-should consider resting before taking on the watch.
+first turn (8.60 attacks per fight against 10.96). The Rogue averaged
+3.77 Steady Aim uses without the ram and spent fewer bottles.
+Without the ram, early-spending Clerics and Wizards made 1.75 and
+1.84 third-level casts per fight. Investigation improved their results
+by 3 and 4.5 points respectively. A depleted caster should consider
+resting before taking on the watch.
 
 In 200 separate level-five Ada runs, crossing the joint without
-disarming it wounded 183. Sounding the whistle before crossing
-left 196 wounded after the wolf. Sliding right and testing the
+disarming it wounded 174. Sounding the whistle before crossing
+left 190 wounded after the wolf. Sliding right and testing the
 chute once or twice gave the same result.
 All survived. When crossing the span before
 the station, using only mace attacks and no healing, 171 died and
