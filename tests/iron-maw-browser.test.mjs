@@ -5,6 +5,7 @@ import { dirname } from "node:path";
 import { sessionFile } from "./fixtures/save-files.mjs";
 import { readFile } from "node:fs/promises";
 import { launch } from "./fixtures/session-layout.mjs";
+import { inspect } from "./fixtures/goblin-kings-journey.mjs";
 import { atBand } from "./fixtures/iron-maw.mjs";
 import {
   actionButton,
@@ -106,7 +107,7 @@ test(
     await page.keyboard.press("Escape");
     assert.match(await room.innerText(), /Left pin above.*Right pin below/su);
     assert.equal(
-      await actionButton(page, "move", "stair")
+      await actionButton(page, "move", "head")
         .and(page.locator(":enabled"))
         .count(),
       0,
@@ -116,7 +117,7 @@ test(
     assert.match(await result.innerText(), /bars rise clear/u);
     assert.equal(await pin("Test the winch").count(), 0);
     await page.keyboard.press("Escape");
-    await walk("stair", "head");
+    await walk("head");
     assert.match(await room.innerText(), /longsword.*both hands/iu);
     await click("examine", "slit-sketch");
     await read(
@@ -243,10 +244,10 @@ test(
       await page.getByRole("button", { name: "Test the winch" }).count(),
       0,
     );
-    await walk("stair", "catches");
+    await walk("head", "catches");
     assert.match(await room.innerText(), /Both pins hold the gate/u);
     assert.doesNotMatch(await room.innerText(), /move either pin/u);
-    await walk("stair", "head", "gallery");
+    await walk("head", "gallery");
     assert.match(await room.innerText(), /Rotten boards.*nails.*scimitar/isu);
     await walk("rope");
     assert.equal(
@@ -308,7 +309,7 @@ test(
     assert.deepEqual((await saved()).state.flags, start.state.flags);
     await settled(page, () => button("Test the winch").tap());
     await button("Close").tap();
-    await walk("stair");
+    await walk("head");
     const solved = await saved();
     assert.ok(solved.state.flags.includes("gate-held"));
     assert.ok(!solved.state.flags.includes("bell-struck"));
@@ -322,7 +323,7 @@ test(
     );
     assert.equal(await button("Test the winch").count(), 0);
     await button("Close").tap();
-    await walk("stair", "head", "gallery");
+    await walk("head", "gallery");
     assert.doesNotMatch(await room.innerText(), /scimitar/u);
     await walk("rope");
     assert.equal(
@@ -339,31 +340,34 @@ test(
   async (t) => {
     const { page, walk, click, press, restart, take, libraryPath } =
       await atBand(t, await launch());
-    async function beatWatch() {
+    async function beatWatch(readTally = false) {
       await walk("catches");
       await press("Lower right pin");
       await press("Raise left pin");
       await press("Test the winch");
-      await walk(
-        "stair",
-        "head",
-        "trough",
-        "landing",
-        "cistern",
-        "bend",
-        "gaol",
-      );
+      await walk("head", "trough");
+      if (readTally) {
+        await inspect(page, "tally", "investigation");
+        assert.match(
+          await page.locator("#log li").last().innerText(),
+          /Paid in full/u,
+        );
+      }
+      await walk("landing", "cistern", "bend", "gaol");
       await fight(page);
     }
-    async function depart(won) {
+    async function depart(expected) {
       await walk("bend", "cistern", "overflow");
       await page.locator("#leave-controls button").click();
-      assert.equal(await page.locator("#leave-warning").isHidden(), won);
+      assert.equal(
+        await page.locator("#leave-warning").isHidden(),
+        expected !== "A lighter toll",
+      );
       await page.locator("#confirm-leave").click();
       await page.locator("#ending").waitFor();
       assert.match(
         await page.locator("#ending").innerText(),
-        won ? /Out of the jaws/u : /A lighter toll/u,
+        new RegExp(expected, "u"),
       );
       await page.locator("#ending-next").click();
       await page.locator("#sheet-name").waitFor();
@@ -372,7 +376,7 @@ test(
     }
     await beatWatch();
     await take("belt", "belt-silver");
-    const early = await depart(false);
+    const early = await depart("A lighter toll");
     assert.equal(early.xp, 375);
     assert.equal(early.purse, 100);
 
@@ -383,11 +387,15 @@ test(
     assert.equal(await actionButton(page, "take", "belt-silver").count(), 0);
     await walk("fang");
     await click("examine", "bags");
+    assert.match(
+      await page.locator("#room").innerText(),
+      /Taking the ransom would cost the families/u,
+    );
     await take("drawrod", "cap");
     await restart();
     assert.equal(await actionButton(page, "take", "ransom").count(), 1);
     await walk("gaol");
-    const partial = await depart(true);
+    const partial = await depart("Every bag had a name");
     assert.equal(partial.xp, 975);
     assert.equal(partial.level, 3);
     assert.equal(partial.purse, 100);
@@ -404,7 +412,7 @@ test(
     assert.equal(await actionButton(page, "take", "cap").count(), 0);
     await take("bags", "ransom");
     await walk("gaol");
-    const complete = await depart(true);
+    const complete = await depart("The price of the fang");
     assert.equal(complete.xp, 975);
     assert.deepEqual(complete.xpAwards, partial.xpAwards);
     assert.deepEqual(complete.treasure, partial.treasure);
@@ -426,5 +434,22 @@ test(
     await page.reload();
     await page.locator("#sheet-name").waitFor();
     assert.equal(await page.locator("#sheet-purse").innerText(), "100 gp");
+
+    await startAdventure(page, "iron-maw");
+    await walk("shelter", "band");
+    await beatWatch(true);
+    await walk("fang");
+    await click("examine", "bags");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /earlier visit/u,
+    );
+    assert.equal(await actionButton(page, "take", "ransom").count(), 0);
+    await click("examine", "drawrod");
+    assert.equal(await actionButton(page, "take", "cap").count(), 0);
+    await walk("gaol");
+    const revisited = await depart("Every bag had a name");
+    assert.equal(revisited.purse, 10000);
+    assert.deepEqual(revisited.xpAwards, partial.xpAwards);
   },
 );

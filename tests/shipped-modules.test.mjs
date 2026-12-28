@@ -68,7 +68,6 @@ const opponents = (module) =>
 // Temporary inventory from 38817c5 (#813). Retire IDs as each review lands.
 // Never extend this list to accommodate a new empty stop.
 const pendingReview = {
-  "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "goblin-kings-gold": ["warrens-crossing", "gate"],
 };
 
@@ -95,6 +94,14 @@ const reviewedQuietRooms = {
   },
   "golden-eel": {
     hold: "Orient yourself by the lamps underfoot and choose the painted eel, the guarded arrows or Pip’s canvas when stretched.",
+  },
+  "iron-maw": {
+    scree:
+      "Spot the Mastiff and search for the slide before risking the pack, or turn back and take the stone steps.",
+    gallery:
+      "Inspect the rotten boards and look for the summoned guard before crossing to the bell rope.",
+    landing:
+      "Check the patrol from cover at the far end of the span before turning back for the watch pay.",
   },
 };
 

@@ -29,7 +29,9 @@
     "ladder-down",
     "freed",
     "gaoler-beaten",
-    "fang-reached"
+    "fang-reached",
+    "names-copied",
+    "ransom-taken"
   ],
   "routes": [
     {
@@ -51,7 +53,14 @@
       "region": "jaws",
       "exit": true,
       "description": "A gold point glints high above the wolf’s lower jaw. Three deep notches cut the band around its root. A chain as thick as your arm snakes off the road into the lee of the wall.",
-      "features": [],
+      "features": [
+        {
+          "id": "notice",
+          "name": "Toll notice",
+          "description": "Strips of hide, each bearing a different name, hang from a notice at the roadside.",
+          "discovery": "“If they demand payment twice, bring the names stitched on the ransom bags to the toll house. We will match each family to its receipt so they can claim what remains.” A stamp of three teeth seals the notice."
+        }
+      ],
       "items": []
     },
     {
@@ -74,7 +83,7 @@
         {
           "id": "jaw-casting",
           "name": "Jaw casting",
-          "description": "Wolf teeth frame two iron blocks on a plate set into the band.",
+          "description": "Wolf teeth frame two iron blocks on a plate set into the band. On the band below it, a bag stamped with three teeth hangs from a chain that leads into the hollow fang.",
           "discovery": "Facing into the throat, you see a projecting ear on each block and an empty slot above and below each ear. A chain rises to a pulley on the left. The top of the left ear shines silver. Beneath the right block hang a weight and a bell with its tongue showing. The underside of the right ear shines silver. The band reads “RIGHT TAKES FIRST STRAIN.”",
           "handout": {
             "file": "jaw-casting.png",
@@ -915,15 +924,6 @@
       "items": []
     },
     {
-      "id": "stair",
-      "name": "Throat Stair",
-      "at": [4, 1],
-      "region": "jaws",
-      "description": "At the lip of the throat the chain bends over a drum and drops into the dark. Stone stairs wind down beside it.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "head",
       "name": "Span Head",
       "at": [4, 1],
@@ -981,7 +981,28 @@
       "floor": -1,
       "region": "throat",
       "description": "On hands and knees you can follow the chain beneath the span. The covers at either end lift with a touch.",
-      "features": [],
+      "features": [
+        {
+          "id": "tally",
+          "name": "Snagged tally",
+          "description": "Blue thread holds two wet slips of hide together. A fresh demand for ransom is pinned to a receipt stamped with three teeth and marked “Paid in full”.",
+          "discovery": "The older slip reads “Vale family, paid in full” under a stamp of three teeth. Pinned to it is a fresh demand for the same prisoner, at the same price. The gaoler kept the names so he could charge twice.",
+          "check": {
+            "approaches": [
+              { "skill": "investigation", "dc": 10 },
+              { "skill": "perception", "dc": 10 }
+            ],
+            "bands": {
+              "failure": {
+                "text": "Water has blurred the family name. The date on the demand is later than the one on the receipt."
+              },
+              "success": {
+                "effects": [{ "type": "discovery", "feature": "tally" }]
+              }
+            }
+          }
+        }
+      ],
       "items": []
     },
     {
@@ -1123,7 +1144,7 @@
           "changed": [
             {
               "when": "freed",
-              "description": "The lower cuff hangs open. The prisoner’s parting words are still clear. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
+              "description": "The lower cuff hangs open. The prisoner’s parting words are still clear. “I stitched Vale on our bag. He charged us twice. Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
             }
           ],
           "sets": "freed",
@@ -1154,10 +1175,10 @@
             ],
             "bands": {
               "success": {
-                "text": "You keep your hand clear as the pin kicks upwards. The prisoner rubs her wrist and whispers as she slips past you towards daylight. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
+                "text": "You keep your hand clear as the pin kicks upwards. The prisoner rubs her wrist and whispers as she slips past you towards daylight. “I stitched Vale on our bag. He charged us twice. Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”"
               },
               "failure": {
-                "text": "The pin kicks upwards and slices your hand as the cuff flies open. The prisoner whispers as she slips past you towards daylight. “Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”",
+                "text": "The pin kicks upwards and slices your hand as the cuff flies open. The prisoner whispers as she slips past you towards daylight. “I stitched Vale on our bag. He charged us twice. Lift the third peg from the left at the weapons rack. There’s a hiding place behind it.”",
                 "effects": [
                   {
                     "type": "damage",
@@ -1186,13 +1207,18 @@
         {
           "id": "prisoner",
           "name": "Prisoner",
-          "description": "A woman in a torn blue smock taps a stone against the bars and points to the sketch of a shield.",
+          "description": "A woman in a torn blue smock taps a stone against the bars and points to the sketch of a shield. Her sleeve is stitched with blue thread.",
           "presentUntil": "freed",
           "topics": [
             {
               "id": "shield-mark",
               "name": "the shield mark",
               "reply": "“I hid things from the gaoler when I swept the armoury. Get me out of this cuff and I’ll tell you where. Mind your fingers. You can see what happened to the old one.”"
+            },
+            {
+              "id": "stitches",
+              "name": "the blue stitches",
+              "reply": "“I stitched the names on those bags in blue thread. My family paid, and he sent the Vales another demand for me. Copy the names so the families can claim their money.”"
             }
           ]
         }
@@ -1204,7 +1230,7 @@
       "at": [2, 3],
       "floor": -1,
       "region": "throat",
-      "description": "Through the arch you can see the last link and a spare loop of chain. A bent pin sticks out of the wall above a fan of dents in the floor.",
+      "description": "Through the arch you see a bent pin and a fan of dents where a spare chain has struck the floor. Releasing the pin drops the loop on one target. There is no way to raise it again.",
       "features": [
         {
           "id": "dressing-case",
@@ -1400,7 +1426,7 @@
           "id": "belt",
           "name": "Belt on peg",
           "description": "The heavy belt has two rows of stitching.",
-          "discovery": "You part the stitching and feel along a narrow pocket."
+          "discovery": "You part the stitching and find a demand for the release of a Vale prisoner. The gaoler has copied the name from a strip of hide stamped “Paid in full”."
         }
       ],
       "items": [
@@ -1439,8 +1465,19 @@
         {
           "id": "bags",
           "name": "Ransom bags",
-          "description": "A heap of tied bags lies under the slot.",
-          "discovery": "You open the bags one by one. Each bears a family name on a strip of hide."
+          "description": "Blue stitches spell out family names. Copy them to support the families’ claims. If you take the ransom, they lose the money you carry away.",
+          "discovery": "You copy the names and the three-tooth stamp. A second demand is pinned to each paid receipt. The toll house can use your list to contest the demands and return any money left here.",
+          "sets": "names-copied",
+          "changed": [
+            {
+              "when": "ransom-taken",
+              "description": "The names are on your list, but you have taken the families’ money."
+            },
+            {
+              "when": "names-copied",
+              "description": "You have copied the names. Taking the ransom would cost the families their claim to the money you take."
+            }
+          ]
         },
         {
           "id": "drawrod",
@@ -1453,13 +1490,14 @@
         {
           "id": "ransom",
           "name": "Ransom money",
-          "description": "The silver is black with age but the gold is bright.",
+          "description": "The keepers of the toll house can return these coins to the families only if you leave them here.",
           "kind": "coin",
           "coins": {
             "sp": 340,
             "gp": 40
           },
-          "hiddenIn": "bags"
+          "hiddenIn": "bags",
+          "sets": "ransom-taken"
         },
         {
           "id": "cap",
@@ -1548,15 +1586,10 @@
     },
     {
       "id": "throat-gate",
-      "between": ["catches", "stair"],
+      "between": ["catches", "head"],
       "openWhen": "gate-held",
-      "description": "Iron bars run in deep slots across the head of the stair."
-    },
-    {
-      "id": "descent",
-      "between": ["stair", "head"],
-      "vertical": "stairs",
-      "description": "A stair winds round the hanging chain."
+      "description": "At the throat gate the chain bends over a drum. Stone stairs wind beside it to the head of the span.",
+      "vertical": "stairs"
     },
     {
       "id": "watch",
@@ -1675,7 +1708,7 @@
       "description": "A low arch leads between the bend and the riveting bench.",
       "presence": {
         "encounter": "gaoler",
-        "text": "A gaoler hammers a rivet into the last link. A wolf growls under the bench."
+        "text": "A gaoler hammers a rivet into the last link. A wolf growls under the bench. The loop could reach either of them."
       }
     },
     {
@@ -1755,6 +1788,22 @@
     }
   ],
   "endings": [
+    {
+      "id": "claimed",
+      "kind": "victory",
+      "onEscapeWhen": "ransom-taken",
+      "title": "The price of the fang",
+      "text": "At the toll house a woman spots her family name on your list. “We paid him once,” she says. “Why should you get to keep it?” You walk on with the ransom heavy in your pack.",
+      "xp": 600
+    },
+    {
+      "id": "names",
+      "kind": "victory",
+      "onEscapeWhen": "names-copied",
+      "title": "Every bag had a name",
+      "text": "The families crowd around your list. One by one they match their receipts to the names and tear up the second demands. With the gaoler gone, they can claim whatever money remains in the fang.",
+      "xp": 600
+    },
     {
       "id": "victory",
       "kind": "victory",

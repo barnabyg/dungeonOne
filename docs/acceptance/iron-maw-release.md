@@ -1,5 +1,8 @@
 # The Iron Maw release · #765
 
+This records the original release. See the [revised layout](../iron-maw.md#walk-the-checked-map)
+and [current walkthrough](iron-maw-balance.md#checking-the-ransom) for #826.
+
 **Historical release.** Gold (Medium, level 1) and The Iron Maw (Hard, level 2)
 were the two expeditions in #765. The career reached level 3 at defaults.
 See the [current roster](../../README.md#the-goblin-kings-gold) and the

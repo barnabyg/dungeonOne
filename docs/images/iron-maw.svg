@@ -2,7 +2,7 @@
 <title>The Iron Maw (iron-maw)</title>
 <rect width="1092" height="1376" fill="#ffffff"/>
 <text x="48" y="28" font-size="20" font-weight="700">The Iron Maw</text>
-<text x="48" y="46" font-size="12" fill="#666666">iron-maw · sketch · 20 rooms, 22 passages</text>
+<text x="48" y="46" font-size="12" fill="#666666">iron-maw · sketch · 19 rooms, 21 passages</text>
 <g class="floor" data-floor="0">
 <text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
 <text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
@@ -31,15 +31,13 @@
 <line class="passage" data-passage="slide" x1="473" y1="170" x2="643" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="stone-steps" x1="643" y1="170" x2="643" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="strain" x1="473" y1="290" x2="643" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage flagged" data-passage="throat-gate" x1="643" y1="290" x2="813" y2="290" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <path class="trap" data-passage="slide" d="M 558 179 L 565 192 L 551 192 Z" fill="#d32f2f"/>
 <g class="room start exit" data-room="road"><rect x="65" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#2e7d32" stroke-width="3"/><text x="71" y="262" font-size="9" font-weight="700" fill="#2e7d32">START · EXIT</text><text x="133" y="288" font-size="13" font-weight="600" text-anchor="middle">Ransom Road</text><text x="133" y="304" font-size="10" fill="#666666" text-anchor="middle">road</text></g>
 <g class="room" data-room="shelter"><rect x="235" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="288" font-size="13" font-weight="600" text-anchor="middle">Upper Shelter</text><text x="303" y="304" font-size="10" fill="#666666" text-anchor="middle">shelter</text><text x="303" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ ladder</text></g>
 <g class="room" data-room="band"><rect x="405" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="288" font-size="13" font-weight="600" text-anchor="middle">Iron Band</text><text x="473" y="304" font-size="10" fill="#666666" text-anchor="middle">band</text></g>
 <g class="room" data-room="scree"><rect x="405" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="168" font-size="13" font-weight="600" text-anchor="middle">Scree Lip</text><text x="473" y="184" font-size="10" fill="#666666" text-anchor="middle">scree</text></g>
 <g class="room" data-room="scout"><rect x="575" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="168" font-size="13" font-weight="600" text-anchor="middle">Scout’s Ledge</text><text x="643" y="184" font-size="10" fill="#666666" text-anchor="middle">scout</text></g>
-<g class="room" data-room="catches"><rect x="575" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="288" font-size="13" font-weight="600" text-anchor="middle">Opposing Catches</text><text x="643" y="304" font-size="10" fill="#666666" text-anchor="middle">catches</text></g>
-<g class="room" data-room="stair"><rect x="745" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="288" font-size="13" font-weight="600" text-anchor="middle">Throat Stair</text><text x="813" y="304" font-size="10" fill="#666666" text-anchor="middle">stair</text><text x="813" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
+<g class="room" data-room="catches"><rect x="575" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="288" font-size="13" font-weight="600" text-anchor="middle">Opposing Catches</text><text x="643" y="304" font-size="10" fill="#666666" text-anchor="middle">catches</text><text x="643" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
 </g>
 <g class="floor" data-floor="-1">
 <text x="48" y="380" font-size="16" font-weight="700">Floor -1</text>
@@ -136,7 +134,7 @@
 <text x="48" y="1272" font-size="12" font-weight="600" fill="#1d4f91">▲▼</text>
 <text x="80" y="1272" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
 <text x="48" y="1296" font-size="13" font-weight="700">Between floors</text>
-<text x="48" y="1320" font-size="12">Throat Stair ▼ stairs to Span Head (floor -1)</text>
+<text x="48" y="1320" font-size="12">Opposing Catches ▼ stairs to Span Head (floor -1): opens on flag gate-held</text>
 <text x="48" y="1340" font-size="12">Signal Rope ▲ ladder to Upper Shelter (floor 0): opens on flag ladder-down</text>
 </g>
 </svg>

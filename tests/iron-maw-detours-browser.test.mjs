@@ -43,7 +43,7 @@ test(
     await press("Lower right pin");
     await press("Raise left pin");
     await press("Test the winch");
-    await walk("stair", "head");
+    await walk("head");
     assert.match(await room.innerText(), /longsword/iu);
     await walk("gallery");
     assert.match(await room.innerText(), /rotten.*nails.*signal rope/isu);

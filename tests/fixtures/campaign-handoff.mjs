@@ -25,7 +25,7 @@ export async function reachGaol(page, { potion = false } = {}) {
   await press("Lower right pin");
   await press("Raise left pin");
   await press("Test the winch");
-  await walk("stair", "head", "trough", "landing", "cistern");
+  await walk("head", "trough", "landing", "cistern");
   if (potion) {
     await take("tin", "medic-potion");
   }

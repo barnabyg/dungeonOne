@@ -49,6 +49,33 @@ The job is to defeat the gaoler’s watch, reach the hollow fang and get
 out alive. The cap is a prize the player can leave behind. No conversation,
 side trip, purchase or earlier trophy unlocks this expedition.
 
+## Every bag had a name
+
+The [room review](https://github.com/barnabyg/dungeonOne/issues/818)
+led to [#826](https://github.com/barnabyg/dungeonOne/issues/826).
+Follow the chain to steal a gold tooth and find a gaoler charging
+families twice. The toll notice explains how to support their claim.
+The jaw casting, covered trough and tooth mounting trace the money.
+The wet tally, prisoner and gaoler’s belt independently expose the fraud.
+The tally always shows a second demand pinned to a paid receipt.
+An optional DC 10 Investigation or Perception check identifies the Vales.
+The prisoner stitched their name on a bag. Both rescue outcomes give
+her directions and let her reach daylight through the overflow.
+
+At the fang, ignore the bags for **Out of the jaws**. Examine them to
+copy the list and depart with **Every bag had a name**. Taking the ransom
+overrides that outcome with **The price of the fang**. The warning appears
+before taking the coins. Leaving them costs 74 gp on a fresh visit.
+The cap stays independent and the first victory pays 600 XP across
+all three outcomes. A later list only supports claims on remaining funds.
+
+The old stair repeated the opened gate. The descent now connects the
+catches and Span Head directly. The raw count of rooms without features,
+creatures or encounters fell from eight of twenty to five of nineteen.
+Upper Shelter and Daylight Overflow serve rest and departure. Keep the
+three quiet lookouts so players can turn back before the slide, inspect
+the gallery boards or check for the patrol from the far landing.
+
 ## Walk the checked map
 
 [Layout sketch](iron-maw.sketch.json) · [Rendered map](images/iron-maw.svg)
@@ -59,7 +86,7 @@ Run this from the repository root with Node 24 and dependencies installed.
 npm.cmd run map -- docs/iron-maw.sketch.json
 ```
 
-The sketch passed with 20 rooms, 22 passages, no layout errors and no
+The sketch passed with 19 rooms, 21 passages, no layout errors and no
 warnings. The two floors are also the two regions of a long module.
 
 ```text
@@ -67,83 +94,82 @@ Floor 0
       0   1   2   3   4   5
   0          [D]-[E]
               |   |
-  1  [A]-[B]-[C]-[F]-[G]
+  1  [A]-[B]-[C]-[F]
 
 Floor -1
       0   1   2   3   4   5
-  0          [M]
+  0          [L]
                 \
-  1          [T] [L]-[H]
+  1          [S] [K]-[G]
             /         | \
-  2      [S]         [I] [J]
+  2      [R]         [H] [I]
             \         | /
-  3          [Q]-[N]-[K]
+  3          [P]-[M]-[J]
               |   | \
-  4          [R] [O] [P]
+  4          [Q] [N] [O]
 ```
 
-The Throat Stair G–H aligns exactly. The signal at M releases a sloping ladder
-back up to B. T sits directly under C. The same band has
+The gated stairs descend from F to G. The signal at L releases a sloping ladder
+back up to B. S sits directly under C. The same band has
 three notches in the road view, under the jaw and inside the fang.
 
-**The Jaws**, A–G, uses the ruin backdrop. **The Throat**, H–T, uses
+**The Jaws**, A–F, uses the ruin backdrop. **The Throat**, G–S, uses
 the culvert backdrop with the gaol and fang in stone halls. These are
 all the features. Other sights belong in room and passage descriptions.
 Use encounter presence for sounds and sights of live opponents.
 
 | Room | Landmark and way forward | Features, tags and contents |
 | --- | --- | --- |
-| A Ransom Road | Start and exit. A gold tip over a three-notched band marks the lower jaw. Follow the chain into B. | None |
-| B Upper Shelter | Long rest. The chain leads to C. A ladder socket marks the return from M. | None |
+| A Ransom Road | Start and exit. A gold tip over a three-notched band marks the lower jaw. Follow the chain into B. | Toll notice · clue |
+| B Upper Shelter | Long rest. The chain leads to C. A ladder socket marks the return from L. | None |
 | C Iron Band | The chain runs towards F. White flights beside a gnawed boot point uphill to D. | Jaw casting · clue, handout |
 | D Scree Lip | Turn back to C before the stones shift underfoot. A growl comes from E. | None |
 | E Scout’s Ledge | Mastiff at the pack. Stone steps lead to F. | Scout’s pack · reward, purse and arrows |
 | F Opposing Catches | The chain goes through a barred throat towards G. Steps lead back to E. | Throat winch · lever and risk, paired catches |
-| G Throat Stair | Follow the descending chain to H. | None |
-| H Span Head | Boots on the span I. The returning chain ducks under a loose cover towards J. Sound boards lead to L. | Guard’s slit sketch · clue, handout |
-| I Guard Span | Cross the deck to K, or turn back to H. A brass pay chest is visible from the ends. | Watch pay chest · reward, silver |
-| J Chain Trough | Lift the loose cover as part of moving from either end. Crawl to K or H without a roll. | None |
-| K Chain Landing | Both routes meet. The chain turns along the drain to N. | None |
-| L Cracked Gallery | From sound boards see a signal rope and the ladder latch beyond rotten boards. Turn back to H. | None |
-| M Signal Rope | The pull releases the return ladder to B. The boards lead back to L. | Bell pull · lever and reward, diversion, ladder and healing |
-| N Dry Cistern | Long rest. Daylight spills through O. The taut chain leads to Q. A drain carries tapping from P. | Medic’s tin · reward, healing |
-| O Daylight Overflow | Exit or return to N. | None |
-| P Prison Bars | A prisoner taps beside a shield mark. Return to N. | Filed shackle · clue and reward, handout and healing. Spring pin · risk and lever, releases prisoner |
-| Q Last Bend | Hammer blows and a low growl ahead in S. Steel glints and a scimitar scrapes behind the grille at R. | Guard’s dressing case · reward, healing |
-| R Weapons Rack | A Bandit guards the seized gear. Retreat to Q. | Rack · reward, weapons. Seizure box · reward, valuables. Rim scores · clue and reward, hidden shield |
-| S Gaoler’s Post | The last link disappears into T. Pull back to Q. | Spare chain · lever and risk, combat action. Belt on peg · reward, silver |
-| T Hollow Fang | Return through S. A narrow channel widens above the last link. | Tooth mounting · clue, handout. Ransom bags · reward, cash. Drawrod · reward, gold cap |
+| G Span Head | Boots on the span H. The returning chain ducks under a loose cover towards I. Sound boards lead to K. | Guard’s slit sketch · clue, handout |
+| H Guard Span | Cross the deck to J, or turn back to G. A brass pay chest is visible from the ends. | Watch pay chest · reward, silver |
+| I Chain Trough | Lift the loose cover as part of moving from either end. Crawl to J or G without a roll. | Snagged tally · clue, optional name check |
+| J Chain Landing | Both routes meet. The chain turns along the drain to M. | None |
+| K Cracked Gallery | From sound boards see a signal rope and the ladder latch beyond rotten boards. Turn back to G. | None |
+| L Signal Rope | The pull releases the return ladder to B. The boards lead back to K. | Bell pull · lever, clue and reward, diversion, ladder and healing |
+| M Dry Cistern | Long rest. Daylight spills through N. The taut chain leads to P. A drain carries tapping from O. | Medic’s tin · reward, healing |
+| N Daylight Overflow | Exit or return to M. | None |
+| O Prison Bars | A prisoner taps beside a shield mark. Return to M. | Filed shackle · clue and reward, handout and healing. Spring pin · risk and lever, releases prisoner |
+| P Last Bend | Hammer blows and a low growl ahead in R. Steel glints and a scimitar scrapes behind the grille at Q. | Guard’s dressing case · reward, healing |
+| Q Weapons Rack | A Bandit guards the seized gear. Retreat to P. | Rack · reward, weapons. Seizure box · reward, valuables. Rim scores · clue and reward, hidden shield |
+| R Gaoler’s Post | The last link disappears into S. Pull back to P. | Spare chain · lever and risk, combat action. Belt on peg · clue and reward, silver |
+| S Hollow Fang | Return through R. A narrow channel widens above the last link. | Tooth mounting · clue, handout. Ransom bags · clue and reward, cash. Drawrod · clue and reward, gold cap |
 
 ### Route checks
 
-- **Direct.** A–B–C–F–G–H–J–K–N–Q–S–T, then T–S–Q–N–O.
+- **Direct.** A–B–C–F–G–I–J–M–P–R–S, then S–R–P–M–N.
   The catches are an open-to-everyone puzzle. The trough is an open
-  passage. The spare chain in S is optional. Any class can use the
+  passage. The spare chain in R is optional. Any class can use the
   approach with every check failed, every detour removed and no
-  training or supplies. Winning S is the stated combat objective.
+  training or supplies. Winning R is the stated combat objective.
   There is no promise of survival without preparation.
 - **Scree.** C–D–E–F. The slide is optional. From F, climb the steps
   to E and return the same way to avoid the slide entirely. The dog
   must be dealt with to search. Sneaking through earns no pack.
-- **Gallery.** H–L–M–L–H. The first right slip at F may put a Bandit
-  at M. Sound the far watch before encountering the patrol and take
-  H–I–K to collect pay. M–B also opens a retreat loop via C–F–G–H.
-  Instead, cross I by fighting (might) or sneaking (skill), or take
-  J (open). Sneaking exposes the patrol to you and fixes it in place.
-  Return through J to avoid meeting it again. An unseen character
+- **Gallery.** G–K–L–K–G. The first right slip at F may put a Bandit
+  at L. Sound the far watch before encountering the patrol and take
+  G–H–J to collect pay. L–B also opens a retreat loop via C–F–G.
+  Instead, cross H by fighting (might) or sneaking (skill), or take
+  I (open). Sneaking exposes the patrol to you and fixes it in place.
+  Return through I to avoid meeting it again. An unseen character
   cannot search the chest while a fight is unresolved.
-- **Prisoner and rack.** N–P–N for the rescue, Q–R–Q for the gear.
+- **Prisoner and rack.** M–O–M for the rescue, P–Q–P for the gear.
   Either stands alone. After an unsuccessful search, backtrack
-  R–Q–N–P–N–Q–R to act on the directions. No repeated damage or
-  second fight after winning R.
-- **Harness.** Require a sure plan to visit T and leave. Confirm the
-  fewest-fights plan uses J. Declare the trough route through F, H,
-  J, N, Q and S, and a gallery route through H, L, M, H, J, N and Q.
-  The harness examines the pull and uses the toggle automatically. Mark I avoidable in
+  Q–P–M–O–M–P–Q to act on the directions. No repeated damage or
+  second fight after winning Q.
+- **Harness.** Require a sure plan to visit S and leave. Confirm the
+  fewest-fights plan uses I. Declare the trough route through F, G,
+  I, M, P and R, and a gallery route through G, K, L, G, I, M and P.
+  The harness examines the pull and uses the toggle automatically. Mark H avoidable in
   the sweep because a fresh patrol is a serious optional fight.
-  Measure I separately before and after the signal, including a
+  Measure H separately before and after the signal, including a
   late signal. Judge the other rooms in their regional sweeps.
-  Run a separate thorough itinerary via E, M, the vacated I, P and R.
+  Run a separate thorough itinerary via E, L, the vacated H, O and Q.
   Test a premature winch attempt separately because the harness
   solves it on the first test.
 
@@ -176,27 +202,27 @@ The engine offers one distinguished wrong position, so use **right
 above** as the disturbance. All remaining wrong attempts have exactly
 one possible explanation. This avoids a new mechanism or a timer.
 
-**D–E and L–M.** Warn at both ends before the move. The scree slide
+**D–E and K–L.** Warn at both ends before the move. The scree slide
 costs 1d4 bludgeoning, the collapsing boards 1d4 piercing from nails.
 For each, Search uses Perception or Investigation DC 10. Disarm once
 with Dexterity, bare handed or using thieves’ tools, DC 10. A failed
 disarm leaves the hazard armed and the choice to withdraw. Crossing
 springs it once, Dexterity save DC 10 for half damage rounded down.
-Show loose stone at D and rotten boards at L even if Search fails.
+Show loose stone at D and rotten boards at K even if Search fails.
 Return over a sprung hazard is safe. Neither trap guards the main route.
 
-**M.** Put the knot and the far-watch warning together. Use a free local
-tool, a wooden toggle at M, on the bell pull. Name the effect before
+**L.** Put the knot and the far-watch warning together. Use a free local
+tool, a wooden toggle at L, on the bell pull. Name the effect before
 the player commits. This gives a deliberate action separate from
-Examine. It works once and also releases the ladder. An unmet I guard
-withdraws. Use current encounter presence to report boots at H and K.
+Examine. It works once and also releases the ladder. An unmet H guard
+withdraws. Use current encounter presence to report boots at G and J.
 Do not claim a guard moved after a fight, sneak or flight.
 
-**P and R.** Warn that examining the live spring pin attempts the rescue.
+**O and Q.** Warn that examining the live spring pin attempts the rescue.
 Offer Investigation or Dexterity DC 11, with advantage for discovering
 the filed shackle. Both bands release the prisoner. Failure also deals
 1d4 slashing damage. The prisoner leaves the same directions either way.
-At the rim scores in R show the directions after rescue and use
+At the rim scores in Q show the directions after rescue and use
 `noRollWhen` on the release flag, including after an earlier miss.
 Otherwise Investigation or Perception DC 12 reveals the shield.
 A Scarce game may have no shield, so the directions identify the
@@ -209,11 +235,13 @@ passage. None of these flags carries over to another expedition.
 | Flag | Set by | Consumers |
 | --- | --- | --- |
 | `gate-held` | Success at F | F–G `openWhen` |
-| `bell-struck` | First failed test with right above at F | M Bandit `presentWhile` and F winch `changed` showing the lasting score |
-| `ladder-down` | Use the M toggle on the pull | M–B `openWhen`, I patrol `presentUntil`, pull `changed` |
-| `freed` | P spring pin, every band | Prisoner `presentUntil`, empty cuff and R directions via `changed`, R search `noRollWhen` |
-| `gaoler-beaten` | Encounter S `won` only | S–T `openWhen` |
-| `fang-reached` | First entry to T | Objective victory `onEscapeWhen` |
+| `bell-struck` | First failed test with right above at F | L Bandit `presentWhile` and F winch `changed` showing the lasting score |
+| `ladder-down` | Use the L toggle on the pull | L–B `openWhen`, H patrol `presentUntil`, pull `changed` |
+| `freed` | O spring pin, every band | Prisoner `presentUntil`, empty cuff and Q directions via `changed`, Q search `noRollWhen` |
+| `gaoler-beaten` | Encounter R `won` only | R–S `openWhen` |
+| `fang-reached` | First entry to S | Default victory `onEscapeWhen` |
+| `names-copied` | Examine the bags at S | Families’ claim on departure |
+| `ransom-taken` | Take the ransom at S | Takes priority over the names on departure |
 
 Keep the toggle in plain sight, local, weightless and free. It is the
 sole item use. The prisoner can speak before release but grants nothing
@@ -233,9 +261,9 @@ for the player. Journal recall, restart and text alone must preserve it.
 | Room and feature | Composition and equivalent words | Inference and fallback | Keep out |
 | --- | --- | --- | --- |
 | C · Jaw casting | Face into the throat. Two projecting ears each have a slot above and below. A chain rises over the left pulley. The left ear’s upper face shines. A weight hangs below the right ear, whose lower face shines. A bell tongue sits below the right block. “RIGHT TAKES FIRST STRAIN.” | Which way would each block slip? F repeats orientation, wear, order and warning. | Pins, solution, recent damage |
-| H · Guard’s slit sketch | From the approach, a slit looks along the deck towards the far door. A covered trough runs beneath. A rope crosses overhead from the right-hand gallery and runs down the left side to a distant watch bell. “ON THE LONG PEAL, REPORT TO FAR WATCH.” | What can the watch see and what draws it away? Show the cover at H and K and trace the rope from L. | Actual guards, signal state, opened ladder |
-| P · Filed shackle | Viewed from the corridor, an old shackle hangs outside the bars, hinge left, pin right. A flat is filed underneath the pin. A crescent scar crosses the iron above the spring. No lettering. | Which way does the pin kick? The live pin carries its own warning. | Prisoner, live cuff, shield location |
-| T · Tooth mounting | An upright maker’s section repeats the three-notched band from A and C. A narrow slot below the cap slopes into a broad cavity at the end of the chain. “RANSOMS.” | Why cast it hollow? Repeat slot and notches on the real mounting. | Actual finds, bell stamp inside the cap, drawrod state |
+| G · Guard’s slit sketch | From the approach, a slit looks along the deck towards the far door. A covered trough runs beneath. A rope crosses overhead from the right-hand gallery and runs down the left side to a distant watch bell. “ON THE LONG PEAL, REPORT TO FAR WATCH.” | What can the watch see and what draws it away? Show the cover at G and J and trace the rope from K. | Actual guards, signal state, opened ladder |
+| O · Filed shackle | Viewed from the corridor, an old shackle hangs outside the bars, hinge left, pin right. A flat is filed underneath the pin. A crescent scar crosses the iron above the spring. No lettering. | Which way does the pin kick? The live pin carries its own warning. | Prisoner, live cuff, shield location |
+| S · Tooth mounting | An upright maker’s section repeats the three-notched band from A and C. A narrow slot below the cap slopes into a broad cavity at the end of the chain. “RANSOMS.” | Why cast it hollow? Repeat slot and notches on the real mounting. | Actual finds, bell stamp inside the cap, drawrod state |
 
 ### Flight and departure
 
@@ -243,19 +271,19 @@ Flee on your turn through an open passage. Each capable enemy normally
 gets an attack first, unless Disengage or settings prevent it. Death
 before reaching the exit is defeat. No pursuit. Living opponents keep
 their wounds on return. Fallen or fled opponents stay gone and a spent
-chain stays spent. Flee from E towards F or D, M towards L, I towards H
-or K, R or S towards Q. Warn of any unsprung trap on the way. Rest at B
-or N within regional limits. Leave at A or O by choice, even after
+chain stays spent. Flee from E towards F or D, L towards K, H towards G
+or J, Q or R towards P. Warn of any unsprung trap on the way. Rest at B
+or M within regional limits. Leave at A or N by choice, even after
 flight. A ladder user can get back to B and the road. Rest never calls
 a new foe here.
 
-Winning at S reveals the passage to T. No reaction, key, room action
+Winning at R reveals the passage to S. No reaction, key, room action
 alone, player flight or sneak can substitute for winning. Driving off a
 survivor through morale counts as part of that win. Search the belt on
-its peg. In T, open the bags beneath the slot and lower the gold cap
+its peg. In S, open the bags beneath the slot and lower the gold cap
 on its drawrod, independently, without checks. Show the bell inside the
 cap as a hint of the Cathedral. It grants no access. Walk back
-T–S–Q–N–O without another fight. Departing after T wins even if you
+S–R–P–M–N without another fight. Departing after S wins even if you
 took nothing. Leaving earlier previews escape with or without loot.
 Defeat and abandonment retain no expedition finds. On a repeat trip
 recover missed finds but never repeat a credited award or find.
@@ -278,14 +306,14 @@ from full HP with one attack. No supplies, approach or room actions.
 | Site and bestiary IDs | AC / HP | Attack | XP | Survival | HP lost / rounds | One hit |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | E `mastiff` | 12 / 5 | Bite +3, 1d6+1 piercing, knockdown | 25 | 100% | 2.6 / 1.3 (mace) | 75% |
-| I `hobgoblin-warrior` | 18 / 11 | Longsword +3, 2d10+1 slashing | 100 | 48.5% | 16.1 / 2.5 | 2.9% |
-| M conditional, R always, each `bandit` | 12 / 11 | Scimitar +3, 1d6+1 slashing | 25 each | 100% | 4.0 / 2.0 (mace) | 2.9% |
-| S `bandit` then `wolf` together | Both 12 / 11 | Scimitar as above, Bite +4, 1d6+2 piercing, Pack Tactics and knockdown | 75 | 70% | 17.0 / 3.8 | 2.9% each |
-| Superseded S `bugbear-warrior` | 14 / 33 | Light Hammer +4, 3d4+2 bludgeoning | 200 | 21% | 24.0 / 4.1 | 0% |
+| H `hobgoblin-warrior` | 18 / 11 | Longsword +3, 2d10+1 slashing | 100 | 48.5% | 16.1 / 2.5 | 2.9% |
+| L conditional, Q always, each `bandit` | 12 / 11 | Scimitar +3, 1d6+1 slashing | 25 each | 100% | 4.0 / 2.0 (mace) | 2.9% |
+| R `bandit` then `wolf` together | Both 12 / 11 | Scimitar as above, Bite +4, 1d6+2 piercing, Pack Tactics and knockdown | 75 | 70% | 17.0 / 3.8 | 2.9% each |
+| Superseded R `bugbear-warrior` | 14 / 33 | Light Hammer +4, 3d4+2 bludgeoning | 200 | 21% | 24.0 / 4.1 | 0% |
 
 Use the existing bestiary's Mastiff and Wolf knockdowns (Strength
-save DC 11). The I patrol has no ally to trigger Pack Tactics. On the
-approach to I, show the armoured guard’s two-handed grip and the
+save DC 11). The H patrol has no ally to trigger Pack Tactics. On the
+approach to H, show the armoured guard’s two-handed grip and the
 unwatched cover before the player commits. The patrol alone is much
 more dangerous than the other side fights. No bypass XP or peaceful
 awards. The gaoler alone is marked `boss`. The Mastiff exceeds Hard’s
@@ -336,8 +364,8 @@ to make it pass.
 
 ### Drop the spare chain
 
-From Q, show hammer blows on the final link, a wolf under the bench,
-a bent pin and a fan of dents beneath a spare loop. At S the gaoler
+From P, show hammer blows on the final link, a wolf under the bench,
+a bent pin and a fan of dents beneath a spare loop. At R the gaoler
 sets down the riveting hammer and draws a scimitar. No lurking or
 reinforcements. The player can use normal weapons, spells, Action
 Surge, Hide or Divine Spark as available. If the chain is used it
@@ -388,17 +416,17 @@ No first-room or exit loot, additional rolled loot or permanent magic.
 
 | Route and feature | Default contents | Value | Outside budget |
 | --- | --- | ---: | --- |
-| Direct N medic’s tin | Unchecked | — | Potion of Healing |
-| Direct Q dressing case | Unchecked | — | Potion of Healing |
-| Direct S belt on peg | 10 sp | 1 gp | — |
-| Direct T ransom bags | 340 sp and 40 gp | 74 gp | — |
-| Direct T drawrod | Gold tooth cap, `art-25gp` | 25 gp | — |
+| Direct M medic’s tin | Unchecked | — | Potion of Healing |
+| Direct P dressing case | Unchecked | — | Potion of Healing |
+| Direct R belt on peg | 10 sp | 1 gp | — |
+| Direct S ransom bags | 340 sp and 40 gp | 74 gp | — |
+| Direct S drawrod | Gold tooth cap, `art-25gp` | 25 gp | — |
 | Optional E pack | 150 sp | 15 gp | 20 arrows |
-| Optional M bell pull | Unchecked, behind the signal notice | — | Potion of Healing |
-| Optional P filed shackle | Unchecked, beside the old cuff | — | Potion of Healing |
-| Optional I pay chest | 350 sp | 35 gp | — |
-| Optional R seizure box | 50 sp and engraved silver bracer, `art-25gp` | 30 gp | — |
-| Optional R rack and rim scores | Unchecked weapons, checked shield | — | Dagger, shortbow, shield |
+| Optional L bell pull | Unchecked, behind the signal notice | — | Potion of Healing |
+| Optional O filed shackle | Unchecked, beside the old cuff | — | Potion of Healing |
+| Optional H pay chest | 350 sp | 35 gp | — |
+| Optional Q seizure box | 50 sp and engraved silver bracer, `art-25gp` | 30 gp | — |
+| Optional Q rack and rim scores | Unchecked weapons, checked shield | — | Dagger, shortbow, shield |
 
 All finds are common. Give each find its own stable ID. Keep both art
 objects free of story flags. The direct cash total is 75 gp with the
@@ -485,7 +513,7 @@ settings.
 
 ## Stage 5 approval and planned checks
 
-The list below records the scope agreed before the pilot. See the
+The list below records the scope agreed before the pilot, with its original map letters. See the
 [release report](acceptance/iron-maw-release.md) for results and exceptions.
 
 1. The owner approved the 20-room map, four detours, four handout briefs,
