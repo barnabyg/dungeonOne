@@ -245,6 +245,1123 @@
               "sets": "gong",
               "failure": "The overhanging lip of the brass plate hits the gong before the beam is free to tilt.",
               "text": "The stroke dents the gong and calls a scavenger to the roast."
+            },
+            "visual": {
+              "kind": "board",
+              "description": "Drag a plate to the lower ring and a helping to the upper ring, or select a piece. The gong hangs just left of the pan. The brass lip reaches the gong. The tin lip sits inside the rim. The other pan holds four plum weights.",
+              "warning": "Weighing an overhanging plate strikes the gong before the beam can tilt and calls a scavenger to the roast.",
+              "handouts": ["weights"],
+              "bindings": [
+                {
+                  "control": "plate",
+                  "stops": [
+                    {
+                      "x": 120,
+                      "y": 522,
+                      "label": "Brass"
+                    },
+                    {
+                      "x": 300,
+                      "y": 522,
+                      "label": "Tin"
+                    }
+                  ],
+                  "target": {
+                    "x": 320,
+                    "y": 318
+                  }
+                },
+                {
+                  "control": "helping",
+                  "stops": [
+                    {
+                      "x": 510,
+                      "y": 522,
+                      "label": "One plum"
+                    },
+                    {
+                      "x": 700,
+                      "y": 522,
+                      "label": "Two plums"
+                    },
+                    {
+                      "x": 890,
+                      "y": 522,
+                      "label": "Pie"
+                    }
+                  ],
+                  "target": {
+                    "x": 320,
+                    "y": 188
+                  }
+                }
+              ],
+              "layers": [
+                {
+                  "id": "gong-cord",
+                  "frames": [
+                    {
+                      "x": 74,
+                      "y": 150,
+                      "width": 10,
+                      "height": 210,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "gong",
+                  "frames": [
+                    {
+                      "x": 74,
+                      "y": 293,
+                      "width": 120,
+                      "height": 169,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "boss",
+                  "frames": [
+                    {
+                      "x": 74,
+                      "y": 293,
+                      "width": 88,
+                      "height": 114,
+                      "paint": "wood",
+                      "shape": "oval",
+                      "label": "Gong"
+                    }
+                  ]
+                },
+                {
+                  "id": "hanger",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 55,
+                      "width": 36,
+                      "height": 100,
+                      "paint": "iron"
+                    }
+                  ]
+                },
+                {
+                  "id": "pillar",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 254,
+                      "width": 45,
+                      "height": 316,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "foot",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 405,
+                      "width": 118,
+                      "height": 25,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "beam",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 95,
+                      "width": 532,
+                      "height": 32,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "pivot",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 95,
+                      "width": 54,
+                      "height": 54,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "pin",
+                  "frames": [
+                    {
+                      "x": 555,
+                      "y": 95,
+                      "width": 22,
+                      "height": 22,
+                      "paint": "iron",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "pan-wire",
+                  "frames": [
+                    {
+                      "x": 245,
+                      "y": 224,
+                      "width": 150,
+                      "height": 252,
+                      "paint": "iron",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "other-pan-wire",
+                  "frames": [
+                    {
+                      "x": 395,
+                      "y": 224,
+                      "width": 150,
+                      "height": 252,
+                      "paint": "iron",
+                      "shape": "line"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-wire",
+                  "frames": [
+                    {
+                      "x": 715,
+                      "y": 224,
+                      "width": 150,
+                      "height": 252,
+                      "paint": "iron",
+                      "shape": "rise"
+                    }
+                  ]
+                },
+                {
+                  "id": "other-weight-wire",
+                  "frames": [
+                    {
+                      "x": 865,
+                      "y": 224,
+                      "width": 150,
+                      "height": 252,
+                      "paint": "iron",
+                      "shape": "line"
+                    }
+                  ]
+                },
+                {
+                  "id": "pan",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 345,
+                      "width": 310,
+                      "height": 76,
+                      "paint": "wood",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-pan",
+                  "frames": [
+                    {
+                      "x": 790,
+                      "y": 345,
+                      "width": 310,
+                      "height": 76,
+                      "paint": "wood",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-0",
+                  "frames": [
+                    {
+                      "x": 685,
+                      "y": 292,
+                      "width": 70,
+                      "height": 78,
+                      "paint": "red",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-1",
+                  "frames": [
+                    {
+                      "x": 755,
+                      "y": 292,
+                      "width": 70,
+                      "height": 78,
+                      "paint": "red",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-2",
+                  "frames": [
+                    {
+                      "x": 825,
+                      "y": 292,
+                      "width": 70,
+                      "height": 78,
+                      "paint": "red",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "weight-3",
+                  "frames": [
+                    {
+                      "x": 895,
+                      "y": 292,
+                      "width": 70,
+                      "height": 78,
+                      "paint": "red",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "counterweight",
+                  "frames": [
+                    {
+                      "x": 790,
+                      "y": 211,
+                      "width": 183,
+                      "height": 43,
+                      "paint": "iron",
+                      "shape": "box",
+                      "label": "4 plums"
+                    }
+                  ]
+                },
+                {
+                  "id": "plate-rim",
+                  "control": "plate",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 313,
+                      "width": 392,
+                      "height": 72,
+                      "paint": "brass",
+                      "shape": "oval",
+                      "label": "BRASS"
+                    },
+                    {
+                      "x": 320,
+                      "y": 313,
+                      "width": 242,
+                      "height": 72,
+                      "paint": "stone",
+                      "shape": "oval",
+                      "label": "TIN"
+                    }
+                  ]
+                },
+                {
+                  "id": "fruit",
+                  "control": "helping",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 242,
+                      "width": 80,
+                      "height": 82,
+                      "paint": "red",
+                      "shape": "oval"
+                    },
+                    {
+                      "x": 279,
+                      "y": 242,
+                      "width": 80,
+                      "height": 82,
+                      "paint": "red",
+                      "shape": "oval"
+                    },
+                    {
+                      "x": 320,
+                      "y": 240,
+                      "width": 198,
+                      "height": 92,
+                      "paint": "brass",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "second-plum",
+                  "control": "helping",
+                  "frames": [
+                    null,
+                    {
+                      "x": 361,
+                      "y": 242,
+                      "width": 80,
+                      "height": 82,
+                      "paint": "red",
+                      "shape": "oval"
+                    },
+                    null
+                  ]
+                },
+                {
+                  "id": "lattice-0",
+                  "control": "helping",
+                  "frames": [
+                    null,
+                    null,
+                    {
+                      "x": 285,
+                      "y": 241,
+                      "width": 49,
+                      "height": 48,
+                      "shape": "line",
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "lattice-1",
+                  "control": "helping",
+                  "frames": [
+                    null,
+                    null,
+                    {
+                      "x": 355,
+                      "y": 241,
+                      "width": 49,
+                      "height": 48,
+                      "shape": "rise",
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "lattice-2",
+                  "control": "helping",
+                  "frames": [
+                    null,
+                    null,
+                    {
+                      "x": 285,
+                      "y": 241,
+                      "width": 49,
+                      "height": 48,
+                      "shape": "rise",
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "lattice-3",
+                  "control": "helping",
+                  "frames": [
+                    null,
+                    null,
+                    {
+                      "x": 355,
+                      "y": 241,
+                      "width": 49,
+                      "height": 48,
+                      "shape": "line",
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "front-lip",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 356,
+                      "width": 310,
+                      "height": 38,
+                      "paint": "iron",
+                      "shape": "oval",
+                      "label": "Pan"
+                    }
+                  ]
+                },
+                {
+                  "id": "front-weight-lip",
+                  "frames": [
+                    {
+                      "x": 790,
+                      "y": 356,
+                      "width": 310,
+                      "height": 38,
+                      "paint": "iron",
+                      "shape": "oval"
+                    }
+                  ]
+                },
+                {
+                  "id": "lift-housing",
+                  "frames": [
+                    {
+                      "x": 805,
+                      "y": 399,
+                      "width": 222,
+                      "height": 42,
+                      "paint": "iron",
+                      "label": "Lift catch"
+                    }
+                  ]
+                },
+                {
+                  "id": "bolt",
+                  "frames": [
+                    {
+                      "x": 650,
+                      "y": 399,
+                      "width": 170,
+                      "height": 20,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "rack",
+                  "frames": [
+                    {
+                      "x": 500,
+                      "y": 518,
+                      "width": 980,
+                      "height": 146,
+                      "paint": "wood"
+                    }
+                  ]
+                },
+                {
+                  "id": "rack-divider",
+                  "frames": [
+                    {
+                      "x": 401,
+                      "y": 518,
+                      "width": 15,
+                      "height": 146,
+                      "paint": "brass"
+                    }
+                  ]
+                },
+                {
+                  "id": "serving",
+                  "control": "helping",
+                  "frames": [
+                    {
+                      "x": 320,
+                      "y": 184,
+                      "width": 119,
+                      "height": 40,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "1 plum"
+                    },
+                    {
+                      "x": 320,
+                      "y": 184,
+                      "width": 119,
+                      "height": 40,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "2 plums"
+                    },
+                    {
+                      "x": 320,
+                      "y": 184,
+                      "width": 119,
+                      "height": 40,
+                      "paint": "paper",
+                      "shape": "text",
+                      "label": "Pie"
+                    }
+                  ]
+                }
+              ],
+              "effects": {
+                "failure": [
+                  {
+                    "id": "tilt-mask",
+                    "frames": [
+                      {
+                        "x": 565,
+                        "y": 218,
+                        "width": 846,
+                        "height": 430,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 95,
+                        "width": 470,
+                        "height": 110,
+                        "paint": "wood",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-hanger",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 55,
+                        "width": 36,
+                        "height": 100,
+                        "paint": "iron"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-pillar",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 254,
+                        "width": 45,
+                        "height": 316,
+                        "paint": "wood"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-foot",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 405,
+                        "width": 118,
+                        "height": 25,
+                        "paint": "brass"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-pivot",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 95,
+                        "width": 54,
+                        "height": 54,
+                        "paint": "brass",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-pin",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 95,
+                        "width": 22,
+                        "height": 22,
+                        "paint": "iron",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-pan-wire",
+                    "frames": [
+                      {
+                        "x": 245,
+                        "y": 169,
+                        "width": 150,
+                        "height": 252,
+                        "paint": "iron",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-other-pan-wire",
+                    "frames": [
+                      {
+                        "x": 395,
+                        "y": 169,
+                        "width": 150,
+                        "height": 252,
+                        "paint": "iron",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-wire",
+                    "frames": [
+                      {
+                        "x": 715,
+                        "y": 279,
+                        "width": 150,
+                        "height": 252,
+                        "paint": "iron",
+                        "shape": "rise"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-other-weight-wire",
+                    "frames": [
+                      {
+                        "x": 865,
+                        "y": 279,
+                        "width": 150,
+                        "height": 252,
+                        "paint": "iron",
+                        "shape": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-pan",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 290,
+                        "width": 310,
+                        "height": 76,
+                        "paint": "wood",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-pan",
+                    "frames": [
+                      {
+                        "x": 790,
+                        "y": 400,
+                        "width": 310,
+                        "height": 76,
+                        "paint": "wood",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-0",
+                    "frames": [
+                      {
+                        "x": 685,
+                        "y": 347,
+                        "width": 70,
+                        "height": 78,
+                        "paint": "red",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-1",
+                    "frames": [
+                      {
+                        "x": 755,
+                        "y": 347,
+                        "width": 70,
+                        "height": 78,
+                        "paint": "red",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-2",
+                    "frames": [
+                      {
+                        "x": 825,
+                        "y": 347,
+                        "width": 70,
+                        "height": 78,
+                        "paint": "red",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-weight-3",
+                    "frames": [
+                      {
+                        "x": 895,
+                        "y": 347,
+                        "width": 70,
+                        "height": 78,
+                        "paint": "red",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-counterweight",
+                    "frames": [
+                      {
+                        "x": 790,
+                        "y": 266,
+                        "width": 183,
+                        "height": 43,
+                        "paint": "iron",
+                        "shape": "box",
+                        "label": "4 plums"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-plate-rim",
+                    "control": "plate",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 258,
+                        "width": 392,
+                        "height": 72,
+                        "paint": "brass",
+                        "shape": "oval",
+                        "label": "BRASS"
+                      },
+                      {
+                        "x": 320,
+                        "y": 258,
+                        "width": 242,
+                        "height": 72,
+                        "paint": "stone",
+                        "shape": "oval",
+                        "label": "TIN"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-fruit",
+                    "control": "helping",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 187,
+                        "width": 80,
+                        "height": 82,
+                        "paint": "red",
+                        "shape": "oval"
+                      },
+                      {
+                        "x": 279,
+                        "y": 187,
+                        "width": 80,
+                        "height": 82,
+                        "paint": "red",
+                        "shape": "oval"
+                      },
+                      {
+                        "x": 320,
+                        "y": 185,
+                        "width": 198,
+                        "height": 92,
+                        "paint": "brass",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-second-plum",
+                    "control": "helping",
+                    "frames": [
+                      null,
+                      {
+                        "x": 361,
+                        "y": 187,
+                        "width": 80,
+                        "height": 82,
+                        "paint": "red",
+                        "shape": "oval"
+                      },
+                      null
+                    ]
+                  },
+                  {
+                    "id": "tilt-lattice-0",
+                    "control": "helping",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 285,
+                        "y": 186,
+                        "width": 49,
+                        "height": 48,
+                        "shape": "line",
+                        "paint": "wood"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-lattice-1",
+                    "control": "helping",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 355,
+                        "y": 186,
+                        "width": 49,
+                        "height": 48,
+                        "shape": "rise",
+                        "paint": "wood"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-lattice-2",
+                    "control": "helping",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 285,
+                        "y": 186,
+                        "width": 49,
+                        "height": 48,
+                        "shape": "rise",
+                        "paint": "wood"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-lattice-3",
+                    "control": "helping",
+                    "frames": [
+                      null,
+                      null,
+                      {
+                        "x": 355,
+                        "y": 186,
+                        "width": 49,
+                        "height": 48,
+                        "shape": "line",
+                        "paint": "wood"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-front-lip",
+                    "frames": [
+                      {
+                        "x": 320,
+                        "y": 301,
+                        "width": 310,
+                        "height": 38,
+                        "paint": "iron",
+                        "shape": "oval",
+                        "label": "Pan"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tilt-front-weight-lip",
+                    "frames": [
+                      {
+                        "x": 790,
+                        "y": 411,
+                        "width": 310,
+                        "height": 38,
+                        "paint": "iron",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tray-rises",
+                    "frames": [
+                      {
+                        "x": 325,
+                        "y": 93,
+                        "width": 135,
+                        "height": 37,
+                        "paint": "ink",
+                        "shape": "box",
+                        "label": "Rises"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "falls",
+                    "frames": [
+                      {
+                        "x": 790,
+                        "y": 72,
+                        "width": 138,
+                        "height": 37,
+                        "paint": "ink",
+                        "shape": "box",
+                        "label": "Falls"
+                      }
+                    ]
+                  }
+                ],
+                "success": [
+                  {
+                    "id": "level",
+                    "frames": [
+                      {
+                        "x": 555,
+                        "y": 95,
+                        "width": 538,
+                        "height": 35,
+                        "paint": "green",
+                        "shape": "box",
+                        "label": "Level"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cleared",
+                    "frames": [
+                      {
+                        "x": 635,
+                        "y": 399,
+                        "width": 115,
+                        "height": 32,
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "retracted",
+                    "frames": [
+                      {
+                        "x": 692,
+                        "y": 399,
+                        "width": 49,
+                        "height": 20,
+                        "paint": "brass"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "lift",
+                    "frames": [
+                      {
+                        "x": 805,
+                        "y": 399,
+                        "width": 222,
+                        "height": 42,
+                        "paint": "green",
+                        "shape": "box",
+                        "label": "Lift free"
+                      }
+                    ]
+                  }
+                ],
+                "disturbance": [
+                  {
+                    "id": "ring",
+                    "frames": [
+                      {
+                        "x": 124,
+                        "y": 311,
+                        "width": 56,
+                        "height": 56,
+                        "paint": "red",
+                        "shape": "oval",
+                        "label": "!"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "strike",
+                    "frames": [
+                      {
+                        "x": 143,
+                        "y": 192,
+                        "width": 197,
+                        "height": 49,
+                        "paint": "red",
+                        "shape": "box",
+                        "label": "Strike"
+                      }
+                    ]
+                  }
+                ],
+                "damage": [
+                  {
+                    "id": "dent",
+                    "frames": [
+                      {
+                        "x": 103,
+                        "y": 343,
+                        "width": 32,
+                        "height": 30,
+                        "paint": "ink",
+                        "shape": "oval"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scar",
+                    "frames": [
+                      {
+                        "x": 77,
+                        "y": 406,
+                        "width": 128,
+                        "height": 44,
+                        "paint": "iron",
+                        "shape": "box",
+                        "label": "Dent"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "broken-cord",
+                    "frames": [
+                      {
+                        "x": 74,
+                        "y": 147,
+                        "width": 20,
+                        "height": 40,
+                        "shape": "box",
+                        "paint": "ink"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "loose-end",
+                    "frames": [
+                      {
+                        "x": 90,
+                        "y": 178,
+                        "width": 31,
+                        "height": 32,
+                        "shape": "rise",
+                        "paint": "wood"
+                      }
+                    ]
+                  }
+                ],
+                "damageText": "The gong is dented. Its cord has snapped and cannot call again."
+              }
             }
           }
         }

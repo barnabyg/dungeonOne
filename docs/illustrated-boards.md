@@ -68,7 +68,8 @@ descriptive group `name`. Bind each bounded control once. For interchangeable
 pieces supply a separate `target` point with `x` and `y` for the receiving
 ring. It reserves the same space as a stop. The player can tap or press
 Enter on an available choice instead of dragging. Long tracks still move
-one offered step at a time.
+one offered step at a time. See the [serving balance](serving-balance.md)
+for two independent placement targets and a foreground mask.
 
 A layer paints one part. The left ear is centred at y = 296. The brass shaft
 sits on the selected side of it. A second layer moves the pin head with the
