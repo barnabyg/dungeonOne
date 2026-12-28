@@ -11,6 +11,7 @@ import {
   openCreation,
   saveFighter as saveCharacter,
   startAdventure,
+  pressAction,
   settled,
 } from "./browser-journey.mjs";
 import { sessionFile } from "./save-files.mjs";
@@ -141,10 +142,7 @@ export const inspect = (page, feature, approach) =>
       );
 
 /** Use a mechanism with the keyboard. */
-export const operate = (page, label) =>
-  settled(page, () =>
-    page.getByRole("button", { name: label, exact: true }).press("Enter"),
-  );
+export const operate = (page, label) => pressAction(page, label);
 
 /** From the entrance to the landing without a fight, roll or detour. */
 export async function descendMine(page) {
@@ -153,6 +151,7 @@ export async function descendMine(page) {
   await inspect(page, "inspection-latch");
   await clickAction(page, "move", "loading-bay");
   await inspect(page, "brake");
+  await page.keyboard.press("Escape");
   await operate(page, "Add a basket");
   await operate(page, "Add a basket");
   await operate(page, "Try the brake");

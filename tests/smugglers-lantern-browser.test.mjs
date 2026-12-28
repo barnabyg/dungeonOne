@@ -73,8 +73,10 @@ async function journey(t, mode) {
     await room.innerText(),
     /clipped top right.*ring.*middle of its top edge/su,
   );
-  const launch = button("Operate Shutter test");
-  assert.equal(await launch.count(), 0);
+  const launch = button("Examine Shutter test");
+  assert.ok(
+    await page.getByRole("dialog", { name: "Shutter test" }).isHidden(),
+  );
   await read("study");
   assert.ok(await launch.isVisible());
   await launch.press("Enter");

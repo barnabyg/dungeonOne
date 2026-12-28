@@ -86,7 +86,7 @@ test(
     assert.match(await latest.innerText(), /needle lies in the notch/iu);
     assert.match(await room.innerText(), /One basket.*too light/iu);
     const open = page.getByRole("button", {
-      name: "Operate Freight lift brake",
+      name: "Examine Freight lift brake",
     });
     const board = page.getByRole("dialog", { name: "Freight lift brake" });
     const button = (name) => board.getByRole("button", { name, exact: true });
@@ -99,8 +99,7 @@ test(
       assert.match(await status.innerText(), reading);
     };
     const attempt = button("Try the brake");
-    assert.equal(await open.count(), 1);
-    await open.press("Enter");
+    await board.waitFor();
     await setting(1, /One basket.*high/iu);
     await settled(page, () => button("1 on pan").dragTo(button("0 on pan")));
     await setting(0, /pan is empty.*highest/iu);
@@ -345,13 +344,13 @@ test(
     assert.match(await room.innerText(), /calls the footbridge watch/iu);
     const { open, board, button, status, press, close } = drawbridge(page);
     assert.equal(await open.count(), 1);
-    await open.press("Enter");
+    await inspect(page, "winch");
     assert.equal(
       await board
         .locator("summary")
         .filter({ hasText: "Drawbridge winch" })
         .count(),
-      0,
+      1,
     );
     assert.match(
       await status(),
@@ -391,7 +390,7 @@ test(
 );
 
 function drawbridge(page) {
-  const open = page.getByRole("button", { name: "Operate Drawbridge winch" });
+  const open = page.getByRole("button", { name: "Examine Drawbridge winch" });
   const board = page.getByRole("dialog", { name: "Drawbridge winch" });
   const button = (name) => board.getByRole("button", { name, exact: true });
   return {
@@ -405,13 +404,14 @@ function drawbridge(page) {
 }
 
 async function studyWinch(page) {
-  await inspect(page, "winch");
-  await readHandout(
-    page,
-    /Drawbridge winch.*Great Chasm/u,
-    /carving/iu,
+  const { open, board, close } = drawbridge(page);
+  await open.click();
+  await board.getByText("Read the mechanism").click();
+  assert.match(
+    await board.innerText(),
     /two.*leaves.*level.*slack.*bell.*rope.*tight.*clapper.*knot/isu,
   );
+  await close();
 }
 
 test(
@@ -432,7 +432,7 @@ test(
     await clickAction(page, "take", "bridge-potion");
     await page.setViewportSize({ width: 360, height: 760 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await open.tap();
+    await settled(page, () => open.tap());
     await settled(page, () => button("Middle down").tap());
     assert.match(await status(), /Middle lever down.*hangs loose/isu);
     assert.doesNotMatch(await status(), /Footsteps answer|trips the catch/iu);
@@ -984,11 +984,11 @@ test(
     await takeStair(page);
     await inspect(page, "seal");
     await page
-      .getByRole("dialog", { name: /Royal seal.*Royal Doors/u })
+      .getByRole("dialog", { name: "Royal seal" })
       .getByRole("button", { name: "Close", exact: true })
       .click();
     await openDoors(page);
-    await page.getByRole("button", { name: "Operate Royal seal" }).click();
+    await page.getByRole("button", { name: "Examine Royal seal" }).click();
     const solved = page
       .getByRole("dialog", { name: "Royal seal" })
       .getByRole("status");
@@ -1149,18 +1149,17 @@ test(
     );
     await operate(page, "Turn left disc back to hammer");
     async function studySeal() {
-      await inspect(page, "seal");
-      await readHandout(
-        page,
-        /Royal seal.*Royal Doors/u,
-        /bronze relief/iu,
+      await openSeal.click();
+      await panel.getByText("Read the mechanism").click();
+      assert.match(
+        await panel.innerText(),
         /Give each figure its emblem\..*left.*smith.*hammer.*centre.*miner.*pick.*right.*ruler.*crown/isu,
       );
+      await page.keyboard.press("Escape");
     }
-    const openSeal = page.getByRole("button", { name: "Operate Royal seal" });
-    assert.equal(await openSeal.count(), 0);
-    await studySeal();
-    await openSeal.press("Enter");
+    const openSeal = page.getByRole("button", { name: "Examine Royal seal" });
+    assert.equal(await openSeal.count(), 1);
+    await inspect(page, "seal");
     const panel = page.getByRole("dialog", { name: "Royal seal" });
     const status = panel.getByRole("status");
     const press = (name) =>

@@ -77,12 +77,20 @@ async function journey(t, mode) {
   await read("stamp");
   await walk("lockers");
   assert.match(await room.innerText(), /CABIN.*upper left.*gong.*Bandit/su);
-  await read("bank");
-  const launchPanel = button("Operate Inverted lockers");
+  const roomStud = room.getByRole("button", { name: "Press the stud" });
+  assert.ok(await roomStud.isHidden());
+  await room.getByText("Text controls", { exact: true }).click();
+  assert.ok(await roomStud.isVisible());
+  await room.getByText("Text controls", { exact: true }).click();
+  await click("examine", "bank");
+  const launchPanel = button("Examine Inverted lockers");
   const panel = page.getByRole("dialog", { name: "Inverted lockers" });
   const result = panel.getByRole("status");
   const beforeAim = await page.locator("#log li").count();
-  assert.ok(await launchPanel.isVisible());
+  await panel.waitFor();
+  await page.keyboard.press("Escape");
+  assert.ok(await roomStud.isHidden());
+  assert.equal(await launchPanel.count(), 1);
   await launchPanel.press("Enter");
   await button("Turn stamp right").press("Enter");
   assert.match(await panel.innerText(), /90° clockwise/u);
@@ -205,25 +213,13 @@ for (const disturbed of [true, false]) {
       await startAdventure(page, wreck.id);
       await walk("keel", "rib", "lockers");
       const launchPanel = page.getByRole("button", {
-        name: "Operate Inverted lockers",
+        name: "Examine Inverted lockers",
       });
-      assert.equal(await launchPanel.count(), 0);
+      assert.equal(await launchPanel.count(), 1);
       await press("Lower the probe");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 390, height: 780 });
       await click("examine", "bank");
-      // Start operating before the browser delivers the handout's queued close event.
-      await page.locator("#handout-dialog").evaluate(
-        (viewer, operate) =>
-          new Promise((resolve) => {
-            viewer.addEventListener("close", () => resolve(), { once: true });
-            viewer.querySelector("#handout-close").click();
-            operate.click();
-          }),
-        await page
-          .getByText("Operate Inverted lockers", { exact: true })
-          .elementHandle(),
-      );
       const panel = page.getByRole("dialog", { name: "Inverted lockers" });
       assert.ok(await panel.isVisible());
       const result = panel.getByRole("status");
@@ -348,7 +344,7 @@ test(
   "aim diagonally by drag and tap, resynchronise a stale press and resume through text and keyboard",
   { timeout: 360000 },
   async (t) => {
-    const { page, libraryPath, walk, press, open, resume, read, room } =
+    const { page, libraryPath, walk, press, open, resume, click, room } =
       await handoutJourney(t, "ignored", { seed: 1, evidence });
     const library = libraryAt(2);
     library.characters[0].ferryCharter = "paid";
@@ -358,12 +354,13 @@ test(
     await page.locator("#characters .open-character").click();
     await startAdventure(page, wreck.id);
     await walk("keel", "rib", "lockers");
-    await read("bank");
+    await click("examine", "bank");
+    await page.keyboard.press("Escape");
     const stale = await page.context().browser().newPage();
     await stale.goto(page.url());
     const show = (tab) =>
       tab
-        .getByRole("button", { name: "Operate Inverted lockers" })
+        .getByRole("button", { name: "Examine Inverted lockers" })
         .press("Enter");
     await show(stale);
     await show(page);
@@ -431,11 +428,7 @@ test(
     assert.match(await panel.getByRole("status").innerText(), /Upper left/u);
     // A player can focus the next action before the browser delivers
     // the queued close event. Exercise that ordering in one browser task.
-    const slide = page.getByRole("button", {
-      name: "Slide right",
-      exact: true,
-      includeHidden: true,
-    });
+    const nextAction = page.getByText("Text controls", { exact: true });
     await panel.evaluate(
       async (dialog, next) => {
         const closed = new Promise((resolve) => {
@@ -445,10 +438,10 @@ test(
         next.focus();
         await closed;
       },
-      await slide.elementHandle(),
+      await nextAction.elementHandle(),
     );
     assert.ok(
-      await slide.evaluate((button) => document.activeElement === button),
+      await nextAction.evaluate((button) => document.activeElement === button),
     );
     await show(page);
     await page.keyboard.press("Escape");

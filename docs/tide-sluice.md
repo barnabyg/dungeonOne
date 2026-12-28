@@ -17,7 +17,7 @@ typed gameplay and AI narration.
 Open the printed URL. Choose Ada and **The Drowned Cathedral**.
 
 1. Walk through the shelter to the belfry. Examine the tide section, then
-   follow the braid east. **Operate Sluice controls** should offer just the
+   follow the braid east. **Examine Sluice controls** should offer just the
    section as a reference. Close with Escape. Examine the sluice plate and
    reopen to see both. On a fresh run skip either or both drawings.
 2. Drag **High** to **Low**. The brass port moves and the water stays still.

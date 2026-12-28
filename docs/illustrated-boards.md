@@ -26,7 +26,7 @@ Open the printed URL. Choose Ada and **The Iron Maw**. Walk through the shelter
 to the Iron Band. Examining the jaw casting adds a reference to the board.
 Skip it on a second run to check that the winch remains usable.
 
-1. Follow the chain to the throat winch and choose **Operate Throat winch**.
+1. Follow the chain to the throat winch and choose **Examine Throat winch**.
    A bright strip marks wear on each ear. Drag **Right above** to **Right below**.
    Only the pin should move. Press Escape and check the room text.
 2. Reopen and **Test the winch**. The right takes the load first and the left
@@ -152,9 +152,9 @@ From the repository root with PowerShell 7, Node 24 and dependencies installed
 1. Open the printed URL, create a Fighter and start **The Goblin King’s Gold**.
    Go to the Sorting Shed. Examine the sorting table, then the inspection
    latch. Follow the inspection walk to the Loading Bay. Examine the brake.
-2. **Operate Freight lift brake**. Drag **1 on pan** to **0 on pan**.
+2. In the board that opens, drag **1 on pan** to **0 on pan**.
    The needle rises. **Try the brake** should jam it, leaving the pan empty.
-3. Press Escape and **Add a basket** twice. Wait for the reply, stop with
+3. Press Escape, expand **Text controls** and **Add a basket** twice. Wait for the reply, stop with
    Ctrl+C, run the printed continuation command and continue. Reopen the
    board. Two baskets should be on each surface.
 4. Tap **3 on pan**, then **4 on pan**. The needle passes the notch and
@@ -190,10 +190,10 @@ Use the [freight lift launch command](#try-the-freight-lift) and follow its
 route to the Lift Landing. Examine the draught cloth, then the flue catch.
 Go to the Warrens and the Great Chasm.
 
-1. **Operate Drawbridge winch** before examining it. Drag **Left up** to
+1. Examine **Drawbridge winch**. Drag **Left up** to
    **Left down**. The rope sags and the leaf dips. **Try the winch**.
    Only the raised right leaf should strain.
-2. Close and examine the winch. Choose **Lower right lever** in the room.
+2. Close the board, expand **Text controls** and choose **Lower right lever**.
    Reopen the board and expand **Drawbridge winch** below the controls to
    compare the carving with the working bridge. Both leaves should be low.
    **Try the winch** with the clapper bound. Cross to the Dwarven Gate and

@@ -135,7 +135,7 @@ npm.cmd run build && npm.cmd run browser -- --seed 16 --characters "$furnace/cha
 ```
 
 1. Choose Ada and The Last Furnace. Walk through Ash Shelter and Sword
-   Runner to Pouring Floor. Open **Operate Test lip** without examining
+   Runner to Pouring Floor. **Examine Test lip** without examining
    either drawing. **Test a bead** should release nothing.
 2. Drag **Shut** to **Left**. Test again and look for the bead in the tray.
    Close the board and choose **Slide right**. Reopen it at **Shut**.

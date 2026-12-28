@@ -157,7 +157,7 @@ test(
     await page.locator("#characters .open-character").click();
     await startAdventure(page, furnace.id);
     await walk("ash", "runner", "pour");
-    const show = page.getByRole("button", { name: "Operate Test lip" });
+    const show = page.getByRole("button", { name: "Examine Test lip" });
     assert.ok(await show.isVisible());
     await show.press("Enter");
     const panel = page.getByRole("dialog", { name: "Test lip" });

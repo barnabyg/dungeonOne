@@ -321,7 +321,8 @@ function mechanismViews(
       .filter((a) => a.action === "operate" && a.available)
       .map((a) => a.target?.id),
   );
-  return room.features.flatMap(({ id, name, mechanism }) => {
+  const mechanisms = room.features.flatMap((feature) => {
+    const { id, name, mechanism, discovery, check } = feature;
     const visual = mechanism?.visual;
     if (
       !mechanism ||
@@ -359,6 +360,13 @@ function mechanismViews(
       {
         id,
         name,
+        // A plain diagram is safe to inspect locally. Preserve the engine's
+        // first look when it can earn a clue, resolve a check or find loot.
+        needsExamination:
+          !runtime.discoveryMade(state, id) &&
+          (discovery !== undefined ||
+            check !== undefined ||
+            room.items.some((item) => item.hiddenIn === id)),
         visual:
           art.kind === "board"
             ? {
@@ -422,6 +430,13 @@ function mechanismViews(
       },
     ];
   });
+  return {
+    mechanisms,
+    // Group text operations even before their illustration is discovered.
+    illustratedFeatures: room.features
+      .filter((feature) => feature.mechanism?.visual)
+      .map((feature) => feature.id),
+  };
 }
 
 function sessionView(session: FifthSession) {
@@ -468,7 +483,7 @@ function sessionView(session: FifthSession) {
     shortRests: runtime.projectRests(state, "short"),
     longRests: runtime.projectRests(state, "long"),
     actions,
-    mechanisms: mechanismViews(session, actions),
+    ...mechanismViews(session, actions),
     history: session.history,
   };
 }

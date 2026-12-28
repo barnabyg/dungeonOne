@@ -1983,6 +1983,7 @@ function showAdventure(value) {
     openCarried.clear();
     shownPlace = "";
     openStats.clear();
+    openTextControls.clear();
     treasureOpen = null;
     element("message").value = "";
     confirmingLeave = false;
@@ -3689,6 +3690,7 @@ async function act(path, body, control, busyLabel, pendingMessage) {
   if (button) setBusy(button, busyLabel);
   let answered = false;
   let handout;
+  let examinedMechanism;
   // What the answer changes, for its sounds: the history it adds, the fight
   // and the ending, which sounds only when this answer brings it (#483).
   const { history: earlier, encounter: before, ending: ended } = session;
@@ -3697,7 +3699,10 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     library = result.library;
     const known = new Set(session.journal.map(entry => entry.id));
     session = result.session;
-    if (result.presentHandouts?.length && !element("adventure").hidden) {
+    if (!result.rejection && body.action === "examine" && !element("adventure").hidden) {
+      examinedMechanism = session.mechanisms.find(view => view.id === body.target);
+    }
+    if (!examinedMechanism && result.presentHandouts?.length && !element("adventure").hidden) {
       handout = session.handouts.find(({id}) => id === result.presentHandouts[0]);
     }
     const learned = session.journal.filter(entry => !known.has(entry.id));
@@ -3715,6 +3720,7 @@ async function act(path, body, control, busyLabel, pendingMessage) {
     acting = false;
     if (handout) element("log").setAttribute("aria-live", "off");
     renderAdventure();
+    if (examinedMechanism) showMechanism(examinedMechanism);
     if (handout) {
       if (body.message !== undefined) element("message").focus();
       else keepFocus(body.action, body.target);
@@ -4250,12 +4256,10 @@ function renderActions() {
         const verbs = placed.verbs.filter((wrap) => !shut || !wrap.hasAttribute("data-unavailable"));
         const go = verbs.find((wrap) => wrap.querySelector('button[data-action="move"]'));
         controls.replaceChildren(...verbs.filter((wrap) => wrap !== go), ...(go ? [go] : []));
+      } else if (list.key === "features" && session.illustratedFeatures.includes(card.dataset.id)) {
+        renderMechanismControls(controls, card.dataset.id, placed.verbs);
       } else {
         controls.replaceChildren(...placed.verbs, ...(merchant ? [tradeControl(merchant)] : []));
-      }
-      if (list.key === "features") {
-        const view = session.mechanisms.find(entry => entry.id === card.dataset.id);
-        if (view) controls.prepend(mechanismOpener(view));
       }
       const ask = card.querySelector(".ask-row");
       if (ask) {
