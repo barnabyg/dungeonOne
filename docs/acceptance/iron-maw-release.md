@@ -1,8 +1,9 @@
 # The Iron Maw release · #765
 
-Gold (Medium, level 1) and The Iron Maw (Hard, level 2) are both offered.
-The career now reaches level 3 at defaults. The character cap stays at 5.
-There is no island or third expedition in this release.
+**Historical release.** Gold (Medium, level 1) and The Iron Maw (Hard, level 2)
+were the two expeditions in #765. The career reached level 3 at defaults.
+See the [current roster](../../README.md#the-goblin-kings-gold) and the
+[level-five career](level-five-career.md) for the full campaign.
 
 For an uncoached run use PowerShell 7 at the repository root with
 Node 24, npm 11 and a desktop browser. Leave `OPENAI_API_KEY` unset

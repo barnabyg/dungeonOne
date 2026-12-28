@@ -30,7 +30,7 @@ import { objectiveView } from "./objectives-5e.js";
 import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import {
-  BELL_TWICE,
+  FERRY_ISLAND,
   inDefaultCareer,
   loadBuiltInFifthAdventures,
   objectiveEnding,
@@ -107,6 +107,7 @@ import {
   characterProfile,
   keptTotal,
   CLASS_CHOICE_KEYS,
+  MAX_LEVEL,
   levelUpChanges,
   masteryOptions,
   pendingLevelUp,
@@ -360,8 +361,12 @@ function libraryView(
   return {
     revision: data.revision,
     adventures: adventures.map(adventureView),
-    ...(adventures.some((a) => a.id === BELL_TWICE) && {
-      ferry: { island: BELL_TWICE, price: CHARTER_PRICE, level: CHARTER_LEVEL },
+    ...(adventures.some((a) => a.id === FERRY_ISLAND) && {
+      ferry: {
+        island: FERRY_ISLAND,
+        price: CHARTER_PRICE,
+        level: CHARTER_LEVEL,
+      },
     }),
     abilities: ABILITIES,
     // Each class creation offers (#306), the default first, with what its
@@ -453,8 +458,18 @@ function libraryView(
           );
         })
         .map(({ id }) => id);
+      // At the cap the player can take either finale, including after a visit.
+      // Neither awards ending XP, so the ledger cannot rank them by completion.
+      const finaleOptions =
+        !session && !defeated && sheet.level === MAX_LEVEL
+          ? adventures
+              .filter(
+                ({ recommendedLevels }) => recommendedLevels.min === MAX_LEVEL,
+              )
+              .map(({ id }) => id)
+          : [];
       const recommended =
-        !session && !defeated
+        !session && !defeated && !finaleOptions.length
           ? adventures.find(
               (adventure) =>
                 inDefaultCareer(adventure) &&
@@ -472,6 +487,7 @@ function libraryView(
         ...(ferryCharter && { ferryCharter }),
         creditedAdventures: credited,
         recommendedAdventure: recommended?.id,
+        finaleOptions,
         visitedAdventures: [...visited]
           .map((id) => ({ id, title: adventureTitles.get(id) ?? id }))
           .sort((a, b) => a.title.localeCompare(b.title)),
@@ -1725,7 +1741,7 @@ export async function startFifthBrowserServer(options: FifthBrowserOptions) {
           typeof characterId !== "string" ||
           typeof revision !== "string" ||
           typeof choice !== "string" ||
-          !offered.some((a) => a.id === BELL_TWICE)
+          !offered.some((a) => a.id === FERRY_ISLAND)
         ) {
           throw new Error("Invalid ferry request.");
         }

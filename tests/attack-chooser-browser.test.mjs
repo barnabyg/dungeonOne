@@ -499,6 +499,17 @@ test(
           );
         } else {
           await castArea(page, "shatter", step.targets, { item: SCROLL });
+          // The single damage roll belongs to the caster, before each save.
+          assert.match(
+            await page
+              .locator("#log li")
+              .last()
+              .locator(".compact")
+              .filter({ hasText: "thunder" })
+              .first()
+              .innerText(),
+            /^Vela \d+ thunder/u,
+          );
           assert.ok(
             game.act(cast("shatter", step.targets, { itemId: SCROLL })),
           );

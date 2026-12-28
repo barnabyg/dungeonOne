@@ -38,6 +38,7 @@ test("a test that starts a browser or the launcher is browser, a content test co
   for (const source of [
     'import {\n  assertNoSideScroll,\n  launch,\n} from "./fixtures/session-layout.mjs";',
     'import { launch } from "./fixtures/session-layout.mjs";',
+    'import { handoutJourney } from "./fixtures/handout-journey.mjs";',
     'import { chromium } from "playwright";',
     'import { launchDefault } from "./fixtures/default-launch.mjs";',
     'const cli = new URL("../dist/browser-cli.js", import.meta.url);',
@@ -176,7 +177,7 @@ test("the command line names tiers, modules, files or a base to compare with", (
     ["--changed", "--tier", "quick"],
     ["--changed", "main", "tests/random.test.mjs"],
     ["--ci-part"],
-    ["--ci-part", "gate-3"],
+    ["--ci-part", "gate-4"],
     ["--ci-part", "checks", "--tier", "quick"],
     ["--ci-part", "checks", "--changed"],
     ["tests/random.test.mjs", "--ci-part", "browser-1"],
@@ -307,7 +308,11 @@ test("a CI part runs the files that start no browser, every other browser file, 
 test("CI's parts run every test file once, but the gate's, which gates a share of the modules in each", async () => {
   const files = testFiles();
   const shares = await shippedGateShares();
-  assert.deepEqual(shares, [["goblin-kings-gold", "iron-maw"]]);
+  assert.deepEqual(shares, [
+    ["drowned-cathedral", "golden-eel", "starless-menagerie"],
+    ["goblin-kings-gold", "last-furnace", "smugglers-lantern"],
+    ["giants-banquet", "iron-maw"],
+  ]);
   const runs = new Map();
   for (const name of CI_PARTS) {
     for (const path of plan(
@@ -323,6 +328,7 @@ test("CI's parts run every test file once, but the gate's, which gates a share o
     [...runs.keys()].sort(),
     files.map(({ path }) => path),
   );
+  assert.deepEqual(runs.get("tests/shipped-career.test.mjs"), ["checks"]);
   for (const [path, parts] of runs) {
     assert.deepEqual(
       parts,
@@ -357,7 +363,14 @@ test("the gate's shares split the modules by gating, heaviest first onto the lig
 test("the workflow runs every CI part, and its verify check passes only when all of them pass", () => {
   const workflow = readFileSync(".github/workflows/verify.yml", "utf8");
   const parts = /^ {8}part: \[([^\]]*)\]$/mu.exec(workflow)?.[1];
-  assert.deepEqual(CI_PARTS, ["checks", "browser-1", "browser-2", "gate-1"]);
+  assert.deepEqual(CI_PARTS, [
+    "checks",
+    "browser-1",
+    "browser-2",
+    "gate-1",
+    "gate-2",
+    "gate-3",
+  ]);
   assert.deepEqual(parts?.split(", "), [...CI_PARTS]);
   assert.ok(workflow.includes(".verify-artifacts/restart-*/**"));
   assert.match(workflow, /^ {6}fail-fast: true$/mu);
@@ -412,6 +425,7 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
       ...journeys,
       "tests/campaign-handoff-browser.test.mjs",
       "tests/iron-maw-detours.test.mjs",
+      "tests/shipped-career.test.mjs",
       "tests/shipped-modules.test.mjs",
       "tests/scarce-items-content.test.mjs",
       "tests/fixture-separation.test.mjs",

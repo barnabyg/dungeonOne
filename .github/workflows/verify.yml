@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        part: [checks, browser-1, browser-2, gate-1]
+        part: [checks, browser-1, browser-2, gate-1, gate-2, gate-3]
         # The browser parts run in Playwright's image, which has Chromium and
         # its system packages: installing them from the Ubuntu mirror timed
         # out on #265 and #549. The tag is package.json's playwright version,

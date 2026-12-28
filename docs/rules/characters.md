@@ -118,7 +118,11 @@ with each discarded die struck through.
   kept. At the default XP rate, a first victory in The Goblin King’s Gold
   takes a new character to level 2. A first victory in The Iron Maw
   then earns another 600 XP plus encounter awards, enough for level 3.
-  Neither a purchase nor a repeat visit is required.
+  The Lantern can replace Gold for the same 300 XP step. First victories in
+  the Cathedral and the Banquet pay 1,800 and 3,800 XP, reaching levels 4
+  and 5 without shopping or repeat visits. At level 5 the sheet offers
+  both finales equally. The island and both finales award encounter XP
+  only. A visit does not establish that the character won.
   The level follows the XP at once when the adventure settles, with its
   hit points and feature uses. Maximum HP is always derived from the current
   Constitution modifier, so a Constitution increase raises every level's.
@@ -171,8 +175,10 @@ with each discarded die struck through.
   Only the town catalogue accepts these ids. Finds use `adventure/item`
   and are credited separately. A potion found on an adventure expires on
   departure. An unused town potion stays with its owner.
-- **Guild ferry.** While there is no island expedition, the ferry is closed.
-  You cannot buy a share, repair the cable or board. A previously earned
+- **Guild ferry.** The Wreck of the Golden Eel is optional. On the character
+  sheet or in town, buy a share for 75 gp or repair the towline for free. A failed repair can
+  be retried. Both options grant a permanent charter and no XP. Boarding
+  is a separate action from level 2. Every crossing is free. An existing
   `ferryCharter` (`paid` or `repaired`) stays with its owner, including in a
   saved copy. Library and exported character format **31** refuse earlier
   versions unchanged under [ADR 0005](../adr/0005-start-afresh-on-5e-and-suspend-compatibility.md).

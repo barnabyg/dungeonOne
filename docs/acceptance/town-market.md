@@ -193,8 +193,57 @@ A receipt followed by a refresh error means the change was saved.
    (town)**. Check that her HP increases. Refresh, leave and confirm.
    Expect just one unused town potion on Rhea's sheet and no coin.
 
+## Level 4 armour and scrolls
+
+The later exercises use disposable characters with a Dexterity increase
+and all level choices resolved. Use the command at the top for a new
+library each time.
+
+1. Open Tess, a Thaumaturge with a shield, chain shirt and 600 gp.
+   Compare chain mail with a breastplate. Only the breastplate lets her
+   keep casting and avoid Stealth disadvantage. Spend 400 gp and equip
+   it. Expect AC 18, 54 lb carried and the chain shirt in her pack.
+2. Spend the remaining 200 gp on **Spell Scroll (Spiritual Weapon)**.
+   Restart, start Gold and check AC 18. Move to the Sorting Shed and
+   then Cart Tracks. In the attack chooser, use the scroll on a foe.
+   Check the log for the bonus action and spent scroll. Her regular
+   action is still available if the fight continues.
+3. Open Ori, a Wizard with 450 gp. Inspect Scorching Ray. The spell is in
+   the book already, so there is no copying fee or offer. Buy it once
+   and restart. Expect 250 gp. In the same fight use the scroll, select
+   the targets and cast. Check that the scroll disappears without
+   spending a spell slot.
+
+## Level 5 savings, heavy armour and copying
+
+1. On Tess’s level 4 sheet, inspect plate before spending anything. At
+   600 gp she still needs 900 gp. The offer is locked until level 5 and
+   she lacks heavy armour training. On Ada’s level 5 sheet, 100 gp
+   buys chain mail instead and leaves 25 gp.
+2. Start a fresh exercise with Oren, a level 5 Protector with 1,700 gp.
+   Buy plate and equip it. Expect AC 20 with the shield, 99 lb carried
+   including the old shirt, Stealth disadvantage and a speed penalty
+   for Strength 13. Spend the remaining 200 gp on Spirit Guardians.
+   Restart, start Gold and check AC 20. In the Cart Tracks fight cast
+   from the scroll, choosing the targets. Check the log for the spent
+   scroll and a Wisdom save against DC 15.
+3. Open Wren, a level 5 Wizard with 550 gp. Lightning Bolt costs 200 gp
+   to read once or 350 gp to buy and copy. Buy two scrolls and restart.
+   On the sheet copy one for the last 150 gp. One scroll remains with
+   copying disabled. Replace Shield with Lightning Bolt and save.
+   In the same Gold fight look for both the prepared spell and the
+   scroll. Read the scroll. Expect a Dexterity save against DC 15,
+   the scroll used up and the prepared spell still in the book.
+
 ## Qualification results
 
+- **Levels 4–5 (#784).** Automated browser exercises bought and equipped
+  both suits, restarted the local server and used all four scrolls in a
+  fixture fight. They checked the five new illustrations, both Cleric orders
+  and the Wizard’s 150 gp copying fee. Rules tests also checked the 275 gp
+  shortfall, a refused overweight purchase and buying eighteen potions
+  with 900 gp. These fixtures isolate the market. They do not establish
+  actual campaign earnings or record personal play.
 - **Uncoached visit.** An independent agent used the browser with the
   seed-0 Gold survivor named Ada. It kept the crown and turquoise, sold
   the horn, equipped a shield and wielded a longsword for more damage at

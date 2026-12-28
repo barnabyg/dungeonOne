@@ -84,6 +84,7 @@ test("each bestiary monster has the owner's treasure type; undead and beasts car
       skeleton: "none",
       spider: "none",
       "giant-spider": "none",
+      "giant-wolf-spider": "none",
       ghoul: "none",
       "goblin-minion": "copper",
       "goblin-warrior": "copper",

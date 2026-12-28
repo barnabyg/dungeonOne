@@ -1,12 +1,36 @@
 {
   "format": 1,
   "verdicts": {
+    "drowned-cathedral": {
+      "hash": "76b4251704e54c5ae5653a3d01ffefe5605f3aad212b716406c7d85f201a0bf2",
+      "qualified": true
+    },
+    "giants-banquet": {
+      "hash": "1471c86944743b54378ed7e5b516a2c340f22b76ae1fb0400700bc3dd736fca2",
+      "qualified": true
+    },
     "goblin-kings-gold": {
       "hash": "d29cb20bb4d0d195acbc8b7eee1a93c23a7d3aa93de3a9144f720912cb096ef7",
       "qualified": true
     },
+    "golden-eel": {
+      "hash": "e9618ddc2221622b54782c0d394bcf40bc612ad6fcf8062b94a082fe06b0733f",
+      "qualified": true
+    },
     "iron-maw": {
       "hash": "2c057139d2c3c2800eb6698cb792b4665ef28c5456cee6483263bdea62d33624",
+      "qualified": true
+    },
+    "last-furnace": {
+      "hash": "fb3620398fec91776caf3d7c50a2279df765b35d8a59a502f1187cc4bd7c1182",
+      "qualified": true
+    },
+    "smugglers-lantern": {
+      "hash": "549fbe5b3ba7304e981b8c6324ccabdeed5331927d658991a04b936ab6a0a7cd",
+      "qualified": true
+    },
+    "starless-menagerie": {
+      "hash": "b47d2b5b0606218c817739a27ba2b77eee0b32a4a50f7307054585b423161bcf",
       "qualified": true
     }
   }

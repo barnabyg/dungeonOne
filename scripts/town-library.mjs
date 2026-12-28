@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadFifthAdventure } from "../dist/adventure-5e.js";
 import { playProfileAdventure } from "../dist/preparation-5e.js";
+import { marketCaster } from "../tests/fixtures/town-market.mjs";
 import { firstFighter } from "../tests/fixtures/session-layout.mjs";
 
 async function fixture(name) {
@@ -40,6 +41,20 @@ const ivy = await add("mira", 75, {
 ivy.spells.cantrips.push("thaumaturgy");
 await add("vela", 500);
 await add("mira", 600, { id: "1".repeat(32), name: "Rhea", hp: 1 });
+async function veteran(fixtureName, name, id, level, gp) {
+  const [entry] = (await fixture("level-3-" + fixtureName)).characters;
+  entry.sheet = marketCaster(
+    { ...entry.sheet, id: id.repeat(32), name },
+    level,
+    gp,
+  );
+  data.characters.push(entry);
+}
+
+await veteran("mira", "Tess", "2", 4, 600);
+await veteran("vela", "Ori", "3", 4, 450);
+await veteran("mira", "Oren", "4", 5, 1700);
+await veteran("vela", "Wren", "5", 5, 550);
 data.creationsStarted = data.characters.length;
 
 await mkdir(".scratch", { recursive: true });

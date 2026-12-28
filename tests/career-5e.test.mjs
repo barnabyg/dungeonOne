@@ -26,9 +26,9 @@ function barrowGiving(id, xp) {
   return validateModule(module);
 }
 
-test("the default target stays at level 3 even when no modules load", () => {
+test("the default target stays at level 5 even when no modules load", () => {
   const report = simulateCareer([], { seeds: [0] });
-  assert.equal(report.requiredLevel, 3);
+  assert.equal(report.requiredLevel, 5);
   assert.equal(report.ok, false);
 });
 
@@ -167,7 +167,7 @@ test("the report names each module played, its XP and its survival", () => {
 test("the career script reads its options and fails on a set that can't reach the level", async () => {
   assert.deepEqual(parseArguments([]), {
     seeds: 200,
-    requiredLevel: 3,
+    requiredLevel: 5,
     classId: "fighter",
     json: false,
     paths: [],

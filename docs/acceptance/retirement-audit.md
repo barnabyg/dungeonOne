@@ -1,9 +1,9 @@
 # Gold-only release and retirement audit (#742, #751)
 
-**Historical release.** For the current roster see [The Iron Maw](iron-maw-release.md).
+**Historical release.** See the [current roster](../../README.md#the-goblin-kings-gold) and [level-five career](level-five-career.md).
 The Goblin King's Gold was the only adventure at retirement. A fresh character can win, reach level 2, trade and revisit Gold. There is no sequel, ferry or new market tier in this cut. Characters still support levels 1–5. [#741](https://github.com/barnabyg/dungeonOne/issues/741) stays open.
 
-- [Back up and recover old games](../../README.md#returning-from-the-eight-adventure-build) before updating. [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b) is the last eight-adventure main revision.
+- [Back up and recover old games](../../README.md#returning-from-the-pre-retirement-build) before updating. [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b) was the last revision with the retired adventures.
 - [Start a fresh seed 8 game](goblin-kings-gold.md#play-from-the-character-sheet) for the blind check. Stop before the spoilers. The [walkthrough](goblin-kings-gold.md#a-direct-win-with-buttons) covers the direct win, all six discoveries, restart and class purchases.
 - **Hold the release** if unchanged Gold cannot continue, another character becomes inaccessible or any award is lost or repeated. Keep the original files and resolve or revert through review.
 

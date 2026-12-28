@@ -58,6 +58,10 @@ export async function reports(args) {
       seeds: word,
       trials: word,
       route: word,
+      "direct-rooms": { ...word, multiple: true },
+      "detour-rooms": { ...word, multiple: true },
+      trophy: { ...word, multiple: true },
+      "sell-trophies": flag,
       detour: word,
       guardian: word,
       style: word,
@@ -65,6 +69,7 @@ export async function reports(args) {
       casting: word,
       "all-watches": flag,
       stockpile: flag,
+      "rogue-reserve": flag,
       "sell-crown": flag,
       set: { ...word, multiple: true },
       json: flag,
@@ -107,6 +112,36 @@ export async function reports(args) {
     checks: v.checks && selected(v.checks, CHECK_POLICIES),
     casting: v.casting && selected(v.casting, CASTING_POLICIES),
   });
+  for (const [option, field] of [
+    ["direct-rooms", "direct"],
+    ["detour-rooms", "thorough"],
+    ["trophy", "trophy"],
+  ]) {
+    for (const entry of v[option] ?? []) {
+      const [id, value, ...extra] = entry.split("/");
+      const matches = steps.filter((s) => s.adventure.id === id);
+      const step = matches[0];
+      if (matches.length !== 1 || !value || extra.length || step[field]) {
+        throw new Error(
+          "Expected one --" +
+            option +
+            " module/value for a unique step, got " +
+            entry,
+        );
+      }
+      if (field === "trophy") {
+        step.trophy = value;
+        continue;
+      }
+      const rooms = value.split(",");
+      for (const room of rooms) {
+        if (!step.adventure.rooms.some((r) => r.id === room)) {
+          throw new Error("Unknown room " + id + "/" + room);
+        }
+      }
+      step[field] = { id: option, name: value, rooms };
+    }
+  }
   const results = [];
   for (const classId of v.class
     ? [selected(v.class, GATE_CLASSES)]
@@ -131,7 +166,9 @@ export async function reports(args) {
             seeds,
             trialSeeds: v.trials === undefined ? seeds : seedList(v.trials),
             stockpile: v.stockpile,
+            rogueReserve: v["rogue-reserve"],
             sellCrown: v["sell-crown"],
+            sellTrophies: v["sell-trophies"],
           }),
         );
       }
@@ -166,7 +203,18 @@ const changes = (name, p) => {
   const origin = p.missing
     ? ` matched arrivals ${p.matches}, missing ${p.missing.length}, reuses ${Math.max(0, p.trials - p.matches)}. `
     : " ";
-  return `${name}.${origin}${p.trials} trials, ${p.before.victories} → ${p.after.victories} victories, gains ${p.gains}, reversals ${p.reversals}, ${p.points?.toFixed(1) ?? "n/a"} pp.\n  Both won ${p.bothWon.count}, mean resource change ${resources(p.bothWon.delta)}`;
+  const review = p.review
+    ? "\n  Pilot review. " +
+      ([
+        p.review.netWins && "at least two net wins",
+        p.review.savedSlots && "slots saved",
+        p.review.savedSecondWinds && "Second Winds saved",
+        p.review.retainedSupply && "more town supplies left",
+      ]
+        .filter(Boolean)
+        .join(", ") || "Check use, costs, load and tactics.")
+    : "";
+  return `${name}.${origin}${p.trials} trials, ${p.before.victories} → ${p.after.victories} victories, gains ${p.gains}, reversals ${p.reversals}, ${p.points?.toFixed(1) ?? "n/a"} pp.\n  Both won ${p.bothWon.count}, mean resource change ${resources(p.bothWon.delta)}${review}`;
 };
 
 export function render(r) {
@@ -179,24 +227,34 @@ export function render(r) {
       : list.join(",");
   const lines = [
     `${r.classId} ${r.kit}${r.divineOrder ? " " + r.divineOrder : ""} p${r.percentile}. Starters ${seeds(r.seeds)}. Trials ${seeds(r.trialSeeds)}.`,
-    `${options.length ? "Settings " + options.map(([k, v]) => k + "=" + v).join(", ") : "Default settings"}. Sell crown ${r.sellCrown}. Stockpile ${r.stockpile}.`,
+    `${options.length ? "Settings " + options.map(([k, v]) => k + "=" + v).join(", ") : "Default settings"}. Sell crown ${r.sellCrown || r.sellTrophies}. Sell all featured trophies ${r.sellTrophies}. Stockpile ${r.stockpile}. Rogue reserve ${r.rogueReserve}.`,
   ];
   for (const step of r.stages) {
     const { B, C } = step.policies;
     lines.push(
-      `\n${step.adventure}, guardian ${step.guardian ?? "unspecified"}, ${B.style}, ${B.checks}, ${B.casting}. Direct ${B.route?.id ?? "required path"}, C ${C.route?.id ?? "required path"}. Matched trials follow B.`,
+      `\n${step.adventure}, trophy ${step.trophy ?? "unspecified"}, guardian ${step.guardian ?? "unspecified"}, ${B.style}, ${B.checks}, ${B.casting}. Direct ${B.route?.id ?? "required path"}, C ${C.route?.id ?? "required path"}. Matched trials follow B.`,
     );
     for (const [profile, c] of Object.entries(step.career)) {
       lines.push(
         `${profile} arrived ${c.arrivals}/${c.starters}, stalled ${c.stalls.length}, guardian wins ${step.guardian ? c.guardianWins : "n/a"}, victories ${c.victories} (${rate(c.victoriesPerStarter)} per starter, ${rate(c.victoriesPerArrival)} per arrival), escapes ${c.escapes}, deaths ${tally(c.deaths)}, off path ${tally(c.branchDeaths)}.`,
-        `  Mean spend ${gp(c.meanSpend)}, entering purse ${gp(c.meanPurse)}, survivors leave with ${gp(c.meanClosingPurse)} on average.\n  Purchases ${tally(c.purchases)}. Gear changes ${tally(c.gearChanges)}.\n  Means ${resources(c.meanResources)}.`,
+        `  Sales ${tally(c.sales)}, mean proceeds ${gp(c.meanProceeds)}. Mean spend ${gp(c.meanSpend)}, entering purse ${gp(c.meanPurse)}, survivors leave with ${gp(c.meanClosingPurse)} on average.\n  Purchases ${tally(c.purchases)}. Savings goals ${tally(c.goals)}. Gear changes ${tally(c.gearChanges)}.\n  Weapon attacks ${tally(c.weapons)}. Scrolls read ${tally(c.scrollSpells)}. Survivors retain ${c.meanTownReservesPerStarter.toFixed(2)} town supplies per starter.\n  Means ${resources(c.meanResources)}.`,
       );
     }
-    for (const { level, AB, BC } of step.equipment) {
+    for (const { level, AB, BC, projection } of step.equipment) {
       lines.push(
         changes("L" + level + " A → B", AB),
         changes("L" + level + " B → C", BC),
       );
+      if (projection) {
+        const label =
+          "L" + level + " projected from L" + projection.from + " gear";
+        if (projection.AB) {
+          lines.push(changes(label + " A → B", projection.AB));
+        }
+        if (projection.BC) {
+          lines.push(changes(label + " B → C", projection.BC));
+        }
+      }
     }
     if (step.level) {
       const { from, to, maxHp, spells, features } = step.level.changes;

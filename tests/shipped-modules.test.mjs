@@ -1,13 +1,9 @@
 // The shipped adventure modules in adventures/5e/ (#251): each loads and
 // validates, names its monsters from the bestiary, fits its treasure budget,
 // qualifies at its declared difficulty for every class (#310), and takes its
-// place in the browser's adventure list; and a new character's career
-// through them reaches the required level in every class (#290, #310), and
-// control spells stay within their caps. The mapping tool draws each with
-// no layout error (#456).
-// Besides each released module's own content and release tests, these are
-// the only tests that read a shipped module; engine tests play the fixtures
-// in tests/fixtures/.
+// place in the browser's adventure list. Control spells stay within
+// their caps. The mapping tool draws each with no layout error (#456).
+// The full career runs separately in shipped-career.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
@@ -17,14 +13,12 @@ import {
   DIFFICULTIES,
   FIFTH_ADVENTURE_FILES,
   findableValue,
-  inDefaultCareer,
   loadBuiltInFifthAdventures,
   orderFifthAdventures,
   validateFifthAdventure,
 } from "../dist/adventure-5e.js";
 import {
   clearsSurvival,
-  earlierModules,
   DIFFICULTY_THRESHOLDS,
   GATE_CLASSES,
   gateModule,
@@ -32,7 +26,6 @@ import {
   renderGateResult,
   renderModuleGateResult,
 } from "../dist/balance-5e.js";
-import { renderCareerResult, simulateCareer } from "../dist/career-5e.js";
 import { CLASSES } from "../dist/character-5e.js";
 import {
   GATE_VERDICTS_PATH,
@@ -71,16 +64,25 @@ const monster = (id) => bestiary.monsters.find((entry) => entry.id === id);
 const opponents = (module) =>
   module.encounters.flatMap((encounter) => encounter.opponents);
 
-test("Gold and The Iron Maw ship with recorded gate verdicts", () => {
-  const expected = ["goblin-kings-gold", "iron-maw"];
+test("The release dungeons ship with recorded gate verdicts", () => {
+  const expected = [
+    "goblin-kings-gold",
+    "iron-maw",
+    "drowned-cathedral",
+    "giants-banquet",
+    "last-furnace",
+    "smugglers-lantern",
+    "golden-eel",
+    "starless-menagerie",
+  ];
   assert.deepEqual(
     shipped.map(({ id }) => id),
     expected,
   );
-  assert.deepEqual(Object.keys(recorded.verdicts), expected);
+  assert.deepEqual(Object.keys(recorded.verdicts), expected.toSorted());
 });
 
-test("leaving any shipped module at its start warns of the objective's award lost (#475)", () => {
+test("leaving any shipped module at its start warns of the unmet objective and any award lost (#475)", () => {
   const objectives = {
     "goblin-kings-gold": [
       "Objective not met: Grubnak and his goblins have been robbing caravans and hiding the plunder in a dwarven mine. Defeat Grubnak, reach his treasury and get out alive. What you take is up to you.",
@@ -91,6 +93,30 @@ test("leaving any shipped module at its start warns of the objective's award los
       "Objective not met: From the road you can see the wolf fortress’s single gold fang. It’s hollow, and every ransom ever paid at the jaws went straight into it. Follow the chain down the wolf’s throat, beat the Bandit gaoler and his Wolf, and come home with the gold cap small enough to fit in your fist. Reach the hollow and escape alive. The cap is yours to take or leave.",
       "Out of the jaws",
       600,
+    ],
+    "drowned-cathedral": [
+      "Objective not met: A cut bell rope trails over the sill of the empty belfry. Far below, something tugs it in pairs of little jerks. Follow the rope, drain the nave and defeat the Giant Wolf Spider and her brood. Reach the fallen bell and get out alive. Its silver clapper is yours to take or leave.",
+      "The last peal",
+      1800,
+    ],
+    "giants-banquet": [
+      "Objective not met: An Ogre has nailed tonight’s menu to a windmill. The last line reads “ONLY HONEYJAW MAY LICK THE SPOON.” Follow the floury thumbprints up to the banquet, defeat the Ogre’s trained Brown Bear and reach the salt cellar. Get home alive. The jewelled bowl is yours if you can carry it.",
+      "A pinch of salt",
+      3800,
+    ],
+    "last-furnace": [
+      "Objective not met: The war ended before the last sword cooled, yet a gauntlet still beats the muster under the mountain. Follow the glowing runners of the buried forge. Divert the metal, defeat the Bandit Captain and hound and break the blade mould. Get home alive. The gold hilt alone would buy a farm.",
+    ],
+    "smugglers-lantern": [
+      "Objective not met: A false lighthouse paints a bright road straight onto the teeth of the reef. Follow its beam through the caves, match a shutter to its shadow and defeat the Bandit who tends the lamp. Snuff the lantern and get home alive. Its ruby lens is worth more than your boat.",
+      "A break in the dark",
+      300,
+    ],
+    "golden-eel": [
+      "Objective not met: The Eel lies belly up on the cliff, her anchor higher than her mast. Enter through the keel and read the lockers upside down. Defeat the Wolf in the dry cabin, reach the chart chest and get out alive. The captain swore his gold compass pointed home. Bring it back to see.",
+    ],
+    "starless-menagerie": [
+      "Objective not met: They taught the beasts to hunt a moving star. The dome is black now, but something bright still swings below the keeper’s stair. Follow the silver rail and screen off the last animal to return. Defeat the Dire Wolf and its companion in the den, reach the nest of the star sapphire and get out alive.",
     ],
   };
   for (const module of shipped) {
@@ -104,7 +130,11 @@ test("leaving any shipped module at its start warns of the objective's award los
     const [unmet, title, xp] = objectives[module.id];
     assert.equal(
       leaving.warning,
-      `${unmet} Leaving now gives up the ${xp} XP for “${title}”. You keep the XP for any fights you have won.`,
+      unmet +
+        (xp === undefined
+          ? ""
+          : ` Leaving now gives up the ${xp} XP for “${title}”.`) +
+        " You keep the XP for any fights you have won.",
       module.id,
     );
   }
@@ -200,35 +230,6 @@ test("the recorded gate verdicts the browser offers modules by are the gate's (#
     recordGateVerdicts(gated, (adventure) => gateOf(adventure).qualified),
     "adventures/5e/gate-verdicts.json is out of date: run npm run gate:verdicts",
   );
-});
-
-test("a new character's career through the shipped modules reaches the required level in every class (#290, #310, #348, #404, #412)", (t) => {
-  const career = shipped.filter(inDefaultCareer);
-  assert.deepEqual(
-    career.map(({ id }) => id),
-    ["goblin-kings-gold", "iron-maw"],
-  );
-  for (const module of shipped) {
-    assert.ok(
-      earlierModules(module, shipped).every(inDefaultCareer),
-      module.id,
-    );
-  }
-  for (const classId of GATE_CLASSES) {
-    const report = simulateCareer(career, { classId });
-    assert.equal(report.classId, classId);
-    assert.equal(report.requiredLevel, 3);
-    assert.equal(report.modules[0].played, 200);
-    assert.equal(report.modules[1].played, report.modules[0].survived);
-    assert.equal(report.reaching, report.modules[1].survived);
-    t.diagnostic(classId + ": " + report.reaching + " of 200 reached level 3");
-    assert.equal(report.ok, true, renderCareerResult(report));
-    // Every module is played by some career.
-    assert.ok(
-      report.modules.every(({ played }) => played > 0),
-      renderCareerResult(report),
-    );
-  }
 });
 
 test("every shipped module declares the strictest difficulty every class passes with 3 points of slack (#252, #310, #348, #556)", () => {
@@ -393,6 +394,372 @@ const QUOTED_FIGURES = {
       enemyCount: 5,
     },
   },
+  // Cathedral (#786). Braid, diving and nave share the required-path minima.
+  "drowned-cathedral": {
+    fighter: {
+      survival: [3, "mace", 0.865],
+      alwaysFail: [3, 0.835],
+      xp: 2420,
+      overCap: ["striped", "russet", "bones-foe"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "mace", 0.865],
+        ["diving", 3, "mace", 0.865],
+      ],
+      sweeps: [
+        ["belfry", 3, "mace", 0.855],
+        ["nave", 3, "mace", 0.865],
+      ],
+    },
+    rogue: {
+      survival: [3, "shortsword", 0.835],
+      alwaysFail: [3, 0.85],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "shortsword", 0.835],
+        ["diving", 3, "shortsword", 0.835],
+      ],
+      sweeps: [
+        ["belfry", 3, "shortsword", 0.82],
+        ["nave", 3, "shortsword", 0.835],
+      ],
+    },
+    cleric: {
+      survival: [3, "mace-and-shield", 0.925],
+      alwaysFail: [3, 0.91],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "mace-and-shield", 0.925],
+        ["diving", 3, "mace-and-shield", 0.925],
+      ],
+      sweeps: [
+        ["belfry", 3, "mace-and-shield", 0.74],
+        ["nave", 3, "mace-and-shield", 0.925],
+      ],
+    },
+    wizard: {
+      survival: [3, "quarterstaff-and-dagger", 0.965],
+      alwaysFail: [3, 0.955],
+      xp: 2420,
+      overCap: ["striped", "russet"],
+      enemyCount: 6,
+      routes: [
+        ["braid", 3, "quarterstaff-and-dagger", 0.965],
+        ["diving", 3, "quarterstaff-and-dagger", 0.965],
+      ],
+      sweeps: [
+        ["belfry", 3, "quarterstaff-and-dagger", 0.915],
+        ["nave", 3, "quarterstaff-and-dagger", 0.965],
+      ],
+    },
+  },
+  // Banquet (#787). The kitchen sweep adds the kennel.
+  "giants-banquet": {
+    fighter: {
+      survival: [4, "mace", 0.965],
+      alwaysFail: [4, 0.95],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "mace", 0.965],
+        ["tankard", 4, "mace", 0.965],
+      ],
+      sweeps: [
+        ["pantry", 4, "mace", 0.905],
+        ["table", 4, "mace", 0.965],
+      ],
+    },
+    rogue: {
+      survival: [4, "shortsword", 0.955],
+      alwaysFail: [4, 0.935],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "shortsword", 0.955],
+        ["tankard", 4, "shortsword", 0.955],
+      ],
+      sweeps: [
+        ["pantry", 4, "shortsword", 0.865],
+        ["table", 4, "shortsword", 0.955],
+      ],
+    },
+    cleric: {
+      survival: [4, "mace-and-shield", 0.96],
+      alwaysFail: [4, 0.96],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "mace-and-shield", 0.96],
+        ["tankard", 4, "mace-and-shield", 0.96],
+      ],
+      sweeps: [
+        ["pantry", 4, "mace-and-shield", 0.865],
+        ["table", 4, "mace-and-shield", 0.96],
+      ],
+    },
+    wizard: {
+      survival: [4, "quarterstaff-and-dagger", 0.975],
+      alwaysFail: [4, 0.93],
+      xp: 4850,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["split", 4, "quarterstaff-and-dagger", 0.975],
+        ["tankard", 4, "quarterstaff-and-dagger", 0.975],
+      ],
+      sweeps: [
+        ["pantry", 4, "quarterstaff-and-dagger", 0.78],
+        ["table", 4, "quarterstaff-and-dagger", 0.975],
+      ],
+    },
+  },
+  // The Last Furnace · docs/acceptance/last-furnace.md
+  "last-furnace": {
+    fighter: {
+      survival: [5, "two-daggers", 0.94],
+      alwaysFail: [5, 0.945],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "two-daggers", 0.94],
+        ["rescue", 5, "two-daggers", 0.94],
+      ],
+      sweeps: [
+        ["forge", 5, "two-daggers", 0.94],
+        ["watch", 5, "two-daggers", 0.905],
+      ],
+    },
+    rogue: {
+      survival: [5, "shortsword-and-dagger", 1],
+      alwaysFail: [5, 1],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "shortsword-and-dagger", 1],
+        ["rescue", 5, "shortsword-and-dagger", 1],
+      ],
+      sweeps: [
+        ["forge", 5, "shortsword-and-dagger", 1],
+        ["watch", 5, "shortsword-and-dagger", 1],
+      ],
+    },
+    cleric: {
+      survival: [5, "mace-and-shield", 0.895],
+      alwaysFail: [5, 0.895],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "mace-and-shield", 0.895],
+        ["rescue", 5, "mace-and-shield", 0.895],
+      ],
+      sweeps: [
+        ["forge", 5, "mace-and-shield", 0.895],
+        ["watch", 5, "mace-and-shield", 0.83],
+      ],
+    },
+    wizard: {
+      survival: [5, "quarterstaff-and-dagger", 0.92],
+      alwaysFail: [5, 0.915],
+      xp: 1575,
+      overCap: ["dog"],
+      enemyCount: 4,
+      routes: [
+        ["cool", 5, "quarterstaff-and-dagger", 0.92],
+        ["rescue", 5, "quarterstaff-and-dagger", 0.92],
+      ],
+      sweeps: [
+        ["forge", 5, "quarterstaff-and-dagger", 0.92],
+        ["watch", 5, "quarterstaff-and-dagger", 0.835],
+      ],
+    },
+  },
+  // The Smugglers’ Lantern · docs/acceptance/smugglers-lantern.md
+  "smugglers-lantern": {
+    fighter: {
+      survival: [1, "mace", 0.915],
+      alwaysFail: [1, 0.9],
+      xp: 350,
+      overCap: ["dog-foe"],
+      enemyCount: 2,
+      routes: [
+        ["shells", 1, "mace", 0.915],
+        ["shore", 1, "mace", 0.915],
+      ],
+      sweeps: [
+        ["caves", 1, "mace", 0.885],
+        ["beacon", 1, "mace", 0.915],
+      ],
+    },
+    rogue: {
+      survival: [1, "shortsword", 0.93],
+      alwaysFail: [1, 0.9],
+      xp: 350,
+      overCap: ["dog-foe"],
+      enemyCount: 2,
+      routes: [
+        ["shells", 1, "shortsword", 0.93],
+        ["shore", 1, "shortsword", 0.93],
+      ],
+      sweeps: [
+        ["caves", 1, "shortsword", 0.875],
+        ["beacon", 1, "shortsword", 0.93],
+      ],
+    },
+    cleric: {
+      survival: [1, "mace-and-shield", 0.92],
+      alwaysFail: [1, 0.905],
+      xp: 350,
+      overCap: ["dog-foe"],
+      enemyCount: 2,
+      routes: [
+        ["shells", 1, "mace-and-shield", 0.92],
+        ["shore", 1, "mace-and-shield", 0.92],
+      ],
+      sweeps: [
+        ["caves", 1, "mace-and-shield", 0.815],
+        ["beacon", 1, "mace-and-shield", 0.92],
+      ],
+    },
+    wizard: {
+      survival: [1, "quarterstaff-and-dagger", 0.855],
+      alwaysFail: [1, 0.865],
+      xp: 350,
+      overCap: ["dog-foe"],
+      enemyCount: 2,
+      routes: [
+        ["shells", 1, "quarterstaff-and-dagger", 0.855],
+        ["shore", 1, "quarterstaff-and-dagger", 0.855],
+      ],
+      sweeps: [
+        ["caves", 1, "quarterstaff-and-dagger", 0.735],
+        ["beacon", 1, "quarterstaff-and-dagger", 0.855],
+      ],
+    },
+  },
+  // The Wreck of the Golden Eel · docs/acceptance/golden-eel.md
+  "golden-eel": {
+    fighter: {
+      survival: [2, "mace", 0.99],
+      alwaysFail: [2, 0.985],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "mace", 0.99],
+        ["rescue", 2, "mace", 0.99],
+      ],
+      sweeps: [],
+    },
+    rogue: {
+      survival: [2, "shortsword", 0.915],
+      alwaysFail: [2, 0.87],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "shortsword", 0.915],
+        ["rescue", 2, "shortsword", 0.915],
+      ],
+      sweeps: [],
+    },
+    cleric: {
+      survival: [2, "mace-and-shield", 0.93],
+      alwaysFail: [2, 0.915],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "mace-and-shield", 0.93],
+        ["rescue", 2, "mace-and-shield", 0.93],
+      ],
+      sweeps: [],
+    },
+    wizard: {
+      survival: [2, "quarterstaff-and-dagger", 0.845],
+      alwaysFail: [2, 0.835],
+      xp: 125,
+      overCap: [],
+      enemyCount: 2,
+      routes: [
+        ["paint", 2, "quarterstaff-and-dagger", 0.845],
+        ["rescue", 2, "quarterstaff-and-dagger", 0.845],
+      ],
+      sweeps: [],
+    },
+  },
+  // The Starless Menagerie · docs/acceptance/starless-menagerie.md
+  "starless-menagerie": {
+    fighter: {
+      survival: [5, "mace", 1],
+      alwaysFail: [5, 1],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "mace", 1],
+        ["keeper", 5, "mace", 1],
+      ],
+      sweeps: [
+        ["dome", 5, "mace", 1],
+        ["dens", 5, "mace", 1],
+      ],
+    },
+    rogue: {
+      survival: [5, "shortsword", 0.955],
+      alwaysFail: [5, 0.93],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "shortsword", 0.955],
+        ["keeper", 5, "shortsword", 0.955],
+      ],
+      sweeps: [
+        ["dome", 5, "shortsword", 0.955],
+        ["dens", 5, "shortsword", 0.955],
+      ],
+    },
+    cleric: {
+      survival: [5, "mace-and-shield", 0.975],
+      alwaysFail: [5, 0.95],
+      xp: 1150,
+      overCap: [],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "mace-and-shield", 0.975],
+        ["keeper", 5, "mace-and-shield", 0.975],
+      ],
+      sweeps: [
+        ["dome", 5, "mace-and-shield", 0.975],
+        ["dens", 5, "mace-and-shield", 0.975],
+      ],
+    },
+    wizard: {
+      survival: [5, "quarterstaff-and-dagger", 0.955],
+      alwaysFail: [5, 0.965],
+      xp: 1150,
+      overCap: ["cub"],
+      enemyCount: 3,
+      routes: [
+        ["straw", 5, "quarterstaff-and-dagger", 0.955],
+        ["keeper", 5, "quarterstaff-and-dagger", 0.955],
+      ],
+      sweeps: [
+        ["dome", 5, "quarterstaff-and-dagger", 0.955],
+        ["dens", 5, "quarterstaff-and-dagger", 0.955],
+      ],
+    },
+  },
 };
 
 test("the gate gives each released module the figures its proposal quotes (#291, #410, #412, #440, #442, #443, #445)", () => {
@@ -453,7 +820,7 @@ test("the gate gives each released module the figures its proposal quotes (#291,
       }
       if (quoted.sweeps !== undefined) {
         assert.deepEqual(
-          verdict.sweeps.map(({ region, survival: way }) => [
+          (verdict.sweeps ?? []).map(({ region, survival: way }) => [
             region,
             ...figures(way),
           ]),
@@ -465,7 +832,15 @@ test("the gate gives each released module the figures its proposal quotes (#291,
   }
 });
 
-test("Sleep is judged and no ordinary foe exceeds the control cap in either adventure", () => {
+test("Sleep is judged and only the reported foes exceed the control cap", () => {
+  const expected = {
+    "drowned-cathedral": {
+      cleric: ["sentry-foe", "bones-foe"],
+      wizard: ["raider-foe"],
+    },
+    "giants-banquet": { wizard: ["host"] },
+    "last-furnace": { cleric: ["soldier"], wizard: ["soldier"] },
+  };
   for (const adventure of gated) {
     for (const classId of ["wizard", "cleric"]) {
       const { control } = gateOf(adventure).classes.find(
@@ -480,8 +855,12 @@ test("Sleep is judged and no ordinary foe exceeds the control cap in either adve
       }
       if (control) {
         assert.equal(control.ok, true, label);
-        assert.deepEqual(control.overCap, [], label);
       }
+      assert.deepEqual(
+        control?.overCap.map(({ opponentId }) => opponentId) ?? [],
+        expected[adventure.id]?.[classId] ?? [],
+        label,
+      );
     }
   }
 });
@@ -614,7 +993,14 @@ test("the browser offers the shipped modules by level, then difficulty (#165)", 
     ]),
     [
       ["goblin-kings-gold", "1–1", "medium"],
+      ["smugglers-lantern", "1–1", "medium"],
+      ["golden-eel", "2–2", "medium"],
+
       ["iron-maw", "2–2", "hard"],
+      ["drowned-cathedral", "3–4", "hard"],
+      ["giants-banquet", "4–5", "medium"],
+      ["last-furnace", "5–5", "medium"],
+      ["starless-menagerie", "5–5", "medium"],
     ],
   );
 });

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 1256" width="1262" height="1256" font-family="system-ui, 'Segoe UI', sans-serif">
+<title>The Drowned Cathedral (drowned-cathedral)</title>
+<rect width="1262" height="1256" fill="#ffffff"/>
+<text x="48" y="28" font-size="20" font-weight="700">The Drowned Cathedral</text>
+<text x="48" y="46" font-size="12" fill="#666666">drowned-cathedral · sketch · 20 rooms, 21 passages</text>
+<g class="floor" data-floor="0">
+<text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
+<text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
+<rect class="cell" x="48" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="303" y="104" font-size="10" fill="#999999" text-anchor="middle">1</text>
+<rect class="cell" x="218" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="473" y="104" font-size="10" fill="#999999" text-anchor="middle">2</text>
+<rect class="cell" x="388" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="643" y="104" font-size="10" fill="#999999" text-anchor="middle">3</text>
+<rect class="cell" x="558" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="813" y="104" font-size="10" fill="#999999" text-anchor="middle">4</text>
+<rect class="cell" x="728" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="983" y="104" font-size="10" fill="#999999" text-anchor="middle">5</text>
+<rect class="cell" x="898" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="1153" y="104" font-size="10" fill="#999999" text-anchor="middle">6</text>
+<rect class="cell" x="1068" y="110" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="1068" y="230" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="40" y="174" font-size="10" fill="#999999" text-anchor="end">0</text>
+<text x="40" y="294" font-size="10" fill="#999999" text-anchor="end">1</text>
+<line class="passage" data-passage="spray" x1="133" y1="290" x2="303" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="braid" x1="303" y1="290" x2="473" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="airline" x1="473" y1="290" x2="473" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="struts" x1="473" y1="170" x2="643" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="links" x1="643" y1="170" x2="813" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="valve" x1="473" y1="290" x2="643" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage flagged" data-passage="drain" x1="643" y1="290" x2="813" y2="290" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
+<path class="trap" data-passage="links" d="M 728 179 L 735 192 L 721 192 Z" fill="#d32f2f"/>
+<g class="room start exit" data-room="causeway"><rect x="65" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#2e7d32" stroke-width="3"/><text x="71" y="262" font-size="9" font-weight="700" fill="#2e7d32">START · EXIT</text><text x="133" y="288" font-size="13" font-weight="600" text-anchor="middle">Tidal Causeway</text><text x="133" y="304" font-size="10" fill="#666666" text-anchor="middle">causeway</text></g>
+<g class="room" data-room="shelter"><rect x="235" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="288" font-size="13" font-weight="600" text-anchor="middle">Ringer’s Shelter</text><text x="303" y="304" font-size="10" fill="#666666" text-anchor="middle">shelter</text><text x="303" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ ladder</text></g>
+<g class="room" data-room="belfry"><rect x="405" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="288" font-size="13" font-weight="600" text-anchor="middle">Empty Belfry</text><text x="473" y="304" font-size="10" fill="#666666" text-anchor="middle">belfry</text></g>
+<g class="room" data-room="diver"><rect x="405" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="168" font-size="13" font-weight="600" text-anchor="middle">Diving Stage</text><text x="473" y="184" font-size="10" fill="#666666" text-anchor="middle">diver</text></g>
+<g class="room" data-room="chain"><rect x="575" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="168" font-size="13" font-weight="600" text-anchor="middle">Chain Anchor</text><text x="643" y="184" font-size="10" fill="#666666" text-anchor="middle">chain</text></g>
+<g class="room" data-room="cache"><rect x="745" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="168" font-size="13" font-weight="600" text-anchor="middle">Pearl Cage</text><text x="813" y="184" font-size="10" fill="#666666" text-anchor="middle">cache</text></g>
+<g class="room" data-room="sluice"><rect x="575" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="288" font-size="13" font-weight="600" text-anchor="middle">Tide Sluice</text><text x="643" y="304" font-size="10" fill="#666666" text-anchor="middle">sluice</text></g>
+<g class="room" data-room="stair"><rect x="745" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="288" font-size="13" font-weight="600" text-anchor="middle">Bell Stair</text><text x="813" y="304" font-size="10" fill="#666666" text-anchor="middle">stair</text><text x="813" y="320" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
+</g>
+<g class="floor" data-floor="-1">
+<text x="48" y="380" font-size="16" font-weight="700">Floor -1</text>
+<text x="133" y="404" font-size="10" fill="#999999" text-anchor="middle">0</text>
+<rect class="cell" x="48" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="48" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="303" y="404" font-size="10" fill="#999999" text-anchor="middle">1</text>
+<rect class="cell" x="218" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="218" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="473" y="404" font-size="10" fill="#999999" text-anchor="middle">2</text>
+<rect class="cell" x="388" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="388" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="643" y="404" font-size="10" fill="#999999" text-anchor="middle">3</text>
+<rect class="cell" x="558" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="558" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="813" y="404" font-size="10" fill="#999999" text-anchor="middle">4</text>
+<rect class="cell" x="728" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="728" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="983" y="404" font-size="10" fill="#999999" text-anchor="middle">5</text>
+<rect class="cell" x="898" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="898" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="1153" y="404" font-size="10" fill="#999999" text-anchor="middle">6</text>
+<rect class="cell" x="1068" y="410" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="1068" y="530" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="1068" y="650" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<rect class="cell" x="1068" y="770" width="170" height="120" fill="none" stroke="#eeeeee"/>
+<text x="40" y="474" font-size="10" fill="#999999" text-anchor="end">1</text>
+<text x="40" y="594" font-size="10" fill="#999999" text-anchor="end">2</text>
+<text x="40" y="714" font-size="10" fill="#999999" text-anchor="end">3</text>
+<text x="40" y="834" font-size="10" fill="#999999" text-anchor="end">4</text>
+<line class="passage" data-passage="oak" x1="813" y1="470" x2="983" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="carving" x1="983" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="basin" x1="813" y1="470" x2="813" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="tiles" x1="813" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="keyboard" x1="813" y1="710" x2="643" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="pipes-up" x1="643" y1="710" x2="473" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="boards" x1="473" y1="590" x2="303" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="braided-rope" x1="813" y1="710" x2="643" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="jetty" x1="643" y1="830" x2="473" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="wax" x1="643" y1="830" x2="813" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="silk" x1="813" y1="830" x2="983" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage flagged" data-passage="mouth" x1="983" y1="830" x2="1153" y2="830" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
+<g class="room" data-room="choir"><rect x="745" y="430" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="468" font-size="13" font-weight="600" text-anchor="middle">Flooded Choir</text><text x="813" y="484" font-size="10" fill="#666666" text-anchor="middle">choir</text><text x="813" y="500" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ stairs</text></g>
+<g class="room" data-room="stalls"><rect x="915" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="588" font-size="13" font-weight="600" text-anchor="middle">Choir Stalls</text><text x="983" y="604" font-size="10" fill="#666666" text-anchor="middle">stalls</text></g>
+<g class="room" data-room="font"><rect x="745" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="588" font-size="13" font-weight="600" text-anchor="middle">Baptismal Font</text><text x="813" y="604" font-size="10" fill="#666666" text-anchor="middle">font</text></g>
+<g class="room" data-room="crossing"><rect x="745" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="708" font-size="13" font-weight="600" text-anchor="middle">Crossing</text><text x="813" y="724" font-size="10" fill="#666666" text-anchor="middle">crossing</text></g>
+<g class="room" data-room="pipes"><rect x="575" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="708" font-size="13" font-weight="600" text-anchor="middle">Organ Pipes</text><text x="643" y="724" font-size="10" fill="#666666" text-anchor="middle">pipes</text></g>
+<g class="room" data-room="loft"><rect x="405" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="588" font-size="13" font-weight="600" text-anchor="middle">Organ Loft</text><text x="473" y="604" font-size="10" fill="#666666" text-anchor="middle">loft</text></g>
+<g class="room" data-room="hatch"><rect x="235" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="588" font-size="13" font-weight="600" text-anchor="middle">Ringer’s Hatch</text><text x="303" y="604" font-size="10" fill="#666666" text-anchor="middle">hatch</text><text x="303" y="620" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ ladder</text></g>
+<g class="room" data-room="vestry"><rect x="575" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="828" font-size="13" font-weight="600" text-anchor="middle">Dry Vestry</text><text x="643" y="844" font-size="10" fill="#666666" text-anchor="middle">vestry</text></g>
+<g class="room exit" data-room="boathouse"><rect x="405" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="411" y="802" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="473" y="828" font-size="13" font-weight="600" text-anchor="middle">Boathouse</text><text x="473" y="844" font-size="10" fill="#666666" text-anchor="middle">boathouse</text></g>
+<g class="room" data-room="lights"><rect x="745" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="828" font-size="13" font-weight="600" text-anchor="middle">Aisle of Lights</text><text x="813" y="844" font-size="10" fill="#666666" text-anchor="middle">lights</text></g>
+<g class="room" data-room="altar"><rect x="915" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="828" font-size="13" font-weight="600" text-anchor="middle">Webbed Altar</text><text x="983" y="844" font-size="10" fill="#666666" text-anchor="middle">altar</text></g>
+<g class="room" data-room="bell"><rect x="1085" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="1153" y="828" font-size="13" font-weight="600" text-anchor="middle">Fallen Bell</text><text x="1153" y="844" font-size="10" fill="#666666" text-anchor="middle">bell</text></g>
+</g>
+<g class="legend">
+<text x="48" y="920" font-size="13" font-weight="700">Regions</text>
+<rect class="swatch" x="48" y="932" width="22" height="14" fill="#dce9f9" stroke="#4a4a4a"/>
+<text x="80" y="944" font-size="12">The Belfry</text>
+<rect class="swatch" x="48" y="952" width="22" height="14" fill="#fbeccb" stroke="#4a4a4a"/>
+<text x="80" y="964" font-size="12">The Nave</text>
+<text x="48" y="988" font-size="13" font-weight="700">Key</text>
+<rect x="48" y="1000" width="22" height="14" rx="3" fill="#ffffff" stroke="#2e7d32" stroke-width="3"/>
+<text x="80" y="1012" font-size="12">start room (START); exit room (EXIT)</text>
+<line x1="48" y1="1028" x2="70" y2="1028" stroke="#777777" stroke-width="4"/>
+<text x="80" y="1032" font-size="12">passage</text>
+<line x1="48" y1="1048" x2="70" y2="1048" stroke="#8e6fbf" stroke-dasharray="7 6" stroke-width="4"/>
+<text x="80" y="1052" font-size="12">hidden passage</text>
+<line x1="48" y1="1068" x2="70" y2="1068" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4"/>
+<text x="80" y="1072" font-size="12">passage a flag opens or closes</text>
+<rect x="52" y="1081" width="14" height="14" fill="#ffffff" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="1092" font-size="12">stuck door</text>
+<rect x="52" y="1101" width="14" height="14" fill="#6d4c41" stroke="#6d4c41" stroke-width="2"/>
+<text x="80" y="1112" font-size="12">locked door</text>
+<path d="M 59 1121 L 66 1134 L 52 1134 Z" fill="#d32f2f"/>
+<text x="80" y="1132" font-size="12">trap</text>
+<text x="48" y="1152" font-size="12" font-weight="600" fill="#1d4f91">▲▼</text>
+<text x="80" y="1152" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
+<text x="48" y="1176" font-size="13" font-weight="700">Between floors</text>
+<text x="48" y="1200" font-size="12">Bell Stair ▼ stairs to Flooded Choir (floor -1)</text>
+<text x="48" y="1220" font-size="12">Ringer’s Hatch ▲ ladder to Ringer’s Shelter (floor 0): opens on flag loft-won</text>
+</g>
+</svg>

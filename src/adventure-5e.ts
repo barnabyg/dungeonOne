@@ -5257,13 +5257,18 @@ export function orderFifthAdventures<
     );
 }
 
-export const BELL_TWICE = "bell-twice";
+export const FERRY_ISLAND = "golden-eel";
 
 const GOBLIN_KINGS_GOLD = "goblin-kings-gold";
 
-/** Optional charter trips never count toward a career or its guaranteed finds. */
+/** Optional expeditions never count toward a career or its guaranteed finds. */
 export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
-  return id !== BELL_TWICE;
+  return (
+    id !== FERRY_ISLAND &&
+    id !== "last-furnace" &&
+    id !== "smugglers-lantern" &&
+    id !== "starless-menagerie"
+  );
 }
 
 /**
@@ -5273,6 +5278,12 @@ export function inDefaultCareer({ id }: Pick<FifthAdventure, "id">): boolean {
 export const FIFTH_ADVENTURE_FILES = {
   [GOBLIN_KINGS_GOLD]: "goblin-kings-gold.json",
   "iron-maw": "iron-maw.json",
+  "drowned-cathedral": "drowned-cathedral.json",
+  "giants-banquet": "giants-banquet.json",
+  "last-furnace": "last-furnace.json",
+  "smugglers-lantern": "smugglers-lantern.json",
+  [FERRY_ISLAND]: "golden-eel.json",
+  "starless-menagerie": "starless-menagerie.json",
 } as const;
 export type FifthAdventureId = keyof typeof FIFTH_ADVENTURE_FILES;
 

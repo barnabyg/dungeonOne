@@ -27,7 +27,7 @@ How the harness answers a reaction band: attack whenever offered (judged) or tak
 _Avoid_: Diplomacy style
 
 **Default career**:
-The ordered expeditions the career simulation plays once each as the character reaches the recommended levels. Gold followed by The Iron Maw has a level-three target. Players remain free to visit either expedition first.
+The ordered expeditions the career simulation plays once each as the character reaches the recommended levels. Gold, the Maw, the Cathedral and the Banquet have a level-five target. The Lantern, the island and both finales are optional. Players choose their own route.
 _Avoid_: Level cap, Required order
 
 **Preparation profile**:

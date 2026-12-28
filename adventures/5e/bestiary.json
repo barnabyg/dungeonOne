@@ -209,6 +209,58 @@
       }
     },
     {
+      "id": "giant-wolf-spider",
+      "description": "A hairy spider as long as a wolf crouches low on eight legs.",
+      "levelBand": {
+        "min": 2,
+        "max": 3
+      },
+      "treasureType": "none",
+      "statBlock": {
+        "name": "Giant Wolf Spider",
+        "size": "Medium",
+        "type": "Beast",
+        "armorClass": 13,
+        "hitPoints": {
+          "average": 11,
+          "formula": "2d8 + 2"
+        },
+        "abilities": {
+          "strength": 12,
+          "dexterity": 16,
+          "constitution": 13,
+          "intelligence": 3,
+          "wisdom": 12,
+          "charisma": 4
+        },
+        "challengeRating": "1/4",
+        "xp": 50,
+        "passivePerception": 13,
+        "stealth": 7,
+        "attacks": [
+          {
+            "name": "Bite",
+            "bonus": 5,
+            "damage": {
+              "dice": 1,
+              "sides": 4,
+              "modifier": 3,
+              "type": "piercing"
+            },
+            "rider": {
+              "damage": {
+                "dice": 2,
+                "sides": 4,
+                "modifier": 0,
+                "type": "poison"
+              }
+            }
+          }
+        ],
+        "morale": 6
+      }
+    },
+    {
       "id": "ghoul",
       "description": "A grey-skinned corpse-eater with long, filthy claws.",
       "levelBand": {

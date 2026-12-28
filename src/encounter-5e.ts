@@ -3594,6 +3594,10 @@ function concludeIfOver(
   state: EncounterState,
   events: EncounterEvent[],
 ): EncounterState {
+  // A spell attack may have ended the fight before the cast finishes.
+  if (state.outcome !== "ongoing") {
+    return state;
+  }
   const outcome = sideBeaten(state, "opponents")
     ? "victory"
     : sideBeaten(state, "party")
@@ -5905,7 +5909,7 @@ function highestSlotLevel(actor: Combatant): number {
  * spell's reaction is its answer's, #337), then the effect lands. Cast from
  * a scroll (#346), no slot is spent and the scroll is used up, and one of a
  * level above its reader's slots lands only after a passed check; from a
- * wand, a charge is spent for each level. The fight is not concluded here.
+ * wand, a charge is spent for each level. An attack can end the fight here.
  */
 function castAndLand(
   state: EncounterState,

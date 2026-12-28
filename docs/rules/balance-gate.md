@@ -43,7 +43,7 @@ is in [the authoring guide](../module-authoring.md#settled-authoring-rules).
   survived more of them; each kit's line names it. Casters are judged from level
   3 (`CASTER_JUDGED_LEVEL`): early magic is weak, so a level below is reported,
   not judged, and a module whose levels are all below passes the check. The
-  career check still requires each caster class to reach level 3 on at least one seed.
+  career check still requires each caster class to reach level 5 on at least one seed.
 - **Declared routes.** Each declared route is judged as the fewest-fights route
   is (the weakest character, _cautious_, every kit and level, seeded and
   always-fail), and every route must survive. The verdict gives each route's
@@ -112,7 +112,7 @@ line.
 
 **Sure-held items** (#539, D5). A caster item counts for a class at a level when
 it lies in a room on the required path of a module played earlier (ahead in the
-browser's order, excluding charter trips, `earlierModules`) whose lowest
+browser's order, excluding all optional expeditions, `earlierModules`) whose lowest
 recommended level is that level or less, hidden in a feature with no check
 (a failed check may leave it hidden,
 and an opponent may flee or surrender with what it carries), is never missing on
@@ -128,6 +128,12 @@ The Goblin King's Gold opens the career. No class starts it with a find
 from an earlier adventure. Its guaranteed finds supply no caster item
 for The Iron Maw. The [Maw qualification](../acceptance/iron-maw-balance.md)
 records every kit and both region sweeps, including the early casters.
+Neither opener nor fortress supplies a sure-held caster item for
+[the Cathedral](../acceptance/drowned-cathedral.md). The Wand of the War
+Mage +1 there counts for both casters in [the Banquet](../acceptance/giants-banquet.md).
+The Pearl of Power at Pepper Mill joins it for both level-five finales.
+Neither finale assumes a find from the other. The alternate opener starts
+without prior finds, and no later gate relies on the Lantern or the island.
 
 **Recorded verdicts.** `npm.cmd test` gates all built-in modules for every
 class once, on worker threads (`tests/fixtures/gate-workers.mjs`), and pins each
@@ -140,7 +146,9 @@ change moves a verdict, run `npm.cmd run gate:verdicts` and commit the file.
 
 **Test timeouts are hang guards, not performance budgets.** A gate job that
 freezes is stopped and fails, naming its module and class (for example,
-`goblin-kings-gold` for the Fighter). CI runs Gold and The Iron Maw on one runner, `gate-1`,
-with class workers. Both browser jobs and `checks` run alongside it. All
-four jobs must succeed for `verify` to pass. No test asserts how long the
-gate takes.
+`goblin-kings-gold` for the Fighter). CI splits the eight dungeons among
+three runners, `gate-1` to `gate-3`, by encounter count times recommended
+levels. Class workers run within each share. Both browser jobs and
+`checks` run alongside them. The four-class career runs once in
+`checks` and stays in every local module selection. All six jobs must
+succeed for `verify` to pass. No test asserts how long the gate takes.

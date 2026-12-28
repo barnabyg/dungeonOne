@@ -1,0 +1,531 @@
+{
+  "kind": "dungeon-one-5e-adventure",
+  "formatVersion": 54,
+  "id": "golden-eel",
+  "title": "The Wreck of the Golden Eel",
+  "startRoomId": "mooring",
+  "objective": "The Eel lies belly up on the cliff, her anchor higher than her mast. Enter through the keel and read the lockers upside down. Defeat the Wolf in the dry cabin, reach the chart chest and get out alive. The captain swore his gold compass pointed home. Bring it back to see.",
+  "recommendedLevels": {
+    "min": 2,
+    "max": 2
+  },
+  "difficulty": "medium",
+  "regions": [
+    {
+      "id": "keel",
+      "name": "Overturned Keel",
+      "backdrop": "cellar"
+    },
+    {
+      "id": "cabins",
+      "name": "Cabin Roofs",
+      "backdrop": "hall"
+    }
+  ],
+  "flags": ["released", "gong", "wolf-beaten", "chest-reached", "hand-free"],
+  "routes": [
+    {
+      "id": "paint",
+      "name": "Along the painted eel",
+      "rooms": ["lockers", "hold", "run", "hammocks", "cabin"]
+    },
+    {
+      "id": "rescue",
+      "name": "Along the deckhand’s line",
+      "rooms": ["net", "lockers", "hold", "hammocks", "cabin"]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "mooring",
+      "name": "Mooring",
+      "at": [0, 2],
+      "region": "keel",
+      "exit": true,
+      "description": "The ferry rope is knotted around a pine that leans out over the breakers. High above its crown the Eel’s anchor hooks the sky, while a length of mast drags through the foam. A split in the keel opens level with the cliff path.",
+      "features": [],
+      "items": [],
+      "backdrop": "weir"
+    },
+    {
+      "id": "keel",
+      "name": "Keel Shelter",
+      "at": [1, 2],
+      "region": "keel",
+      "description": "The curve of the keel keeps the spray off a bed of dry shavings. The ribs bend down towards the heart of the ship.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "rib",
+      "name": "Split Rib",
+      "at": [2, 2],
+      "region": "keel",
+      "description": "Sunlight falls through a crack in a rib onto a loose brass stamp. A row of gulls cut into the wood leads down to a bank of lockers.",
+      "features": [
+        {
+          "id": "stamp",
+          "name": "Shipwright’s stamp",
+          "description": "The shipwright used the flat of this stamp to mark the cabin release.",
+          "discovery": "Four brass studs form a square. A dotted line runs from “CABIN” to the upper left stud. Between the studs a gull has its feet down, beak right and a V nick in its left wing tip.",
+          "handout": {
+            "file": "stamp.png",
+            "label": "A gull on the shipwright’s brass stamp"
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "net",
+      "name": "Tangled Net",
+      "at": [2, 1],
+      "region": "keel",
+      "description": "A cargo net stretches between two ribs like a spider’s web. One line runs through a block to a canvas crawl across the hold below. An open skid runs from a cask rack across the path. A parting strap dangles over the skid.",
+      "features": [
+        {
+          "id": "cleat",
+          "name": "Jammed cleat",
+          "description": "The net and the canvas crawl share one cleat. Pulling it free as you examine it will let the deckhand down and stretch the crawl across the hold.",
+          "sets": "hand-free",
+          "changed": [
+            {
+              "when": "hand-free",
+              "description": "The cleat hangs loose. The deckhand has scrambled out through the keel and the canvas now spans the hold as far as the hammocks."
+            }
+          ]
+        }
+      ],
+      "items": [],
+      "creatures": [
+        {
+          "id": "hand",
+          "name": "Pip the deckhand",
+          "description": "A deckhand hangs by one ankle in the net, tapping the wood with the heel of a boot.",
+          "presentUntil": "hand-free",
+          "topics": [
+            {
+              "id": "canvas",
+              "name": "the canvas",
+              "reply": "“We used to drag it across the hold to get to our hammocks. Pull that cleat and you’ll have the use of it. And I might get the use of my foot back.”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casks",
+      "name": "Rolling Casks",
+      "at": [2, 0],
+      "region": "keel",
+      "description": "Salt beef and peppercorns spill from a barrel with a split stave. A purser’s cap lies wedged in the gap.",
+      "features": [
+        {
+          "id": "cap",
+          "name": "Purser’s cap",
+          "description": "Someone has embroidered a pearl pin in silver thread on the brim of the cap.",
+          "discovery": "You turn back the brim to find a pocket sewn in the shape of the pin."
+        }
+      ],
+      "items": [
+        {
+          "id": "pearl-brooch",
+          "kind": "treasure",
+          "name": "Pearl brooch",
+          "description": "Two beads of coral flank a pearl in a silver scallop shell.",
+          "treasure": "art-25gp",
+          "hiddenIn": "cap"
+        }
+      ],
+      "encounterId": "plunderer"
+    },
+    {
+      "id": "lockers",
+      "name": "Inverted Lockers",
+      "at": [3, 2],
+      "region": "keel",
+      "description": "A brass stamp hangs upright beside the upturned lockers. A probe on two slides can reach any of the four sockets. A coil of wire leads from the top row to a brass gong.",
+      "features": [
+        {
+          "id": "bank",
+          "name": "Inverted lockers",
+          "description": "The stamp marks the original cabin release. A dotted line from CABIN points to the upper left stud of four in a square. The gull between them has feet down, beak right and a V nick in the left wing tip. On the four-socket bank the gull has feet up, beak left and the nick on the right. Pressing either upper stud strikes the gong and calls a Bandit to Rolling Casks.",
+          "discovery": "On the left, four brass studs form a square. A dotted line runs from “CABIN” to the upper left stud. Between the studs a gull has its feet down, beak right and a V nick in its left wing tip. On the right, four identical sockets form a square around a gull with its feet up, beak left and the nick on the right. A wire joins the upper pair to a gong.",
+          "handout": {
+            "file": "bank.png",
+            "label": "The upright stamp beside the fixed bank of locker sockets"
+          },
+          "changed": [
+            {
+              "when": "released",
+              "description": "The probe holds the floor up, leaving the ladder clear both ways."
+            },
+            {
+              "when": "gong",
+              "description": "The dent in the gong has caught the wire, so it can’t ring again. CABIN points to the upper left stud on the stamp, where the gull has feet down, beak right and a nick on the left. On the bank its feet are up, beak left and nick on the right."
+            }
+          ],
+          "mechanism": {
+            "controls": [
+              {
+                "id": "rail",
+                "positions": ["Probe on the left.", "Probe on the right."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Slide right",
+                "backward": "Slide left"
+              },
+              {
+                "id": "height",
+                "positions": ["Upper row.", "Lower row."],
+                "initial": 0,
+                "solution": 1,
+                "forward": "Lower the probe",
+                "backward": "Raise the probe"
+              }
+            ],
+            "attempt": "Press the stud",
+            "failure": "The blind stud leaves a round impression in the wax. The latch hasn’t moved.",
+            "success": "The stud goes in up to the collar and the hold floor lifts clear of a ladder going down.",
+            "sets": "released",
+            "disturbance": {
+              "control": "height",
+              "position": 0,
+              "sets": "gong",
+              "failure": "The probe catches the wire across the upper pair and stops short of the latch.",
+              "text": "The hammer strikes so hard it dents the gong. The sound calls a Bandit to Rolling Casks."
+            }
+          }
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hatch",
+      "name": "Hold Floor",
+      "at": [4, 2],
+      "region": "keel",
+      "description": "A ladder descends through the floor to a circle of lamps on the ceiling below.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "hold",
+      "name": "Hold Ceiling",
+      "at": [4, 2],
+      "floor": -1,
+      "region": "cabins",
+      "description": "A painted eel winds between fixed lamps on the ceiling under your boots. Its tail coils round the ladder and its head points towards a row of hammocks.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "stores",
+      "name": "Stores",
+      "at": [3, 1],
+      "floor": -1,
+      "region": "cabins",
+      "description": "Padded racks line the bulkhead. Below them lie the splinters of a dozen bows.",
+      "features": [
+        {
+          "id": "quiver",
+          "name": "Sailcloth quiver",
+          "description": "A strip of sailcloth stitched into a tube hangs from a peg.",
+          "discovery": "A waxed flap folds back to expose rows of little felt loops, each wide enough to hold a shaft."
+        }
+      ],
+      "items": [
+        {
+          "id": "tin-arrows",
+          "name": "Tin-marked arrows",
+          "description": "Twenty straight arrows have a stripe of bright tin below the head.",
+          "kind": "gear",
+          "gear": "arrows",
+          "hiddenIn": "quiver"
+        }
+      ],
+      "encounterId": "raider"
+    },
+    {
+      "id": "run",
+      "name": "Painted Eel",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "cabins",
+      "description": "All along the painted eel’s back the scales are real gold leaf, worn to a shimmer where sailors used to hang their lamps.",
+      "features": [],
+      "items": []
+    },
+    {
+      "id": "hammocks",
+      "name": "Hammocks",
+      "at": [2, 2],
+      "floor": -1,
+      "region": "cabins",
+      "description": "Hammocks lie in soft folds on the ceiling between two beams. A trail of wet paw prints crosses them towards the captain’s cabin. From a porthole you can see the ferry.",
+      "features": [],
+      "items": [],
+      "restSite": true
+    },
+    {
+      "id": "port",
+      "name": "Porthole",
+      "at": [2, 3],
+      "floor": -1,
+      "region": "cabins",
+      "exit": true,
+      "description": "An old pilot ladder hangs from the rim of a porthole wide enough to crawl through. The bottom rung just brushes the water.",
+      "features": [],
+      "items": [],
+      "backdrop": "culvert"
+    },
+    {
+      "id": "cabin",
+      "name": "Dry Cabin",
+      "at": [1, 2],
+      "floor": -1,
+      "region": "cabins",
+      "description": "Only the wet paw prints darken the dry cedar. The captain’s jacket makes a nest against the door to the chart room.",
+      "features": [],
+      "items": [],
+      "encounterId": "guardian"
+    },
+    {
+      "id": "chest",
+      "name": "Chart Chest",
+      "at": [0, 2],
+      "floor": -1,
+      "region": "cabins",
+      "description": "An open chart chest hangs by two iron straps from the floor overhead. Its brass corners are polished bright where a hundred hands have steadied it.",
+      "features": [
+        {
+          "id": "tube",
+          "name": "Pay tube",
+          "description": "A copper tube runs the length of the chest just inside its lip.",
+          "discovery": "When you unscrew the end, you find the captain has padded the tube with felt to keep the pay from rattling."
+        },
+        {
+          "id": "case",
+          "name": "Compass case",
+          "description": "A square brass-bound case with a painted lid sits between the charts.",
+          "discovery": "On the lid a gull flies to the right over a cliff, its feet down and a V nick in the left wing tip. A lone pine leans out over the breaking waves just like the one at the mooring. Beneath the tree is the word “HOME”.",
+          "handout": {
+            "file": "case.png",
+            "label": "A painted gull over a tree on the compass case"
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "pay",
+          "name": "Captain’s pay",
+          "description": "A stack of fifty gold coins bears the mark of a leaping eel.",
+          "kind": "coin",
+          "coins": {
+            "gp": 50
+          },
+          "hiddenIn": "tube"
+        },
+        {
+          "id": "compass",
+          "kind": "treasure",
+          "name": "Gold compass",
+          "description": "A red needle trembles above an ivory wind rose on a sea-green face. A twist of gold rope circles the rim.",
+          "treasure": "art-25gp",
+          "hiddenIn": "case"
+        }
+      ],
+      "sets": "chest-reached"
+    }
+  ],
+  "passages": [
+    {
+      "id": "rope",
+      "between": ["mooring", "keel"],
+      "description": "The ferry rope leads from a leaning pine under the anchor to a split in the keel."
+    },
+    {
+      "id": "timbers",
+      "between": ["keel", "rib"],
+      "description": "The ribs curve down into the ship like the hoops of a great barrel."
+    },
+    {
+      "id": "tapping",
+      "between": ["rib", "net"],
+      "description": "A net stirs in the draught. A line runs from it down to the hold."
+    },
+    {
+      "id": "staves",
+      "between": ["net", "casks"],
+      "trap": {
+        "id": "skid",
+        "name": "Rolling casks",
+        "description": "The fraying strap will part under a footstep on the loose board. You could jam the skid.",
+        "find": {
+          "dc": 11
+        },
+        "disarm": {
+          "ability": "dexterity",
+          "dc": 11
+        },
+        "trigger": "The strap breaks and a row of casks rolls across the path. The last one sticks in the mouth of the skid.",
+        "save": {
+          "ability": "dexterity",
+          "dc": 11
+        },
+        "damage": {
+          "dice": 1,
+          "sides": 6,
+          "modifier": 0,
+          "type": "bludgeoning"
+        },
+        "defeatEndingId": "fallen"
+      },
+      "description": "The path crosses an open skid beneath a frayed cask strap. Silver stitching outlines a pearl pin on a cap beyond it.",
+      "presence": {
+        "encounter": "plunderer",
+        "text": "Boots scrape on the planks as a Bandit steps between the barrels."
+      }
+    },
+    {
+      "id": "gull",
+      "between": ["rib", "lockers"],
+      "description": "Carved gulls skim along a rib towards the lockers."
+    },
+    {
+      "id": "release",
+      "between": ["lockers", "hatch"],
+      "openWhen": "released",
+      "description": "A seam around the hold floor marks the extent of the cabin release."
+    },
+    {
+      "id": "rungs",
+      "between": ["hatch", "hold"],
+      "vertical": "ladder",
+      "description": "A ladder connects the hold floor to its ceiling."
+    },
+    {
+      "id": "arrow",
+      "between": ["hold", "stores"],
+      "description": "A scimitar cut crosses the lintel above an arrow with a bright tin head. The painted eel goes round the stores.",
+      "presence": {
+        "encounter": "raider",
+        "text": "A Goblin Warrior draws steel across a whetstone just inside."
+      }
+    },
+    {
+      "id": "blade",
+      "between": ["stores", "hammocks"],
+      "description": "A scimitar cut crosses the lintel above an arrow with a bright tin head. The painted eel goes round the stores.",
+      "presence": {
+        "encounter": "raider",
+        "text": "A Goblin Warrior draws steel across a whetstone just inside."
+      }
+    },
+    {
+      "id": "tail",
+      "between": ["hold", "run"],
+      "description": "The painted eel winds round the lamps towards the hammocks."
+    },
+    {
+      "id": "head",
+      "between": ["run", "hammocks"],
+      "description": "The eel’s gold head points towards a knot of hammocks."
+    },
+    {
+      "id": "crawl",
+      "between": ["hold", "hammocks"],
+      "openWhen": "hand-free",
+      "description": "A long tube of canvas stretches across the hold from the ladder to the hammocks."
+    },
+    {
+      "id": "light",
+      "between": ["hammocks", "port"],
+      "description": "A shaft of daylight falls through a porthole onto the hammocks."
+    },
+    {
+      "id": "coat",
+      "between": ["hammocks", "cabin"],
+      "description": "Wet paw prints lead to the brass buttons of the captain’s jacket.",
+      "presence": {
+        "encounter": "guardian",
+        "text": "A Wolf growls from behind the buttons, guarding the way to the chart chest."
+      }
+    },
+    {
+      "id": "charts",
+      "between": ["cabin", "chest"],
+      "openWhen": "wolf-beaten",
+      "description": "A door with a ship’s compass carved into it leads to the chart chest."
+    }
+  ],
+  "encounters": [
+    {
+      "id": "guardian",
+      "sets": {
+        "won": "wolf-beaten"
+      },
+      "opponents": [
+        {
+          "id": "wolf",
+          "monster": "wolf",
+          "boss": true,
+          "description": "A grey Wolf with a crust of salt in its fur snaps at your knees."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "plunderer",
+      "presentWhile": "gong",
+      "opponents": [
+        {
+          "id": "bandit",
+          "monster": "bandit",
+          "description": "A Bandit in tarred boots hooks a scimitar over the rim of a barrel."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    },
+    {
+      "id": "raider",
+      "opponents": [
+        {
+          "id": "goblin",
+          "monster": "goblin-warrior",
+          "description": "A Goblin Warrior in a salt-stained coat lunges at you with a scimitar."
+        }
+      ],
+      "defeatEndingId": "fallen"
+    }
+  ],
+  "endings": [
+    {
+      "id": "victory",
+      "kind": "victory",
+      "onEscapeWhen": "chest-reached",
+      "objective": true,
+      "title": "Home waters",
+      "text": "You tell the ferryman how you got past the Wolf and stood where the captain laid his charts. He asks which way was north and nearly drops his oar when you point straight down."
+    },
+    {
+      "id": "retreat",
+      "kind": "escape-without-loot",
+      "title": "Light boat",
+      "text": "You take the ferry home with no new loot to weigh down the bow."
+    },
+    {
+      "id": "spoils",
+      "kind": "escape-with-loot",
+      "title": "Salvage",
+      "text": "You get your finds safely across the sound, leaving the chart chest for another voyage."
+    },
+    {
+      "id": "fallen",
+      "kind": "defeat",
+      "title": "All hands lost",
+      "text": "You fall inside the wreck. By sunset the last ferry has turned for home."
+    }
+  ]
+}

@@ -16,7 +16,18 @@ import {
   type CharacterSheet,
 } from "./character-5e.js";
 import { combatant } from "./encounter-5e.js";
-import { readLoadout, isWeaponId } from "./equipment-5e.js";
+import {
+  readLoadout,
+  isWeaponId,
+  isArmourId,
+  isShieldId,
+  equipItem,
+  weaponKind,
+  magicOf,
+  WEAPONS,
+  type ArmourId,
+  type Gear,
+} from "./equipment-5e.js";
 import {
   createFifthRuntime,
   PLAYER_ID,
@@ -27,13 +38,17 @@ import {
   type FifthRuntime,
 } from "./runtime-5e.js";
 import { DEFAULT_SETTINGS, type GameSettings } from "./settings-5e.js";
+import type { SpellId } from "./spells-5e.js";
 import { makeMarketTrade, marketOffers } from "./town-market-5e.js";
 
 export type Profile = "A" | "B" | "C";
 export type Receipt = Readonly<{ offer: string; price: string; purse: number }>;
 
 type ClassPreparation = {
-  purchase: string | undefined;
+  armour?: readonly ArmourId[];
+  purchase?: string | undefined;
+  afterPurchases?(gear: Gear): { reserve: boolean; goal?: string };
+  scrolls?: readonly SpellId[];
   priority(state: FifthState, runtime: FifthRuntime): ActionView | undefined;
 };
 
@@ -43,12 +58,129 @@ function fightingPlayer(state: FifthState) {
     : undefined;
 }
 
+/** Only pursue a trained improvement. Ignore nominally better items
+ * when an equally good find is already worn or waiting in the pack. */
+function bestArmour(
+  sheet: CharacterSheet,
+  gear: Gear,
+  options: readonly string[] = [],
+) {
+  const choices = [...gear.stowed, ...options].filter(isArmourId);
+  if (!choices.length) {
+    return undefined;
+  }
+  let ac = characterProfile({ ...sheet, ...gear }).armorClass;
+  let upgrade;
+  for (const id of choices) {
+    const preview = equipItem(
+      gear.stowed.includes(id)
+        ? gear
+        : { ...gear, stowed: [...gear.stowed, id] },
+      id,
+    );
+    if (!preview.gear) {
+      continue;
+    }
+    const next = characterProfile({ ...sheet, ...preview.gear });
+    if (
+      !next.untrainedArmour &&
+      !next.untrainedShield &&
+      next.armorClass > ac
+    ) {
+      ac = next.armorClass;
+      upgrade = id;
+    }
+  }
+  return upgrade;
+}
+
+function armourAction(
+  sheet: CharacterSheet,
+  state: FifthState,
+  runtime: FifthRuntime,
+) {
+  if (sheet.level < 3 || fightingPlayer(state)) {
+    return undefined;
+  }
+  const id = bestArmour(sheet, state.possessions);
+  return id
+    ? runtime
+        .projectActions(state, new Set(["equip"]))
+        .find((v) => v.available && v.target?.id === id)
+    : undefined;
+}
+
+/** After the bow experiment at two, put the Rogue's blades back in hand.
+ * Wield a suitable +1 weapon and restore the free-hand attack after a swap. */
+function meleePreparation(sheet: CharacterSheet): ClassPreparation {
+  const rogue = sheet.class === "rogue";
+  const dual = rogue || !!readLoadout(sheet.equipment).offHand;
+  const extra =
+    rogue &&
+    ![...sheet.stowed, ...sheet.equipment].some(
+      (id) => isWeaponId(id) && weaponKind(id) === "dagger",
+    );
+  return {
+    purchase: extra
+      ? "buy:dagger"
+      : !dual && ![...sheet.equipment, ...sheet.stowed].some(isShieldId)
+        ? "buy:shield"
+        : undefined,
+    priority(state, runtime) {
+      const { equipment, stowed } = state.possessions;
+      const { mainHand, offHand } = readLoadout(equipment);
+      const weapons = stowed.filter(isWeaponId);
+      const preferred = !magicOf(mainHand)
+        ? weapons.find(
+            (id) =>
+              magicOf(id) &&
+              !WEAPONS[id].ammunition &&
+              !WEAPONS[id].properties.includes("two-handed") &&
+              (!dual || WEAPONS[id].properties.includes("light")) &&
+              (!rogue || WEAPONS[id].properties.includes("finesse")),
+          )
+        : undefined;
+      const swap =
+        preferred ??
+        (rogue && WEAPONS[mainHand].ammunition
+          ? weapons.find((id) => weaponKind(id) === "shortsword")
+          : undefined);
+      const equip =
+        dual && !offHand
+          ? (weapons.find((id) => weaponKind(id) === "dagger") ??
+            weapons.find((id) => WEAPONS[id].properties.includes("light")))
+          : undefined;
+      const item = swap ?? equip;
+      if (!item) {
+        return undefined;
+      }
+      return runtime
+        .projectActions(state, new Set([swap ? "swap" : "equip"]))
+        .find((v) => v.available && v.target?.id === item);
+    },
+  };
+}
+
 /** Keep each class's purchase together with its first legal use. */
-function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
+function classPreparation(
+  sheet: CharacterSheet,
+  rogueReserve = false,
+): ClassPreparation | undefined {
   const owns = (id: "shield" | "shortbow") =>
     sheet.equipment.includes(id) || sheet.stowed.includes(id);
   switch (sheet.class) {
     case "fighter": {
+      if (sheet.level >= 3) {
+        return {
+          ...meleePreparation(sheet),
+          armour: ["plate", "chain-mail"],
+          afterPurchases({ equipment, stowed }) {
+            return equipment.includes("plate") || stowed.includes("plate")
+              ? { reserve: false }
+              : { reserve: sheet.level === 5, goal: "buy:plate" };
+          },
+        };
+      }
       const { offHand, twoHanded } = readLoadout(sheet.equipment);
       return {
         purchase:
@@ -59,7 +191,7 @@ function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
               : "buy:shield",
         priority(state, runtime) {
           const { equipment, stowed } = state.possessions;
-          if (!stowed.includes("shield") || equipment.includes("shield")) {
+          if (!stowed.includes("shield") || equipment.some(isShieldId)) {
             return undefined;
           }
           return runtime
@@ -69,12 +201,22 @@ function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
       };
     }
     case "rogue":
+      if (sheet.level >= 3) {
+        return {
+          ...meleePreparation(sheet),
+          armour: ["studded-leather"],
+          afterPurchases: () => ({ reserve: sheet.level >= 4 }),
+        };
+      }
       return {
-        purchase: !owns("shortbow")
-          ? "buy:shortbow+arrows"
-          : sheet.ammunition.arrows === 0
-            ? "buy:arrows"
-            : undefined,
+        purchase:
+          rogueReserve && sheet.level === 2
+            ? "buy:potion-of-healing"
+            : !owns("shortbow")
+              ? "buy:shortbow+arrows"
+              : sheet.ammunition.arrows === 0
+                ? "buy:arrows"
+                : undefined,
         priority(state, runtime) {
           const { equipment, stowed, ammunition } = state.possessions;
           const arrows = (fightingPlayer(state)?.ammunition ?? ammunition)
@@ -104,30 +246,56 @@ function classPreparation(sheet: CharacterSheet): ClassPreparation | undefined {
       };
     case "wizard":
     case "cleric": {
-      const spell = sheet.class === "wizard" ? "magic-missile" : "cure-wounds";
+      const scrolls: SpellId[] =
+        sheet.class === "wizard"
+          ? ["magic-missile"]
+          : sheet.level < 3
+            ? ["cure-wounds"]
+            : ["guiding-bolt"];
+      if (sheet.level >= 4) {
+        scrolls.unshift(
+          sheet.class === "wizard" ? "scorching-ray" : "spiritual-weapon",
+        );
+      }
+      if (sheet.level >= 5) {
+        scrolls.unshift(
+          sheet.class === "wizard" ? "lightning-bolt" : "spirit-guardians",
+        );
+      }
       const maxHp = characterProfile(sheet).maxHp;
       return {
-        purchase: sheet.magicItems.some((i) => i.scroll === spell)
-          ? undefined
-          : "buy:scroll-" + spell,
+        armour:
+          sheet.class === "cleric" && sheet.level >= 3
+            ? ["chain-mail", "breastplate"]
+            : [],
+        scrolls,
         priority(state, runtime) {
           const player = fightingPlayer(state);
           const hp = player?.hp ?? state.character.hp;
-          const ready = sheet.class === "wizard" ? !!player : hp * 2 <= maxHp;
-          if (
-            !ready ||
-            !state.possessions.magicItems.some((i) => i.scroll === spell)
-          ) {
-            return undefined;
+          const ready: SpellId[] = [];
+          if (hp * 2 <= maxHp) {
+            ready.push("cure-wounds");
           }
-          return runtime
-            .projectActions(state, new Set(["cast"]), new Set([spell]))
-            .find(
-              (view) =>
-                view.available &&
-                view.spell?.item?.kind === "scroll" &&
-                view.spell.id === spell,
-            );
+          if (player) {
+            ready.push(...scrolls.filter((id) => id !== "cure-wounds"));
+          }
+          for (const spell of ready) {
+            if (!state.possessions.magicItems.some((i) => i.scroll === spell)) {
+              continue;
+            }
+            const cast = runtime
+              .projectActions(state, new Set(["cast"]), new Set([spell]))
+              .find(
+                (view) =>
+                  view.available &&
+                  view.spell?.item?.kind === "scroll" &&
+                  view.spell.id === spell,
+              );
+            if (cast) {
+              return cast;
+            }
+          }
+          return undefined;
         },
       };
     }
@@ -141,7 +309,21 @@ export function prepareForAdventure(
   arrival: CharacterSheet,
   profile: Profile,
   settings = DEFAULT_SETTINGS,
-  { sellCrown = false, stockpile = false } = {},
+  {
+    sellCrown = false,
+    stockpile = false,
+    rogueReserve = false,
+    source,
+  }: {
+    sellCrown?: boolean;
+    stockpile?: boolean;
+    rogueReserve?: boolean;
+    source?: {
+      adventure: FifthAdventure;
+      trophy: string | undefined;
+      sellTrophy: boolean;
+    };
+  } = {},
 ) {
   let sheet = arrival;
   const trades: Receipt[] = [];
@@ -149,41 +331,98 @@ export function prepareForAdventure(
   const trade = (offer: string) => {
     const quote = marketOffers(sheet, market).find((o) => o.id === offer);
     if (!quote || "reason" in quote) {
-      return;
+      return false;
     }
     sheet = makeMarketTrade(sheet, market, offer, quote.price);
     trades.push({ offer, price: quote.price, purse: sheet.purse });
+    return true;
   };
   if (profile === "A") {
     return { sheet, trades };
   }
-  // Gold is the only source of saleable finds modelled so far. Never liquidate
-  // quest property. Selling the crown is an explicit sensitivity run.
-  const valuables = ["turquoise", "horn", "agate"];
-  if (sellCrown) {
-    valuables.push("crown");
-  }
-  for (const id of valuables) {
-    const key = "goblin-kings-gold/" + id;
+  // Only the completed module may volunteer unprotected valuables.
+  // Standalone pilot callers have the original explicit Gold sale list.
+  const sales = source
+    ? source.adventure.rooms.flatMap((room) =>
+        room.items
+          .filter(
+            (item) =>
+              item.kind === "treasure" &&
+              !item.sets &&
+              source.trophy !== undefined &&
+              (item.id !== source.trophy || source.sellTrophy),
+          )
+          .map((item) => source.adventure.id + "/" + item.id),
+      )
+    : ["turquoise", "horn", "agate", ...(sellCrown ? ["crown"] : [])].map(
+        (id) => "goblin-kings-gold/" + id,
+      );
+  for (const key of sales) {
     if (sheet.treasure.some((t) => t.id === key)) {
       trade("trade:" + key);
     }
   }
-  const purchase = classPreparation(sheet)?.purchase;
-  const wantPotion = profile === "C" || purchase === "buy:potion-of-healing";
+  const { armour, purchase, scrolls, afterPurchases } =
+    classPreparation(sheet, rogueReserve) ?? {};
+  for (const id of armour ?? []) {
+    if (
+      bestArmour(sheet, sheet, [id]) === id &&
+      !sheet.stowed.includes(id) &&
+      trade("buy:" + id)
+    ) {
+      break;
+    }
+  }
+
+  for (const spell of scrolls ?? []) {
+    if (
+      sheet.magicItems.some((i) => i.scroll === spell) ||
+      trade("buy:scroll-" + spell)
+    ) {
+      break;
+    }
+  }
+
   if (purchase && purchase !== "buy:potion-of-healing") {
     trade(purchase);
   }
-  if (stockpile || (wantPotion && !sheet.magicItems.some((i) => i.potion))) {
+  const plan = afterPurchases?.(sheet);
+  const needReserve =
+    plan?.reserve &&
+    !stockpile &&
+    !sheet.magicItems.some((i) => i.potion === "potion-of-greater-healing");
+  const fallback = needReserve && !trade("buy:potion-of-greater-healing");
+  const wantPotion =
+    profile === "C" || purchase === "buy:potion-of-healing" || fallback;
+  if (
+    stockpile ||
+    (wantPotion &&
+      !sheet.magicItems.some((i) => i.potion === "potion-of-healing"))
+  ) {
     do {
-      const before = sheet;
-      trade("buy:potion-of-healing");
-      if (before === sheet) {
+      if (!trade("buy:potion-of-healing")) {
         break;
       }
     } while (stockpile);
   }
-  return { sheet, trades };
+  const goal =
+    plan?.goal ??
+    (sheet.level >= 3
+      ? scrolls
+        ? "buy:scroll-" + scrolls[0]
+        : "buy:potion-of-greater-healing"
+      : "buy:potion-of-healing");
+  const quote = marketOffers(sheet, market).find((o) => o.id === goal);
+  return {
+    sheet,
+    trades,
+    goal: {
+      offer: goal,
+      bank: sheet.purse,
+      price: quote?.price,
+      reason: quote?.reason,
+    },
+  };
 }
 
 const marked: FifthRoute = {
@@ -343,7 +582,7 @@ export function playProfileAdventure(
       r.items.map((item) => [item.id, item] as const),
     ),
   );
-  const played = playAdventure(runtime, style, seed, {
+  const run = playAdventure(runtime, style, seed, {
     casting,
     ...(route ? { route } : {}),
     preparation: {
@@ -351,7 +590,10 @@ export function playProfileAdventure(
         if (profile === "A" && !useFinds) {
           return undefined;
         }
-        return preparation?.priority(state, runtime);
+        return (
+          armourAction(sheet, state, runtime) ??
+          preparation?.priority(state, runtime)
+        );
       },
       accepts({ action, target }) {
         if (
@@ -381,12 +623,6 @@ export function playProfileAdventure(
       },
     },
   });
-  // Some killing spells emit two consecutive "ended" events. Keep both
-  // in the raw log. Only a fight with an initiative has a tally and an id.
-  const run = {
-    ...played,
-    encounters: played.encounters.filter((f) => f.id !== undefined),
-  };
   if (!run.settlement) {
     return { run, events, lastRoom, remaining, remainingItems };
   }

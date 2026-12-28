@@ -9,16 +9,128 @@
  */
 const entries = [
   [
+    "tests/fixtures/handout-journey.mjs",
+    "starts illustrated journeys against the built-in catalogue",
+    "drowned-cathedral",
+    "golden-eel",
+    "smugglers-lantern",
+    "last-furnace",
+    "starless-menagerie",
+  ],
+  [
+    "tests/starless-menagerie.test.mjs",
+    "Menagerie routes, guardian, departure and replay",
+    "starless-menagerie",
+  ],
+  [
+    "tests/starless-menagerie-browser.test.mjs",
+    "Menagerie handouts, restart, settlement and second visit",
+    "starless-menagerie",
+  ],
+  [
+    "tests/fixtures/measure-starless-menagerie.mjs",
+    "compares practice star targets and counts armoury and Owlbear casualties",
+    "starless-menagerie",
+  ],
+  [
+    "tests/golden-eel.test.mjs",
+    "Island routes, flight, rewards and replay",
+    "golden-eel",
+  ],
+  [
+    "tests/golden-eel-browser.test.mjs",
+    "Island boarding, illustrations, restart and repeat visit",
+    "golden-eel",
+  ],
+  [
+    "tests/fixtures/measure-golden-eel.mjs",
+    "Island detours, depleted slots and gong trials",
+    "golden-eel",
+  ],
+  [
+    "tests/last-furnace.test.mjs",
+    "Furnace detours, preparation, departure and replay",
+    "last-furnace",
+  ],
+  [
+    "tests/last-furnace-browser.test.mjs",
+    "Furnace handouts, restart and repeat rewards",
+    "last-furnace",
+  ],
+  [
+    "tests/fixtures/measure-last-furnace.mjs",
+    "compares the moulding ram and hazards of the bridge and spill",
+    "last-furnace",
+  ],
+  [
+    "tests/smugglers-lantern.test.mjs",
+    "Lantern routes, keeper, rewards, replay and preparation for the Maw",
+    "smugglers-lantern",
+    "iron-maw",
+  ],
+  [
+    "tests/smugglers-lantern-browser.test.mjs",
+    "Lantern handouts, restart, victory and a second voyage",
+    "smugglers-lantern",
+  ],
+  [
+    "tests/fixtures/measure-smugglers-lantern.mjs",
+    "compares bucket swings, scarce supplies and cave detours",
+    "smugglers-lantern",
+  ],
+  [
+    "tests/drowned-cathedral.test.mjs",
+    "Cathedral detours, sluice, rewards and replay",
+    "drowned-cathedral",
+  ],
+  [
+    "tests/drowned-cathedral-browser.test.mjs",
+    "Cathedral handouts, restart and departure",
+    "drowned-cathedral",
+  ],
+  [
+    "tests/fixtures/measure-drowned-cathedral.mjs",
+    "compares the chandelier and the cost of disturbing the drowned sentry",
+    "drowned-cathedral",
+  ],
+  [
+    "tests/fixtures/measure-giants-banquet.mjs",
+    "paired Honeyjaw trials and optional kitchen hazards",
+    "giants-banquet",
+  ],
+  [
+    "tests/giants-banquet.test.mjs",
+    "Banquet routes, recovery, rewards and replay",
+    "giants-banquet",
+  ],
+  [
+    "tests/giants-banquet-browser.test.mjs",
+    "Banquet illustrations, restart, victory and repeat visit",
+    "giants-banquet",
+  ],
+  [
     "tests/fixtures/campaign-handoff.mjs",
     "the Gold and Iron Maw campaign routes",
     "goblin-kings-gold",
     "iron-maw",
   ],
   [
+    "tests/campaign-choices-browser.test.mjs",
+    "alternate openers, optional ferry crossings and settings between visits",
+    "goblin-kings-gold",
+    "smugglers-lantern",
+    "iron-maw",
+    "golden-eel",
+  ],
+  [
     "tests/campaign-handoff-browser.test.mjs",
-    "four classes go from Gold through town into the Iron Maw",
+    "four classes reach level five and the Fighter wins both finale orders",
+    "last-furnace",
+    "starless-menagerie",
     "goblin-kings-gold",
     "iron-maw",
+    "drowned-cathedral",
+    "giants-banquet",
   ],
   [
     "tests/fixtures/gold-expedition.mjs",
@@ -101,14 +213,16 @@ const entries = [
     "gates shipped modules on worker threads for shipped-modules.test.mjs (#469); each worker loads its module by id",
   ],
   [
+    "tests/shipped-career.test.mjs",
+    "the four direct victories to level five with each class (#290)",
+  ],
+  [
     "tests/shipped-modules.test.mjs",
-    "loads and validates every shipped module, its budget and tiers, the gate's verdict on each, the browser's adventure list, the career through them (#290), each one's map (#456) and its Leave warning (#475)",
+    "loads and validates every shipped module, its budget and tiers, the gate's verdict on each, the browser's adventure list, each one's map (#456) and its Leave warning (#475)",
   ],
   [
     "tests/default-launch-browser.test.mjs",
-    "the real launcher from creation through Gold victory and the Iron Maw offer",
-    "goblin-kings-gold",
-    "iron-maw",
+    "the real launcher checks the whole roster, Gold victory and the Iron Maw offer",
   ],
   [
     "tests/gold-dm.test.mjs",

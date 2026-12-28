@@ -8,6 +8,7 @@ import {
   rollD20,
   startEncounter,
 } from "../dist/encounter-5e.js";
+import { SPELLS, spellAtLevel } from "../dist/spells-5e.js";
 import { dice } from "./fixtures/engine-dice.mjs";
 
 const fighter = {
@@ -200,6 +201,34 @@ test("an opponent at 0 HP is defeated and the encounter ends in victory", () => 
   assert.equal(result.state.outcome, "victory");
   assert.equal(currentCombatant(result.state), undefined);
   assert.equal(random.remaining(), 0);
+});
+
+test("a spell attack defeating the last opponent ends the encounter once", () => {
+  const caster = {
+    ...fighter,
+    spellcasting: {
+      attackBonus: 5,
+      saveDc: 13,
+      modifier: 3,
+      spells: [spellAtLevel(SPELLS["fire-bolt"], 1)],
+      slots: [],
+    },
+  };
+  const { state } = startEncounter([caster, goblin()], dice([20, 20], [20, 1]));
+  const result = act(
+    state,
+    {
+      type: "cast",
+      actorId: "pc",
+      spellId: "fire-bolt",
+      targetIds: ["goblin"],
+    },
+    dice([20, 15], [10, 10]),
+  );
+  assert.deepEqual(
+    result.events.filter(({ type }) => type === "ended"),
+    [{ type: "ended", outcome: "victory" }],
+  );
 });
 
 test("the player character at 0 HP is defeated at once, with no death saves", () => {

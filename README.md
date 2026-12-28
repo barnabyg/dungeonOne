@@ -4,10 +4,11 @@ Dungeon One is a TypeScript dungeon game played in a local desktop browser
 with an AI Dungeon Master, using the 2024 fifth-edition rules in SRD 5.2
 ([ADR 0005](docs/adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)).
 Players keep Fighters, Rogues, Clerics and Wizards in a character library and
-can take one character from level 1 to 3 through The Goblin King's Gold
-and The Iron Maw.
-Character rules support levels 1–5. The engine rolls every
-die and decides every result; the AI Dungeon Master interprets what the player
+can take one character from level 1 to 5 through The Goblin King's Gold,
+The Iron Maw, The Drowned Cathedral and The Giant’s Banquet. The eight
+illustrated adventures include a second opener, a short island trip and
+two independent finales. The engine rolls every die and decides every
+result. The AI Dungeon Master interprets what the player
 types, chooses only among the actions the engine offers, and never invents an
 outcome. The [rules document](docs/rules/README.md) records the rules in use,
 the house rules and the rules left out.
@@ -29,7 +30,7 @@ with multiple tracked targets, the first completion reveals the count
 and the names of completed objectives. Hover over a shortened line to see the full text.
 Check the Leave preview before committing.
 
-In either adventure, choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
+Choose **Examine** on a feature or ask the DM to examine it. Some discoveries open an illustrated handout. If a check reveals nothing, the picture stays hidden even if the feature says **Examined**.
 
 - Use **+** or **−** to zoom. Drag, swipe or use the arrow keys to move around. **Fit** or **0** restores the whole picture.
 - **Read description** gives the full account, including any inscription. Choose **Show picture** to go back. If the picture fails to load, the description opens automatically.
@@ -57,7 +58,9 @@ Each trade and gear change saves immediately. **Leave town** or browser Back ret
 
 **Finish level choices** takes you to the first decision you owe. The buttons under **Before setting out** jump to each remaining choice. The game saves each confirmed choice. If you restart, reopen the sheet and finish the rest before starting an adventure. A jump past level 4 still requires that level’s Ability Score Improvement and, for a Fighter, a fourth weapon mastery.
 
-**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. A first win in Gold at default settings prepares you for **The Iron Maw**.
+**Visited** includes escapes and abandoned trips. **Objective credited** means the character earned the objective’s XP award. **Recommended next** suggests a suitable expedition by level and credit. Check the level range, difficulty and objective before choosing **Start**. You can take a risk below the recommended level or revisit a dungeon. At default settings, winning either opener prepares you for **The Iron Maw**.
+
+At level 5 the sheet highlights both finales. You can play them in either order. The island and finales award XP for encounters only, so even a victory there carries no **Objective credited** tag.
 
 ### Launching the game
 
@@ -81,7 +84,7 @@ Options, which `run.bat` passes through:
   the same on the Settings page, that the browser remembers.
 
 ```powershell
-.\run --seed 0 --characters .\.scratch\maw-review-765\characters.json
+.\run --seed 0 --characters .\.scratch\career-review-794\characters.json
 ```
 
 To play, create a character (choose a class, place its rolled abilities and
@@ -113,11 +116,49 @@ Descend three floors of a dwarven mine, defeat Grubnak and reach his treasury. L
 
 Follow the chain down the throat of a wolf fortress. A gaoler and his Wolf stand between you and a hollow gold fang full of ransom money. Four illustrated discoveries reward a closer look. Check your gear when you arrive. A shield in the pack won’t stop a bite.
 
-Win both adventures and leave alive to reach level 3 at default settings. The town market then offers new armour and stronger healing. You can revisit either dungeon for missed finds. There is no third adventure yet.
+A first victory here after Gold takes you to level 3 at default settings. The town market then offers new armour and stronger healing. Check your subclass abilities and prepare any new spells.
 
-[Try both dungeons](docs/acceptance/iron-maw-handoff.md) with a fresh character. The solutions are marked separately.
+[Try Gold and the Maw](docs/acceptance/iron-maw-handoff.md) with a fresh character. The solutions are marked separately.
 
-## Returning from the eight-adventure build
+## The Drowned Cathedral
+
+**Levels 3–4 · Hard** · [Adventure file](adventures/5e/drowned-cathedral.json)
+
+Follow a twitching bell rope into a flooded nave. A Giant Wolf Spider and her brood guard the fallen bell and its silver clapper. A first victory adds 1,800 XP. Choose an Ability Score Improvement at level 4, plus a fourth weapon mastery for a Fighter. Recheck your attacks and carrying capacity before buying anything.
+
+## The Giant’s Banquet
+
+**Levels 4–5 · Medium** · [Adventure file](adventures/5e/giants-banquet.json)
+
+Climb from the pantry to the High Table. Honeyjaw guards a jewelled salt bowl big enough to feed a village. A first victory adds 3,800 XP. At default settings the four first victories alone pay the 6,500 XP needed for level 5. There is no need to repeat an adventure for XP. You can return for missed finds.
+
+[Follow one character to level 5](docs/acceptance/level-five-career.md) with a fresh library. The walkthrough keeps solutions separate from the opening instructions.
+
+## The Last Furnace
+
+**Level 5 · Medium** · [Adventure file](adventures/5e/last-furnace.json) · [Playtest](docs/acceptance/last-furnace.md)
+
+Follow the glow of a buried forge. Divert the metal and face the Bandit Captain and his hound to break the last blade mould. Can you carry the gold hilt home?
+
+## The Smugglers’ Lantern
+
+**Level 1 · Medium** · [Adventure file](adventures/5e/smugglers-lantern.json) · [Playtest](docs/acceptance/smugglers-lantern.md)
+
+For a different start, follow a false lighthouse beam through sea caves. Find the keeper and put out the lamp before the next boat strikes the reef. A first victory pays 300 XP.
+
+## The Wreck of the Golden Eel
+
+**Level 2 · Medium** · [Adventure file](adventures/5e/golden-eel.json) · [Playtest](docs/acceptance/golden-eel.md)
+
+Take the optional island trip to explore an upturned ship. A Wolf guards the captain’s chart chest. Choose **Guild ferry** on the character sheet or in town and buy a permanent charter for 75 gp or repair the cable for free. From level 2, choose **Cross free** to board. Earlier charters still work.
+
+## The Starless Menagerie
+
+**Level 5 · Medium** · [Adventure file](adventures/5e/starless-menagerie.json) · [Playtest](docs/acceptance/starless-menagerie.md)
+
+Under a dark dome, beasts hunt a moving star. Read their tracks, screen off the last animal to return and fight your way to the star sapphire. You can start here without visiting the Furnace.
+
+## Returning from the pre-retirement build
 
 **Before updating**, stop the game and back up `characters.json` and the
 whole `characters-adventures/` folder together. For a custom library, copy
@@ -133,7 +174,7 @@ the build that recorded them.
 If **Continue** reports a missing file, retired
 adventure or different version, keep the named file intact. Restore a
 complete matching backup in a separate folder. Open that copy on the
-build that wrote it (the last eight-adventure revision was
+build that wrote it (the last revision with the retired adventures was
 [c11c537](https://github.com/barnabyg/dungeonOne/tree/c11c537fbec551acaa004d3461458aca93c2310b)).
 Continue there, even if the adventure already ended. Check the rewards
 on the character sheet, then stop the game before opening the settled
@@ -166,7 +207,7 @@ These are for development, not play. Run each with `--help` for its options.
   (see [balance](docs/rules/balance-gate.md)).
 - `npm.cmd run gate:verdicts` (no options) records the gate's verdicts in
   `adventures/5e/gate-verdicts.json`; run it after changing a shipped module.
-- `npm.cmd run career` checks how a new level-1 character progresses through the available adventures.
+- `npm.cmd run career` checks whether a new character reaches level 5 through the four main dungeons.
 - `npm.cmd run estimate` estimates a fight from bestiary ids before you write
   it.
 - `npm.cmd run loot` rolls monster loot into a module file (see
@@ -209,9 +250,7 @@ clean build. In an interactive terminal it opens a local progress dashboard;
 set `VERIFY_DASHBOARD=0` to turn it off or `VERIFY_DASHBOARD=1` to force it.
 `AGENTS.md` ("Choosing tests") says which tests to run while you work.
 
-The manual test recipe is the
-[two-adventure walkthrough](docs/acceptance/iron-maw-handoff.md). See the
-[release checks](docs/acceptance/iron-maw-release.md) for the package and balance evidence.
+Use the [campaign release guide](docs/acceptance/campaign-release.md) for a fresh playtest, the four-class walkthrough, package checks and timing results. Each optional expedition above links to its own seeded playtest.
 
 ## SRD 5.2 attribution
 

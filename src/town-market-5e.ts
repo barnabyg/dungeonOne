@@ -100,6 +100,12 @@ const purchases = [
   ...stock(3, {
     "Armour and shields": [["studded-leather"], ["chain-mail"]],
   }),
+  ...stock(4, {
+    "Armour and shields": [["breastplate"]],
+  }),
+  ...stock(5, {
+    "Armour and shields": [["plate"]],
+  }),
 ];
 
 export type Market = Readonly<{
@@ -124,13 +130,24 @@ function supplyNote(
     reader.spellcasting?.list.includes(scroll),
   );
   const spell = SPELLS[scroll];
-  const when = usableWhileExploring(spell.effect)
-    ? "while exploring or in a fight"
-    : "in a fight only";
-  const attack =
-    spell.effect.kind === "attack"
+  const time = {
+    action: "an action",
+    "bonus-action": "a bonus action",
+    minutes: "10 minutes",
+    reaction: "a reaction",
+  }[spell.castingTime];
+  const when =
+    spell.castingTime === "minutes"
+      ? "while exploring only"
+      : usableWhileExploring(spell.effect)
+        ? "while exploring or in a fight"
+        : "in a fight only";
+  const roll =
+    spell.effect.kind === "attack" || spell.effect.kind === "spectral-weapon"
       ? " Spell attack +" + scrollCasting(scroll).attackBonus + "."
-      : "";
+      : spell.effect.kind === "save" || spell.effect.kind === "guardians"
+        ? " Spell save DC " + scrollCasting(scroll).saveDc + "."
+        : "";
   const armour = untrainedArmour(
     sheet.equipment,
     trainingOf(classOf(sheet), sheet.divineOrder).armourTraining,
@@ -144,10 +161,10 @@ function supplyNote(
     spell.level +
     " spell. Read once " +
     when +
-    ". Takes an " +
-    spell.castingTime +
+    ". Takes " +
+    time +
     " with no slot or preparation." +
-    attack +
+    roll +
     warning;
   const book = spellbookOf(sheet);
   if (!book || !readers.includes(classOf(sheet))) {
