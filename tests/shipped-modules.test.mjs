@@ -77,14 +77,6 @@ const pendingReview = {
     "door",
     "arc",
   ],
-  "drowned-cathedral": [
-    "stair",
-    "choir",
-    "stalls",
-    "crossing",
-    "pipes",
-    "hatch",
-  ],
   "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
   "last-furnace": ["stair", "pipes", "fan", "drum"],
   "smugglers-lantern": ["rung", "arch", "bucket"],
@@ -94,6 +86,10 @@ const pendingReview = {
 
 // Module ID -> room ID -> what the player gains by stopping here.
 const reviewedQuietRooms = {
+  "drowned-cathedral": {
+    choir:
+      "Decide between the dry braid to the crossing and the exposed silver bowl, with a warning while the Goblin Boss guards it.",
+  },
   "giants-banquet": {
     fork: "The green hat and climbing hook let the player choose between a rescue detour and following the pepper prints.",
     spoon:
@@ -579,66 +575,66 @@ const QUOTED_FIGURES = {
       enemyCount: 5,
     },
   },
-  // Cathedral (#786). Braid, diving and nave share the required-path minima.
+  // Cathedral (#824). Braid, diving and nave share the required-path minima.
   "drowned-cathedral": {
     fighter: {
-      survival: [3, "mace", 0.865],
-      alwaysFail: [3, 0.835],
+      survival: [3, "mace", 0.81],
+      alwaysFail: [3, 0.825],
       xp: 2420,
       overCap: ["striped", "russet", "bones-foe"],
       enemyCount: 6,
       routes: [
-        ["braid", 3, "mace", 0.865],
-        ["diving", 3, "mace", 0.865],
+        ["braid", 3, "mace", 0.81],
+        ["diving", 3, "mace", 0.81],
       ],
       sweeps: [
-        ["belfry", 3, "mace", 0.855],
-        ["nave", 3, "mace", 0.865],
+        ["belfry", 3, "mace", 0.79],
+        ["nave", 3, "mace", 0.81],
       ],
     },
     rogue: {
-      survival: [3, "shortsword", 0.835],
-      alwaysFail: [3, 0.85],
+      survival: [3, "shortsword", 0.85],
+      alwaysFail: [3, 0.86],
       xp: 2420,
       overCap: ["striped", "russet"],
       enemyCount: 6,
       routes: [
-        ["braid", 3, "shortsword", 0.835],
-        ["diving", 3, "shortsword", 0.835],
+        ["braid", 3, "shortsword", 0.85],
+        ["diving", 3, "shortsword", 0.85],
       ],
       sweeps: [
-        ["belfry", 3, "shortsword", 0.82],
-        ["nave", 3, "shortsword", 0.835],
+        ["belfry", 3, "shortsword", 0.84],
+        ["nave", 3, "shortsword", 0.85],
       ],
     },
     cleric: {
-      survival: [3, "mace-and-shield", 0.925],
+      survival: [3, "mace-and-shield", 0.915],
       alwaysFail: [3, 0.91],
       xp: 2420,
       overCap: ["striped", "russet"],
       enemyCount: 6,
       routes: [
-        ["braid", 3, "mace-and-shield", 0.925],
-        ["diving", 3, "mace-and-shield", 0.925],
+        ["braid", 3, "mace-and-shield", 0.915],
+        ["diving", 3, "mace-and-shield", 0.915],
       ],
       sweeps: [
-        ["belfry", 3, "mace-and-shield", 0.74],
-        ["nave", 3, "mace-and-shield", 0.925],
+        ["belfry", 3, "mace-and-shield", 0.77],
+        ["nave", 3, "mace-and-shield", 0.915],
       ],
     },
     wizard: {
-      survival: [3, "quarterstaff-and-dagger", 0.965],
-      alwaysFail: [3, 0.955],
+      survival: [3, "quarterstaff-and-dagger", 0.95],
+      alwaysFail: [3, 0.96],
       xp: 2420,
       overCap: ["striped", "russet"],
       enemyCount: 6,
       routes: [
-        ["braid", 3, "quarterstaff-and-dagger", 0.965],
-        ["diving", 3, "quarterstaff-and-dagger", 0.965],
+        ["braid", 3, "quarterstaff-and-dagger", 0.95],
+        ["diving", 3, "quarterstaff-and-dagger", 0.95],
       ],
       sweeps: [
-        ["belfry", 3, "quarterstaff-and-dagger", 0.915],
-        ["nave", 3, "quarterstaff-and-dagger", 0.965],
+        ["belfry", 3, "quarterstaff-and-dagger", 0.895],
+        ["nave", 3, "quarterstaff-and-dagger", 0.95],
       ],
     },
   },

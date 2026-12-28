@@ -29,26 +29,20 @@
     "spider-beaten",
     "bell-reached",
     "loft-won",
-    "hose-free"
+    "hose-free",
+    "silver-taken",
+    "reply-rigged"
   ],
   "routes": [
     {
       "id": "braid",
       "name": "Follow the bell rope",
-      "rooms": ["sluice", "choir", "stalls", "vestry", "lights", "altar"]
+      "rooms": ["sluice", "choir", "vestry", "lights", "altar"]
     },
     {
       "id": "diving",
       "name": "Stop at the diving stage",
-      "rooms": [
-        "diver",
-        "sluice",
-        "choir",
-        "stalls",
-        "vestry",
-        "lights",
-        "altar"
-      ]
+      "rooms": ["diver", "sluice", "choir", "vestry", "lights", "altar"]
     }
   ],
   "rooms": [
@@ -70,14 +64,33 @@
       "description": "A driftwood bunk stands beside a ladder well. You can sleep here under a roof of upturned boats. A strand of blue wool catches in a crack on the way east to the belfry.",
       "features": [],
       "items": [],
-      "restSite": true
+      "restSite": true,
+      "creatures": [
+        {
+          "id": "mara",
+          "name": "Mara the coxswain",
+          "description": "A woman in oilskins taps a boat hook twice on the gunwale, waits a breath and taps twice more.",
+          "topics": [
+            {
+              "id": "signal",
+              "name": "the paired tugs",
+              "reply": "“There’s a crew out on the reef pulling our line. Nell used to answer from the bell, two strokes, a pause and two more. If I can feel that pattern on the line, I can bring them home before the storm.”"
+            },
+            {
+              "id": "channel",
+              "name": "the way through the reef",
+              "reply": "“Kit dove both gaps this morning. Follow the air hose for the bearings and rig them at the bell. Leave the silver alone if you find it. We have no spare, and Jory would cut my line to haul it out.”"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "belfry",
       "name": "Empty Belfry",
       "at": [2, 1],
       "region": "belfry",
-      "description": "The rope is a braid of three strands, blue, green and gold. It runs east to the tide sluice and down towards the bell stair. A diver’s hose runs north towards a pearl cage.",
+      "description": "Three strands of wool, blue, green and gold, twist into a braid running east to the tide sluice and down towards the bell stair. A diver’s hose runs north towards a pearl cage. A slate tied to it reads “KIT • REEF SOUNDINGS”.",
       "features": [
         {
           "id": "section",
@@ -113,7 +126,7 @@
           "id": "hose",
           "name": "Pinched hose",
           "description": "An air hose is caught fast beneath a loose plank. You could lift the plank to free it.",
-          "discovery": "You raise the plank. Before slipping back into the water the diver scratches directions on the boards. “At the pearl cage, press the seam below the bottom hinge.”",
+          "discovery": "You lift the plank. Kit sets down a strip of brass with two notches cut into the rim. “My bearings for the cleat under the bell. Fit the notches over the two teeth.” Before diving, Kit scratches a message into the boards. “At the pearl cage, press the seam below the bottom hinge.”",
           "sets": "hose-free",
           "changed": [
             {
@@ -123,11 +136,19 @@
           ]
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "strip",
+          "name": "Kit’s sounding strip",
+          "kind": "tool",
+          "hiddenIn": "hose",
+          "description": "Two notches flank a scratched arrow pointing through the narrow gap in the reef. They fit the reply cleat by the bell."
+        }
+      ],
       "creatures": [
         {
           "id": "pearl-diver",
-          "name": "Diver",
+          "name": "Kit the diver",
           "description": "A diver grips the edge of the stage with one hand and tugs at a black hose with the other.",
           "presentUntil": "hose-free",
           "topics": [
@@ -135,6 +156,11 @@
               "id": "weight",
               "name": "the lost lead",
               "reply": "“I got three links out from the anchor before the fourth opened under me. My last lead went straight to the bottom. If you see a spare hook there, use it before you cross.”"
+            },
+            {
+              "id": "bearings",
+              "name": "the reef soundings",
+              "reply": "“The gaps look like twins from shore. One would strip the keel clean off a boat. Lift that plank and I’ll leave you the bearings for the reply cleat under the bell. Until then I’ll keep waving the boats away.”"
             }
           ]
         }
@@ -308,16 +334,32 @@
                   "control": "port",
                   "name": "Port height",
                   "stops": [
-                    { "x": 89, "y": 390, "label": "Low" },
-                    { "x": 89, "y": 143, "label": "High" }
+                    {
+                      "x": 89,
+                      "y": 390,
+                      "label": "Low"
+                    },
+                    {
+                      "x": 89,
+                      "y": 143,
+                      "label": "High"
+                    }
                   ]
                 },
                 {
                   "control": "stop",
                   "name": "Stop side",
                   "stops": [
-                    { "x": 724, "y": 514, "label": "Nave" },
-                    { "x": 908, "y": 514, "label": "Sea" }
+                    {
+                      "x": 724,
+                      "y": 514,
+                      "label": "Nave"
+                    },
+                    {
+                      "x": 908,
+                      "y": 514,
+                      "label": "Sea"
+                    }
                   ]
                 }
               ],
@@ -979,7 +1021,14 @@
       "at": [4, 1],
       "region": "belfry",
       "description": "The bell rope hangs down the middle of the spiral stair. A crust of salt has flaked off it onto every step, leaving a pale trail down to the choir.",
-      "features": [],
+      "features": [
+        {
+          "id": "splice",
+          "name": "Salt-crusted splice",
+          "description": "A tarred line joins the braid under a thick collar of salt.",
+          "discovery": "The water has drained away, yet you feel two sharp pulls through the tarred line. After a pause they come again, too regular for the waves. The line runs through a hole in the seaward wall."
+        }
+      ],
       "items": []
     },
     {
@@ -988,25 +1037,15 @@
       "at": [4, 1],
       "floor": -1,
       "region": "nave",
-      "description": "A tide of broken hymn boards has washed up under the stairs. The braid runs through the dry oak stalls to the southeast. Down the other aisle the last of the floodwater gleams around a silver bowl by the font.",
+      "description": "A tide of broken hymn boards has washed up under the stairs. South, the braid runs through dry oak stalls to the crossing. To the southeast the last of the floodwater gleams around a silver bowl by the font.",
       "features": [],
       "items": [],
       "backdrop": "culvert"
     },
     {
-      "id": "stalls",
-      "name": "Choir Stalls",
-      "at": [5, 2],
-      "floor": -1,
-      "region": "nave",
-      "description": "Carved fish with open mouths hold the braid clear of the floor all the way to the crossing.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "font",
       "name": "Baptismal Font",
-      "at": [4, 2],
+      "at": [5, 2],
       "floor": -1,
       "region": "nave",
       "description": "A silver bowl rests on a block of stone. The reflection of a window swims in the water at your feet.",
@@ -1037,8 +1076,15 @@
       "at": [4, 3],
       "floor": -1,
       "region": "nave",
-      "description": "The bell rope turns southwest at a painted hand pointing to the vestry. Light shines through the organ pipes to the west. North, a silver bowl catches a shaft of light at the font.",
-      "features": [],
+      "description": "The bell rope turns southwest at a painted hand pointing to the vestry. Sunlight shines through the organ pipes to the west. Northeast, a silver bowl catches a shaft of light at the font.",
+      "features": [
+        {
+          "id": "sight",
+          "name": "Brass sight",
+          "description": "A pair of brass teeth rise from the sill of a sea window.",
+          "discovery": "Each tooth frames a gap in the reef. From here the water looks just as deep in one as in the other. A scratched arrow points back up the stairs. “Ask Kit at the diving stage for today’s soundings.”"
+        }
+      ],
       "items": []
     },
     {
@@ -1048,7 +1094,14 @@
       "floor": -1,
       "region": "nave",
       "description": "Through the pipes you see a scabbard glowing on the organ bench beneath a ladder to the shelter. There is room to turn back to the crossing.",
-      "features": [],
+      "features": [
+        {
+          "id": "lookout",
+          "name": "Gap between the pipes",
+          "description": "A white sleeve flashes beyond a slit of daylight between two pipes.",
+          "discovery": "A sailor on a stranded boat hauls twice on a tarred line and pays it out. At your feet the braid jerks twice. You can see the whole crew waiting with their hands on the rope."
+        }
+      ],
       "items": []
     },
     {
@@ -1057,7 +1110,7 @@
       "at": [2, 2],
       "floor": -1,
       "region": "nave",
-      "description": "Tall windows of amber glass give the organ loft the colour of a lantern. A pedal beneath the bench works the folding ladder at the hatch.",
+      "description": "Tall windows of amber glass give the organ loft the colour of a lantern. A pedal beneath the bench unfolds the ladder straight up to the shelter.",
       "features": [
         {
           "id": "scabbard",
@@ -1077,17 +1130,6 @@
         }
       ],
       "encounterId": "guard",
-      "avoidable": true
-    },
-    {
-      "id": "hatch",
-      "name": "Ringer’s Hatch",
-      "at": [1, 2],
-      "floor": -1,
-      "region": "nave",
-      "description": "Sunlight through a hatch above the ladder well falls across the boards in a neat square.",
-      "features": [],
-      "items": [],
       "avoidable": true
     },
     {
@@ -1150,7 +1192,28 @@
       "description": "Light falls in long bars through the open doors onto a row of little boats. The tide is running out towards the harbour.",
       "features": [],
       "items": [],
-      "backdrop": "culvert"
+      "backdrop": "culvert",
+      "creatures": [
+        {
+          "id": "jory",
+          "name": "Jory the salvage foreman",
+          "description": "A weathered man coils a hauling rope around his elbow. A row of unpaid names covers his tally board.",
+          "topics": [
+            {
+              "id": "salvage",
+              "name": "the silver clapper",
+              "reply": "“My crew’s owed a month’s pay. The silver belongs to whoever pulls the pin. Take it and I’ll back your claim if you’ll back mine next time. We’ll need Mara’s line for the haul, even if you’ve rigged her reply.”",
+              "offeredUntil": "silver-taken"
+            },
+            {
+              "id": "claim",
+              "name": "the salvage claim",
+              "reply": "“I’ll vouch for you at the harbour. Mara can have her line back when the silver’s ashore.”",
+              "offeredWhile": "silver-taken"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "lights",
@@ -1257,7 +1320,7 @@
           "id": "pin",
           "name": "Clapper pin",
           "description": "Two brass ears hold a tapered pin inside the bell.",
-          "discovery": "The pin slides out at a touch. Below it a cradle of webbing cups a hollow just the size of your palm."
+          "discovery": "Two pairs of grooves have worn into the brass. A line tied to the pin runs through the reply cleat. The pin slips out for inspection. A warning is cut into its shaft. “Taking the silver cuts the rescue line, even after rigging.”"
         },
         {
           "id": "box",
@@ -1270,16 +1333,47 @@
           "name": "Votive niche",
           "description": "A warm glow seeps through a crack in a slab of alabaster.",
           "discovery": "A little shelf slides out of the niche. Behind it a scrap of gold leaf reflects the daylight."
+        },
+        {
+          "id": "cleat",
+          "name": "Reply cleat",
+          "description": "The tarred line loops around a cleat with two brass teeth. Fresh lettering warns that taking the silver cuts the line.",
+          "discovery": "A brass plate shows how to fit Kit’s sounding strip from the diving stage over both teeth. “Set the bearing and leave the line for Mara. Two strokes, a pause, two more.” A boat is engraved between the teeth.",
+          "uses": [
+            {
+              "item": "strip",
+              "consumes": true,
+              "offeredUntil": "silver-taken",
+              "text": "The strip beds snugly between the teeth. The line is rigged for Mara to send Nell’s answer. Taking the silver will still cut the line.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "reply-rigged"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "silver-taken",
+              "description": "The cut ends of the line hang slack. No reply can reach the reef."
+            },
+            {
+              "when": "reply-rigged",
+              "description": "Kit’s strip holds the line on the safe bearing for Mara. Taking the silver will cut the line."
+            }
+          ]
         }
       ],
       "items": [
         {
           "id": "clapper",
           "name": "Silver clapper",
-          "description": "A ring worn smooth by the pin crowns the silver stem. The ball is flat on one side.",
+          "description": "A ring worn smooth by the pin crowns the silver stem. Taking it cuts the rescue line, even if you have rigged it.",
           "kind": "treasure",
           "treasure": "art-25gp",
-          "hiddenIn": "pin"
+          "hiddenIn": "pin",
+          "sets": "silver-taken"
         },
         {
           "id": "offerings",
@@ -1379,14 +1473,9 @@
       "description": "The steps spiral round the bell rope to the choir below."
     },
     {
-      "id": "oak",
-      "between": ["choir", "stalls"],
-      "description": "The rope leads through the stalls on dry oak boards."
-    },
-    {
       "id": "carving",
-      "between": ["stalls", "crossing"],
-      "description": "A row of carved fish leads to the crossing."
+      "between": ["choir", "crossing"],
+      "description": "Carved fish hold the braid in their mouths along two banks of dry oak stalls between the choir and the crossing."
     },
     {
       "id": "basin",
@@ -1421,17 +1510,8 @@
       }
     },
     {
-      "id": "boards",
-      "between": ["loft", "hatch"],
-      "description": "A catwalk joins the organ bench to the ladder well.",
-      "presence": {
-        "encounter": "guard",
-        "text": "A Hobgoblin Warrior guards the ladder pedal with a longsword."
-      }
-    },
-    {
       "id": "shortcut",
-      "between": ["hatch", "shelter"],
+      "between": ["loft", "shelter"],
       "vertical": "ladder",
       "openWhen": "loft-won",
       "description": "The folding ladder joins the organ loft to the shelter. A pedal in the loft works the catch."
@@ -1546,12 +1626,28 @@
   ],
   "endings": [
     {
+      "id": "salvage",
+      "kind": "victory",
+      "onEscapeWhen": "silver-taken",
+      "title": "A claim in silver",
+      "text": "Jory stands beside you at the harbour and swears the silver is yours by right of salvage. Mara lays the severed line before you. Out on the reef a white sleeve still rises and falls.",
+      "xp": 1800
+    },
+    {
+      "id": "rescue",
+      "kind": "victory",
+      "onEscapeWhen": "reply-rigged",
+      "title": "Nell’s answer",
+      "text": "Mara gives the line two pulls, waits a breath and gives two more. Guided by Kit’s bearings, she threads the gap in the reef. As she rows back into harbour every hand in the boat beats out Nell’s answer on the gunwale.",
+      "xp": 1800
+    },
+    {
       "id": "victory",
       "kind": "victory",
       "onEscapeWhen": "bell-reached",
       "objective": true,
       "title": "The last peal",
-      "text": "You have seen where the bell came to rest. When the boatmen hear that the way to it is clear, they set out with a crane and enough rope to ring it again.",
+      "text": "You bring the boatmen word that the way to the fallen bell is clear. They shoulder their lifting tackle and set out. Down on the reef the crew still wait for an answer.",
       "xp": 1800
     },
     {

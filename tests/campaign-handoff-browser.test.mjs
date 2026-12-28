@@ -510,7 +510,7 @@ async function throughCathedral(page, restart, hero) {
   await press("Move stop to nave");
   await press("Lower the port");
   await press("Test the sluice");
-  await walk("stair", "choir", "stalls", "crossing", "vestry");
+  await walk("stair", "choir", "crossing", "vestry");
   if (caster) {
     await take("case", "war-wand");
   }

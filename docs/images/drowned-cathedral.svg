@@ -2,7 +2,7 @@
 <title>The Drowned Cathedral (drowned-cathedral)</title>
 <rect width="1262" height="1256" fill="#ffffff"/>
 <text x="48" y="28" font-size="20" font-weight="700">The Drowned Cathedral</text>
-<text x="48" y="46" font-size="12" fill="#666666">drowned-cathedral · sketch · 20 rooms, 21 passages</text>
+<text x="48" y="46" font-size="12" fill="#666666">drowned-cathedral · sketch · 18 rooms, 19 passages</text>
 <g class="floor" data-floor="0">
 <text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
 <text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
@@ -86,25 +86,21 @@
 <text x="40" y="594" font-size="10" fill="#999999" text-anchor="end">2</text>
 <text x="40" y="714" font-size="10" fill="#999999" text-anchor="end">3</text>
 <text x="40" y="834" font-size="10" fill="#999999" text-anchor="end">4</text>
-<line class="passage" data-passage="oak" x1="813" y1="470" x2="983" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="carving" x1="983" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="basin" x1="813" y1="470" x2="813" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="tiles" x1="813" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="carving" x1="813" y1="470" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="basin" x1="813" y1="470" x2="983" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="tiles" x1="983" y1="590" x2="813" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="keyboard" x1="813" y1="710" x2="643" y2="710" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="pipes-up" x1="643" y1="710" x2="473" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="boards" x1="473" y1="590" x2="303" y2="590" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="braided-rope" x1="813" y1="710" x2="643" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="jetty" x1="643" y1="830" x2="473" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="wax" x1="643" y1="830" x2="813" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="silk" x1="813" y1="830" x2="983" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage flagged" data-passage="mouth" x1="983" y1="830" x2="1153" y2="830" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <g class="room" data-room="choir"><rect x="745" y="430" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="468" font-size="13" font-weight="600" text-anchor="middle">Flooded Choir</text><text x="813" y="484" font-size="10" fill="#666666" text-anchor="middle">choir</text><text x="813" y="500" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ stairs</text></g>
-<g class="room" data-room="stalls"><rect x="915" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="588" font-size="13" font-weight="600" text-anchor="middle">Choir Stalls</text><text x="983" y="604" font-size="10" fill="#666666" text-anchor="middle">stalls</text></g>
-<g class="room" data-room="font"><rect x="745" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="588" font-size="13" font-weight="600" text-anchor="middle">Baptismal Font</text><text x="813" y="604" font-size="10" fill="#666666" text-anchor="middle">font</text></g>
+<g class="room" data-room="font"><rect x="915" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="588" font-size="13" font-weight="600" text-anchor="middle">Baptismal Font</text><text x="983" y="604" font-size="10" fill="#666666" text-anchor="middle">font</text></g>
 <g class="room" data-room="crossing"><rect x="745" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="708" font-size="13" font-weight="600" text-anchor="middle">Crossing</text><text x="813" y="724" font-size="10" fill="#666666" text-anchor="middle">crossing</text></g>
 <g class="room" data-room="pipes"><rect x="575" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="708" font-size="13" font-weight="600" text-anchor="middle">Organ Pipes</text><text x="643" y="724" font-size="10" fill="#666666" text-anchor="middle">pipes</text></g>
-<g class="room" data-room="loft"><rect x="405" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="588" font-size="13" font-weight="600" text-anchor="middle">Organ Loft</text><text x="473" y="604" font-size="10" fill="#666666" text-anchor="middle">loft</text></g>
-<g class="room" data-room="hatch"><rect x="235" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="588" font-size="13" font-weight="600" text-anchor="middle">Ringer’s Hatch</text><text x="303" y="604" font-size="10" fill="#666666" text-anchor="middle">hatch</text><text x="303" y="620" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ ladder</text></g>
+<g class="room" data-room="loft"><rect x="405" y="550" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="588" font-size="13" font-weight="600" text-anchor="middle">Organ Loft</text><text x="473" y="604" font-size="10" fill="#666666" text-anchor="middle">loft</text><text x="473" y="620" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ ladder</text></g>
 <g class="room" data-room="vestry"><rect x="575" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="828" font-size="13" font-weight="600" text-anchor="middle">Dry Vestry</text><text x="643" y="844" font-size="10" fill="#666666" text-anchor="middle">vestry</text></g>
 <g class="room exit" data-room="boathouse"><rect x="405" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="411" y="802" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="473" y="828" font-size="13" font-weight="600" text-anchor="middle">Boathouse</text><text x="473" y="844" font-size="10" fill="#666666" text-anchor="middle">boathouse</text></g>
 <g class="room" data-room="lights"><rect x="745" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="828" font-size="13" font-weight="600" text-anchor="middle">Aisle of Lights</text><text x="813" y="844" font-size="10" fill="#666666" text-anchor="middle">lights</text></g>
@@ -136,6 +132,6 @@
 <text x="80" y="1152" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
 <text x="48" y="1176" font-size="13" font-weight="700">Between floors</text>
 <text x="48" y="1200" font-size="12">Bell Stair ▼ stairs to Flooded Choir (floor -1)</text>
-<text x="48" y="1220" font-size="12">Ringer’s Hatch ▲ ladder to Ringer’s Shelter (floor 0): opens on flag loft-won</text>
+<text x="48" y="1220" font-size="12">Organ Loft ▲ ladder to Ringer’s Shelter (floor 0): opens on flag loft-won</text>
 </g>
 </svg>
