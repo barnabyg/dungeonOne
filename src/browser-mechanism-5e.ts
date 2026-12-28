@@ -72,6 +72,17 @@ export const MECHANISM_CSS = `${BOARD_CSS}
 .probe.release{scale:.7;transform-origin:0 0}
 .dent{width:8%;background:radial-gradient(ellipse at 65% 70%,#edaf57,#5b2906);box-shadow:0 2px 2px #ffe3a2;pointer-events:none}
 #mechanism-bar{padding:10px 0;border-top:1px solid #5a6e60;color:#ffdfa0}
+#mechanism-dialog.solved{border-color:#f4cb75;box-shadow:0 0 0 2px #533a1b,0 0 32px #f7c45759}
+#mechanism-dialog.solved #mechanism-hint{display:flex;align-items:center;justify-content:center;gap:.5em;margin-top:6px;padding:6px 0;background:linear-gradient(90deg,transparent,#efbd60 20%,#ffe8a6 50%,#efbd60 80%,transparent);color:#30200d;font:bold clamp(1.1rem,3vw,1.45rem) Georgia,serif;letter-spacing:.025em}
+#mechanism-dialog.solved #mechanism-hint:before{content:"";width:.65em;height:.32em;border:solid currentColor;border-width:0 0 .13em .13em;transform:translateY(-.1em) rotate(-45deg)}
+#mechanism-dialog.solved #mechanism-bar{border-color:#edc877;justify-content:center;text-align:center}
+#mechanism-result strong{color:#fff3c9}
+@media(prefers-reduced-motion:no-preference){
+  #mechanism-dialog.celebrate #mechanism-hint{animation:unfurl .5s ease-out}
+  #mechanism-dialog.celebrate{animation:mechanism-glow 1.1s ease-out}
+  @keyframes unfurl{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+  @keyframes mechanism-glow{30%{box-shadow:0 0 0 3px #ffe6a4,0 0 60px #ffc34ac9,inset 0 0 38px #ffc34a60}}
+}
 #mechanism-dialog summary{color:inherit;cursor:pointer}
 @media(pointer:coarse){#mechanism-dialog{zoom:var(--mechanism-scale,1);width:calc(96vw / var(--mechanism-scale,1));max-height:calc(96dvh / var(--mechanism-scale,1))}}
 @media(max-width:600px){#mechanism-bar{flex-direction:column}#mechanism-attempt{width:100%}#mechanism-dialog{font-size:.9rem}.stamp-angle{width:100%}}
@@ -185,7 +196,13 @@ function renderMechanism() {
     view.visual.description,session.room.features.find(feature=>feature.id===view.id)?.description,
     ...session.handouts.filter(h=>view.visual.handouts.includes(h.id)).map(h=>h.discovery)
   ].join(" ");
-  element("mechanism-hint").textContent = view.solved ? "Released" : openMechanism.hint;
+  // Keep the banner on return, but only animate the live transition.
+  mechanismDialog.classList.toggle("solved", view.solved);
+  if (openMechanism.solved !== view.solved) {
+    mechanismDialog.classList.toggle("celebrate", view.solved && openMechanism.solved === false && !element("adventure-error").textContent);
+    openMechanism.solved = view.solved;
+  }
+  element("mechanism-hint").textContent = view.solved ? "Puzzle solved" : openMechanism.hint;
   const attempt = session.actions.find(a => a.action === "operate" && a.target.id === view.attempt);
   attemptButton.hidden = !attempt;
   attemptButton.textContent = attempt?.target.name || "";
@@ -194,7 +211,14 @@ function renderMechanism() {
   if (view.strike && openMechanism.struck === false) openMechanism.strikeSequence = session.sequence;
   openMechanism.struck = Boolean(view.strike);
   const position = openMechanism.render(view);
-  element("mechanism-result").textContent = [position, view.result, openMechanism.strikeSequence===session.sequence ? view.strike : view.evidence || (!view.solved && view.visual.warning), element("adventure-error").textContent].filter(Boolean).join(" ");
+  const result = element("mechanism-result");
+  const evidence = openMechanism.strikeSequence===session.sequence ? view.strike : view.evidence || (!view.solved && view.visual.warning);
+  result.textContent = position;
+  if (view.solved) result.prepend(spoken("Puzzle solved. "));
+  if (view.result) result.append(" ", view.solved ? make("strong", view.result) : view.result);
+  if (evidence) result.append(" ", evidence);
+  const error = element("adventure-error").textContent;
+  if (error) result.append(" ", error);
 }
 
 function picturePanel(title, handout, extraClass) {

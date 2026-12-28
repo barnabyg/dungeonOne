@@ -45,6 +45,12 @@ Reopening the view should add no history entry. Only the named
 test button should resolve an attempt. After a failure, compare the
 setting and consequence before and after continuing.
 
+Solve the puzzle with sound enabled. A two-note chime plays once, a gold
+**Puzzle solved** banner appears and the result explains what opened.
+With reduced motion, the banner appears without the animation. Close and
+examine again, then restart and continue. The banner should remain and
+the chime should stay silent.
+
 ## Browser review
 
 Reviewed the three shipped adventures with Playwright in Chromium using
