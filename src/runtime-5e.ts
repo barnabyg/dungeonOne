@@ -4152,6 +4152,8 @@ function lineSound(
       return event.cost === undefined ? undefined : ITEM_SOUNDS.coin;
     case "cast":
       return isSpellId(event.spellId) ? castSound(event.spellId) : undefined;
+    case "operated":
+      return event.solved ? "success" : undefined;
     case "door":
       return !event.opened
         ? undefined

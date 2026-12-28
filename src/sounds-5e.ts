@@ -157,7 +157,7 @@ export const SOUNDS = {
     source: MADE,
     licence: "CC0 1.0",
   },
-  // The character's check or saving throw succeeds.
+  // The character passes a check or saving throw, or solves a mechanism.
   success: {
     file: "success.wav",
     source: MADE,

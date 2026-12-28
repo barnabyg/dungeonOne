@@ -225,6 +225,11 @@ for (const disturbed of [true, false]) {
       const result = panel.getByRole("status");
       const attempt = panel.getByRole("button", { name: "Press the stud" });
       const testStud = () => settled(page, () => attempt.press("Enter"));
+      const chimes = () =>
+        page.evaluate(
+          () => window.requestedSounds.filter((id) => id === "success").length,
+        );
+      const beforeMiss = await chimes();
       assert.match(await result.innerText(), /Lower left/u);
       const stamp = panel.getByRole("img", { name: "Shipwright’s stamp" });
       const fit = await stamp.boundingBox();
@@ -233,6 +238,7 @@ for (const disturbed of [true, false]) {
       await panel.getByRole("button", { name: "Fit" }).tap();
       await testStud();
       assert.match(await result.innerText(), /round impression/u);
+      assert.equal(await chimes(), beforeMiss);
       await page.keyboard.press("Escape");
       await page.setViewportSize({ width: 1280, height: 900 });
       await walk("rib");
@@ -258,15 +264,30 @@ for (const disturbed of [true, false]) {
         await launchPanel.press("Enter");
         assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
       }
+      const beforeSolve = await chimes();
       await press("Aim at Lower right");
+      const solved = panel.getByText("Puzzle solved", { exact: true });
+      assert.ok(await solved.isHidden());
+      assert.equal(await chimes(), beforeSolve);
       await testStud();
+      assert.equal(await chimes(), beforeSolve + 1);
+      assert.ok(await solved.isVisible());
+      assert.match(await result.innerText(), /Puzzle solved/u);
       assert.match(await result.innerText(), /ladder/u);
       assert.doesNotMatch(await result.innerText(), /strikes|Bandit/u);
       assert.ok(await attempt.isHidden());
       await page.keyboard.press("Escape");
+      await launchPanel.press("Enter");
+      assert.ok(await solved.isVisible());
+      assert.equal(await chimes(), beforeSolve + 1);
+      await page.keyboard.press("Escape");
       await walk("hatch");
       await resume();
       await walk("lockers");
+      await launchPanel.press("Enter");
+      assert.ok(await solved.isVisible());
+      assert.equal(await chimes(), 0);
+      await page.keyboard.press("Escape");
       assert.equal(
         await room.getByRole("button", { name: "Press the stud" }).count(),
         0,
