@@ -1296,6 +1296,21 @@ export function objectiveEnding(
   );
 }
 
+/** A find that determines a victory on departure has served its purpose in town. */
+export function saleableTreasure(
+  adventure: Pick<FifthAdventure, "endings">,
+  item: FifthItem,
+): boolean {
+  return (
+    item.kind === "treasure" &&
+    (item.sets === undefined ||
+      adventure.endings.some(
+        (ending) =>
+          ending.kind === "victory" && ending.onEscapeWhen === item.sets,
+      ))
+  );
+}
+
 export type FifthAdventure = Readonly<{
   kind: "dungeon-one-5e-adventure";
   formatVersion: typeof FIFTH_ADVENTURE_FORMAT;

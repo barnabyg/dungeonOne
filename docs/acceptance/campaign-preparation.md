@@ -589,11 +589,11 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
     g = @('goblin-kings-gold')
     m = @('iron-maw')
     d = @('drowned-cathedral', 'clapper',
-      'shelter belfry sluice stair choir stalls crossing vestry lights altar bell altar lights vestry boathouse',
-      'shelter belfry diver chain cache chain diver belfry sluice stair choir font crossing pipes loft hatch loft pipes crossing vestry lights altar bell altar lights vestry boathouse')
+      'shelter belfry sluice stair choir crossing vestry lights altar bell altar lights vestry boathouse',
+      'shelter belfry diver chain cache chain diver belfry sluice stair choir font crossing pipes loft shelter loft pipes crossing vestry lights altar bell altar lights vestry boathouse')
     b = @('giants-banquet', 'bowl',
-      'pantry dresser board crack lift hatch fork millstone napkin spoon trencher cellar trencher spoon napkin awning',
-      'pantry dresser wicket kennel wicket dresser board cleaver board crack lift hatch fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning')
+      'pantry dresser board lift fork millstone napkin spoon trencher cellar trencher spoon napkin awning',
+      'pantry dresser kennel dresser board cleaver board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning')
     f = @('last-furnace', 'gold-hilt',
       'ash runner pour stair bank pipes station fan shelter drum watch mould watch drum shelter freight',
       'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter span shelter rack shelter drum watch mould watch drum shelter freight')
@@ -601,16 +601,16 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'beach boats flour arch gallery wick bucket keeper lens keeper bucket wick bluff',
       'beach line locker boats flour rung lookout rung flour stores gallery wick bucket keeper lens keeper bucket wick bluff')
     s = @('starless-menagerie', 'sapphire',
-      'canopy rail cast tracks stair landing straw bed door lodge arc den nest den arc lodge drain',
-      'canopy rail boot rail cast antler rack antler cast tracks stair landing straw bed door lodge reed lodge arc den nest den arc lodge drain')
+      'canopy rail cast tracks stair landing bed lodge arc den nest den arc lodge drain',
+      'canopy rail boot rail cast antler rack antler cast tracks stair landing bed lodge reed lodge arc den nest den arc lodge drain')
     e = @('golden-eel', 'compass',
       'keel rib lockers hatch hold run hammocks cabin chest cabin hammocks port',
       'keel rib net casks net rib lockers hatch hold stores hammocks cabin chest cabin hammocks port')
   }
   $detours = @{
     g = 'sorting-shed loading-bay landing warrens-crossing chasm gate gallery royal-doors throne treasury service-exit'
-    d = 'shelter belfry diver chain cache chain diver belfry sluice stair choir stalls crossing vestry lights altar bell altar lights vestry boathouse'
-    b = 'pantry dresser board crack lift hatch fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
+    d = 'shelter belfry diver chain cache chain diver belfry sluice stair choir crossing vestry lights altar bell altar lights vestry boathouse'
+    b = 'pantry dresser board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
     f = 'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter rack shelter drum watch mould watch drum shelter freight'
   }
   foreach ($key in $path.ToCharArray()) {

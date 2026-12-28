@@ -248,7 +248,8 @@ work with gear brought home from a dungeon, even with an empty purse.
 
 - Sell a gem or art object for its recorded value, one stowed ordinary item
   or a complete ammunition bundle. Town excludes treasure whose pickup sets a
-  story flag, equipped gear, potions, scrolls and magic items. Selling a find
+  story flag unless the flag selects a victory on departure. Equipped gear,
+  potions, scrolls and magic items are excluded too. Selling a find
   never removes its entry from the ledger.
 - Check the quantity, proceeds and new purse before confirming a sale.
   Cancel or select another row to keep the item. After a purchase, the

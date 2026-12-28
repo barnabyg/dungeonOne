@@ -87,7 +87,7 @@ for (const route of ["cleaver", "sneak", "quiet", "once", "twice"]) {
     );
     move("pantry", "dresser", "board");
     if (route === "cleaver") {
-      fight("cleaver");
+      fight("cleaver", { attackOnReaction: true });
     } else if (route === "sneak") {
       click({ type: "sneak", destinationId: "cleaver" });
       if (!actions().some((v) => v.action === "ambush")) {
@@ -96,7 +96,7 @@ for (const route of ["cleaver", "sneak", "quiet", "once", "twice"]) {
       }
       move("lift");
     } else {
-      move("crack", "lift");
+      move("lift");
       operate("Next helping");
       if (route !== "quiet") {
         operate("Use the brass plate");
@@ -108,7 +108,7 @@ for (const route of ["cleaver", "sneak", "quiet", "once", "twice"]) {
       }
       operate("Next helping");
       operate("Weigh");
-      move("hatch", "fork", "millstone");
+      move("fork", "millstone");
       fight("roast");
     }
     const { status, character } = run.session.state;

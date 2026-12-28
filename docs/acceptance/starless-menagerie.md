@@ -12,7 +12,7 @@ with 6,500 XP and her starting equipment. Buttons work offline after
 installation. Set `OPENAI_API_KEY` for live typed play.
 
 ```powershell
-$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('menagerie-793-' + [guid]::NewGuid())) -Force
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('menagerie-823-' + [guid]::NewGuid())) -Force
 $p = Join-Path $d.FullName characters.json
 Copy-Item tests/fixtures/libraries/level-5-ada.json $p
 .\run.bat --seed 1 --characters $p
@@ -34,7 +34,7 @@ you left. Before leaving, predict what you will keep.
 
 The [map](../images/starless-menagerie.svg) matches the
 [checked sketch](../starless-menagerie.sketch.json), including both
-floors, 19 rooms, 20 passages, shortcuts and exits. The finished
+floors, 17 rooms, 18 passages, shortcuts and exits. The finished
 map passed without warnings. The connected trial used session seed 1,
 a slipped brace, the gate plan, the straw route, both hunters, a
 separate sapphire search and the lower exit. Replaying the trace
@@ -43,7 +43,7 @@ reproduced the final state. Browser seeds select a session separately.
 ### Direct route
 
 ```text
-turnstile canopy rail cast tracks stair landing straw bed door lodge
+turnstile canopy rail cast tracks stair landing bed lodge
 arc den nest den arc lodge drain
 ```
 
@@ -75,11 +75,43 @@ arc den nest den arc lodge drain
    have gone, the wolves pay no second award and the sapphire can
    still be recovered. A fresh character starts with every find.
 
+### The last performance (#823)
+
+For the detour and retreat, start fresh and visit the booth and antler
+without crossing the bow. Solve the screen as above. Take the safe route
+to the arc, then turn back, preview leaving and cancel.
+
+```text
+turnstile canopy rail boot rail cast antler cast tracks
+stair landing bed lodge arc lodge bed landing stair tracks
+cast rail canopy turnstile
+```
+
+The round trip takes 22 moves, down from 26. Across both regions the
+number of rooms without a feature, creature or encounter falls from
+10 of 19 to 6 of 17. Straw Tunnel and Thorn Door fold into Bedding Sluice.
+Examining the paired tracks with Investigation or Perception DC 10
+reveals how the smaller wolf cuts inside the sweep of the silk. Failure
+leaves both paw sizes and the silk visible. The den approach warns of
+both wolves even if the character skipped the tracks altogether.
+The stair pay roll identifies the packets in Reed. Three ordinary
+quiet stops remain for the spring bow, the Owlbear decision and the last
+warning before the den. The other three are two exits and a rest site.
+
+Visit the booth again. Free the keeper and take the crank. Leave the
+ladder folded and win the den fight. At the nest, use the crank on
+the light brake without taking the gem. After a restart the light
+should stay still. Depart by the drain for **The last performance**.
+Leaving the crank unused or spending it on the ladder gives **A second
+sky** instead. The keeper’s pay is independent of both outcomes.
+Taking the packets first replaces her advice on the act with a rebuke.
+The stamp on the till records the missing pay even after she leaves.
+
 ### Thorough route
 
 ```text
 turnstile canopy rail boot rail cast antler rack antler cast tracks
-stair landing straw bed door lodge reed lodge arc den nest den arc
+stair landing bed lodge reed lodge arc den nest den arc
 lodge drain
 ```
 
@@ -129,8 +161,7 @@ campaign qualification.
 
 ## Qualification
 
-Direct file loading kept the candidate outside the catalogue. The
-unchanged gate ran each class on seeds 0–199, all kits and check
+The gate ran each class on seeds 0–199, all kits and check
 policies, with Gold, the Maw, the Cathedral and the Banquet as earlier
 modules. The casters carried **Wand of the War Mage +1** and **Pearl
 of Power** for parity and the high-end checks. No earlier finale or
@@ -142,17 +173,28 @@ The Owlbear is off both routes and explicitly avoidable.
 | Class and weakest kit | Seeded / always fail | Parity gap, points | Best one hit on Spark |
 | --- | ---: | ---: | ---: |
 | Fighter, mace | 100 / 100 | — | 19.7% |
-| Rogue, shortsword | 95.5 / 93 | — | 16.9% |
-| Cleric, mace and shield | 97.5 / 95 | 2.5 / 5 | 21.3% |
-| Wizard, quarterstaff and dagger | 95.5 / 96.5 | 4.5 / 3.5 | 51.6% |
+| Rogue, shortsword | 93.5 / 94.5 | — | 16.9% |
+| Cleric, mace and shield | 98 / 97.5 | 2 / 2 | 21.3% |
+| Wizard, quarterstaff and dagger | 96 / 98 | 4 / 2 | 51.6% |
 
 The original 2d6 spring bow cost both casters too much on the
 cautious detour. Cleric gaps reached 7 / 5 points and Wizard gaps
 8.5 / 10.5. Delegated review approved a **1d4 barbed dart** with the
 same warning, search, disarm and save. Rerunning the full gate put
-every gap within five points without a potion. The lowest credited
-survival is 95%, ten points above Medium's threshold and three short
-of Easy's authoring target. Only Spark exceeds the 40% one-hit cap
+every gap within five points without a potion.
+
+The shortened route in #823 removes two room searches from the
+cautious run. With fixed seeds, this changes the dice used in the den.
+The first trial with a free discovery gave the Wizard 92.5% survival
+when every check failed, 7.5 points behind the Fighter. Reducing the
+dart to 1d2 still left a six-point gap. The approved version keeps the
+dart and makes interpreting tracks an optional check. Compared with
+the earlier route, seeded / always-fail survival changed from 95.5 / 93
+for the Rogue, 97.5 / 95 for the Cleric and 95.5 / 96.5 for the Wizard
+to the figures above. These seed differences do not confer a combat
+bonus for reading the tracks. The lowest credited survival is 95.5%,
+10.5 points above Medium's threshold and 2.5 short of Easy's authoring
+target. Only Spark exceeds the 40% one-hit cap
 for a Wizard. Sleep control peaks at 31.64% on the bugbear and 24.01%
 on Spark and the Owlbear. The Dire Wolf is the sole boss. All three
 encounters total 1,150 XP. Starting from 13,999 the ceiling check
@@ -171,27 +213,27 @@ action for 4d6 bludgeoning or 1d6 on failure.
 
 | Arrival | Ordinary | Star on Comet | Star on Spark | Ordinary mean HP after fight |
 | --- | ---: | ---: | ---: | ---: |
-| Fighter | 200 | 198 / 199 | 200 / 199 | 28.54 of 39 |
-| Rogue | 195 | 179 / 180 | 190 / 190 | 23.96 of 33 |
-| Cleric | 195 | 186 / 184 | 185 / 183 | 22.62 of 33 |
-| Cleric spent | 56 | 41 / 35 | 70 / 60 | 3.89 of 33 |
-| Wizard | 194 | 178 / 186 | 179 / 182 | 19.77 of 27 |
-| Wizard spent | 88 | 54 / 79 | 86 / 108 | 5.71 of 27 |
+| Fighter | 200 | 199 / 197 | 199 / 199 | 29.56 of 39 |
+| Rogue | 195 | 184 / 178 | 195 / 192 | 23.73 of 33 |
+| Cleric | 196 | 186 / 185 | 194 / 194 | 21.75 of 33 |
+| Cleric spent | 55 | 47 / 39 | 78 / 68 | 3.56 of 33 |
+| Wizard | 194 | 180 / 184 | 184 / 183 | 19.64 of 27 |
+| Wizard spent | 88 | 50 / 79 | 78 / 117 | 5.35 of 27 |
 
 Extra Attack and Steady Aim are good reasons to keep attacking.
-The ordinary Fighter averaged 6.69 attacks, the Rogue 3.06 uses of
-Steady Aim. Fresh Cleric and Wizard spent 1.39 and 1.70 third-level
+The ordinary Fighter averaged 6.73 attacks, the Rogue 3.11 uses of
+Steady Aim. Fresh Cleric and Wizard spent 1.40 and 1.73 third-level
 casts. Most fresh characters win, often by spending most of their
 strongest slots. Rest before the den if possible. The star is worth
 keeping for a spent caster targeting Spark. Spent Cleric Athletics
-raised wins from 22 to 24 of 49 acting first and 34 to 46 of 151
-acting later. Wizard Investigation raised them from 36 to 42 of 61
-and 52 to 66 of 139. The respective paired gains and reversals were
-45 / 31 and 40 / 20. Initiative order matched within each pair.
+raised wins from 14 to 18 of 42 acting first and 41 to 60 of 158
+acting later. Wizard Investigation raised them from 39 to 50 of 68
+and 49 to 67 of 132. The respective paired gains and reversals were
+54 / 31 and 53 / 24. Initiative order matched within each pair.
 
 On the same armoury detour the Rogue rose from AC 15 to 17. Stowing
-the coat gave 197 wins and mean 22.865 HP. Wearing it gave 198 and
-24.705 HP, two gains and one reversal. Reference Ada goes from AC 14
+the coat gave 196 wins and mean 23.295 HP. Wearing it gave 198 and
+25.005 HP, two gains and no reversals. Reference Ada goes from AC 14
 to 16. The Wizard receives an untrained-armour warning. The coat
 is not a universal upgrade.
 

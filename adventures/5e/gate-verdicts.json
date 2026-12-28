@@ -2,11 +2,11 @@
   "format": 1,
   "verdicts": {
     "drowned-cathedral": {
-      "hash": "237fb4465c7fbe914b3da3fd34e8a27a5a4600607363c8f35d85897b269efb7b",
+      "hash": "a89dd44b98b14d0fad82a13831fe9a893d727836bd90cf55f3417436c4095565",
       "qualified": true
     },
     "giants-banquet": {
-      "hash": "fc808e7137d8d008c69bfb30c53b5cc7accc123e22f347f0d7b9170e3acaee1d",
+      "hash": "9fa3a10ea998bccf6ff7609634a13a99a77f40dd07cf7ab0b201f1d148691e2e",
       "qualified": true
     },
     "goblin-kings-gold": {
@@ -30,7 +30,7 @@
       "qualified": true
     },
     "starless-menagerie": {
-      "hash": "5fab3719431e462694d9f58849c06f07ce94f2a5707af93480280908a6488ff0",
+      "hash": "b747efb8c9980f172a19bebbd8847897c0635b3df06d8f999c88c87ce6f8d76e",
       "qualified": true
     }
   }

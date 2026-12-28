@@ -510,7 +510,7 @@ async function throughCathedral(page, restart, hero) {
   await press("Move stop to nave");
   await press("Lower the port");
   await press("Test the sluice");
-  await walk("stair", "choir", "stalls", "crossing", "vestry");
+  await walk("stair", "choir", "crossing", "vestry");
   if (caster) {
     await take("case", "war-wand");
   }
@@ -609,11 +609,11 @@ async function throughBanquet(page, restart, hero) {
     await click("read", "town:1");
     assert.match(await recent.innerText(), /Aid.*used up.*44\/44 HP/su);
   }
-  await walk("pantry", "dresser", "board", "crack", "lift");
+  await walk("pantry", "dresser", "board", "lift");
   await press("Next helping");
   await press("Next helping");
   await press("Weigh");
-  await walk("hatch", "fork", "millstone");
+  await walk("fork", "millstone");
   const caster = hero === "wizard" || hero === "cleric";
   if (caster) {
     await take("cap", "mill-pearl");
@@ -788,7 +788,7 @@ async function menagerie(page) {
   await press("Lower to Foot");
   await press("Slide to Reed");
   await press("Test the screen");
-  await walk("stair", "landing", "straw", "bed", "door", "lodge", "arc", "den");
+  await walk("stair", "landing", "bed", "lodge", "arc", "den");
   await fight(page);
   await walk("nest");
   await click("examine", "setting");

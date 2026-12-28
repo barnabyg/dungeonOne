@@ -102,7 +102,7 @@ async function journey(t, mode) {
   await press("Lower to Foot");
   async function toLodge() {
     await press("Test the screen");
-    await walk("stair", "landing", "straw", "bed", "door", "lodge");
+    await walk("stair", "landing", "bed", "lodge");
   }
   async function enterNest() {
     await walk("arc", "den");
@@ -151,6 +151,77 @@ test(
   "the five illustrations survive restart and give the same journey when ignored, blocked or unreadable",
   { timeout: 720000 },
   (t) => compareHandouts(t, journey),
+);
+
+test(
+  "the detour and safe retreat take 22 moves, then the saved crank stops the show",
+  { timeout: 480000 },
+  async (t) => {
+    const { page, libraryPath, walk, click, open, press, room, resume } =
+      await handoutJourney(t, "ignored", { seed: 1, evidence });
+    await copyFile("tests/fixtures/libraries/level-5-ada.json", libraryPath);
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, menagerie.id);
+    const approach = [
+      "canopy",
+      "rail",
+      "boot",
+      "rail",
+      "cast",
+      "antler",
+      "cast",
+      "tracks",
+    ];
+    const descent = ["stair", "landing", "bed", "lodge", "arc"];
+    const retreat = [
+      "lodge",
+      "bed",
+      "landing",
+      "stair",
+      "tracks",
+      "cast",
+      "rail",
+      "canopy",
+      "turnstile",
+    ];
+    await walk(...approach);
+    await press("Slide to Reed");
+    await press("Lower to Foot");
+    await press("Test the screen");
+    await walk(...descent);
+    assert.match(await page.locator("#log").innerText(), /no winch/u);
+    assert.match(await room.innerText(), /silk.*smaller Wolf/su);
+    await walk(...retreat);
+    const { transitions } = await sessionFile(dirname(libraryPath));
+    assert.equal(
+      transitions.filter(({ action }) => action.type === "move").length,
+      22,
+    );
+    await page.locator("#leave-controls button").click();
+    assert.ok(await page.locator("#leave-warning").isVisible());
+    await page.locator("#cancel-leave").click();
+    await walk("canopy", "rail", "boot");
+    await click("examine", "catch");
+    await click("take", "crank");
+    await walk("rail", "cast", "tracks", "stair", "landing", "bed");
+    assert.match(await room.innerText(), /Two sizes.*silk/su);
+    await walk("lodge", "arc", "den");
+    await fight(page);
+    await walk("nest");
+    await click("use-on", "brake");
+    await resume();
+    assert.match(await room.innerText(), /motionless/u);
+    await walk("den", "arc", "lodge", "drain");
+    await page.locator("#leave-controls button").click();
+    assert.ok(await page.locator("#leave-warning").isHidden());
+    await page.locator("#confirm-leave").click();
+    await page.locator("#ending").waitFor();
+    assert.match(
+      await page.locator("#ending").innerText(),
+      /The last performance/u,
+    );
+  },
 );
 
 for (const disturbed of [false, true]) {

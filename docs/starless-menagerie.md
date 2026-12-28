@@ -1,5 +1,6 @@
 # The Starless Menagerie
 
+[The last performance #815](https://github.com/barnabyg/dungeonOne/issues/815) ·
 [Design #791](https://github.com/barnabyg/dungeonOne/issues/791) ·
 [Campaign #741](https://github.com/barnabyg/dungeonOne/issues/741) · Level 5, long finale
 
@@ -14,14 +15,15 @@ The High Wire. Next came approval of the falling chain and optional
 pens, then the returning tracks, then victory in the den and a separate
 search. Map review moved the Owlbear to the optional pen on survival
 evidence and selected a hunting pair in place of the Banquet’s bear.
-This authorises a connected trial in a separate build. No personal
-playthrough is claimed.
+The owner approved the revised design in #815. Comet’s silk draws
+the eye while Spark cuts in low. Following their tracks lets a player
+anticipate the performance even if the keeper refuses to explain it.
 
 ## Follow a falling star
 
 [Sketch](starless-menagerie.sketch.json) · [SVG](images/starless-menagerie.svg)
 · `npm.cmd run map -- docs/starless-menagerie.sketch.json` checked
-19 rooms and 20 passages without layout errors or warnings.
+17 rooms and 18 passages without layout errors or warnings.
 
 ```text
 Floor 0
@@ -36,48 +38,45 @@ Floor 0
 
 Floor -1
       1   2   3   4   5
-  1          [S]
+  1          [Q]
               |
-  2          [R]
+  2          [P]
               |
-  3          [Q]
+  3          [O]
               |
-  4  [J]-[K]-[O]-[P]
-      |       |
-  5  [L]-[M]-[N]
+  4  [J]-[K]-[M]-[N]
+        \   /
+  5      [L]
 ```
 
-**Star Dome** A–I uses ruin. **Night Pens** J–S uses forest, with
-culvert at M and P and hall at O. Stair I–J and folding ladder D–O
-join the floors. Keep the following features and put all live warnings
-in encounter presence.
+**Star Dome** A–I uses ruin. **Night Pens** J–Q uses forest, with
+culvert at L and N and hall at M. The stair I–J and folding ladder
+D–M join the floors.
 
 | Walk | Landmarks, features and jobs |
 | --- | --- |
 | A–B–C | Exit at the turnstile. Rest under a night sky pierced by pinholes of light above white sand. A silver rail leads towards E. Cage plate · clue. A chain trails to D. |
-| C–D and back | A boot is caught in a chain. Torn coat · clue. Chain catch · lever. Lift the catch to free the keeper and find a removable crank. The keeper can explain its square end. |
-| C–E–H–I | Sand cast · clue. The rail dips towards the stair. Gate plan · clue, risk and lever. Screen the last return to release the stair. Below it the rail ends in a hanging chain. |
-| E–F–G and back | At F see a shed antler twisted between the arms of a spring bow above a glittering leather coat. Hear a hammer when occupied. Armour rack · reward. |
-| I–J–L–M–N–O | Follow the chain through straw and a disused sluice to the Thorn passage. Two sizes of paw marks turn towards the lodge. Rest there. Crank drum · lever for the shortcut. Daylight leads to P. |
-| J–K–O | Both service doors look into Reed below the screened return. A pay chest sits under a split iron bar. The Owlbear tears a straw dummy apart with two blows before it hits the ground. Warn explicitly from either end that entry risks the expedition’s deadliest fight. Pay chest · reward. |
-| O–Q–R–S | Twin arcs scored beside a single bright weight show its reach. Hear two pitches of growl. At R, practice star · lever and risk. In S, sapphire setting · clue and reward. Ticket receipts, amber eye and garnet eye · independent rewards. |
+| C–D and back | Torn coat · clue. The collar and the keeper warn that the crank locks in place on first use. Chain catch · lever. Free the keeper to recover it. Ask about the wolves before she leaves. |
+| C–E–H–I | Sand cast and Gate plan · clues. Spare screen · lever and risk. Screen the last return to release the stair. Staff pay roll · clue to the ownership of the pay chest. |
+| E–F–G and back | At F search or disarm before risking the spring bow. Listen for the hunter’s hammer. Armour rack · reward. |
+| I–J–L–M | Weigh the two ways into the lodge at J. Paired tracks · clue. Use Investigation or Perception DC 10 to read the cub’s approach in the sluice. Even on failure both sizes of paw print and the silk remain visible. Rest at M. Crank drum · clue and lever. Daylight leads to the drain at N. |
+| J–K–M | Both service doors warn that this Owlbear risks the expedition’s deadliest fight. Pay chest · clue and reward. The stamped packets belong to the keepers. |
+| M–O–P–Q | O warns of the single swing and gives a refuge on flight. At P, Practice star · lever and risk. In Q, Sapphire setting and Ticket till · clues and rewards. Both mask eyes · rewards. Light brake · clue and lever. |
 
-**Marked route and fewest fights** A–B–C–E–H–I–J–L–M–N–O–Q–R–S,
-then S–R–Q–O–P. Declare H–J–L–O–R and a second route via D before H.
-Even with D, F, G and K struck out together, the open puzzle and
-straw tunnel give every class access to R without equipment, spells,
-conversation, training or a successful check. Winning R is the job.
-Cross K by might or Stealth (skill), or stay on the open tunnel.
-Slipping through leaves the pay and risks a return fight.
+**Marked route and fewest fights** A–B–C–E–H–I–J–L–M–O–P–Q,
+then Q–P–O–M–N. Declared routes follow H–J–L–M–P and optionally D
+before H. Even with D, F, G and K struck out together, the open
+puzzle and sluice give every class access to P without equipment,
+spells, conversation, training or a successful check. Winning P
+opens Q. Cross K by might or Stealth (skill), or stay on the safe
+route. Slipping through leaves the pay and risks a return fight.
 
-To explore selectively, help at D, risk F–G and lower the ladder at O.
-Take the crank from D after release and use it in the square socket
-at O. The ladder can only open from below, so rescue cannot skip H.
-Test the shortcut both ways. For a full sweep add K, marked avoidable,
-and count every death there separately. Retreat G to F, K to J or O,
-R to Q. Expect parting blows, persistent wounds and no pursuit. Rest
-at B or O. Leave by A or P. Either floor remains safe to retrace
-without revisiting a live pen.
+Help at D and take the crank. Lowering the ladder at M gives a shortcut
+both ways after solving H. Instead, save the crank to stop the moving
+light in Q. Both choices consume it. The brake works even if the character
+took the wages, spent the practice weight or left the sapphire alone.
+Retreat from G to F, K to J or M, P to O. Expect parting blows,
+persistent wounds and no pursuit. Rest at B or M. Leave by A or N.
 
 ## Read the last print
 
@@ -85,7 +84,7 @@ The keeper’s fixed instruction at H reads “SCREEN THE LAST RETURN.”
 Two runs lead **back into** the pens. The movable spare screen cuts
 one return off from the stair. It leaves the service doors below
 alone. Give all fixed observations from C, E and H at H before testing,
-including the gong warning. None of the five free Examine discoveries
+including the gong warning. None of the five illustrated discoveries
 is required. Use the same geometry and words in the text equivalents.
 
 | Place | Composition and literal lettering | Inference and limits |
@@ -93,8 +92,8 @@ is required. Use the same geometry and words in the text equivalents.
 | C · Cage plate | Overhead, “REED” left and “THORN” right throughout. Show an Owlbear’s broad three-pronged talon impression and a wolf’s narrow four-toed pad. Label samples “OWLBEAR” and “WOLF”. Claw points lead, heels trail. | Which way did each go? Omit chronology. |
 | E · Sand cast | Both trails start at the bottom. Paws run from lower left to upper right. Talons go from lower right to upper left. At the crossing the rim of a paw breaks off at a continuous talon groove, with loose sand pushed into the pad. No text. | Which mark cuts the other? Do not number the trails. |
 | H · Gate plan | Repeat both samples, paths and overlap in the same orientation and scale with the C labels. Tracks continue through the mouths at the top. Beside “REED” draw an enlarged side view, “HEAD” socket split open above a continuous “FOOT” channel. The “THORN” run crosses a gong wire. Include the fixed instruction. | Which run took the later animal and where could a brace hold? Omit the screen, live brace and solution arrows. |
-| D · Torn coat | A torn hem laid flat. An embroidered chain under a boot ends in a square spindle beside a folded ladder. “LODGE” above the spindle. | Where does the crank fit? Show the stitching alone so the drawing survives release. Repeat the square mark at O. |
-| S · Sapphire setting | A fixed socket hangs beneath a painted constellation. Two lines of tooth grooves score the rim at different heights. “THEY BOTH CAUGHT IT.” | What happened to the real lure? Keep the detachable jewel and the practice weight out of frame. |
+| D · Torn coat | A torn hem laid flat. An embroidered chain under a boot ends in a square spindle beside a folded ladder. “LODGE” above the spindle. | Where does the crank fit? Show the stitching alone so the drawing survives release. The collar text explains the matching brake. |
+| Q · Sapphire setting | A fixed socket hangs beneath a painted constellation. Two lines of tooth grooves score the rim at different heights. “THEY BOTH CAUGHT IT.” | What happened to the real lure? Keep the detachable jewel and the practice weight out of frame. |
 
 Start the screen at **Thorn**, brace at **Head**. Both controls
 reverse freely. Shift to Reed and lower to Foot in either order,
@@ -111,9 +110,9 @@ then **Test the screen**.
 
 Warn at F before a search. Investigation or Perception DC 13 locates
 the spring. Disarm with Dexterity DC 13, turn back or spring it once
-for 2d6 piercing, Dexterity save DC 13 halves. Keep the warning after
-failure. At Q show the weight and the catch that sets it swinging.
-At R try Athletics or Investigation DC 12 as one action once per
+for 1d4 piercing, Dexterity save DC 13 halves. Keep the warning after
+failure. At O show the permanent grooves and the single catch.
+At P try Athletics or Investigation DC 12 as one action once per
 adventure. Target either wolf for 4d6 bludgeoning, or a glancing
 1d6 as the weight rebounds on a failed check. Compare removing the
 smaller hunter’s support first with striking the larger. Test against
@@ -123,11 +122,13 @@ initiative orders. Keep the spent action across flight.
 | Flag | Source and consumers |
 | --- | --- |
 | `keeper-free` | Examine D catch to withdraw keeper, change catch and reveal the crank through that unchecked discovery |
-| `lowered` | Use crank on O drum to open D–O and change drum |
+| `lowered` | Spend the crank on M drum to open D–M and change the brake description |
 | `gong` | First Thorn test cracks gong and sets G hunter presentWhile |
 | `isolated` | H success opens H–I |
-| `den-won` | R won opens R–S, no parley, flight or bypass credit |
-| `nest-reached` | Entering S grants objective victory on departure |
+| `den-won` | P won opens P–Q, no parley, flight or bypass credit |
+| `nest-reached` | Entering Q grants objective victory on departure |
+| `wages-taken` | Taking the packets in K replaces the keeper’s advice with a reproach if she is still there and changes the till at Q |
+| `stopped` | Spend the crank on Q brake to stop the light, change both sockets and resolve The last performance before A second sky on departure |
 
 The victor can search, choose what to carry and leave safely even
 empty-handed. Earlier departure earns escape only. Defeat or
@@ -146,7 +147,7 @@ best 95th-percentile Fighter.
 | --- | ---: | --- | ---: |
 | G conditional `bugbear-warrior`, Light Hammer | 200 | 99.5% / 9.3 / 2.5 | 0% |
 | K optional `owlbear`, two Rends | 700 | 9% / 49.4 / 2.6 | 0% |
-| R `dire-wolf` and `wolf`, Pack Tactics and house knockdown riders | 250 | 99.5% / 15.7 / 2.6 | 0% / 19.7% |
+| P `dire-wolf` and `wolf`, Pack Tactics and house knockdown riders | 250 | 99.5% / 15.7 / 2.6 | 0% / 19.7% |
 | Rejected `dire-wolf:2` | 400 | 88.5% / 27.6 / 3.6 | 0% |
 
 **Isolated trials.** In `tests/fixtures/level-one-trials.mjs` use
@@ -178,7 +179,7 @@ after G and both entries to K. The trials cannot qualify the map.
 ## A second sky
 
 No ending XP. All fights offer at most 1,150 XP, within the long
-ceiling from 13,999. Place **1,200 of 1,200 gp**. In S put 450 gp
+ceiling from 13,999. Place **1,200 of 1,200 gp**. In Q put 450 gp
 receipts, two distinct 100 gp gems and the mounted star sapphire
 (`sapphire`, art-250gp). K holds 300 gp wages. No body loot.
 At G offer +1 Studded Leather in the unrestricted magic slot. Check

@@ -111,16 +111,13 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
           await viewer.getByText(evidence[id]).waitFor();
           await page.keyboard.press("Escape");
         }
-        async function depart() {
+        async function depart(expected) {
           await walk("trencher", "spoon", "napkin", "awning");
           await page.locator("#leave-controls button").click();
           assert.ok(await page.locator("#leave-warning").isHidden());
           await page.locator("#confirm-leave").click();
           await page.locator("#ending").waitFor();
-          assert.match(
-            await page.locator("#ending").innerText(),
-            /A pinch of salt/u,
-          );
+          assert.match(await page.locator("#ending").innerText(), expected);
           await page.locator("#ending-next").click();
           await page.locator("#sheet-name").waitFor();
           return JSON.parse(await readFile(libraryPath, "utf8")).characters[0]
@@ -129,12 +126,12 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await open();
         await walk("pantry", "dresser");
         await read("scales");
-        await walk("wicket", "kennel");
+        await walk("kennel");
         await fight(page);
         await read("collar");
-        await walk("wicket", "dresser", "pantry");
+        await walk("dresser", "pantry");
         await click("long-rest");
-        await walk("dresser", "board", "crack", "lift");
+        await walk("dresser", "board", "lift");
         const launchPanel = page.getByRole("button", {
           name: "Examine Serving balance",
         });
@@ -181,7 +178,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
           await page.locator("#log li").last().innerText(),
           /rises/u,
         );
-        await walk("crack");
+        await walk("board");
         await server.close();
         await open(true);
         const count = await page.locator("#log li").count();
@@ -207,7 +204,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         assert.match(await result.innerText(), /beam hangs level/u);
         assert.ok(await piece("Weigh").isHidden());
         await page.keyboard.press("Escape");
-        await walk("hatch", "lift", "hatch", "fork", "millstone", "roast");
+        await walk("fork", "lift", "fork", "millstone", "roast");
         assert.match(await room.innerText(), /Dripping Pan/u);
         assert.equal(
           await page
@@ -224,7 +221,7 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
         await read("frieze");
         await click("examine", "drawer");
         await click("take", "tribute");
-        const first = await depart();
+        const first = await depart(/The thief’s haul/u);
         assert.equal(first.purse, 40000);
         assert.equal(first.level, 5);
         assert.equal(first.xp, 6900);
@@ -232,18 +229,18 @@ describe("the illustrated banquet", { concurrency: 2 }, () => {
           return;
         }
         await startAdventure(page, banquet.id);
-        await walk("pantry", "dresser", "board", "crack", "lift");
+        await walk("pantry", "dresser", "board", "lift");
         await press("Next helping");
         await press("Next helping");
         await press("Weigh");
-        await walk("hatch", "fork", "millstone", "napkin", "spoon", "trencher");
+        await walk("fork", "millstone", "napkin", "spoon", "trencher");
         await fight(page);
         await walk("cellar");
         await click("examine", "drawer");
         assert.equal(await actionButton(page, "take", "tribute").count(), 0);
         await click("examine", "cradle");
         await click("take", "bowl");
-        const second = await depart();
+        const second = await depart(/A pinch of salt/u);
         assert.equal(second.xp, first.xp);
         assert.deepEqual(second.xpAwards, first.xpAwards);
         assert.equal(second.purse, first.purse);
@@ -266,7 +263,7 @@ test(
     await open();
     await page.locator("#characters .open-character").click();
     await startAdventure(page, banquet.id);
-    await walk("pantry", "dresser", "board", "crack", "lift");
+    await walk("pantry", "dresser", "board", "lift");
     await press("Next helping");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 800 });
@@ -293,7 +290,7 @@ test(
       /hits the gong before the beam.*dent/su,
     );
     await page.keyboard.press("Escape");
-    await walk("crack");
+    await walk("board");
     await resume();
     await walk("lift");
     await show();
@@ -312,13 +309,13 @@ test(
     await choose("Weigh");
     assert.match(await result.innerText(), /beam hangs level.*dent/su);
     await page.keyboard.press("Escape");
-    await walk("hatch");
+    await walk("fork");
     await resume();
     await walk("lift");
     assert.ok(
       await room.getByRole("button", { name: "Weigh", exact: true }).isHidden(),
     );
-    await walk("hatch", "fork", "millstone", "roast");
+    await walk("fork", "millstone", "roast");
     assert.match(await room.innerText(), /Dripping Pan/u);
     assert.equal(
       await page
@@ -327,5 +324,54 @@ test(
         .count(),
       1,
     );
+  },
+);
+
+test(
+  "the shortened banquet route still warns before danger and permits retreat after rescuing Nell",
+  { timeout: 420000 },
+  async (t) => {
+    const { page, libraryPath, open, walk, press, room, click } =
+      await handoutJourney(t, "ignored", { seed: 1, evidence });
+    await copyFile("tests/fixtures/libraries/level-4-ada.json", libraryPath);
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, banquet.id);
+    await walk("pantry", "dresser");
+    assert.match(await room.innerText(), /Dire Wolf/u);
+    await walk("board");
+    await click("examine", "grooves");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /bows.*chin/u,
+    );
+    await walk("lift");
+    await press("Next helping");
+    await press("Next helping");
+    await press("Weigh");
+    await walk("fork", "ale");
+    await click("take", "thread");
+    await click("take", "ladle");
+    await click("use-on", "rest");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /green thread/u,
+    );
+    await walk("fork", "millstone", "napkin", "spoon");
+    assert.match(await room.innerText(), /Honeyjaw.*chin over the bowl/su);
+    await walk(
+      "napkin",
+      "millstone",
+      "fork",
+      "lift",
+      "board",
+      "dresser",
+      "pantry",
+      "mill",
+    );
+    await page.locator("#leave-controls button").click();
+    await page.locator("#leave-warning").waitFor();
+    await page.locator("#cancel-leave").click();
+    await walk("pantry");
   },
 );

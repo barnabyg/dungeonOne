@@ -26,7 +26,7 @@ function cross({ move }) {
 }
 function descend({ operate, move }) {
   operate("Test the screen");
-  move("stair", "landing", "straw", "bed", "door", "lodge");
+  move("stair", "landing", "bed", "lodge");
 }
 test("read the crossing, recover from a slipped brace and leave with the star after facing both wolves", async () => {
   const game = play();
@@ -66,6 +66,40 @@ function isolate({ operate }) {
   operate("Slide to Reed");
   operate("Lower to Foot");
 }
+test("reading the paired tracks reveals the ambush, but the warning survives a failed check", () => {
+  for (const [seed, approach, success] of [
+    [0, "investigation", false],
+    [1, "perception", true],
+  ]) {
+    const game = play(seed);
+    const { move, operate, click, run } = game;
+    cross(game);
+    isolate(game);
+    operate("Test the screen");
+    move("stair", "landing", "bed");
+    if (success) {
+      move("lodge", "bed");
+    }
+    assert.match(feature(game, "paired"), /Two sizes.*silk/su);
+    click({ type: "examine", targetId: "paired", approach });
+    const result = run.trace.turns.at(-1).card.text;
+    assert.match(result, /DC 10/u);
+    assert.match(
+      result,
+      success
+        ? /sweep wide.*smaller prints.*knees/su
+        : /spilled over the prints/u,
+    );
+    assert.equal(
+      run.session.runtime.discoveryMade(run.session.state, "paired"),
+      success,
+    );
+    move("lodge", "arc");
+    assert.match(viewExit(game, "den"), /silk.*smaller Wolf darts low/su);
+    move("lodge", "bed", "landing");
+  }
+});
+
 test("the practice star wounds a hunter only once, even after flight and rest", () => {
   const game = play();
   const { move, blocked, click, run, actions } = game;
@@ -112,23 +146,139 @@ test("lifting the catch gives the keeper a way out and opens a ladder from below
   descend(game);
   blocked("boot");
   click({ type: "use-on", itemId: "crank", featureId: "drum" });
-  move(
-    "boot",
-    "lodge",
-    "door",
-    "bed",
-    "straw",
-    "landing",
-    "stair",
-    "tracks",
-    "stair",
-  );
+  move("boot", "lodge", "bed", "landing", "stair", "tracks", "stair");
 });
 
 const viewExit = ({ run }, id) =>
   run.session.runtime
     .projectRoom(run.session.state)
     .exits.find((e) => e.id === id).description;
+
+function feature({ run }, id) {
+  return run.session.runtime
+    .projectRoom(run.session.state)
+    .features.find((f) => f.id === id).description;
+}
+
+test("taking the keepers’ wages changes their advice but still allows rescue", () => {
+  const game = play(13);
+  const { move, click, operate, fight, recover, run } = game;
+  move("canopy", "rail", "boot");
+  click({ type: "talk", topicId: "act" });
+  assert.match(run.trace.turns.at(-1).card.text, /silk.*Spark/su);
+  move("rail", "cast", "tracks");
+  isolate(game);
+  operate("Test the screen");
+  move("stair");
+  click({ type: "examine", targetId: "payroll" });
+  assert.match(run.trace.turns.at(-1).card.text, /Pay packets.*Reed/u);
+  move("landing");
+  fight("reed");
+  recover("chest", "wages");
+  move("landing", "stair", "tracks", "cast", "rail", "boot");
+  assert.ok(run.click({ type: "talk", topicId: "act" }).result.rejection);
+  click({ type: "talk", topicId: "theft" });
+  assert.match(run.trace.turns.at(-1).card.text, /took our wages/u);
+  recover("catch", "crank");
+  move("rail", "cast", "tracks", "stair", "landing", "bed", "lodge");
+  click({ type: "use-on", itemId: "crank", featureId: "drum" });
+  move("boot");
+});
+
+test("the ticket stub records missing wages after the keeper leaves, independently of the brake", () => {
+  const game = play(13);
+  const { move, click, fight, operate, recover, run } = game;
+  move("canopy", "rail", "boot");
+  recover("catch", "crank");
+  move("rail", "cast", "tracks");
+  isolate(game);
+  operate("Test the screen");
+  move("stair", "landing");
+  fight("reed");
+  recover("chest", "wages");
+  move("lodge");
+  click({ type: "long-rest" });
+  move("arc");
+  fight("den");
+  move("nest");
+  assert.match(feature(game, "till"), /packets you took/u);
+  click({ type: "use-on", itemId: "crank", featureId: "brake" });
+  move("den", "arc", "lodge", "drain");
+  click({ type: "leave", roomId: "drain" });
+  assert.equal(run.session.state.endingId, "curtain");
+});
+
+test("using every item spends the crank on the ladder before reaching the light brake", () => {
+  const runtime = createFifthRuntime(menagerie, testFighterAt(5));
+  for (const route of [undefined, ...menagerie.routes]) {
+    const run = playAdventure(runtime, "cautious", 1, { route });
+    assert.deepEqual(run.uses, ["drum:crank"]);
+    assert.equal(run.endingId, "victory");
+  }
+});
+
+test("the ladder, brake and unused crank have distinct consequences even without the sapphire", async () => {
+  for (const choice of ["drum", "brake", "neither"]) {
+    const game = play();
+    const { move, click, fight, recover, run, blocked } = game;
+    move("canopy", "rail", "boot");
+    assert.match(feature(game, "catch"), /ladder.*light brake/u);
+    recover("catch", "crank");
+    move("rail", "cast", "tracks");
+    isolate(game);
+    descend(game);
+    assert.match(feature(game, "drum"), /locks.*light brake/u);
+    const use = (featureId) =>
+      click({ type: "use-on", itemId: "crank", featureId });
+    if (choice === "drum") {
+      use("drum");
+    }
+    move("arc");
+    assert.match(viewExit(game, "den"), /silk.*smaller Wolf/su);
+    fight("den");
+    move("nest");
+    if (choice === "drum") {
+      assert.match(feature(game, "brake"), /locked into the lodge/u);
+      assert.ok(
+        run.click({ type: "use-on", itemId: "crank", featureId: "brake" })
+          .result.rejection,
+      );
+    } else {
+      assert.match(feature(game, "brake"), /lose the ladder/u);
+      if (choice === "brake") {
+        use("brake");
+      }
+    }
+    move("den", "arc");
+    assert.doesNotMatch(viewExit(game, "den"), /growls/u);
+    move("lodge");
+    if (choice === "brake") {
+      blocked("boot");
+      assert.match(feature(game, "drum"), /locked in the light brake/u);
+      assert.ok(
+        run.click({ type: "use-on", itemId: "crank", featureId: "drum" }).result
+          .rejection,
+      );
+    }
+    move("drain");
+    const preview = game.actions().find((v) => v.action === "leave").leaving;
+    assert.equal(
+      preview.ending.title,
+      choice === "brake" ? "The last performance" : "A second sky",
+    );
+    assert.equal(preview.warning, undefined);
+    click({ type: "leave", roomId: "drain" });
+    assert.equal(run.session.state.status, "victory");
+    assert.deepEqual(
+      (
+        await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
+          menagerie,
+        ])
+      ).state,
+      run.session.state,
+    );
+  }
+});
 
 test("the gong summons a single hunter even if the magical coat has gone", () => {
   const game = play(2);
@@ -178,12 +328,12 @@ test("both doors warn about the Owlbear before committing, and flight leaves it 
     operate("Test the screen");
     move("stair", "landing");
     if (entry === "lodge") {
-      move("straw", "bed", "door", "lodge");
+      move("bed", "lodge");
     }
     const warning = () =>
       assert.match(
         viewExit(game, "reed"),
-        /pay chest.*straw tunnel.*Owlbear.*two blows.*deadliest.*kill/u,
+        /pay chest.*straw-lined sluice.*Owlbear.*two blows.*deadliest.*kill/u,
       );
     warning();
     move("reed");

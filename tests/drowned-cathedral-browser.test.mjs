@@ -1,4 +1,9 @@
 import {
+  inspectOffer,
+  leaveTown,
+  tradeInTown,
+} from "./fixtures/town-market.mjs";
+import {
   compareHandouts,
   handoutJourney,
 } from "./fixtures/handout-journey.mjs";
@@ -32,13 +37,13 @@ async function journey(t, mode) {
   const { page, libraryPath, click, walk, press, room, open, resume, read } =
     await handoutJourney(t, mode, { seed: 6, evidence, width: 1280 });
   await writeFile(libraryPath, JSON.stringify(libraryAt(3)));
-  const leave = async () => {
+  const leave = async (title) => {
     await walk("altar", "lights", "vestry", "boathouse");
     await page.locator("#leave-controls button").click();
     assert.ok(await page.locator("#leave-warning").isHidden());
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
-    assert.match(await page.locator("#ending").innerText(), /The last peal/u);
+    assert.match(await page.locator("#ending").innerText(), title);
     await page.locator("#ending-next").click();
     await page.locator("#sheet-name").waitFor();
     return JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;
@@ -52,6 +57,10 @@ async function journey(t, mode) {
     await read("section");
     await walk("diver");
     await read("slate");
+    if (revisit) {
+      await click("examine", "hose");
+      await click("take", "strip");
+    }
     await walk("belfry", "sluice");
     assert.match(
       await room.innerText(),
@@ -77,7 +86,7 @@ async function journey(t, mode) {
     assert.match(await room.innerText(), /High port.*Stop on the nave side/su);
     await press("Lower the port");
     await press("Test the sluice");
-    await walk("stair", "choir", "stalls", "crossing", "vestry");
+    await walk("stair", "choir", "crossing", "vestry");
     await read("chandelier");
     await walk("lights", "altar");
     await fight(page);
@@ -87,7 +96,7 @@ async function journey(t, mode) {
     if (!revisit) {
       await click("take", "clapper");
       history = await page.locator("#log li").allInnerTexts();
-      const sheet = await leave();
+      const sheet = await leave(/A claim in silver/u);
       first = sheet;
       assert.equal(sheet.level, 4);
       assert.equal(sheet.xp, 2770);
@@ -97,14 +106,24 @@ async function journey(t, mode) {
       await page.locator("#new-mastery-longsword").check();
       await page.locator("#confirm-level-choice:enabled").click();
       await page.locator("#level-choice").waitFor({ state: "hidden" });
+
+      if (mode === "visible") {
+        await page.locator("#visit-town").click();
+        await inspectOffer(page, "trade:drowned-cathedral/clapper");
+        await tradeInTown(page, "Sell for 25 gp");
+        await leaveTown(page);
+      }
     } else {
       assert.equal(await actionButton(page, "take", "clapper").count(), 0);
+      await click("use-on", "cleat");
+      await resume();
+
       await click("examine", "box");
       await click("take", "offerings");
-      const sheet = await leave();
+      const sheet = await leave(/Nell’s answer.*threads the gap/su);
       assert.equal(sheet.xp, 2770);
-      assert.equal(sheet.purse, 35000);
-      assert.equal(sheet.treasure.length, 1);
+      assert.equal(sheet.purse, 37500);
+      assert.equal(sheet.treasure.length, 0);
     }
   }
   return { history, first };
@@ -246,3 +265,50 @@ for (const disturbed of [false, true]) {
     },
   );
 }
+
+test(
+  "the dry aisle and lookout lead back to a warned retreat in 18 moves",
+  { timeout: 360000 },
+  async (t) => {
+    const { page, libraryPath, open, walk, press, click, room } =
+      await handoutJourney(t, "ignored", { seed: 6, evidence });
+    await writeFile(libraryPath, JSON.stringify(libraryAt(3)));
+    await open();
+    await page.locator("#characters .open-character").click();
+    await startAdventure(page, cathedral.id);
+    await walk("shelter", "belfry", "diver", "belfry", "sluice");
+    await press("Move stop to nave");
+    await press("Lower the port");
+    await press("Test the sluice");
+    await walk("stair");
+    await click("examine", "splice");
+    await walk("choir");
+    assert.match(await room.innerText(), /Goblin Boss/u);
+    await walk("crossing");
+    await click("examine", "sight");
+    await walk("pipes");
+    await click("examine", "lookout");
+    assert.match(
+      await page.locator("#log li").last().innerText(),
+      /stranded boat/u,
+    );
+    await walk(
+      "crossing",
+      "vestry",
+      "crossing",
+      "choir",
+      "stair",
+      "sluice",
+      "belfry",
+      "shelter",
+      "causeway",
+    );
+    await page.locator("#leave-controls button").click();
+    assert.match(
+      await page.locator("#leave-warning").innerText(),
+      /Objective not met/u,
+    );
+    await page.locator("#cancel-leave").click();
+    await room.waitFor();
+  },
+);

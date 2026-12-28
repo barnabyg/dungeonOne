@@ -2,7 +2,7 @@
 <title>The Starless Menagerie (starless-menagerie)</title>
 <rect width="922" height="1616" fill="#ffffff"/>
 <text x="48" y="28" font-size="20" font-weight="700">The Starless Menagerie</text>
-<text x="48" y="46" font-size="12" fill="#666666">starless-menagerie · sketch · 19 rooms, 20 passages</text>
+<text x="48" y="46" font-size="12" fill="#666666">starless-menagerie · sketch · 17 rooms, 18 passages</text>
 <g class="floor" data-floor="0">
 <text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
 <text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">1</text>
@@ -92,19 +92,15 @@
 <text x="40" y="1194" font-size="10" fill="#999999" text-anchor="end">5</text>
 <line class="passage" data-passage="talon" x1="133" y1="1070" x2="303" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="wages" x1="303" y1="1070" x2="473" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="straw" x1="133" y1="1070" x2="133" y2="1190" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="sluice" x1="133" y1="1190" x2="303" y2="1190" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="chain" x1="303" y1="1190" x2="473" y2="1190" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="thorn" x1="473" y1="1190" x2="473" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="straw" x1="133" y1="1070" x2="303" y2="1190" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="thorn" x1="303" y1="1190" x2="473" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="drain" x1="473" y1="1070" x2="643" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="arc" x1="473" y1="1070" x2="473" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="weight" x1="473" y1="950" x2="473" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage flagged" data-passage="chain-end" x1="473" y1="830" x2="473" y2="710" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <g class="room" data-room="landing"><rect x="65" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="133" y="1068" font-size="13" font-weight="600" text-anchor="middle">Chain Landing</text><text x="133" y="1084" font-size="10" fill="#666666" text-anchor="middle">landing</text><text x="133" y="1100" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ stairs</text></g>
 <g class="room" data-room="reed"><rect x="235" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="1068" font-size="13" font-weight="600" text-anchor="middle">Reed Pen</text><text x="303" y="1084" font-size="10" fill="#666666" text-anchor="middle">reed</text></g>
-<g class="room" data-room="straw"><rect x="65" y="1150" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="133" y="1188" font-size="13" font-weight="600" text-anchor="middle">Straw Tunnel</text><text x="133" y="1204" font-size="10" fill="#666666" text-anchor="middle">straw</text></g>
 <g class="room" data-room="bed"><rect x="235" y="1150" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="1188" font-size="13" font-weight="600" text-anchor="middle">Bedding Sluice</text><text x="303" y="1204" font-size="10" fill="#666666" text-anchor="middle">bed</text></g>
-<g class="room" data-room="door"><rect x="405" y="1150" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="1188" font-size="13" font-weight="600" text-anchor="middle">Thorn Door</text><text x="473" y="1204" font-size="10" fill="#666666" text-anchor="middle">door</text></g>
 <g class="room" data-room="lodge"><rect x="405" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="1068" font-size="13" font-weight="600" text-anchor="middle">Keeper’s Lodge</text><text x="473" y="1084" font-size="10" fill="#666666" text-anchor="middle">lodge</text><text x="473" y="1100" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ ladder</text></g>
 <g class="room exit" data-room="drain"><rect x="575" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="581" y="1042" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="643" y="1068" font-size="13" font-weight="600" text-anchor="middle">Drain</text><text x="643" y="1084" font-size="10" fill="#666666" text-anchor="middle">drain</text></g>
 <g class="room" data-room="arc"><rect x="405" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="948" font-size="13" font-weight="600" text-anchor="middle">Scored Arc</text><text x="473" y="964" font-size="10" fill="#666666" text-anchor="middle">arc</text></g>

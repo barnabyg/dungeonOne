@@ -35,7 +35,7 @@ test("read both tide drawings, drain the nave and take the clapper out by boat",
   blocked("stair");
   click({ type: "examine", targetId: "sluice-plate" });
   drain(game);
-  move("stair", "choir", "stalls", "crossing", "vestry");
+  move("stair", "choir", "crossing", "vestry");
   recover("case", "war-wand");
   move("lights");
   fight("altar");
@@ -83,7 +83,7 @@ test("the direct descent bypasses the cage, font and loft on the approved map", 
   assert.deepEqual(direct.departure, { flag: "bell-reached", planned: true });
   assert.equal(
     direct.roomIds.join(" "),
-    "causeway shelter belfry sluice stair choir stalls crossing vestry lights altar bell boathouse",
+    "causeway shelter belfry sluice stair choir crossing vestry lights altar bell boathouse",
   );
 });
 test("a missed seam still yields to the diver’s directions after a second crossing", () => {
@@ -115,7 +115,7 @@ test("the diver, the candle hoop and Nell’s story are free illustrated discove
   open("slate");
   move("belfry", "sluice");
   drain(game);
-  move("stair", "choir", "stalls", "crossing", "vestry");
+  move("stair", "choir", "crossing", "vestry");
   open("chandelier");
   move("lights");
   fight("altar");
@@ -145,7 +145,7 @@ test("all four classes can reach the bell when checks fail and both bottles and 
       run.settlement.xp.map((a) => a.id),
       [
         "drowned-cathedral/encounter/spider",
-        "drowned-cathedral/ending/victory",
+        "drowned-cathedral/ending/salvage",
       ],
     );
     assert.equal(run.healing.potions, 0);
@@ -237,7 +237,7 @@ test("the fourth link can be secured or break once when the search misses", () =
 function aisle(game) {
   game.move("shelter", "belfry", "sluice");
   drain(game);
-  game.move("stair", "choir", "stalls", "crossing", "vestry", "lights");
+  game.move("stair", "choir", "crossing", "vestry", "lights");
 }
 test("neither slipping in nor defeating the brood alone earns victory", () => {
   const game = start();
@@ -303,7 +303,6 @@ test("after a glancing blow and flight the release stays spent and the gate stay
     "lights",
     "vestry",
     "crossing",
-    "stalls",
     "choir",
     "stair",
     "sluice",
@@ -325,7 +324,7 @@ test("the diver’s help, the guarded font and the loft ladder buy a second rout
   const game = start(8);
   const { move, click, fight, blocked, recover, run } = game;
   move("shelter");
-  blocked("hatch");
+  blocked("loft");
   move("belfry", "diver");
   click({ type: "examine", targetId: "hose" });
   assert.ok(!game.actions().some((a) => a.action === "talk"));
@@ -343,7 +342,7 @@ test("the diver’s help, the guarded font and the loft ladder buy a second rout
   move("crossing", "pipes");
   fight("loft");
   recover("scabbard", "loft-sword");
-  move("hatch", "shelter", "hatch", "loft", "pipes", "crossing", "vestry");
+  move("shelter", "loft", "pipes", "crossing", "vestry");
   click({ type: "long-rest" });
   move("lights");
   fight("altar");
@@ -361,3 +360,90 @@ test("the diver’s help, the guarded font and the loft ladder buy a second rout
     2220,
   );
 });
+
+for (const { choice, takeStrip, rig, salvage, ending } of [
+  { choice: "leave strip", ending: "victory" },
+  {
+    choice: "take silver first",
+    takeStrip: true,
+    salvage: true,
+    ending: "salvage",
+  },
+  {
+    choice: "rig then take",
+    takeStrip: true,
+    rig: true,
+    salvage: true,
+    ending: "salvage",
+  },
+  { choice: "rig and leave", takeStrip: true, rig: true, ending: "rescue" },
+]) {
+  test("Nell’s warning — " + choice, () => {
+    const game = start();
+    const { run, click, move, actions, fight, recover } = game;
+    const { session } = run;
+    const exits = () => session.runtime.projectRoom(session.state).exits;
+    const canRig = () =>
+      actions().some((v) => v.action === "use-on" && v.target.id === "cleat");
+    move("shelter");
+    click({ type: "talk", topicId: "signal" });
+    assert.match(run.trace.turns.at(-1).card.text, /two strokes, a pause/u);
+    move("belfry", "diver");
+    click({ type: "talk", topicId: "bearings" });
+    assert.ok(
+      !actions().some((v) => v.action === "take" && v.target.id === "strip"),
+    );
+    click({ type: "examine", targetId: "hose" });
+    if (takeStrip) {
+      click({ type: "take", itemId: "strip" });
+    }
+    move("belfry", "sluice");
+    drain(game);
+    move("stair");
+    click({ type: "examine", targetId: "splice" });
+    assert.match(run.trace.turns.at(-1).card.text, /two sharp pulls/u);
+    move("choir");
+    assert.match(
+      exits().find((e) => e.id === "font").description,
+      /Goblin Boss/u,
+    );
+    assert.match(
+      exits().find((e) => e.id === "crossing").description,
+      /dry oak/u,
+    );
+    move("crossing");
+    click({ type: "examine", targetId: "sight" });
+    assert.match(run.trace.turns.at(-1).card.text, /Kit at the diving stage/u);
+    move("pipes");
+    click({ type: "examine", targetId: "lookout" });
+    assert.match(run.trace.turns.at(-1).card.text, /stranded boat/u);
+    assert.match(
+      exits().find((e) => e.id === "loft").description,
+      /Hobgoblin Warrior/u,
+    );
+    move("crossing", "vestry", "lights");
+    fight("altar");
+    move("bell");
+    click({ type: "examine", targetId: "cleat" });
+    assert.equal(canRig(), Boolean(takeStrip));
+    if (rig) {
+      click({ type: "use-on", itemId: "strip", featureId: "cleat" });
+      assert.match(run.trace.turns.at(-1).card.text, /Taking the silver/u);
+    }
+    if (salvage) {
+      recover("pin", "clapper");
+    }
+    assert.equal(canRig(), false);
+    move("altar", "lights", "vestry", "boathouse");
+    click({ type: "talk", topicId: salvage ? "claim" : "salvage" });
+    const { leaving } = actions().find((v) => v.action === "leave");
+    assert.equal(leaving.ending.id, ending);
+    assert.equal(leaving.warning, undefined);
+    click({ type: "leave", roomId: "boathouse" });
+    assert.equal(session.state.endingId, ending);
+    assert.equal(
+      session.runtime.projectSettlement(session.state).xp.at(-1).xp,
+      1800,
+    );
+  });
+}

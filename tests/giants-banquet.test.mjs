@@ -28,7 +28,7 @@ const play = (seed = 1) =>
 
 test("the serving balance admits a rider, Honeyjaw guards the salt, and the trophy is optional", async () => {
   const { move, click, operate, blocked, run, fight, recover } = play();
-  move("pantry", "dresser", "board", "crack", "lift");
+  move("pantry", "dresser", "board", "lift");
   click({ type: "examine", targetId: "weights" });
   assert.ok(run.session.runtime.discoveryMade(run.session.state, "weights"));
   operate("Next helping");
@@ -37,10 +37,10 @@ test("the serving balance admits a rider, Honeyjaw guards the salt, and the trop
     run.trace.turns.at(-1).card.text,
     /too light.*Two plums on the plate/su,
   );
-  blocked("hatch");
+  blocked("fork");
   operate("Next helping");
   operate("Weigh");
-  move("hatch", "fork", "millstone", "napkin", "spoon");
+  move("fork", "millstone", "napkin", "spoon");
   fight("trencher");
   move("cellar");
   recover("drawer", "tribute");
@@ -69,13 +69,13 @@ test("the serving balance admits a rider, Honeyjaw guards the salt, and the trop
 const view = ({ run: { session } }) =>
   session.runtime.projectRoom(session.state);
 function toLift({ move }) {
-  move("pantry", "dresser", "board", "crack", "lift");
+  move("pantry", "dresser", "board", "lift");
 }
 function ride({ move, operate }) {
   operate("Next helping");
   operate("Next helping");
   operate("Weigh");
-  move("hatch", "fork", "millstone");
+  move("fork", "millstone");
 }
 
 test("brass catches the gong even with four plums’ weight and calls just one scavenger", () => {
@@ -92,17 +92,17 @@ test("brass catches the gong even with four plums’ weight and calls just one s
     run.trace.turns.at(-1).card.text,
     /gong.*Two plums.*scavenger/su,
   );
-  blocked("hatch");
+  blocked("fork");
   assert.match(description(), /one plum, two plums.*pie/u);
   operate("Previous helping");
-  move("crack", "lift");
+  move("board", "lift");
   function checkSilentGong(food) {
     operate("Weigh");
     const reply = run.trace.turns.at(-1).card.text;
     assert.match(reply, food);
     assert.match(reply, /overhang/u);
     assert.doesNotMatch(reply, /scavenger/u);
-    blocked("hatch");
+    blocked("fork");
   }
   checkSilentGong(/One plum/u);
   operate("Next helping");
@@ -113,7 +113,7 @@ test("brass catches the gong even with four plums’ weight and calls just one s
   operate("Previous helping");
   operate("Weigh");
   assert.match(run.trace.turns.at(-1).card.text, /too light.*One plum/su);
-  blocked("hatch");
+  blocked("fork");
   ride(game);
   const roast = () =>
     view(game).exits.find((e) => e.id === "roast").description;
@@ -121,7 +121,7 @@ test("brass catches the gong even with four plums’ weight and calls just one s
   fight("roast");
   move("millstone");
   assert.doesNotMatch(roast(), /hammer/u);
-  move("roast", "millstone", "fork", "hatch", "lift");
+  move("roast", "millstone", "fork", "lift");
   assert.ok(!game.actions().some((v) => v.action === "operate"));
 });
 
@@ -162,7 +162,7 @@ test("a raid on the kennel pays on an early escape, slipping past the Ogre leave
     view(game).exits.find((e) => e.id === "cleaver").description,
     /tip box.*greatclub/u,
   );
-  move("crack", "board", "dresser", "wicket");
+  move("board", "dresser");
   assert.match(
     view(game).exits.find((e) => e.id === "kennel").description,
     /growl/u,
@@ -170,7 +170,7 @@ test("a raid on the kennel pays on an early escape, slipping past the Ogre leave
   fight("kennel");
   click({ type: "examine", targetId: "collar" });
   recover("buckle", "collar-garnet");
-  move("wicket", "dresser", "pantry", "mill");
+  move("dresser", "pantry", "mill");
   click({ type: "leave", roomId: "mill" });
   const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
     banquet,
@@ -254,6 +254,7 @@ test("each class reaches the full direct hoard without optional fights, successf
     );
     const run = playAdventure(runtime, "avoid-optional", seed);
     assert.equal(run.outcome, "victory", classId);
+    assert.equal(run.endingId, "haul");
     assert.deepEqual(run.roomIds, requiredPath(banquet).roomIds);
     assert.deepEqual(
       run.settlement.xp.map((award) => award.xp),
@@ -303,7 +304,7 @@ test("choosing a different mastery still permits a fight for tips and escape via
     sheet,
   });
   move("pantry", "dresser", "board");
-  fight("cleaver");
+  fight("cleaver", { attackOnReaction: true });
   recover("box", "tips");
   move("board", "dresser", "pantry", "mill");
   click({ type: "leave", roomId: "mill" });
@@ -322,6 +323,8 @@ test("uncovering the blade before a rescue lets the Fighter equip it for Honeyja
   toLift(game);
   ride(game);
   move("roast");
+  click({ type: "examine", targetId: "trail" });
+  assert.match(run.trace.turns.at(-1).card.text, /skid.*rib/u);
   click({ type: "search", roomId: "roast", approach: "perception" });
   click({ type: "disarm", trapId: "skid", approach: "dexterity" });
   const hp = () => run.session.state.character.hp;
@@ -365,9 +368,7 @@ test("reaching the salt, even empty-handed, wins via the lower exit", () => {
     "napkin",
     "millstone",
     "fork",
-    "hatch",
     "lift",
-    "crack",
     "board",
     "dresser",
     "pantry",
@@ -401,4 +402,95 @@ test("beating Honeyjaw then turning back earns the fight but no objective credit
       .xp.map((a) => a.xp),
     [200],
   );
+});
+
+test("the relief server bluff teaches the trick on success and starts a fight on failure", () => {
+  const game = play(6);
+  const bluff = { type: "react", option: "parley", approach: "deception" };
+  const { move, click, run } = game;
+  click({ type: "examine", targetId: "notice" });
+  assert.match(run.trace.turns.at(-1).card.text, /seahorse.*green thread/u);
+  move("pantry", "dresser", "board");
+  click({ type: "examine", targetId: "grooves" });
+  assert.match(run.trace.turns.at(-1).card.text, /bows.*chin/u);
+  move("cleaver");
+  click(bluff);
+  assert.match(
+    run.trace.turns.at(-1).card.text,
+    /Dip the spoon handle.*chin.*peacefully/su,
+  );
+  move("lift", "board", "cleaver");
+  click({ type: "examine", targetId: "box" });
+  assert.match(run.trace.turns.at(-1).card.text, /seahorse/u);
+  const caught = play(1);
+  caught.move("pantry", "dresser", "board", "cleaver");
+  caught.click(bluff);
+  assert.match(caught.run.trace.turns.at(-1).card.text, /Ogre attacks/u);
+  caught.blocked("lift");
+});
+for (const [choice, ending] of [
+  ["keep", "haul"],
+  ["mark", "claim"],
+  ["change mind", "haul"],
+  ["skip rescue", "victory"],
+]) {
+  test("the tribute on departure: " + choice, async () => {
+    const game = play();
+    const { move, click, fight, run, actions, operate } = game;
+    toLift(game);
+    operate("Next helping");
+    operate("Next helping");
+    operate("Weigh");
+    move("fork", "ale");
+    click({ type: "take", itemId: "thread" });
+    if (choice !== "skip rescue") {
+      click({ type: "take", itemId: "ladle" });
+      click({ type: "use-on", itemId: "ladle", featureId: "rest" });
+      assert.match(
+        run.trace.turns.at(-1).card.text,
+        /Honeyjaw bows.*green thread/u,
+      );
+    }
+    move("fork", "millstone", "napkin", "spoon");
+    assert.match(
+      view(game).exits.find((e) => e.id === "trencher").description,
+      /chin over the bowl/u,
+    );
+    fight("trencher");
+    move("cellar");
+    click({ type: "examine", targetId: "drawer" });
+    const mark = { type: "use-on", itemId: "thread", featureId: "drawer" };
+    if (choice === "mark" || choice === "change mind") {
+      click(mark);
+    }
+    if (ending === "haul") {
+      click({ type: "take", itemId: "tribute" });
+    }
+    assert.ok(run.click(mark).result.rejection);
+    move("trencher", "spoon", "napkin", "awning");
+    const preview = actions().find((a) => a.action === "leave").leaving;
+    assert.equal(preview.ending.id, ending);
+    assert.equal(preview.ending.xp, 3800);
+    assert.equal(preview.warning, undefined);
+    click({ type: "leave", roomId: "awning" });
+    const replay = await replayFifthTrace(
+      JSON.parse(JSON.stringify(run.trace)),
+      [banquet],
+    );
+    assert.equal(replay.state.endingId, ending);
+    assert.equal(
+      run.session.runtime.projectSettlement(replay.state).possessions.purse,
+      ending === "haul" ? 40000 : 0,
+    );
+  });
+}
+
+test("taking everything after a rescue cannot earn the village ending", () => {
+  const route = banquet.routes.find((r) => r.id === "tankard");
+  for (const classId of ["fighter", "rogue", "cleric", "wizard"]) {
+    const game = createFifthRuntime(banquet, weakest(classId));
+    const run = playAdventure(game, "cautious", 17, { route });
+    assert.ok(run.roomIds.includes("ale"));
+    assert.equal(run.endingId, "haul", classId);
+  }
 });
