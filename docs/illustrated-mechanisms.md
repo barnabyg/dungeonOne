@@ -31,7 +31,7 @@ checking that run.
    then Inspection latch. At Loading Bay and Mine Lift, examine and use
    the freight lift brake to reach Lift Landing. Examine Smoky draught
    cloth then Flue catch. Take the flue to Warrens. At Great Chasm use
-   the drawbridge winch to cross to Dwarven Gate. In Hall of Kings,
+   the drawbridge winch to descend to the Hall of Kings. There,
    examine Hollow plinth then Stair pin. At Royal Doors examine **Royal
    seal**. The lift and bridge are puzzles on this route. Their room
    descriptions supply the evidence.

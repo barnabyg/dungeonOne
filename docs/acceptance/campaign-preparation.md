@@ -595,23 +595,23 @@ function Get-CampaignPlan([string]$path, [switch]$Selective) {
       'pantry dresser board lift fork millstone napkin spoon trencher cellar trencher spoon napkin awning',
       'pantry dresser kennel dresser board cleaver board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning')
     f = @('last-furnace', 'gold-hilt',
-      'ash runner pour stair bank pipes station fan shelter drum watch mould watch drum shelter freight',
-      'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter span shelter rack shelter drum watch mould watch drum shelter freight')
+      'ash runner pour bank station fan shelter watch mould watch shelter freight',
+      'ash runner stamp pin stamp runner pour cradle gold cradle pour bank station fan shelter span shelter rack shelter watch mould watch shelter freight')
     l = @('smugglers-lantern', 'lantern-lens',
-      'beach boats flour arch gallery wick bucket keeper lens keeper bucket wick bluff',
+      'beach boats flour gallery wick bucket keeper lens keeper bucket wick bluff',
       'beach line locker boats flour rung lookout rung flour stores gallery wick bucket keeper lens keeper bucket wick bluff')
     s = @('starless-menagerie', 'sapphire',
       'canopy rail cast tracks stair landing bed lodge arc den nest den arc lodge drain',
       'canopy rail boot rail cast antler rack antler cast tracks stair landing bed lodge reed lodge arc den nest den arc lodge drain')
     e = @('golden-eel', 'compass',
-      'keel rib lockers hatch hold run hammocks cabin chest cabin hammocks port',
-      'keel rib net casks net rib lockers hatch hold stores hammocks cabin chest cabin hammocks port')
+      'keel rib lockers hold run hammocks cabin chest cabin hammocks port',
+      'keel rib net casks net rib lockers hold stores hammocks cabin chest cabin hammocks port')
   }
   $detours = @{
-    g = 'sorting-shed loading-bay landing warrens-crossing chasm gate gallery royal-doors throne treasury service-exit'
+    g = 'sorting-shed loading-bay landing warrens-crossing chasm gallery royal-doors throne treasury service-exit'
     d = 'shelter belfry diver chain cache chain diver belfry sluice stair choir crossing vestry lights altar bell altar lights vestry boathouse'
     b = 'pantry dresser board lift fork ale fork millstone roast ribs roast millstone napkin spoon trencher cellar trencher spoon napkin awning'
-    f = 'ash runner stamp pin stamp runner pour cradle gold cradle pour stair bank pipes station fan shelter rack shelter drum watch mould watch drum shelter freight'
+    f = 'ash runner stamp pin stamp runner pour cradle gold cradle pour bank station fan shelter rack shelter watch mould watch shelter freight'
   }
   foreach ($key in $path.ToCharArray()) {
     $step = $modules[[string]$key]

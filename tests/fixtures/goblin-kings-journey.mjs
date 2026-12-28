@@ -170,7 +170,6 @@ export async function crossChasm(page) {
   await operate(page, "Lower left lever");
   await operate(page, "Lower right lever");
   await operate(page, "Try the winch");
-  await clickAction(page, "move", "gate");
   await clickAction(page, "move", "gallery");
 }
 

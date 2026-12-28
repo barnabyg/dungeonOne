@@ -82,7 +82,7 @@ for (const choice of ["silent", "once", "twice", "fight", "sneak"]) {
       operate("Slide left");
       operate("Fit the fork");
       operate("Test a bead");
-      move("stair", "bank");
+      move("bank");
       if (choice === "fight") {
         fight("span");
       } else {

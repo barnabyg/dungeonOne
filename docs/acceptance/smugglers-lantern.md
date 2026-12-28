@@ -21,20 +21,32 @@ command with the same `$p`. Continue and look at your journal.
 
 **Stop here for uncoached play. The routes below contain the solution.**
 
+## [One last flash](https://github.com/barnabyg/dungeonOne/issues/820) · #828
+
+Of 16 rooms, six had no feature, actor, encounter or item. Of 15 now, four do. The beach remains a rest, the jetty and cliff path are exits and the split rung offers a chance to search or turn back. Rock Arch is part of the shell path. The scuffs and drain at Bucket Walk explain the single swing before the fight.
+
+Free the skiff and take the pilot line. Read the sighting marks at the boathouse. At the bench, cut the line for the pulley and climb both ways without touching the split rung. Win at the rail and enter the lantern. The hood falls and the mail boat spends the night at sea. On another trip keep the line, pass the lookout, then use it on the warning shutter after the hood falls. Expect two short flashes and a long one, three answering whistles and **One last flash** on Leave. The separate glass works even after selling the ruby.
+
+The seed 1 retreat took 16 moves, down from 18. From the jetty take the beach, line and locker to the boats. Visit the rung from the bench and turn back. Go straight to the gallery, align the shutter and climb to the wick. Turn at the bucket and retrace through the gallery, bench, boats and beach. Preview Leave and cancel.
+
+In a separate uncoached run GPT-5.4 nano read the pilot marks and matched the shutter on its first cast. It bypassed the skiff and mistook the warning lamp for unfinished work after beating the keeper. It reached 80 actions without leaving. The lantern now names the route home. This last cue has automated coverage only.
+
+Owner playthrough remains unrecorded.
+
 ## The marked route and the detours
 
 The pilot connected the first beam to the test lamp, rest, keeper, lens,
 pay and cliff exit. A wrong cast, recovery, victory with 325 XP, 50 gp
 and lens, and a matching trace replay passed before the delegated reviewer
 approved expansion. The completed [sketch](../smugglers-lantern.sketch.json)
-and [map](../images/smugglers-lantern.svg) cover 16 rooms and 17 passages.
+and [map](../images/smugglers-lantern.svg) cover 15 rooms and 17 passages.
 `npm.cmd run map -- adventures/5e/smugglers-lantern.json` reports no errors
 or warnings. The tests compare floors, regions, gates, trap, exits and ladder.
 
 Direct walk, including the way out
 
 ```text
-jetty beach boats flour arch gallery wick bucket keeper lens
+jetty beach boats flour gallery wick bucket keeper lens
 keeper bucket wick bluff
 ```
 
@@ -59,7 +71,7 @@ gallery wick bucket keeper lens keeper bucket wick bluff
    store exits allow flight. It remains on watch after a bypass or flight.
 3. In the gallery, read the shadow study. Turn back once and cast.
    The spot misses the ring and light bites into the chalk outline.
-   Return to the arch and restart. Recall the study in **Journal**.
+   Return to the Flour Bench and restart. Recall the study in **Journal**.
    The log is unchanged and the shutter still has the chip at bottom
    left, hole at bottom. Turn forward twice and **Cast the shadow**.
    From the initial setting only one forward turn is needed. A direct
@@ -113,28 +125,25 @@ belong to the integrated career run.
 The unmodified class workers' gate functions ran against the loaded
 file on seeds 0–199. All classes passed. Medium is the strictest label
 that clears the 3-point margin with the standard 2-point allowance.
-The 91.5% weakest judged rate counts as 93.5%, above the 88% target
+The 93.5% weakest judged rate counts as 95.5%, above the 88% target
 and below Easy's 98%. Level-one caster survival is advisory. No boss
 exception or room exclusion. In each pair the first number is seeded
 survival and the second has every check fail, both raw percentages.
 
-| Class and weakest seeded kit | Fewest fights, shells, shore and beacon sweep | Cave sweep | One hit on keeper / dog |
+| Class and weakest seeded kit | Fewest fights, shells, shore and beacon sweep | Cave sweep, seeded | One hit on keeper / dog |
 | --- | ---: | ---: | ---: |
-| Fighter, mace | 91.5 / 90 | 88.5 / 86.5 | 2.9 / 75 |
-| Rogue, shortsword | 93 / 90 | 87.5 / 85 | 2.9 / 75 |
-| Cleric, mace and shield | 92 / 90.5 | 81.5 / 79 | 1.4 / 44.9 |
-| Wizard, quarterstaff and dagger | 85.5 / 86.5 | 73.5 / 73.5 | 2.8 / 53.8 |
+| Fighter, mace | 94 / 93 | 90 | 2.9 / 75 |
+| Rogue, shortsword | 93.5 / 92 | 88.5 | 2.9 / 75 |
+| Cleric, mace and shield | 90 / 90.5 | 77 | 1.4 / 44.9 |
+| Wizard, quarterstaff and dagger | 88 / 88 | 75 | 2.8 / 53.8 |
 
-Other starting kits on the fewest-fights plan were two daggers and
-club with dagger for the Fighter (both 91.5 / 91), shortsword and
-dagger for the Rogue (95 / 94.5), club and shield for the Cleric
-(92 / 90.5) and daggers for the Wizard (85.5 / 86.5). Only the dog
+Only the dog
 exceeds Medium’s 40% one-hit cap. Wizard control is 17.9% on the keeper
 and 13% on the dog. Available XP is 350.
 
 The cautious gate visits side rooms without fights, including the rung.
 Against Gold’s seeded 87 / 88 / 91 / 88.5, the change in percentage
-points is +4.5 / +5 / +1 / −3. Even this shorter start can be rough
+points is +7 / +5.5 / −1 / −0.5. Even this shorter start can be rough
 for a Wizard. The measured shell walk below skips the rung altogether.
 
 ## The bucket and the cost of exploring
@@ -150,26 +159,26 @@ counts give the denominators. Include deaths before a hero can act.
 
 | Hero | First turns, hero / Bandit | Ordinary | Athletics | Investigation |
 | --- | --- | --- | --- | --- |
-| Fighter | 92 / 108 | 196 (91 + 105) | 196 (91 + 105) | 194 (89 + 105) |
-| Rogue | 136 / 64 | 198 (136 + 62) | 191 (133 + 58) | 189 (132 + 57) |
-| Cleric | 92 / 108 | 190 (90 + 100) | 181 (87 + 94) | 180 (87 + 93) |
-| Cleric spent | 92 / 108 | 158 (70 + 88) | 160 (76 + 84) | 156 (74 + 82) |
-| Wizard | 123 / 77 | 185 (117 + 68) | 178 (113 + 65) | 184 (119 + 65) |
-| Wizard spent | 123 / 77 | 149 (94 + 55) | 142 (97 + 45) | 152 (98 + 54) |
+| Fighter | 89 / 111 | 195 (88 + 107) | 193 (87 + 106) | 191 (87 + 104) |
+| Rogue | 124 / 76 | 200 (124 + 76) | 190 (121 + 69) | 190 (121 + 69) |
+| Cleric | 89 / 111 | 183 (86 + 97) | 181 (83 + 98) | 178 (81 + 97) |
+| Cleric spent | 89 / 111 | 158 (77 + 81) | 159 (71 + 88) | 154 (70 + 84) |
+| Wizard | 109 / 91 | 183 (103 + 80) | 179 (102 + 77) | 187 (105 + 82) |
+| Wizard spent | 109 / 91 | 147 (86 + 61) | 146 (83 + 63) | 157 (91 + 66) |
 
-Ordinary fresh Clerics and Wizards cast 305 and 195 first-level spells
+Ordinary fresh Clerics and Wizards cast 306 and 196 first-level spells
 during these fights. Spending an action on the bucket seldom beats a
 fresh attack or spell. A spent Cleric using Athletics gained 28 wins
-and lost 26. A spent Wizard using Investigation gained 18 and lost 15.
+and lost 27. A spent Wizard using Investigation gained 20 and lost 10.
 This leaves a situational option with a real cost on a miss. The small
 net differences do not establish a reliable advantage.
 
 | Class | Direct wins | Both bottles absent | All detours | Deaths before keeper on detours | Hurt by rung |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Fighter | 196 | 188 | 179 | 10 | 109 |
-| Rogue | 198 | 185 | 175 | 17 | 70 |
-| Cleric | 190 | 167 | 145 | 25 | 104 |
-| Wizard | 185 | 160 | 140 | 21 | 78 |
+| Fighter | 195 | 189 | 179 | 10 | 109 |
+| Rogue | 200 | 188 | 175 | 17 | 70 |
+| Cleric | 183 | 160 | 145 | 25 | 104 |
+| Wizard | 183 | 167 | 140 | 21 | 78 |
 
 Scarce session seed 0 removes both bottles. The dice seeds above still
 run from 0 to 199. A separate failed-check walk at seed 8 reaches

@@ -67,16 +67,13 @@ const opponents = (module) =>
 
 // Temporary inventory from 38817c5 (#813). Retire IDs as each review lands.
 // Never extend this list to accommodate a new empty stop.
-const pendingReview = {
-  "iron-maw": ["scree", "stair", "trough", "landing", "gallery"],
-  "last-furnace": ["stair", "pipes", "fan", "drum"],
-  "smugglers-lantern": ["rung", "arch", "bucket"],
-  "golden-eel": ["hatch", "hold", "run"],
-  "goblin-kings-gold": ["warrens-crossing", "gate"],
-};
+const pendingReview = {};
 
 // Module ID -> room ID -> what the player gains by stopping here.
 const reviewedQuietRooms = {
+  "smugglers-lantern": {
+    rung: "Search the ladder for a split and disarm it, risk the climb for the spyglass or return to the pulley.",
+  },
   "starless-menagerie": {
     antler:
       "Search for and disarm the spring bow or turn back before risking the armoury and its possible hunter.",
@@ -92,6 +89,17 @@ const reviewedQuietRooms = {
     fork: "The green hat and climbing hook let the player choose between a rescue detour and following the pepper prints.",
     spoon:
       "The player can read the pivot and see Honeyjaw bow before committing to the fight, or flee back here.",
+  },
+  "golden-eel": {
+    hold: "Orient yourself by the lamps underfoot and choose the painted eel, the guarded arrows or Pip’s canvas when stretched.",
+  },
+  "iron-maw": {
+    scree:
+      "Spot the Mastiff and search for the slide before risking the pack, or turn back and take the stone steps.",
+    gallery:
+      "Inspect the rotten boards and look for the summoned guard before crossing to the bell rope.",
+    landing:
+      "Check the patrol from cover at the far end of the span before turning back for the watch pay.",
   },
 };
 
@@ -702,176 +710,176 @@ const QUOTED_FIGURES = {
   // The Last Furnace · docs/acceptance/last-furnace.md
   "last-furnace": {
     fighter: {
-      survival: [5, "two-daggers", 0.94],
-      alwaysFail: [5, 0.945],
+      survival: [5, "mace", 0.955],
+      alwaysFail: [5, 0.965],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "two-daggers", 0.94],
-        ["rescue", 5, "two-daggers", 0.94],
+        ["cool", 5, "mace", 0.955],
+        ["rescue", 5, "mace", 0.955],
       ],
       sweeps: [
-        ["forge", 5, "two-daggers", 0.94],
-        ["watch", 5, "two-daggers", 0.905],
+        ["forge", 5, "mace", 0.955],
+        ["watch", 5, "mace", 0.94],
       ],
     },
     rogue: {
-      survival: [5, "shortsword-and-dagger", 1],
-      alwaysFail: [5, 1],
+      survival: [5, "shortsword-and-dagger", 0.995],
+      alwaysFail: [5, 0.995],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "shortsword-and-dagger", 1],
-        ["rescue", 5, "shortsword-and-dagger", 1],
+        ["cool", 5, "shortsword-and-dagger", 0.995],
+        ["rescue", 5, "shortsword-and-dagger", 0.995],
       ],
       sweeps: [
-        ["forge", 5, "shortsword-and-dagger", 1],
-        ["watch", 5, "shortsword-and-dagger", 1],
+        ["forge", 5, "shortsword-and-dagger", 0.995],
+        ["watch", 5, "shortsword-and-dagger", 0.995],
       ],
     },
     cleric: {
-      survival: [5, "mace-and-shield", 0.895],
-      alwaysFail: [5, 0.895],
+      survival: [5, "mace-and-shield", 0.935],
+      alwaysFail: [5, 0.92],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "mace-and-shield", 0.895],
-        ["rescue", 5, "mace-and-shield", 0.895],
+        ["cool", 5, "mace-and-shield", 0.935],
+        ["rescue", 5, "mace-and-shield", 0.935],
       ],
       sweeps: [
-        ["forge", 5, "mace-and-shield", 0.895],
-        ["watch", 5, "mace-and-shield", 0.83],
+        ["forge", 5, "mace-and-shield", 0.935],
+        ["watch", 5, "mace-and-shield", 0.875],
       ],
     },
     wizard: {
-      survival: [5, "quarterstaff-and-dagger", 0.92],
-      alwaysFail: [5, 0.915],
+      survival: [5, "quarterstaff-and-dagger", 0.89],
+      alwaysFail: [5, 0.94],
       xp: 1575,
       overCap: ["dog"],
       enemyCount: 4,
       routes: [
-        ["cool", 5, "quarterstaff-and-dagger", 0.92],
-        ["rescue", 5, "quarterstaff-and-dagger", 0.92],
+        ["cool", 5, "quarterstaff-and-dagger", 0.89],
+        ["rescue", 5, "quarterstaff-and-dagger", 0.89],
       ],
       sweeps: [
-        ["forge", 5, "quarterstaff-and-dagger", 0.92],
-        ["watch", 5, "quarterstaff-and-dagger", 0.835],
+        ["forge", 5, "quarterstaff-and-dagger", 0.89],
+        ["watch", 5, "quarterstaff-and-dagger", 0.755],
       ],
     },
   },
   // The Smugglers’ Lantern · docs/acceptance/smugglers-lantern.md
   "smugglers-lantern": {
     fighter: {
-      survival: [1, "mace", 0.915],
-      alwaysFail: [1, 0.9],
+      survival: [1, "mace", 0.94],
+      alwaysFail: [1, 0.93],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "mace", 0.915],
-        ["shore", 1, "mace", 0.915],
+        ["shells", 1, "mace", 0.94],
+        ["shore", 1, "mace", 0.94],
       ],
       sweeps: [
-        ["caves", 1, "mace", 0.885],
-        ["beacon", 1, "mace", 0.915],
+        ["caves", 1, "mace", 0.9],
+        ["beacon", 1, "mace", 0.94],
       ],
     },
     rogue: {
-      survival: [1, "shortsword", 0.93],
-      alwaysFail: [1, 0.9],
+      survival: [1, "shortsword", 0.935],
+      alwaysFail: [1, 0.92],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "shortsword", 0.93],
-        ["shore", 1, "shortsword", 0.93],
+        ["shells", 1, "shortsword", 0.935],
+        ["shore", 1, "shortsword", 0.935],
       ],
       sweeps: [
-        ["caves", 1, "shortsword", 0.875],
-        ["beacon", 1, "shortsword", 0.93],
+        ["caves", 1, "shortsword", 0.885],
+        ["beacon", 1, "shortsword", 0.935],
       ],
     },
     cleric: {
-      survival: [1, "mace-and-shield", 0.92],
+      survival: [1, "mace-and-shield", 0.9],
       alwaysFail: [1, 0.905],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "mace-and-shield", 0.92],
-        ["shore", 1, "mace-and-shield", 0.92],
+        ["shells", 1, "mace-and-shield", 0.9],
+        ["shore", 1, "mace-and-shield", 0.9],
       ],
       sweeps: [
-        ["caves", 1, "mace-and-shield", 0.815],
-        ["beacon", 1, "mace-and-shield", 0.92],
+        ["caves", 1, "mace-and-shield", 0.77],
+        ["beacon", 1, "mace-and-shield", 0.9],
       ],
     },
     wizard: {
-      survival: [1, "quarterstaff-and-dagger", 0.855],
-      alwaysFail: [1, 0.865],
+      survival: [1, "quarterstaff-and-dagger", 0.88],
+      alwaysFail: [1, 0.88],
       xp: 350,
       overCap: ["dog-foe"],
       enemyCount: 2,
       routes: [
-        ["shells", 1, "quarterstaff-and-dagger", 0.855],
-        ["shore", 1, "quarterstaff-and-dagger", 0.855],
+        ["shells", 1, "quarterstaff-and-dagger", 0.88],
+        ["shore", 1, "quarterstaff-and-dagger", 0.88],
       ],
       sweeps: [
-        ["caves", 1, "quarterstaff-and-dagger", 0.735],
-        ["beacon", 1, "quarterstaff-and-dagger", 0.855],
+        ["caves", 1, "quarterstaff-and-dagger", 0.75],
+        ["beacon", 1, "quarterstaff-and-dagger", 0.88],
       ],
     },
   },
   // The Wreck of the Golden Eel · docs/acceptance/golden-eel.md
   "golden-eel": {
     fighter: {
-      survival: [2, "mace", 0.99],
-      alwaysFail: [2, 0.985],
+      survival: [2, "mace", 0.975],
+      alwaysFail: [2, 0.98],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "mace", 0.99],
-        ["rescue", 2, "mace", 0.99],
+        ["paint", 2, "mace", 0.975],
+        ["rescue", 2, "mace", 0.975],
       ],
       sweeps: [],
     },
     rogue: {
-      survival: [2, "shortsword", 0.915],
-      alwaysFail: [2, 0.87],
+      survival: [2, "shortsword", 0.935],
+      alwaysFail: [2, 0.885],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "shortsword", 0.915],
-        ["rescue", 2, "shortsword", 0.915],
+        ["paint", 2, "shortsword", 0.935],
+        ["rescue", 2, "shortsword", 0.935],
       ],
       sweeps: [],
     },
     cleric: {
-      survival: [2, "mace-and-shield", 0.93],
-      alwaysFail: [2, 0.915],
+      survival: [2, "mace-and-shield", 0.925],
+      alwaysFail: [2, 0.92],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "mace-and-shield", 0.93],
-        ["rescue", 2, "mace-and-shield", 0.93],
+        ["paint", 2, "mace-and-shield", 0.925],
+        ["rescue", 2, "mace-and-shield", 0.925],
       ],
       sweeps: [],
     },
     wizard: {
-      survival: [2, "quarterstaff-and-dagger", 0.845],
-      alwaysFail: [2, 0.835],
+      survival: [2, "quarterstaff-and-dagger", 0.86],
+      alwaysFail: [2, 0.805],
       xp: 125,
       overCap: [],
       enemyCount: 2,
       routes: [
-        ["paint", 2, "quarterstaff-and-dagger", 0.845],
-        ["rescue", 2, "quarterstaff-and-dagger", 0.845],
+        ["paint", 2, "quarterstaff-and-dagger", 0.86],
+        ["rescue", 2, "quarterstaff-and-dagger", 0.86],
       ],
       sweeps: [],
     },

@@ -36,8 +36,10 @@ same briefing and arrival through both town and adventure selection.
 ## Walk on the ceilings
 
 [Sketch](golden-eel.sketch.json) · [SVG](images/golden-eel.svg) ·
-`npm.cmd run map -- docs/golden-eel.sketch.json` checked 14 rooms
-and 15 passages with no layout errors or warnings.
+`npm.cmd run map -- docs/golden-eel.sketch.json` checked 13 rooms
+and 14 passages with no layout errors or warnings.
+
+[The way home](https://github.com/barnabyg/dungeonOne/issues/821) · [Revised routes and choices](acceptance/golden-eel.md)
 
 ```text
 Floor 0
@@ -46,37 +48,37 @@ Floor 0
               |
   1          [D]
               |
-  2  [A]-[B]-[C]-[F]-[G]
+  2  [A]-[B]-[C]-[F]
 
 Floor -1
       0   1   2   3   4
-  1              [I]
+  1              [H]
                 /   \
-  2  [N]-[M]-[K]-----[H]
+  2  [M]-[L]-[J]-----[G]
               | \   /
-  3          [L] [J]
+  3          [K] [I]
 ```
 
-**Overturned Keel** A–G uses weir outside and cellar within.
-**Cabin Roofs** H–N uses hall, with culvert at L. The ladder joins
-G–H. Put living threats in encounter presence, tapping in the hand’s
-description. Use these features only.
+**Overturned Keel** A–F uses weir outside and cellar within.
+**Cabin Roofs** G–M uses hall, with culvert at K. The ladder joins
+F–G. Put living threats in encounter presence, tapping in the hand’s
+description. The ferryman waits at A. Read the scratches at I, the light at J and the sling at K.
 
 | Walk | Landmarks, features and jobs |
 | --- | --- |
 | A–B–C | Leave by the mooring. Rest under the keel. The ribs curve down into the ship. Shipwright’s stamp · clue. A net stirs towards D. |
 | C–D–E and back | A deckhand hangs by one ankle. Jammed cleat · lever. Pull it to release the hand and the crawl line below. See a pearl pin beyond the rolling casks and hear boots if present. At E, purser’s cap · reward. |
-| C–F–G–H | Follow gulls cut into the ribs. Inverted lockers · clue, lever and risk. The hold floor lifts, exposing a ladder down to its ceiling. |
-| H–J–K or H–K | A painted eel winds round the fixed lamps to the hammocks. A straight canvas crawl stretches across the hold when the hand’s line comes free. Rest at K or leave by L. |
-| H–I–K | From either end see an arrow with a bright tin head under a scimitar cut. Hear steel on stone when occupied. Sailcloth quiver · reward. |
-| K–M–N | A wet paw trail leads to a nest made of the captain’s jacket. A growl comes from behind the brass buttons. Beyond the Wolf, compass case · clue and reward. Pay tube · separate reward. |
+| C–F–G | Follow gulls cut into the ribs. Inverted lockers · clue, lever and risk. The hold floor lifts, exposing a ladder down to its ceiling. |
+| G–I–J or G–J | A painted eel winds round the fixed lamps to the hammocks. A straight canvas crawl stretches across the hold when the hand’s line comes free. Rest at J or leave by K. |
+| G–H–J | From either end see an arrow with a bright tin head under a scimitar cut. Hear steel on stone when occupied. Sailcloth quiver · reward. |
+| J–L–M | A wet paw trail leads to a nest made of the captain’s jacket. A growl comes from behind the brass buttons. Beyond the Wolf, compass case · clue and reward. Pay tube · separate reward. |
 
-**Marked route and fewest fights** A–B–C–F–G–H–J–K–M–N, then
-N–M–K–L. Declare F–H–J–K–M plus a rescue route through D before F.
+**Marked route and fewest fights** A–B–C–F–G–I–J–L–M, then
+M–L–J–K. Declare F–G–I–J–L plus a rescue route through D before F.
 With no side branches, finds, training, dialogue or successful checks,
 every class can set the release and reach the stated fight. To explore,
-add D–E and back, then use I and walk back through J or the crawl.
-At I choose might, Stealth (skill) or either open route around it.
+add D–E and back, then use H and walk back through I or the crawl.
+At H choose might, Stealth (skill) or either open route around it.
 Sneaking leaves the arrows behind and risks another encounter on return.
 
 ## Turn the stamp
@@ -90,7 +92,7 @@ The text alternatives give the exact labels and marks below.
 | --- | --- | --- |
 | C · Shipwright’s stamp | Face-on. A square of four studs with a gull between them. Its feet point down, beak right and a V nick cuts the left wing tip. A dotted line from “CABIN” ends on the upper left stud. | Which stud worked the release before the capsize? Omit the wreck. |
 | F · Inverted lockers | Repeat the upright plate on the left, including “CABIN”. Face-on at right, the fixed bank shows the gull’s feet up, beak left and the same V nick on the right. Four identical sockets. A gong wire spans the upper pair. | How does a half turn move a corner? Omit the feelers, current selection and any line to a socket. |
-| N · Compass case | The outer lid shows the nicked gull flying to the right over a cliff with a leaning pine like the one by A. “HOME” beneath the tree. | Whose island is this? Omit the removable contents and keep the lid in view after a search. |
+| M · Compass case | The outer lid shows the nicked gull flying to the right over a cliff with a leaning pine like the one by A. “HOME” beneath the tree. | Whose island is this? Omit the removable contents and keep the lid in view after a search. |
 
 A horizontal slide and a vertical slide move a single probe. Start
 **left, upper**. Shift right and lower in either order, then **Press
@@ -107,19 +109,20 @@ Before D–E show a parting strap and an open skid aimed across the path.
 Search with Investigation or Perception DC 11. Disarm with Dexterity
 DC 11, turn back or take one roll of casks for 1d6 bludgeoning,
 Dexterity save DC 11 halves. Keep the warning after a miss.
-Flee E to D, I to H or K and M to K. Expect possible parting blows
-and persistent wounds, with no pursuit. Rest at B or K. Reverse the
-ladder for A or leave at L.
+Flee E to D, H to G or J and L to J. Expect possible parting blows
+and persistent wounds, with no pursuit. Rest at B or J. Reverse the
+ladder for A or leave at K.
 
 | Flag | Source and consumers |
 | --- | --- |
-| `hand-free` | Examining the cleat releases the hand, withdraws the actor, changes the cleat and opens H–K |
+| `hand-free` | Examining the cleat releases the hand, withdraws the actor, changes the cleat and opens G–J |
 | `released` | F success opens F–G |
 | `gong` | First upper test dents F and sets E Bandit presentWhile |
-| `wolf-beaten` | M won alone opens M–N, no parley, bypass or flight credit |
-| `chest-reached` | Enter N, then leave for objective victory, even empty-handed |
+| `wolf-beaten` | L won alone opens L–M, no parley, bypass or flight credit |
+| `located` | Use the tracing from M on the pine board at A for rescue on departure |
+| `chest-reached` | Enter M, then leave for objective victory, even empty-handed |
 
-The victor may search at leisure and walk straight back to L. Earlier
+The victor may search at leisure and walk straight back to K. Earlier
 exit earns escape only. Defeat and abandonment forfeit this trip’s
 gains. Verify Leave preview, partial searches, restart and a second
 visit for missed finds with no second award.
@@ -135,8 +138,8 @@ Fighter. Break ties by the first listed kit.
 | Room and attacks | XP | Survival / HP / rounds | One hit |
 | --- | ---: | --- | ---: |
 | E conditional `bandit`, scimitar | 25 | 100% / 4.0 / 2.0 | 2.9% |
-| I `goblin-warrior`, scimitar and Nimble Escape | 50 | 95.5% / 7.3 / 2.6 | 12.8% |
-| M `wolf`, bite with the game’s knockdown rider, sole boss | 50 | 98.5% / 5.8 / 1.9 | 2.9% |
+| H `goblin-warrior`, scimitar and Nimble Escape | 50 | 95.5% / 7.3 / 2.6 | 12.8% |
+| L `wolf`, bite with the game’s knockdown rider, sole boss | 50 | 98.5% / 5.8 / 1.9 | 2.9% |
 
 **Isolated gate trial.** Use `trial("wolf")` in
 `tests/fixtures/level-one-trials.mjs`, set both levels to 2 and remove
@@ -154,9 +157,9 @@ All fights earn at most 125 XP, taking 899 to 1,024 within level 3.
 
 ## The captain’s pay
 
-Place **100 of 100 gp**, no body loot or magic. N holds 50 gp and
+Place **100 of 100 gp**, no body loot or magic. M holds 50 gp and
 the gold compass (`compass`), E the pearl brooch (`pearl-brooch`).
-Use art-25gp for each, filling both trade-good slots. I holds 20
+Use art-25gp for each, filling both trade-good slots. H holds 20
 ordinary arrows. Allow 1 lb for the pay, 1 lb per art object and
 1 lb for arrows if present. Check all stowed gear against Strength
 × 15 lb before adding purchases.

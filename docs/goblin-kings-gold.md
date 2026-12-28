@@ -13,12 +13,16 @@ at the Royal Doors following the owner's playtest.
 ## 1. Legend
 
 Approved in the brief. Grubnak and his goblins have been robbing caravans
-and hiding the proceeds in a dwarven mine. Defeat Grubnak, plunder his
+and hiding the proceeds in a dwarven mine. Defeat Grubnak, reach his
 treasury and get out alive. The player can set out without speaking to anyone.
+
+The [approved rework](https://github.com/barnabyg/dungeonOne/issues/822)
+asks what happens when another goblin puts on the crown. The player can
+prove the raids to the caravan houses, take the money or walk away.
 
 ## 2. Descent and branches
 
-Approved by the owner. The marked route visits 15 rooms. Another 11 reward
+Approved by the owner. The marked route visits 14 rooms. Another 11 reward
 leaving the trail. Put the signs where the player chooses a passage and
 make them readable without the AI. Use encounter presence for sounds or
 sights of guards so the warning goes away when the danger does.
@@ -77,7 +81,7 @@ and leave its passage open both ways. No control works in a fight.
   footbridge watch.” Toggle either outer lever to slacken or tighten its
   line and see that leaf dip or rise. Toggle the middle to free or bind
   the clapper. Lower left and right, then try the winch with middle up.
-  Both leaves seat and the way to the Dwarven Gate opens. A raised leaf
+  Both leaves seat and the stairs through the bronze gate open. A raised leaf
   strains against its line. A loose clapper strikes the drum and trips
   the catch. Either fault stops the winch without moving a lever. The first
   loose-clapper test calls a sentry to the optional rope bridge
@@ -141,8 +145,12 @@ trigger morale. Slipping by or fleeing leaves the lock out of reach. After
 winning, search the king for his key and the throne for his fallen crown.
 A bestiary Warrior can carry a key but cannot carry the crown as loot.
 The key belongs to this expedition and is available again on a later visit.
-The crown sets no flag, so a player can keep it or sell it at its recorded
-value. A prior sale never puts another crown on the throne.
+The crown passes from one king to the next. The soot tally, the supper
+chant, the defaced gate seals and Borin’s testimony each show how.
+The haulage sign, the foreman’s rejected ledger and the chest explain
+what the caravan houses accept as proof. The crown can stamp the wax
+only on the visit that recovers it. It remains yours to keep or sell.
+A prior sale never puts another crown on the throne.
 
 Enter the treasury to qualify for victory. Open the chest for caravan gold,
 inspect the gem and drinking horn and unwrap a separate prize. Leave by a
@@ -177,9 +185,9 @@ From the repository root with Node 24 and dependencies installed, run
 npm.cmd run map -- docs/goblin-kings-gold.sketch.json
 ```
 
-The mapping tool accepted all 26 rooms and 28 passages without warnings.
+The mapping tool accepted all 25 rooms and 27 passages without warnings.
 Letters below follow its room list. The regional artwork uses `ruin` for
-the mine, `cellar` for the warrens and `hall` for the halls. Use `crypt` in Y–Z.
+the mine, `cellar` for the warrens and `hall` for the halls. Use `crypt` in X–Y.
 
 ```text
 Floor 0
@@ -194,53 +202,53 @@ Floor 0
 
 Floor -1
       0   1   2   3   4   5
-  0              [M]
+  0              [L]
                   |
   1              [I]
                 / |
-  2          [H]-[J]-[K]-[L]
+  2          [H]-[J]-[K]
                 / |   |
-  3          [N] [O] [P]
+  3          [M] [N] [O]
                       |
-  4                  [Q]
+  4                  [P]
 
 Floor -2
       0   1   2   3   4   5
-  1          [Z]-[Y]-[S]
+  1          [Y]-[X]-[R]
                       | \
-  2      [W]-[V]-[U]-[T]-[R]
+  2      [V]-[U]-[T]-[S]-[Q]
                           |
-  3                      [X]
+  3                      [W]
 ```
 
-- **Marked descent.** A → B → C → D, down the lift to H → I → J → K →
-  L, down the gate stairs to R → S → T → U → V → W. The lift connects
-  matching cells, as do the stairs. The shaft fires appear on arrival at H.
-- **Shortest win.** A → B → D → H → J → K → L → R → T → U → V → W.
+- **Marked descent.** A → B → C → D, down the lift to H → I → J → K,
+  across the bridge and down the gate stairs to Q → R → S → T → U → V. The lift connects
+  matching cells. The bridge stairs descend one cell east. The shaft fires appear on arrival at H.
+- **Shortest win.** A → B → D → H → J → K → Q → S → T → U → V.
   Read each shortcut clue before its latch. Apply the three solutions in
-  stage 3, beat the king, search the body, unlock the door and enter V.
+  stage 3, beat the king, search the body, unlock the door and enter U.
   Even with all 11 side rooms removed and every actual check failed,
   no class needs to roll for a passage. A failed rug attempt leaves
   ordinary attacks available on later turns. Losing the fight still means defeat.
 - **Detours.** After clearing C, take the key back through B → E → B.
-  From C visit F → G → F → C. From I try M → I. From J try N → J or
-  leave at N, and O → J. K → P → Q → P → K is separate from the drawbridge.
-  Take R → X → R for gear, or S → Y → Z → Y → S for the tomb. Each fork's
-  warning and payoff are in stage 2. Check the sign before entering P
+  From C visit F → G → F → C. From I try L → I. From J try M → J or
+  leave at M, and N → J. K → O → P → O → K is separate from the drawbridge.
+  Take Q → W → Q for gear, or R → X → Y → X → R for the tomb. Each fork's
+  warning and payoff are in stage 2. Check the sign before entering O
   after disturbing the watch.
-- **Recovery.** A, H and R each have a rest site and an exit. Each region
-  allows two short rests and one long rest by default. N and W also exit.
-  No exit holds saleable loot. From D, J and T retrace the cuts to B, H
-  and R respectively. A player who missed a cut can return through the
-  cleared watch or risk a guard they sneaked past. Flee the king to T,
+- **Recovery.** A, H and Q each have a rest site and an exit. Each region
+  allows two short rests and one long rest by default. M and V also exit.
+  No exit holds saleable loot. From D, J and S retrace the cuts to B, H
+  and Q respectively. A player who missed a cut can return through the
+  cleared watch or risk a guard they sneaked past. Flee the king to S,
   rest if able, then approach again. A failed winch test leaves K → J
-  open. A failed seal still allows T → R via an opened stair. W connects
-  only to V and cannot be approached from daylight.
+  open. A failed seal still allows S → Q via an opened stair. V connects
+  only to U and cannot be approached from daylight.
 - **Gate plans.** Judge the fewest-fights path and declare a second
-  route via C and I, then R and T. The latter tests the two early watches.
-  Play the whole marked route as well. S is a dangerous, signposted
-  alternative to the stair. Initially mark `avoidable` for S and its
-  spur Y–Z, M and the shrine spur P–Q. Keep the other rooms in regional
+  route via C and I, then Q and S. The latter tests the two early watches.
+  Play the whole marked route as well. R is a dangerous, signposted
+  alternative to the stair. Initially mark `avoidable` for R and its
+  spur X–Y, L and the shrine spur O–P. Keep the other rooms in regional
   sweeps. Recheck every designation against the measured results.
 
 ### Controls, clues and flags
@@ -254,50 +262,54 @@ action labels, journal hints and model context.
 | Room | Features and roles | Effect |
 | --- | --- | --- |
 | A | Dwarven haulage sign (clue) | Safely introduces examining and the rails to the lift. |
-| B, H, R | Sorting table, draught cloth, hollow plinth (one clue each). Inspection latch, flue catch, stair pin (one lever each). | Each clue identifies its own lever. Investigation or Perception DC 12 on the corresponding lever opens B–D, H–J or R–T on success. Failure finds nothing. Each has `noRollWhen` for its own clue, including after a failed search. |
+| B, H, Q | Sorting table, draught cloth, hollow plinth (one clue each). Inspection latch, flue catch, stair pin (one lever each). | Each clue identifies its own lever. Investigation or Perception DC 12 on the corresponding lever opens B–D, H–J or Q–S on success. Failure finds nothing. Each has `noRollWhen` for its own clue, including after a failed search. |
 | C, F | Condemnation board and webbed pack (clues) | The board warns of the drop. The pack is visible from F. Retrieve the contents in G. |
-| D, K, T | Brake and winch (levers), seal (clue and lever). Each room has a separate first-aid tin (reward). | Repeatable mechanisms below. A tin hides one optional Potion of Healing. |
+| D, K, S | Brake and winch (levers), seal (clue and lever). Each room has a separate first-aid tin (reward). | Repeatable mechanisms below. A tin hides one optional Potion of Healing. |
 | E, G | Desk (clue and reward), false bottom (reward), cocoon (reward) | Desk holds savings and points to the bottom. Search with Investigation or Perception DC 12 or waive after reading the desk. Success reveals a potion. Failure misses it until the desk clue. Cocoon holds the webbed finds. |
-| M | Rack and strongbox (rewards) | Examine separately after beating the guard. |
-| N | Hinge (lever), shackles (lever), tunnel catch (lever) | Hinge yields a reusable local pin. Use on shackles to free Borin. Both warning and armoury topics then open. Use the pin on the catch to send him away. The player's tunnel exit always works. |
-| O | Bowls (clue), drying rack (reward), bitter cap (risk and reward) | Bowls distinguish dried medicine from the bitter raw crop. Rack reveals a healing potion. Tasting the cap tests Nature or Medicine DC 10. Success identifies a second usable dose, failure costs 1d4 poison damage with the normal defeat ending. Make the risk explicit before examining. |
-| Q | Offering bowl (reward) | Reveals the shrine silver. |
-| R | Procession (clue), floor scratches (clue), wall panel (lever) | Procession shows the emblems of the three figures at the seal. Scratches identify the panel. Either the scratches or Borin's release can point to the same seam. |
-| S, Y | Broken barricade and knight's effigy (clues) | Warn of the undead guard and show where to look for its prize. |
-| U | Loose rug (risk and lever), throne back (reward) | Tug once per fight with Athletics or Acrobatics DC 10. Success knocks the king prone for one turn. Failure spends the action. No removal or reset on return. The throne holds the crown. |
-| V | Chest, gem case, drinking stand, wrapped prize (rewards) | Examine and take each independently. No lock, trap or forced exit here. |
-| X, Z | Armour stand and burial casket (rewards) | Inspect for the armoury and tomb finds respectively. |
+| H | Cook’s bell (clue and lever) | Ring before contact to call the post sentry away for supper. The chant tells how the crown passes on. |
+| J | Soot tally (clue) | Shows successive kings and points towards Borin in the pens. |
+| L | Rack and strongbox (rewards) | Examine separately after beating the guard. |
+| M | Hinge (lever), shackles (lever), tunnel catch (lever) | Hinge yields a reusable local pin. Use on shackles to free Borin. The warning, armoury and succession topics then open. Use the pin on the catch to send him away. The player's tunnel exit always works. |
+| N | Bowls (clue), drying rack (reward), bitter cap (risk and reward) | Bowls distinguish dried medicine from the bitter raw crop. Rack reveals a healing potion. Tasting the cap tests Nature or Medicine DC 10. Success identifies a second usable dose, failure costs 1d4 poison damage with the normal defeat ending. Make the risk explicit before examining. |
+| P | Offering bowl (clue and reward) | Reveals the shrine silver and the names of previous kings. |
+| Q | Procession (clue), floor scratches (clue), wall panel (lever) | Procession shows the emblems of the three figures at the seal. Scratches identify the panel. Either the scratches or Borin's release can point to the same seam. |
+| R, X | Broken barricade and knight's effigy (clues) | Warn of the undead guard and show where to look for its prize. |
+| T | Loose rug (risk and lever), throne back (clue and reward) | Tug once per fight with Athletics or Acrobatics DC 10. Success knocks the king prone for one turn. Failure spends the action. No removal or reset on return. The throne holds the crown. |
+| U | Chest (clue, lever and reward), gem case, drinking stand, wrapped prize (rewards) | Examine and take each independently. No lock, trap or forced exit here. |
+| W, Y | Armour stand and burial casket (rewards) | Inspect for the armoury and tomb finds respectively. |
 
-At R, give the scratch feature a discovery and `sets: seam-known`. Use
-the tunnel catch in N to repeat Borin's tip in the farewell and set
+At Q, give the scratch feature a discovery and `sets: seam-known`. Use
+the tunnel catch in M to repeat Borin's tip in the farewell and set
 `seam-known` too. The panel offers Investigation or Perception DC 13.
-Success opens R–X, failure leaves it closed. The shared flag waives the roll
+Success opens Q–W, failure leaves it closed. The shared flag waives the roll
 even after failure. If Borin stays behind, reading the scratches still works.
 
 | Flag | Sole trigger unless noted | Consumed by |
 | --- | --- | --- |
 | `lift-ready` | D brake at load 3 of 4 | D–H opens permanently. |
-| `bridge-down` | K winch with down, up, down | K–L opens permanently. |
-| `watch-called` | First K winch test with middle down | P encounter `presentWhile` and changed warning on winch. |
-| `borin-free` | N shackles use | Offers both topics and catch use, retires shackles use, changes shackles. |
-| `borin-gone` | N catch use after freeing | Withdraws Borin and catch use, changes catch. |
-| `seam-known` | R scratches or N catch | R panel waiver. |
-| `doors-open` | T seal at hammer, pick, crown | T–U opens permanently. |
-| `king-defeated` | U encounter `won` only | U–V lock becomes accessible. |
-| `hoard-reached` | V first entry | V–W opens and the objective victory takes precedence on departure. |
+| `bridge-down` | K winch with down, up, down | K–Q opens permanently. |
+| `watch-called` | First K winch test with middle down | O encounter `presentWhile` and changed warning on winch. |
+| `borin-free` | M shackles use | Offers all three topics and catch use, retires shackles use, changes shackles. |
+| `borin-gone` | M catch use after freeing | Withdraws Borin and catch use, changes catch. |
+| `seam-known` | Q scratches or M catch | Q panel waiver. |
+| `doors-open` | S seal at hammer, pick, crown | S–T opens permanently. |
+| `king-defeated` | T encounter `won` only | T–U lock becomes accessible. |
+| `hoard-reached` | U first entry | U–V opens. Leaving now qualifies for The fall of Grubnak. |
+| `stamped` | Crown used on the chest | The last king if the pockets stay sealed. Retain the crown. |
+| `gold-taken` | Take the caravan gold | A disputed claim takes precedence over both other victories. No further stamping. |
 
 The three devices need the reusable mechanism support in the brief. D has
-5 positions (0–4), K has 8 arrangements and T has 27. The shortest
+5 positions (0–4), K has 8 arrangements and S has 27. The shortest
 solutions take 2, 2 and 3 manipulations respectively plus one test each.
 Every unsolved position can return to its target by moving each control
 independently. The watch flag doubles the bridge cases to check. Verify
 both spent and unspent variants across reload and replay. Refuse illegal
 moves without changing anything. Lock success once per expedition.
 
-**Ways past.** B–D, H–J and R–T each offer mind, or the clue and latch open
+**Ways past.** B–D, H–J and Q–S each offer mind, or the clue and latch open
 to everyone. Each watched path permits stealth (skill) or combat (might).
-D, K and T offer puzzles open to everyone. Grubnak is the stated guardian
-and requires a win. His key opens U–V without a roll, with no picking or
+D, K and S offer puzzles open to everyone. Grubnak is the stated guardian
+and requires a win. His key opens T–U without a roll, with no picking or
 breaking alternative. Likewise the C sentry's key opens only B–E. Neither
 lone key holder surrenders or checks morale before it falls. Neither key
 counts as a saleable find. Verify the keys again after an earlier escape.
@@ -316,18 +328,18 @@ before entry and retain stage 3 flight behaviour.
 | C | `goblin-minion`, 25 | Dagger on rail. Back to B. |
 | G | `spider`, 10 | Moving strands. Back to F. |
 | I | `goblin-minion`, 25 | Voices at the post. Back to H. |
-| M | `goblin-warrior`, 50 | Boots among the bunks. Back to I. |
-| P | `goblin-warrior`, 50 only if called | Footfalls on the planks. Back to K. |
-| Q | `goblin-warrior`, 50 | Guard beside the bowl. Back to P. |
-| S | `goblin-warrior`, 50 | Scraping scimitar. Back to R. |
-| U | `goblin-warrior` named King Grubnak the Magnificent, `boss: true`, 50 | Boast through the doors. Back to T. |
-| Z | `skeleton`, 50 | Bones rattling at the tomb. Back to Y. |
+| L | `goblin-warrior`, 50 | Boots among the bunks. Back to I. |
+| O | `goblin-warrior`, 50 only if called | Footfalls on the planks. Back to K. |
+| P | `goblin-warrior`, 50 | Guard beside the bowl. Back to O. |
+| R | `goblin-warrior`, 50 | Scraping scimitar. Back to Q. |
+| T | `goblin-warrior` named King Grubnak the Magnificent, `boss: true`, 50 | Boast through the doors. Back to S. |
+| Y | `skeleton`, 50 | Bones rattling at the tomb. Back to X. |
 
 Award 300 XP once on objective departure at default settings. The shortest
 win earns 350 XP, or 450 through all three watches. With every detour and
 the bell response the ceiling is 360 encounter XP plus 300, or 660 XP.
 Even starting at 299 this reaches at most level 3, the long level-one cap.
-Preview escape with or without loot until V, then victory. Early escape
+Preview escape with or without loot until U, then victory. Early escape
 has zero ending XP. A repeat visit cannot duplicate finds or awards.
 
 #### Measured risk
@@ -353,7 +365,7 @@ the Spider and the named Warrior. They compare both kings with and
 without the rug for every class. The credited 102% includes the gate's
 two-point allowance. Do not substitute the Giant Spider.
 
-**Approved change from stage 3.** A Minion at P could put five of eight
+**Approved change from stage 3.** A Minion at O could put five of eight
 ordinary foes over Medium's 40% one-hit cap. Make that response a Warrior.
 The two Minions, Skeleton and Spider account for four of eight in the
 isolated Fighter figures. The
@@ -377,7 +389,7 @@ Seeded and always-fail agreed. No rug or optional visits were used.
 | 3 | 86.5% | 87% | 88.5% | 87.5% |
 
 Offer one Potion of Healing beside each device so a player using every
-shortcut can approach U with three. Each can be missed, spent or absent
+shortcut can approach T with three. Each can be missed, spent or absent
 under Scarce. The no-potion row shows the danger. Scarce keeps the route
 solvable but could make victory much less likely. Check actual stock and
 survival there separately. The rested fight with three clears the nominal
@@ -395,22 +407,22 @@ All coins and valuables are hidden in the listed features.
 
 | Find | Coins or catalogue | Default value | Other finds outside the budget |
 | --- | --- | ---: | --- |
-| D, K, T first-aid tins | — | — | One Potion of Healing apiece |
+| D, K, S first-aid tins | — | — | One Potion of Healing apiece |
 | E desk | 20 sp | 2 gp | Potion of Healing in false bottom |
 | G cocoon | 30 sp | 3 gp | Shortsword |
-| M strongbox | 50 sp | 5 gp | Mace and dagger on rack |
-| O drying rack and cap | — | — | Up to two Potions of Healing |
-| Q bowl | 50 sp | 5 gp | — |
-| X stand | — | — | Chain shirt |
-| Z casket | Agate, `gem-10gp` | 10 gp | — |
-| U throne | Crown, `art-25gp` | 25 gp | King carries the key |
-| V chest | 15 gp | 15 gp | — |
-| V gem case | Turquoise, `gem-10gp` | 10 gp | — |
-| V stand | Drinking horn, `art-25gp` | 25 gp | Wrapped Potion of Healing separately |
+| L strongbox | 50 sp | 5 gp | Mace and dagger on rack |
+| N drying rack and cap | — | — | Up to two Potions of Healing |
+| P bowl | 50 sp | 5 gp | — |
+| W stand | — | — | Chain shirt |
+| Y casket | Agate, `gem-10gp` | 10 gp | — |
+| T throne | Crown, `art-25gp` | 25 gp | King carries the key |
+| U chest | 15 gp | 15 gp | — |
+| U gem case | Turquoise, `gem-10gp` | 10 gp | — |
+| U stand | Drinking horn, `art-25gp` | 25 gp | Wrapped Potion of Healing separately |
 
 The 150 sp, 15 gp, two gems and two art objects total 100 gp. Four of five
 allowed catalogue valuables are used. The direct route pays 75 gp including
-the crown, with 50 gp inside V. The tier is common throughout. Keep the
+the crown, with 50 gp inside U. The tier is common throughout. Keep the
 crown, horn and gems free of story flags. No additional rolled monster loot.
 Scarce may remove potions or gear. Scaled coin and art use the usual found
 value, so the purchase examples apply only at defaults.
@@ -450,8 +462,8 @@ spent stock stays spent on surviving settlement.
 ### Owner decisions and remaining checks
 
 1. The owner approved the loops, exits and three mechanisms including the
-   change to a Warrior at P and the three healing tins.
-2. Try the named Warrior at U and the small Spider at G, subject to the
+   change to a Warrior at O and the three healing tins.
+2. Try the named Warrior at T and the small Spider at G, subject to the
    supported bestiary and all-class measurements in #718. Reject the two
    higher-threat alternatives in the estimator table.
 3. The owner approved the 75/25 allocation, the 300 XP departure

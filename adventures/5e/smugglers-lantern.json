@@ -23,17 +23,24 @@
       "backdrop": "ruin"
     }
   ],
-  "flags": ["aligned", "keeper-beaten", "dark", "line-free"],
+  "flags": [
+    "aligned",
+    "keeper-beaten",
+    "dark",
+    "line-free",
+    "line-rigged",
+    "warned"
+  ],
   "routes": [
     {
       "id": "shells",
       "name": "Follow the shells",
-      "rooms": ["flour", "arch", "gallery", "wick", "keeper"]
+      "rooms": ["flour", "gallery", "wick", "keeper"]
     },
     {
       "id": "shore",
       "name": "Try the sail loft",
-      "rooms": ["line", "locker", "flour", "arch", "gallery", "wick", "keeper"]
+      "rooms": ["line", "locker", "flour", "gallery", "wick", "keeper"]
     }
   ],
   "rooms": [
@@ -43,7 +50,7 @@
       "at": [0, 2],
       "region": "caves",
       "exit": true,
-      "description": "At the foot of the lighthouse, the ribs of a shipwreck rise from the surf. Your boat rides at anchor beside a strip of pale sand.",
+      "description": "At the foot of the lighthouse, the ribs of a shipwreck rise from the surf. Your boat rides at anchor beside a strip of pale sand. The mail boat is following a steady red light towards the same rocks.",
       "features": [],
       "items": [],
       "backdrop": "weir"
@@ -86,6 +93,12 @@
             "file": "sample.png",
             "label": "A spare brass shutter fixed to a board in the hull"
           }
+        },
+        {
+          "id": "sights",
+          "name": "Pilot’s sighting marks",
+          "description": "A notch labelled HARBOUR frames bare reef. Two dots and a dash are cut beside it.",
+          "discovery": "A pilot has scratched a key under the notch. “Steady for safe water. Two short flashes and one long to turn a ship away.” Someone has shifted the sight towards the wreck."
         }
       ],
       "items": [],
@@ -101,7 +114,7 @@
           "id": "snag",
           "name": "Snagged mooring",
           "description": "A mooring line has caught under an iron hook. You can reach down to lift it free.",
-          "discovery": "You unhook the mooring. Before rowing clear, the sailor chalks a sketch of a locker on the bollard and marks a seam just under the lowest knot in the net.",
+          "discovery": "You unhook the mooring. Before rowing clear, the sailor chalks a sketch of a locker on the bollard and marks a seam just under the lowest knot in the net. “Two short, one long to turn her away!” He tosses you a pilot line. “Cut it for the lookout pulley and it’ll never reach the hood.”",
           "sets": "line-free",
           "changed": [
             {
@@ -111,7 +124,15 @@
           ]
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "pilot-line",
+          "kind": "tool",
+          "hiddenIn": "snag",
+          "name": "Pilot line",
+          "description": "Long enough to lift the warning shutter twice short and once long. Cutting it for the lookout pulley uses it up."
+        }
+      ],
       "description": "A sailor’s knot is carved in the end of a bollard, and gulls perch along a length of tarred line. East, a brass locker gleams through a net.",
       "creatures": [
         {
@@ -124,6 +145,11 @@
               "id": "boat",
               "name": "the skiff",
               "reply": "“I tried to cast off when I saw the red light. The tide turned the skiff and the mooring slipped under that hook. Lift it for me and I’ll show you where I stowed my wages.”"
+            },
+            {
+              "id": "pilots",
+              "name": "the pilot light",
+              "reply": "“I signal for the pilots. That thief copied our steady light! Two short flashes and a long one mean turn away. Free me and you can have my line to work the hood.”"
             }
           ]
         }
@@ -199,7 +225,7 @@
       "name": "Flour Bench",
       "at": [3, 2],
       "region": "caves",
-      "description": "A gust sets flour dancing across the bench. On the far side, a line of shells leads southeast under a rock arch. White paw prints go northeast towards the stores.",
+      "description": "A gust sets flour dancing across the bench. On the far side, a line of shells leads east under a rock arch. White paw prints go northeast towards the stores.",
       "features": [
         {
           "id": "tracks",
@@ -222,6 +248,31 @@
               "description": "Where the light used to fall, white shells point back towards the boathouse."
             }
           ]
+        },
+        {
+          "id": "pulley",
+          "name": "Lookout pulley",
+          "description": "Cut the pilot line here for a safe climb to the spyglass. You’ll lose your chance to flash a warning at the hood.",
+          "discovery": "The pulley hangs directly over a stout sling. It clears the broken ladder altogether.",
+          "uses": [
+            {
+              "item": "pilot-line",
+              "consumes": true,
+              "text": "You cut the line to fit the sling. The way to the lookout is safe both ways. No rope remains for the warning.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "line-rigged"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "line-rigged",
+              "description": "The sling runs freely between bench and lookout."
+            }
+          ]
         }
       ],
       "items": []
@@ -238,7 +289,7 @@
     {
       "id": "lookout",
       "name": "Old Lookout",
-      "at": [3, 4],
+      "at": [2, 3],
       "region": "caves",
       "features": [
         {
@@ -258,7 +309,7 @@
           "hiddenIn": "glass"
         }
       ],
-      "description": "From here you can see the mouths of the caves and a wreck lying on its side far out on the reef."
+      "description": "From here you can see the mouths of the caves and a wreck lying on its side far out on the reef. The wreck sits dead between the beacon and the harbour sight on the headland."
     },
     {
       "id": "stores",
@@ -289,20 +340,11 @@
       "encounterId": "dog"
     },
     {
-      "id": "arch",
-      "name": "Rock Arch",
-      "at": [4, 3],
-      "region": "caves",
-      "description": "Each shell lies in its own little socket in the rock. The path bends northeast under an arch just high enough to walk through.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "gallery",
       "name": "Shutter Gallery",
       "at": [5, 2],
       "region": "caves",
-      "description": "Shells stud the foot of a ladder that runs up to the Wick Room. A little brass test lamp stands apart from the great beacon above. From behind the flame you can look straight past the shutter to a chalk drawing on the wall. An unbroken line of shells leads southwest through the arch, clear of the paw prints.",
+      "description": "Shells stud the foot of a ladder that runs up to the Wick Room. A little brass test lamp stands apart from the great beacon above. From behind the flame you can look straight past the shutter to a chalk drawing on the wall. An unbroken line of shells leads west through the arch, clear of the paw prints. In chalk beside the test lamp a sailor has drawn a line reaching the beacon hood. A shorter piece reaches only the lookout pulley.",
       "features": [
         {
           "id": "study",
@@ -343,8 +385,18 @@
               "kind": "shutter",
               "handout": "study",
               "rotation": "plate",
-              "sample": { "x": 146, "y": 220, "width": 300, "height": 450 },
-              "target": { "x": 544, "y": 215, "width": 306, "height": 460 }
+              "sample": {
+                "x": 146,
+                "y": 220,
+                "width": 300,
+                "height": 450
+              },
+              "target": {
+                "x": 544,
+                "y": 215,
+                "width": 306,
+                "height": 460
+              }
             },
             "attempt": "Cast the shadow",
             "failure": "The spot lights bare stone outside the ring, and a triangle of light bites into the chalk square away from the clipped corner.",
@@ -406,7 +458,14 @@
       "floor": 1,
       "region": "beacon",
       "description": "A long wick trails under an iron bucket hanging from the rafters. The wick runs west through a ring at the keeper’s rail.",
-      "features": [],
+      "features": [
+        {
+          "id": "scuffs",
+          "name": "Scuffs by the drain",
+          "description": "Black arcs sweep across the rail at knee height. A drain gapes below.",
+          "discovery": "The wick is a pull rope. One tug at the rail will sweep the keeper’s knees, but the bucket tips into the drain at the end of its swing, hit or miss."
+        }
+      ],
       "items": []
     },
     {
@@ -469,8 +528,33 @@
       "at": [2, 2],
       "floor": 1,
       "region": "beacon",
-      "description": "A copper hood has dropped over the wick under the weight of your step on the threshold. The lantern is out. Beyond the windows, foam traces the outline of a reef shaped like an open jaw.",
+      "description": "A copper hood has dropped over the wick under the weight of your step on the threshold. The lantern is out. Beyond the windows, foam traces the outline of a reef shaped like an open jaw. The keeper is beaten. Follow the wick back to the cliff path to get home.",
       "features": [
+        {
+          "id": "hood",
+          "name": "Warning shutter",
+          "description": "Two short holes and one long slit pierce the hood. A pilot line could lift the shutter over its own little lamp to warn the mail boat.",
+          "discovery": "A separate pilot glass shines behind the shutter. “TURN AWAY” is stamped under the two dots and the dash. Even without the ruby this lamp will carry to the reef.",
+          "uses": [
+            {
+              "item": "pilot-line",
+              "consumes": true,
+              "text": "You knot the line through the shutter and pull. Two short flashes, one long. The hood drops shut. The skipper answers with three whistles and turns towards the outer channel.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "warned"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "warned",
+              "description": "The shutter is closed. The mail boat is clear of the reef."
+            }
+          ]
+        },
         {
           "id": "ruby",
           "name": "Ruby cut",
@@ -602,13 +686,8 @@
     },
     {
       "id": "stripe",
-      "between": ["flour", "arch"],
+      "between": ["flour", "gallery"],
       "description": "An unbroken line of shells runs clear of the flour through an open rock arch."
-    },
-    {
-      "id": "echo",
-      "between": ["arch", "gallery"],
-      "description": "The shell trail winds through the open rock arch, clear of the flour."
     },
     {
       "id": "ladder",
@@ -641,6 +720,12 @@
       "between": ["keeper", "lens"],
       "openWhen": "keeper-beaten",
       "description": "A brass gate guards the lantern threshold."
+    },
+    {
+      "id": "lifeline",
+      "between": ["flour", "lookout"],
+      "openWhen": "line-rigged",
+      "description": "A pulley above the flour bench offers a safe climb to the lookout with a cut pilot line."
     }
   ],
   "encounters": [
@@ -672,6 +757,14 @@
     }
   ],
   "endings": [
+    {
+      "id": "warning",
+      "kind": "victory",
+      "onEscapeWhen": "warned",
+      "title": "One last flash",
+      "text": "The mail boat beats you to the quay. The skipper is already handing down sacks of letters. “I knew those three flashes,” she says. “Who taught you our signal?”",
+      "xp": 300
+    },
     {
       "id": "victory",
       "kind": "victory",

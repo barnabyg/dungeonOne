@@ -46,13 +46,31 @@ async function journey(t, mode) {
   owner.sheet.finds = ["bell-twice/coin-pouch"];
   owner.sheet.xpAwards = ["bell-twice/encounter/barrow-goblin"];
   await writeFile(libraryPath, JSON.stringify(before));
-  async function depart() {
-    await walk("cabin", "hammocks", "port");
+  async function depart(rescue = false) {
+    if (rescue) {
+      await click("take", "tracing");
+      await walk(
+        "cabin",
+        "hammocks",
+        "run",
+        "hold",
+        "lockers",
+        "rib",
+        "keel",
+        "mooring",
+      );
+      await click("use-on", "board");
+    } else {
+      await walk("cabin", "hammocks", "port");
+    }
     await page.locator("#leave-controls button").click();
     assert.ok(await page.locator("#leave-warning").isHidden());
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
-    assert.match(await page.locator("#ending").innerText(), /Home waters/u);
+    assert.match(
+      await page.locator("#ending").innerText(),
+      rescue ? /The way home/u : /Home waters/u,
+    );
     await page.locator("#ending-next").click();
     await button("Cross free · " + wreck.title).waitFor();
     const data = JSON.parse(await readFile(libraryPath, "utf8"));
@@ -61,7 +79,7 @@ async function journey(t, mode) {
   }
   async function reach() {
     await operate("Press the stud");
-    await walk("hatch", "hold", "run", "hammocks", "cabin");
+    await walk("hold", "run", "hammocks", "cabin");
     await fight(page);
     await walk("chest");
   }
@@ -177,7 +195,7 @@ async function journey(t, mode) {
     assert.equal(await actionButton(page, "take", "pay").count(), 0);
     await read("case");
     await click("take", "compass");
-    const second = await depart();
+    const second = await depart(true);
     assert.equal(second.xp, first.xp);
     assert.deepEqual(second.xpAwards, first.xpAwards);
     assert.equal(second.purse, first.purse);
@@ -281,7 +299,7 @@ for (const disturbed of [true, false]) {
       assert.ok(await solved.isVisible());
       assert.equal(await chimes(), beforeSolve + 1);
       await page.keyboard.press("Escape");
-      await walk("hatch");
+      await walk("hold");
       await resume();
       await walk("lockers");
       await launchPanel.press("Enter");
@@ -292,7 +310,7 @@ for (const disturbed of [true, false]) {
         await room.getByRole("button", { name: "Press the stud" }).count(),
         0,
       );
-      await walk("hatch", "lockers", "rib", "net", "casks");
+      await walk("hold", "lockers", "rib", "net", "casks");
       assert.match(await room.innerText(), /Rolling Casks/u);
       assert.equal(
         await page

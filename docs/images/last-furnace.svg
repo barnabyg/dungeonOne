@@ -2,7 +2,7 @@
 <title>The Last Furnace (last-furnace)</title>
 <rect width="922" height="1476" fill="#ffffff"/>
 <text x="48" y="28" font-size="20" font-weight="700">The Last Furnace</text>
-<text x="48" y="46" font-size="12" fill="#666666">last-furnace · sketch · 20 rooms, 20 passages</text>
+<text x="48" y="46" font-size="12" fill="#666666">last-furnace · sketch · 17 rooms, 17 passages</text>
 <g class="floor" data-floor="0">
 <text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
 <text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
@@ -47,17 +47,15 @@
 <line class="passage" data-passage="sword" x1="473" y1="410" x2="643" y2="410" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="steam" x1="643" y1="410" x2="643" y2="530" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="crack" x1="643" y1="530" x2="643" y2="650" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage flagged" data-passage="trench" x1="643" y1="410" x2="813" y2="410" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <path class="trap" data-passage="crack" d="M 627 583 L 634 596 L 620 596 Z" fill="#d32f2f"/>
 <g class="room start exit" data-room="slide"><rect x="65" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#2e7d32" stroke-width="3"/><text x="71" y="382" font-size="9" font-weight="700" fill="#2e7d32">START · EXIT</text><text x="133" y="408" font-size="13" font-weight="600" text-anchor="middle">Slag Slide</text><text x="133" y="424" font-size="10" fill="#666666" text-anchor="middle">slide</text></g>
 <g class="room" data-room="ash"><rect x="235" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="408" font-size="13" font-weight="600" text-anchor="middle">Ash Shelter</text><text x="303" y="424" font-size="10" fill="#666666" text-anchor="middle">ash</text></g>
 <g class="room" data-room="runner"><rect x="405" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="408" font-size="13" font-weight="600" text-anchor="middle">Sword Runner</text><text x="473" y="424" font-size="10" fill="#666666" text-anchor="middle">runner</text></g>
 <g class="room" data-room="stamp"><rect x="405" y="250" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="288" font-size="13" font-weight="600" text-anchor="middle">Stamping Shed</text><text x="473" y="304" font-size="10" fill="#666666" text-anchor="middle">stamp</text></g>
 <g class="room" data-room="pin"><rect x="405" y="130" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="168" font-size="13" font-weight="600" text-anchor="middle">Broken Pin</text><text x="473" y="184" font-size="10" fill="#666666" text-anchor="middle">pin</text></g>
-<g class="room" data-room="pour"><rect x="575" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="408" font-size="13" font-weight="600" text-anchor="middle">Pouring Floor</text><text x="643" y="424" font-size="10" fill="#666666" text-anchor="middle">pour</text></g>
+<g class="room" data-room="pour"><rect x="575" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="408" font-size="13" font-weight="600" text-anchor="middle">Pouring Floor</text><text x="643" y="424" font-size="10" fill="#666666" text-anchor="middle">pour</text><text x="643" y="440" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
 <g class="room" data-room="cradle"><rect x="575" y="490" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="528" font-size="13" font-weight="600" text-anchor="middle">Crucible Cradle</text><text x="643" y="544" font-size="10" fill="#666666" text-anchor="middle">cradle</text></g>
 <g class="room" data-room="gold"><rect x="575" y="610" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="648" font-size="13" font-weight="600" text-anchor="middle">Gold Spill</text><text x="643" y="664" font-size="10" fill="#666666" text-anchor="middle">gold</text></g>
-<g class="room" data-room="stair"><rect x="745" y="370" width="136" height="80" rx="6" fill="#dce9f9" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="408" font-size="13" font-weight="600" text-anchor="middle">Casting Stair</text><text x="813" y="424" font-size="10" fill="#666666" text-anchor="middle">stair</text><text x="813" y="440" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
 </g>
 <g class="floor" data-floor="-1">
 <text x="48" y="740" font-size="16" font-weight="700">Floor -1</text>
@@ -86,24 +84,20 @@
 <text x="40" y="1074" font-size="10" fill="#999999" text-anchor="end">3</text>
 <line class="passage" data-passage="parapet" x1="813" y1="950" x2="643" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="pay" x1="643" y1="950" x2="473" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="pipes" x1="813" y1="950" x2="813" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="bend" x1="813" y1="1070" x2="643" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="pipes" x1="813" y1="950" x2="643" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="blades" x1="643" y1="1070" x2="473" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="baffle" x1="473" y1="1070" x2="473" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="lift" x1="473" y1="950" x2="303" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="stamp" x1="473" y1="950" x2="473" y2="830" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="muster" x1="473" y1="950" x2="303" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="ram" x1="303" y1="950" x2="133" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage" data-passage="muster" x1="473" y1="950" x2="133" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage flagged" data-passage="seal" x1="133" y1="950" x2="133" y2="830" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <g class="room" data-room="bank"><rect x="745" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="948" font-size="13" font-weight="600" text-anchor="middle">Bridgehead</text><text x="813" y="964" font-size="10" fill="#666666" text-anchor="middle">bank</text><text x="813" y="980" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ stairs</text></g>
 <g class="room" data-room="span"><rect x="575" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="948" font-size="13" font-weight="600" text-anchor="middle">Open Span</text><text x="643" y="964" font-size="10" fill="#666666" text-anchor="middle">span</text></g>
-<g class="room" data-room="pipes"><rect x="745" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="1068" font-size="13" font-weight="600" text-anchor="middle">Cooling Pipes</text><text x="813" y="1084" font-size="10" fill="#666666" text-anchor="middle">pipes</text></g>
 <g class="room" data-room="station"><rect x="575" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="1068" font-size="13" font-weight="600" text-anchor="middle">Casualty Station</text><text x="643" y="1084" font-size="10" fill="#666666" text-anchor="middle">station</text></g>
 <g class="room" data-room="fan"><rect x="405" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="1068" font-size="13" font-weight="600" text-anchor="middle">Fan House</text><text x="473" y="1084" font-size="10" fill="#666666" text-anchor="middle">fan</text></g>
 <g class="room" data-room="shelter"><rect x="405" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="948" font-size="13" font-weight="600" text-anchor="middle">Lower Shelter</text><text x="473" y="964" font-size="10" fill="#666666" text-anchor="middle">shelter</text></g>
 <g class="room exit" data-room="freight"><rect x="235" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="241" y="1042" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="303" y="1068" font-size="13" font-weight="600" text-anchor="middle">Freight Lift</text><text x="303" y="1084" font-size="10" fill="#666666" text-anchor="middle">freight</text></g>
 <g class="room" data-room="rack"><rect x="405" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="473" y="828" font-size="13" font-weight="600" text-anchor="middle">Guarded Rack</text><text x="473" y="844" font-size="10" fill="#666666" text-anchor="middle">rack</text></g>
-<g class="room" data-room="drum"><rect x="235" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="303" y="948" font-size="13" font-weight="600" text-anchor="middle">Drum Walk</text><text x="303" y="964" font-size="10" fill="#666666" text-anchor="middle">drum</text></g>
 <g class="room" data-room="watch"><rect x="65" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="133" y="948" font-size="13" font-weight="600" text-anchor="middle">Muster Yard</text><text x="133" y="964" font-size="10" fill="#666666" text-anchor="middle">watch</text></g>
 <g class="room" data-room="mould"><rect x="65" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="133" y="828" font-size="13" font-weight="600" text-anchor="middle">Blade Mould</text><text x="133" y="844" font-size="10" fill="#666666" text-anchor="middle">mould</text></g>
 </g>
@@ -131,6 +125,6 @@
 <text x="48" y="1392" font-size="12" font-weight="600" fill="#1d4f91">▲▼</text>
 <text x="80" y="1392" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
 <text x="48" y="1416" font-size="13" font-weight="700">Between floors</text>
-<text x="48" y="1440" font-size="12">Casting Stair ▼ stairs to Bridgehead (floor -1)</text>
+<text x="48" y="1440" font-size="12">Pouring Floor ▼ stairs to Bridgehead (floor -1): opens on flag diverted</text>
 </g>
 </svg>

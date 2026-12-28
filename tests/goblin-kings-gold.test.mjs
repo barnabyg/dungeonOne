@@ -242,7 +242,6 @@ test("the shortest descent, watched road and every sweep plan a treasury victory
     "landing",
     "warrens-crossing",
     "chasm",
-    "gate",
     "gallery",
     "royal-doors",
     "throne",
@@ -341,7 +340,7 @@ for (const { route, seed, detours, xp, gp } of [
       operate("Lower middle lever");
       operate("Try the winch");
       operate("Try the winch");
-      blocked("gate");
+      blocked("gallery");
       fight("rope-bridge");
       fight("shrine");
       recover("offering-bowl", "shrine-silver");
@@ -352,7 +351,6 @@ for (const { route, seed, detours, xp, gp } of [
     operate("Lower left lever");
     operate("Lower right lever");
     operate("Try the winch");
-    move("gate");
     move("gallery");
     if (detours) {
       examine("procession");
@@ -385,6 +383,10 @@ for (const { route, seed, detours, xp, gp } of [
     recover("gem-case", "turquoise");
     recover("drinking-stand", "horn");
     recover("chest", "caravan-gold");
+    assert.ok(
+      run.click({ type: "use-on", itemId: "crown", featureId: "chest" }).result
+        .rejection,
+    );
     move("service-exit");
     click({ type: "leave", roomId: "service-exit" });
     const replay = await replayFifthTrace(
@@ -392,6 +394,7 @@ for (const { route, seed, detours, xp, gp } of [
       [gold],
     );
     assert.equal(replay.state.status, "victory");
+    assert.equal(replay.state.endingId, "divided");
     assert.deepEqual(replay.state, run.session.state);
     if (detours) {
       for (const id of [

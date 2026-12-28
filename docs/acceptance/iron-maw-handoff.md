@@ -99,7 +99,7 @@ Use default choices. Each additional visit changes later dice.
 4. Start the Maw. Check the Fighter already wears the shield. For the
    Rogue, wield the shortbow.
    Go through Upper Shelter and Iron Band to Opposing Catches. Lower the
-   right pin, raise the left pin and test the winch. Take Throat Stair to
+   right pin, raise the left pin and test the winch. Descend directly to
    Span Head and follow Chain Trough and Chain Landing to Dry Cistern.
    For the Rogue, take the potion from the medic’s tin. Go via Last Bend
    to Gaoler’s Post.

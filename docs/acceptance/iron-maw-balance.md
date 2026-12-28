@@ -12,6 +12,77 @@ These historical measurements use the harness’s original equipment
 timing. For the current browser preparation and restart check, use the
 [town walkthrough](town-market.md#gold-to-the-maw).
 
+## Checking the ransom
+
+For [#826](https://github.com/barnabyg/dungeonOne/issues/826), the
+first cut of Throat Stair left a failed-check Rogue sweep below Hard.
+Changing the board damage alone also missed the threshold. The owner
+approved an optional Investigation or Perception check on the wet tally.
+A miss still shows the receipt and later demand. Success adds the name.
+The four classes match the weakest figures below again on both routes
+and both sweeps. Keep the original boards, opponents and healing.
+Different routes draw dice in different orders. For the same assertions,
+the Scarce journey with no direct healing now uses seed 2 in place of 41
+and the thorough equipment comparison uses 4 in place of 0.
+
+From the repository root in PowerShell 7 with Node 24 and npm 11,
+run this block for a fresh level-two Ada. Buttons work offline.
+Typed play requires `OPENAI_API_KEY`.
+
+```powershell
+$d = New-Item -ItemType Directory -Path (Join-Path .scratch ('maw-826-' + [guid]::NewGuid())) -Force
+$p = Join-Path $d.FullName characters.json
+Copy-Item tests/fixtures/libraries/level-2-ada.json $p
+.\run.bat --seed 1 --characters $p
+```
+
+1. Choose Ada and The Iron Maw with default settings. Read the toll
+   notice. Go through Upper Shelter and Iron Band to Opposing Catches.
+   Lower right, raise left and test. The stairs lead directly to Span Head.
+2. Check the watch warning. Crawl through Chain Trough. The tally shows
+   the paid receipt even without a roll. At Chain Landing the guard
+   should still be visible. Head to Dry Cistern and Last Bend. Read the
+   single-drop warning before entering the gaol.
+3. Attack the gaoler, then the Wolf. End turns as needed. Enter Hollow
+   Fang. Examine the bags and read the warning before taking anything.
+   Take the cap from the drawrod. Return through the gaol, bend and
+   cistern to Daylight Overflow. Leave and confirm **Every bag had a
+   name** and the first victory award of 600 XP.
+4. Repeat with a fresh copy. Take the ransom too for **The price of the
+   fang** and 74 gp more, or skip the bags for **Out of the jaws**.
+   For the interrupted expedition check, after copying the names wait
+   for input, stop with Ctrl+C and rerun the last command only. Continue
+   as Ada. The names should still be copied and the coins available.
+
+### Automated journeys
+
+The cautious collector took the ransom on both declared routes on seed 0,
+missing the families’ ending. In the browser, Ada first withdrew with
+the belt silver, then returned to copy the names and take just the cap.
+The next expedition collected the ransom. After selling the cap, a fourth
+trip via the tally found neither prize again. Copying the names still
+supports any remaining claims. The purse stayed at 100 gp and the
+credited XP stayed at 975.
+
+### Retreat and uncoached play
+
+On the same fresh browser setup, the [original retreat](https://github.com/barnabyg/dungeonOne/issues/818)
+took 24 moves. The revised route takes 22 because the gate now leads
+straight to Span Head in both directions. Count moves, including returns.
+From Ransom Road follow the route below, solve the winch as above, turn
+back at the boards and leave the prisoner’s pin alone. Try Leave at
+the road and cancel the objective warning.
+
+```text
+shelter band scree band catches head gallery head trough landing cistern bars cistern bend cistern landing trough head catches band shelter road
+```
+
+In a separate uncoached seed-1 trial GPT-5.4 nano investigated the
+blue-threaded receipt, expecting it to identify who was still trapped.
+The provider refused the next request after 40 actions. That partial
+run shows interest in the clue. It cannot establish how the final
+choice plays or replace human sign-off.
+
 ## The gate and the amendment
 
 The full 20-room module at `994199a` failed Hard. The weakest Rogue,
@@ -50,7 +121,7 @@ Hard requires 75% including the established 2-point allowance. The
 weakest judged seeded required result counts as 81%, six points clear
 against the required three. The weakest sweep counts as 80%. Medium
 would need 85%. The objective planner reaches the fang by the free
-trough and leaves. There is one victory, with no hidden better ending.
+trough and leaves. All three victory outcomes share one award.
 
 - Only the Mastiff exceeds the 30% ordinary one-hit cap, one of five.
   Its chances in table order were 85%, 75%, 59.2% and 53.8%.
@@ -390,5 +461,5 @@ took 51.6, 37.3, 39.6 and 36.9 s for Gold and 39.8, 27.6, 32.5 and
 The all-build comparison with build and JSON took 111.8 s. Individual
 default-kit sensitivity runs after build took 26–49 s with up to three
 in flight. Reserve full comparisons for qualification and changes to
-the underlying fights or economy. During edits use the seed-0 detour
+the underlying fights or economy. During edits use the seed-4 detour
 test or `npm.cmd run compare -- $gold $maw` for the small control.

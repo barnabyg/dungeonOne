@@ -25,7 +25,7 @@ function divert({ operate }) {
   operate("Test a bead");
 }
 function cool({ move }) {
-  move("stair", "bank", "pipes", "station", "fan", "shelter");
+  move("bank", "station", "fan", "shelter");
 }
 test("a bead tests the spout before the descent, a win earns the hilt and the lift takes it home", async () => {
   const game = play();
@@ -38,25 +38,24 @@ test("a bead tests the spout before the descent, a win earns the hilt and the li
   operate("Test a bead");
   assert.match(reply(), /shut.*Fork fitted/su);
   assert.doesNotMatch(reply(), /wolf|thumb/iu);
-  blocked("stair");
+  blocked("bank");
   operate("Fit the thumb");
   operate("Test a bead");
   assert.match(reply(), /shut.*Thumb fitted/su);
   assert.doesNotMatch(reply(), /wolf/u);
-  blocked("stair");
+  blocked("bank");
   operate("Slide left");
   operate("Test a bead");
   assert.match(reply(), /on the left.*ridge/su);
   assert.doesNotMatch(reply(), /wolf|shut/u);
-  blocked("stair");
+  blocked("bank");
   operate("Slide right");
   divert(game);
   cool(game);
-  move("drum");
   fight("watch");
   move("mould");
   recover("grip", "gold-hilt");
-  move("watch", "drum", "shelter", "freight");
+  move("watch", "shelter", "freight");
   click({ type: "leave", roomId: "freight" });
   const replay = await replayFifthTrace(JSON.parse(JSON.stringify(run.trace)), [
     furnace,
@@ -88,7 +87,7 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   operate("Slide right");
   operate("Test a bead");
   assert.match(run.trace.turns.at(-1).card.text, /wolf/u);
-  blocked("stair");
+  blocked("bank");
   operate("Fit the fork");
   operate("Test a bead");
   assert.doesNotMatch(run.trace.turns.at(-1).card.text, /wolf/u);
@@ -108,7 +107,7 @@ test("trying the right chute after a quiet visit summons just one wolf, even aft
   operate("Slide left");
   operate("Fit the thumb");
   divert(game);
-  move("stair", "pour", "runner", "ash", "slide");
+  move("bank", "pour", "runner", "ash", "slide");
   click({ type: "leave", roomId: "slide" });
   assert.equal(run.session.state.status, "escaped");
   const { xp, possessions } = run.session.runtime.projectSettlement(
@@ -139,7 +138,7 @@ test("the smith’s impression opens the rack even after a failed search, leavin
   fight("rack");
   click({ type: "examine", targetId: "socket", approach: "investigation" });
   assert.ok(run.click({ type: "take", itemId: "sun-bow" }).result.rejection);
-  move("shelter", "fan", "station", "pipes", "bank", "stair", "pour", "runner");
+  move("shelter", "fan", "station", "bank", "pour", "runner");
   rescue(game);
   move("pour");
   cool(game);
@@ -147,8 +146,7 @@ test("the smith’s impression opens the rack even after a failed search, leavin
   recover("socket", "sun-bow");
   recover("quiver", "sheaf");
   click({ type: "swap", itemId: "shortbow-plus-1" });
-  move("shelter");
-  move("drum", "watch");
+  move("shelter", "watch");
   click({ type: "attack", actorId: "pc", targetId: "captain" });
   assert.match(run.trace.turns.at(-1).card.text, /19 arrows left/u);
 });
@@ -175,9 +173,9 @@ test("the map matches the approved sketch and both banks warn before the optiona
     );
   move("ash", "runner", "pour");
   divert(game);
-  move("stair", "bank");
+  move("bank");
   warning();
-  move("pipes", "station", "fan", "shelter");
+  move("station", "fan", "shelter");
   warning();
 });
 
@@ -220,7 +218,7 @@ test("the exposed span can be crossed unseen, but its chest still needs a win", 
   const { move, click, actions, run } = game;
   move("ash", "runner", "pour");
   divert(game);
-  move("stair", "bank");
+  move("bank");
   click({ type: "sneak", destinationId: "span" });
   assert.ok(actions().some((v) => v.action === "ambush"));
   assert.ok(run.click({ type: "examine", targetId: "chest" }).result.rejection);
@@ -238,7 +236,7 @@ test("take the pay after fighting across the span and return home via the lower 
   const { move, click, run, recover, fight } = game;
   move("ash", "runner", "pour");
   divert(game);
-  move("stair", "bank");
+  move("bank");
   fight("span");
   recover("chest", "pay");
   move("shelter", "freight");
@@ -256,7 +254,7 @@ test("the ram drops once, a flight leaves a wounded guard on duty and the mould 
   move("ash", "runner", "pour");
   divert(game);
   cool(game);
-  move("drum", "watch");
+  move("watch");
   const hp = () =>
     run.session.state.encounter.combatants.find((c) => c.id === "captain").hp;
   const before = hp();
@@ -270,10 +268,9 @@ test("the ram drops once, a flight leaves a wounded guard on duty and the mould 
   assert.ok(wounded < before);
   blocked("mould");
   click({ type: "end-turn", actorId: "pc" });
-  click({ type: "flee", destinationId: "drum" });
-  move("shelter");
+  click({ type: "flee", destinationId: "shelter" });
   click({ type: "long-rest" });
-  move("drum", "watch");
+  move("watch");
   assert.equal(hp(), wounded);
   assert.ok(!actions().some((v) => v.action === "use-feature"));
   blocked("mould");
@@ -286,12 +283,11 @@ test("winning the last watch gives time to choose the prize or escape before bre
     move("ash", "runner", "pour");
     divert(game);
     cool(game);
-    move("drum");
     fight("watch");
     if (breakMould) {
       move("mould", "watch");
     }
-    move("drum", "shelter", "freight");
+    move("shelter", "freight");
     click({ type: "leave", roomId: "freight" });
     assert.equal(run.session.state.status, breakMould ? "victory" : "escaped");
     const { xp, finds } = run.session.runtime.projectSettlement(
@@ -331,11 +327,10 @@ test("a successful sneak past the watch grants neither the mould nor victory", (
   move("ash", "runner", "pour");
   divert(game);
   cool(game);
-  move("drum");
   click({ type: "sneak", destinationId: "watch" });
   assert.ok(actions().some((v) => v.action === "ambush"));
   blocked("mould");
-  move("drum", "shelter", "freight");
+  move("shelter", "freight");
   click({ type: "leave", roomId: "freight" });
   assert.equal(run.session.state.status, "escaped");
   assert.deepEqual(
@@ -353,7 +348,7 @@ test("the Veteran still guards the pay chest after flight to either bank", () =>
     if (bank === "shelter") {
       cool(game);
     } else {
-      move("stair", "bank");
+      move("bank");
     }
     move("span");
     click({ type: "flee", destinationId: bank });
@@ -364,3 +359,132 @@ test("the Veteran still guards the pay chest after flight to either bank", () =>
     );
   }
 });
+
+const here = ({ run }) => run.session.runtime.projectRoom(run.session.state);
+const feature = (game, id) =>
+  here(game).features.find((f) => f.id === id).description;
+const way = (game, id) => here(game).exits.find((e) => e.id === id).description;
+
+test("the cold refuge is visible before the fork and the diverted heat before the descent", () => {
+  const game = play();
+  const { click, move, actions, run } = game;
+  move("ash");
+  click({ type: "examine", targetId: "notice" });
+  assert.match(run.trace.turns.at(-1).card.text, /Marr.*Linn/su);
+  move("runner", "stamp", "pin", "stamp", "runner", "pour");
+  assert.match(feature(game, "gauge"), /STAIR glows red/u);
+  divert(game);
+  assert.match(feature(game, "gauge"), /SAND glows red/u);
+  move("bank");
+  assert.match(way(game, "station"), /cooling pipes.*No guard/u);
+  move("station");
+  click({ type: "talk", topicId: "march" });
+  assert.match(run.trace.turns.at(-1).card.text, /spindle.*litters/u);
+  move("fan");
+  assert.match(feature(game, "collar"), /cold beds/u);
+  assert.ok(!actions().some((v) => v.action === "use-on"));
+  move("shelter");
+  assert.match(way(game, "watch"), /ram.*only once.*Captain.*Mastiff/u);
+  move("fan", "station", "bank", "pour");
+  assert.match(feature(game, "gauge"), /SAND glows red/u);
+  move("runner", "ash", "slide");
+  assert.ok(actions().find((v) => v.action === "leave").leaving.warning);
+});
+
+for (const { choice, free, use, takeFirst, takeLast, ending } of [
+  { choice: "leave without touching the spindle", ending: "victory" },
+  { choice: "use Linn’s setting", free: true, use: "collar", ending: "winter" },
+  {
+    choice: "salvage the gold after warming the beds",
+    free: true,
+    use: "collar",
+    takeLast: true,
+    ending: "salvage",
+  },
+  { choice: "evacuate without Linn", use: "winch", ending: "march" },
+  {
+    choice: "evacuate after breaking the coupling",
+    free: true,
+    takeFirst: true,
+    use: "winch",
+    ending: "march",
+  },
+  {
+    choice: "take the gold after evacuating",
+    takeLast: true,
+    use: "winch",
+    ending: "march",
+  },
+]) {
+  test("The village below — " + choice, () => {
+    const game = play();
+    const { click, move, actions, fight, run } = game;
+    const useSpindle = (featureId) =>
+      click({ type: "use-on", itemId: "spindle", featureId });
+    const canFit = () =>
+      actions().some((v) => v.action === "use-on" && v.target.id === "collar");
+    move("ash", "runner");
+    if (free) {
+      rescue(game);
+    }
+    move("pour");
+    divert(game);
+    cool(game);
+    fight("watch");
+    move("mould");
+    assert.match(feature(game, "grip"), /breaks the refuge fan/u);
+    click({ type: "examine", targetId: "grip" });
+    assert.match(
+      here(game).items.find((i) => i.id === "gold-hilt").description,
+      /breaks the refuge fan/u,
+    );
+    if (use) {
+      click({ type: "take", itemId: "spindle" });
+    }
+    if (takeFirst) {
+      click({ type: "take", itemId: "gold-hilt" });
+    }
+    move("watch", "shelter");
+    assert.doesNotMatch(way(game, "watch"), /Captain|Mastiff/u);
+    move("fan");
+    assert.equal(canFit(), Boolean(free && !takeFirst));
+    if (use === "collar") {
+      useSpindle("collar");
+      assert.match(feature(game, "collar"), /break the coupling/u);
+    }
+    move("station");
+    if (use === "winch") {
+      useSpindle("winch");
+    }
+    assert.ok(!actions().some((v) => v.action === "use-on"));
+    move("fan");
+    assert.equal(canFit(), false);
+    move("shelter");
+    if (takeLast) {
+      move("watch", "mould");
+      if (use === "collar") {
+        assert.match(feature(game, "grip"), /cut the heat/u);
+      }
+      click({ type: "take", itemId: "gold-hilt" });
+      move("watch", "shelter", "fan");
+      assert.match(
+        feature(game, "collar"),
+        use === "collar" ? /torn loose/u : /empty beds/u,
+      );
+      move("shelter");
+    }
+    move("freight");
+    const { leaving } = actions().find((v) => v.action === "leave");
+    assert.equal(leaving.ending.id, ending);
+    assert.equal(leaving.warning, undefined);
+    click({ type: "leave", roomId: "freight" });
+    assert.equal(run.session.state.endingId, ending);
+    assert.equal(run.session.state.status, "victory");
+    assert.deepEqual(
+      run.session.runtime
+        .projectSettlement(run.session.state)
+        .xp.map((a) => a.id),
+      ["last-furnace/encounter/guardian"],
+    );
+  });
+}

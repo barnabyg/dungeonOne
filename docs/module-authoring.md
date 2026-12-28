@@ -409,9 +409,9 @@ explains its output and the sketch format.
   ([ADR 0005](adr/0005-start-afresh-on-5e-and-suspend-compatibility.md)). Name
   opponents by bestiary id. Content is original, and the game is single-player:
   design every module for one character.
-- **The current career.** The Goblin King's Gold has 26 rooms over three
+- **The current career.** The Goblin King's Gold has 25 rooms over three
   floors. Each depth has a rest site and a way out. A victory takes a
-  fresh character to level 2. [The Iron Maw](iron-maw.md) has 20 rooms on
+  fresh character to level 2. [The Iron Maw](iron-maw.md) has 19 rooms on
   two floors. The 600 XP for a first victory takes that character to
   level 3. [The Drowned Cathedral](drowned-cathedral.md) awards 1,800 XP
   and [The Giant’s Banquet](giants-banquet.md) awards 3,800 XP for the

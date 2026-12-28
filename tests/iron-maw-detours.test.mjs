@@ -23,7 +23,7 @@ test("the explorer clears all four detours with the patrol withdrawn, paired tri
     [{ adventure: gold }, { adventure: maw }, { adventure: next }],
     {
       classId: "fighter",
-      seeds: [0],
+      seeds: [4],
     },
   );
   const { career, equipment } = stages[1];
@@ -117,9 +117,12 @@ test("a spring pin miss still releases the prisoner once and leaves the old shac
   move("bars");
   const pin = view(game).features.find((feature) => feature.id === "pin");
   assert.match(pin.description, /Examining.*free.*cut.*upward/u);
+  click({ type: "talk", topicId: "stitches" });
+  assert.match(run.trace.turns.at(-1).card.text, /Vales.*claim their money/u);
   click({ type: "talk", topicId: "shield-mark" });
   assert.equal(view(game).creatures.length, 1);
   click({ type: "examine", targetId: "pin", approach: "dexterity" });
+  assert.match(run.trace.turns.at(-1).card.text, /Vale.*third peg/u);
   const { hp } = view(game).character;
   assert.ok(hp < 20 && hp >= 16);
   assert.equal(view(game).creatures.length, 0);

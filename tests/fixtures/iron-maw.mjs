@@ -17,7 +17,7 @@ export function reachHead({ move, operate }, ring = false) {
   operate("Lower right pin");
   operate("Raise left pin");
   operate("Test the winch");
-  move("stair", "head");
+  move("head");
 }
 
 export async function atBand(t, browser, seed = 0, context = {}) {

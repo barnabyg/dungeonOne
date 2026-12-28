@@ -24,6 +24,18 @@ Continue the adventure and open the Journal. Which marks do you remember?
 
 **Stop here for uncoached play. Solutions follow.**
 
+## [The way home](https://github.com/barnabyg/dungeonOne/issues/821) · #829
+
+Of 14 rooms, seven had no feature, actor, encounter or item. Of 13 now, two do. The keel remains a rest and Hold Ceiling is the fork where lamps underfoot explain the inversion. Hold Floor is part of the ladder. Two litter poles have scored the Painted Eel. The ferryman at the pine, the answering lantern at Hammocks and the sling at the Porthole turn the return into a choice.
+
+Speak to the ferryman. Leave Pip in the net, release the lockers and follow the scratches to the hammocks. Win the cabin fight and examine the compass case. Take the tracing alone. The pilot ladder gives a quick ordinary victory. Instead, carry the tracing back through the hammocks and along the eel to the lockers. Use it on the bearing board at the mooring. Expect a cheer, then **The way home** on Leave. Try again via Pip’s canvas after selling the compass. The tracing remains available.
+
+The seed 1 retreat took 22 moves, down from 26. From the mooring go via keel and rib to the net, leave Pip, then return via the rib to the lockers. Release the ladder. Follow the paint to Hammocks and retrace the route to the net. Free Pip, cross by canvas and return by canvas to the mooring. Preview Leave and cancel.
+
+In a separate uncoached run GPT-5.4 nano recognised the changed gull but tried both upper sockets, thinking the dented gong might let the second one work. The provider refused the next request after eight actions. The dented gong now retains an explicit reminder to turn the stamp. The revised hint has automated coverage only.
+
+Owner playthrough remains unrecorded.
+
 ## Passage and descent
 
 The paid and repaired shares use the existing per-character right.
@@ -37,21 +49,21 @@ a recommended next step or guaranteed equipment for a later dungeon.
 
 The [sketch](../golden-eel.sketch.json) and [map](../images/golden-eel.svg)
 agree with the built rooms, gates, ladder, trap and exits. The mapping
-tool reported 14 rooms, 15 passages and no errors or warnings. The
+tool reported 13 rooms, 14 passages and no errors or warnings. The
 connected pilot passed the release, fight, empty-handed victory and
 trace replay before adding the rescue, stores and final trophy.
 
 Direct walk
 
 ```text
-mooring keel rib lockers hatch hold run hammocks cabin chest
+mooring keel rib lockers hold run hammocks cabin chest
 cabin hammocks port
 ```
 
 Thorough walk
 
 ```text
-mooring keel rib net casks net rib lockers hatch hold stores hammocks
+mooring keel rib net casks net rib lockers hold stores hammocks
 cabin chest cabin hammocks port
 ```
 
@@ -116,17 +128,17 @@ to the integrated preparation comparisons.
 The unchanged `gateModule` ran on the directly loaded adventure with
 its default seeds 0–199 and all level-two kits. All classes qualified.
 Medium is the strictest difficulty with the house margin. The weakest
-judged seeded survival of 91.5% credits to 93.5%, above Medium’s 88%
+judged seeded survival of 93.5% credits to 95.5%, above Medium’s 88%
 target and below Easy’s 98%. Level-two caster survival is advisory.
 Required, paint and rescue all returned the same raw percentages.
 Short adventures have no region sweeps. The sole boss is the Wolf.
 
 | Class and weakest seeded kit | Seeded / always fail | One hit on Bandit / Goblin Warrior |
 | --- | ---: | ---: |
-| Fighter, mace | 99 / 98.5 | 2.9 / 12.8 |
-| Rogue, shortsword | 91.5 / 87 | 2.9 / 12.8 |
-| Cleric, mace and shield | 93 / 91.5 | 1.4 / 2.1 |
-| Wizard, quarterstaff and dagger | 84.5 / 83.5 | 2.75 / 8.7 |
+| Fighter, mace | 97.5 / 98 | 2.9 / 12.8 |
+| Rogue, shortsword | 93.5 / 88.5 | 2.9 / 12.8 |
+| Cleric, mace and shield | 92.5 / 92 | 1.4 / 2.1 |
+| Wizard, quarterstaff and dagger | 86 / 80.5 | 2.75 / 8.7 |
 
 Maximum control was 24.01% for Sleep against the Goblin Warrior. Both
 control and one-hit rates are under 40%. The gate can visit unguarded
@@ -140,16 +152,16 @@ all remaining spell slots on entering the dry cabin on the direct walk.
 
 | Hero | Direct | Scarce direct | Casks | Stores | Both | Disturbance and casks | Spent |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fighter | 197 | 197 | 195 | 188 | 177 | 183 | — |
-| Rogue | 183 | 183 | 188 | 190 | 181 | 179 | — |
-| Cleric | 185 | 185 | 185 | 126 | 126 | 143 | 131 |
-| Wizard | 164 | 164 | 164 | 127 | 128 | 120 | 107 |
+| Fighter | 199 | 199 | 194 | 185 | 167 | 187 | — |
+| Rogue | 190 | 190 | 179 | 182 | 186 | 187 | — |
+| Cleric | 192 | 192 | 177 | 130 | 129 | 149 | 138 |
+| Wizard | 171 | 171 | 156 | 137 | 124 | 112 | 112 |
 
-Both detours cost 7 Fighters, 5 Rogues, 21 Clerics and 9 Wizards
+Both detours cost 11 Fighters, 3 Rogues, 28 Clerics and 6 Wizards
 before reaching the Wolf. The disturbance and casks cost 1, 1, 4 and 23
 respectively before the Wolf. On the ordinary cask route the skid
 hurt 127, 102, 125 and 103. Extra actions change the random sequence,
-so a few more Rogue wins on a detour do not establish a benefit.
+so these comparisons include the effect of taking a different number of steps.
 
 ## Reading and artwork
 

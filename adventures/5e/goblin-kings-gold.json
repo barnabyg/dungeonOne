@@ -41,7 +41,9 @@
     "gills-known",
     "cart-loose",
     "watch-beaten",
-    "supper"
+    "supper",
+    "stamped",
+    "gold-taken"
   ],
   "routes": [
     {
@@ -55,7 +57,6 @@
         "guard-post",
         "warrens-crossing",
         "chasm",
-        "gate",
         "gallery",
         "royal-doors",
         "throne",
@@ -78,7 +79,7 @@
           "id": "haulage-sign",
           "name": "Dwarven haulage sign",
           "description": "Ore dust cakes the letters on a cast-iron sign.",
-          "discovery": "Under the dust a picture shows a line of loaded carts following the rails from the Sorting Shed to the freight lift. The last cart hangs over a pit in an iron cage."
+          "discovery": "Under the dust a picture shows a line of loaded carts following the rails from the Sorting Shed to the freight lift. The last cart hangs over a pit in an iron cage. Below the carts a customs mark shows a crown pressed into wax. “For proof of who seized the load, stamp the wax with their seal and leave every coin pocket sewn shut.”"
         }
       ],
       "items": []
@@ -1098,7 +1099,7 @@
           "id": "desk",
           "name": "Foreman's desk",
           "description": "A narrow drawer under the wages ledger has a silver pull.",
-          "discovery": "The drawer is lined with green felt. Under the lip the foreman has pencilled a reminder. “For emergency supplies press both back corners of the false bottom.”"
+          "discovery": "The drawer is lined with green felt. Under the lip the foreman has pencilled a reminder. “For emergency supplies press both back corners of the false bottom.” The ledger bears a wax impression of a crown with a nick in its rim. The customs clerk has struck out the entry and written “Pockets cut open. No proof.”"
         },
         {
           "id": "false-bottom",
@@ -1273,7 +1274,7 @@
           "id": "dinner-bell",
           "name": "Cook's bell",
           "description": "Examining the bell rings it. If you haven't met the sentry yet, he'll leave for supper and you'll lose your chance to fight him. A chalk drawing shows a guard running off with a wooden spoon.",
-          "discovery": "The bell rings in the cookhouse and a chorus of hungry voices answers it.",
+          "discovery": "The bell rings in the cookhouse and a chorus of hungry voices answers it. Spoons pound out the beat of a chant. “Hail the head that wears the crown! When he falls, we pass it down!”",
           "sets": "supper",
           "changed": [
             {
@@ -1303,7 +1304,14 @@
       "floor": -1,
       "region": "warrens",
       "description": "Fires in old ore tubs heat a row of cooking pots. Smoke streams east past a painted crown.",
-      "features": [],
+      "features": [
+        {
+          "id": "succession-tally",
+          "name": "Soot tally",
+          "description": "A line of faces peers through the soot above the cooking pots. A little key is stamped beside the last.",
+          "discovery": "Each goblin wears the same crooked crown. A slash crosses every face except Grubnak’s. Under his chin a locksmith has stamped a key beside the words “Refitted by Borin Flintpick.”"
+        }
+      ],
       "items": []
     },
     {
@@ -1327,6 +1335,10 @@
             {
               "when": "watch-called",
               "description": "Fresh boot marks lead to the rope bridge. The footbridge watch has answered the drum."
+            },
+            {
+              "when": "bridge-down",
+              "description": "The lowered leaves lead to the gate stairs. Several goblin faces stare out of the defaced seals, each wearing the same crown with a nick in its rim."
             }
           ],
           "mechanism": {
@@ -2172,16 +2184,6 @@
       ]
     },
     {
-      "id": "gate",
-      "name": "Dwarven Gate",
-      "at": [5, 2],
-      "floor": -1,
-      "region": "warrens",
-      "description": "Someone has defaced the royal seals on the bronze doors with a crude goblin grin. A cool draught slips between the doors from the stone halls below.",
-      "features": [],
-      "items": []
-    },
-    {
       "id": "barracks",
       "name": "Barracks",
       "at": [3, 0],
@@ -2341,6 +2343,12 @@
               "name": "the hidden armoury",
               "offeredWhile": "borin-free",
               "reply": "“I used to mend the locks in the gallery. Look for a stepped seam at the foot of the wall. The panel slides back into the armoury.”"
+            },
+            {
+              "id": "succession",
+              "name": "the next king",
+              "offeredWhile": "borin-free",
+              "reply": "“I fitted that crown to Longnose, then to Grubnak. The sentry’s already asked me to fit it to him next. They swear to whoever wears it. I nicked the rim so the merchants could recognise its stamp in wax.”"
             }
           ]
         }
@@ -2471,7 +2479,7 @@
           "id": "offering-bowl",
           "name": "Offering bowl",
           "description": "A shallow stone bowl sits below the carving. Wax has dripped through a crack in its base.",
-          "discovery": "The bowl lifts off a little collection box. A channel carries the offerings down through the crack."
+          "discovery": "The bowl lifts off a little collection box. A channel carries the offerings down through the crack. Beneath Grubnak’s name, the old letters of Longnose still show through the scrape marks."
         }
       ],
       "items": [
@@ -2742,7 +2750,7 @@
           "id": "throne-back",
           "name": "Throne back",
           "description": "A deep gap separates the throne from the wall.",
-          "discovery": "A fresh scrape runs down the stone to a ledge behind the throne. You can reach it by leaning over the back."
+          "discovery": "A fresh scrape runs down the stone to a ledge behind the throne. You can reach it by leaning over the back. Strips of Grubnak’s cloak cling to a crown-shaped dent with a nick in the rim. A customs notice warns that only a crown found on this expedition can stamp the wax. Carry it out first and you lose that chance."
         }
       ],
       "items": [
@@ -2756,7 +2764,7 @@
         {
           "id": "crown",
           "name": "Grubnak's crown",
-          "description": "The goblin stuffed this heavy gold crown with strips of old cloak to make it fit.",
+          "description": "Grubnak padded the nicked rim with his own cloak to make it fit. You can stamp the caravan chest with it only on this trip.",
           "kind": "treasure",
           "treasure": "art-25gp",
           "hiddenIn": "throne-back"
@@ -2775,8 +2783,32 @@
         {
           "id": "chest",
           "name": "Caravan chest",
-          "description": "The lid rests on a tangle of cut purse strings.",
-          "discovery": "You lift the lid and breathe in the scent of cloves. A spice merchant has sewn little pockets into the lining for gold pieces."
+          "description": "A pad of wax sits beside the stamped coin pockets. For proof, press the crown into the wax on the expedition that finds it. Taking the caravan gold breaks the seals, even after stamping.",
+          "discovery": "You lift the lid and breathe in the scent of cloves. A spice merchant has sewn little pockets into the lining for gold pieces. The customs rule says a crown impression counts only if the coin pockets stay sealed.",
+          "uses": [
+            {
+              "item": "crown",
+              "offeredWhile": "hoard-reached",
+              "offeredUntil": "gold-taken",
+              "text": "You press the crown into the wax. Its nick leaves a narrow ridge. You keep the crown, but taking the caravan gold would break the proof.",
+              "effects": [
+                {
+                  "type": "set",
+                  "flag": "stamped"
+                }
+              ]
+            }
+          ],
+          "changed": [
+            {
+              "when": "gold-taken",
+              "description": "The coin pockets have been slit open. The merchants will no longer accept a stamp on this chest."
+            },
+            {
+              "when": "stamped",
+              "description": "The wax holds the imprint of the crown. Taking the caravan gold will break the proof."
+            }
+          ]
         },
         {
           "id": "gem-case",
@@ -2801,12 +2833,13 @@
         {
           "id": "caravan-gold",
           "name": "Caravan gold",
-          "description": "Each gold piece bears a little sailing ship.",
+          "description": "Each gold piece bears a little sailing ship. Taking this gold cuts the pockets open and spoils any proof in the wax.",
           "kind": "coin",
           "coins": {
             "gp": 15
           },
-          "hiddenIn": "chest"
+          "hiddenIn": "chest",
+          "sets": "gold-taken"
         },
         {
           "id": "turquoise",
@@ -3028,12 +3061,12 @@
     {
       "id": "draught",
       "between": ["warrens-crossing", "pens"],
-      "description": "A draught from the Prison Pens rattles the chains along the path to the cooking fires."
+      "description": "A draught from the Prison Pens rattles the chains along the path to the cooking fires. A locksmith’s key is scratched on the wall."
     },
     {
       "id": "stained-bowls",
       "between": ["warrens-crossing", "farm"],
-      "description": "Stained bowls line the path from the Warrens to the Mushroom Farm."
+      "description": "Stained bowls with a healer’s mark line the path from the Warrens to the Mushroom Farm."
     },
     {
       "id": "king-road",
@@ -3060,15 +3093,10 @@
     },
     {
       "id": "drawbridge",
-      "between": ["chasm", "gate"],
+      "between": ["chasm", "gallery"],
       "openWhen": "bridge-down",
-      "description": "The last painted crown points across the drawbridge to the bronze Dwarven Gate."
-    },
-    {
-      "id": "bronze-doors",
-      "between": ["gate", "gallery"],
-      "vertical": "stairs",
-      "description": "Beyond the bronze gate a stair descends to the Hall of Kings."
+      "description": "The drawbridge leads to stairs through the bronze gate. A row of goblin faces has defaced its seals. Each face wears the same crown, with a nick in the rim.",
+      "vertical": "stairs"
     },
     {
       "id": "procession",
@@ -3260,6 +3288,22 @@
     }
   ],
   "endings": [
+    {
+      "id": "divided",
+      "kind": "victory",
+      "onEscapeWhen": "gold-taken",
+      "title": "A disputed claim",
+      "text": "At the caravan fire the merchants toast the fall of Grubnak. Then a clerk sees the ship stamped on the gold you took. Without intact seals, who can prove the next king’s claim is false?",
+      "xp": 300
+    },
+    {
+      "id": "proof",
+      "kind": "victory",
+      "onEscapeWhen": "stamped",
+      "title": "The last king",
+      "text": "The clerk matches the nick in the wax to the crown you brought out. The seals held on your watch. When the next goblin demands tribute in the king’s name, the caravans laugh him off the road.",
+      "xp": 300
+    },
     {
       "id": "victory",
       "kind": "victory",

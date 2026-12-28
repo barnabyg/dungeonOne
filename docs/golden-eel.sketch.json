@@ -5,40 +5,97 @@
   "title": "The Wreck of the Golden Eel",
   "startRoomId": "mooring",
   "regions": [
-    {"id": "keel", "name": "Overturned Keel"},
-    {"id": "cabins", "name": "Cabin Roofs"}
+    { "id": "keel", "name": "Overturned Keel" },
+    { "id": "cabins", "name": "Cabin Roofs" }
   ],
   "rooms": [
-    {"id": "mooring", "name": "Mooring", "at": [0, 2], "region": "keel", "exit": true},
-    {"id": "keel", "name": "Keel Shelter", "at": [1, 2], "region": "keel"},
-    {"id": "rib", "name": "Split Rib", "at": [2, 2], "region": "keel"},
-    {"id": "net", "name": "Tangled Net", "at": [2, 1], "region": "keel"},
-    {"id": "casks", "name": "Rolling Casks", "at": [2, 0], "region": "keel"},
-    {"id": "lockers", "name": "Inverted Lockers", "at": [3, 2], "region": "keel"},
-    {"id": "hatch", "name": "Hold Floor", "at": [4, 2], "region": "keel"},
-    {"id": "hold", "name": "Hold Ceiling", "at": [4, 2], "floor": -1, "region": "cabins"},
-    {"id": "stores", "name": "Stores", "at": [3, 1], "floor": -1, "region": "cabins"},
-    {"id": "run", "name": "Painted Eel", "at": [3, 3], "floor": -1, "region": "cabins"},
-    {"id": "hammocks", "name": "Hammocks", "at": [2, 2], "floor": -1, "region": "cabins"},
-    {"id": "port", "name": "Porthole", "at": [2, 3], "floor": -1, "region": "cabins", "exit": true},
-    {"id": "cabin", "name": "Dry Cabin", "at": [1, 2], "floor": -1, "region": "cabins"},
-    {"id": "chest", "name": "Chart Chest", "at": [0, 2], "floor": -1, "region": "cabins"}
+    {
+      "id": "mooring",
+      "name": "Mooring",
+      "at": [0, 2],
+      "region": "keel",
+      "exit": true
+    },
+    { "id": "keel", "name": "Keel Shelter", "at": [1, 2], "region": "keel" },
+    { "id": "rib", "name": "Split Rib", "at": [2, 2], "region": "keel" },
+    { "id": "net", "name": "Tangled Net", "at": [2, 1], "region": "keel" },
+    { "id": "casks", "name": "Rolling Casks", "at": [2, 0], "region": "keel" },
+    {
+      "id": "lockers",
+      "name": "Inverted Lockers",
+      "at": [3, 2],
+      "region": "keel"
+    },
+    {
+      "id": "hold",
+      "name": "Hold Ceiling",
+      "at": [4, 2],
+      "floor": -1,
+      "region": "cabins"
+    },
+    {
+      "id": "stores",
+      "name": "Stores",
+      "at": [3, 1],
+      "floor": -1,
+      "region": "cabins"
+    },
+    {
+      "id": "run",
+      "name": "Painted Eel",
+      "at": [3, 3],
+      "floor": -1,
+      "region": "cabins"
+    },
+    {
+      "id": "hammocks",
+      "name": "Hammocks",
+      "at": [2, 2],
+      "floor": -1,
+      "region": "cabins"
+    },
+    {
+      "id": "port",
+      "name": "Porthole",
+      "at": [2, 3],
+      "floor": -1,
+      "region": "cabins",
+      "exit": true
+    },
+    {
+      "id": "cabin",
+      "name": "Dry Cabin",
+      "at": [1, 2],
+      "floor": -1,
+      "region": "cabins"
+    },
+    {
+      "id": "chest",
+      "name": "Chart Chest",
+      "at": [0, 2],
+      "floor": -1,
+      "region": "cabins"
+    }
   ],
   "passages": [
-    {"id": "rope", "between": ["mooring", "keel"]},
-    {"id": "timbers", "between": ["keel", "rib"]},
-    {"id": "tapping", "between": ["rib", "net"]},
-    {"id": "staves", "between": ["net", "casks"], "trap": {}},
-    {"id": "gull", "between": ["rib", "lockers"]},
-    {"id": "release", "between": ["lockers", "hatch"], "openWhen": "released"},
-    {"id": "rungs", "between": ["hatch", "hold"], "vertical": "ladder"},
-    {"id": "arrow", "between": ["hold", "stores"]},
-    {"id": "blade", "between": ["stores", "hammocks"]},
-    {"id": "tail", "between": ["hold", "run"]},
-    {"id": "head", "between": ["run", "hammocks"]},
-    {"id": "crawl", "between": ["hold", "hammocks"], "openWhen": "hand-free"},
-    {"id": "light", "between": ["hammocks", "port"]},
-    {"id": "coat", "between": ["hammocks", "cabin"]},
-    {"id": "charts", "between": ["cabin", "chest"], "openWhen": "wolf-beaten"}
+    { "id": "rope", "between": ["mooring", "keel"] },
+    { "id": "timbers", "between": ["keel", "rib"] },
+    { "id": "tapping", "between": ["rib", "net"] },
+    { "id": "staves", "between": ["net", "casks"], "trap": {} },
+    { "id": "gull", "between": ["rib", "lockers"] },
+    {
+      "id": "release",
+      "between": ["lockers", "hold"],
+      "openWhen": "released",
+      "vertical": "ladder"
+    },
+    { "id": "arrow", "between": ["hold", "stores"] },
+    { "id": "blade", "between": ["stores", "hammocks"] },
+    { "id": "tail", "between": ["hold", "run"] },
+    { "id": "head", "between": ["run", "hammocks"] },
+    { "id": "crawl", "between": ["hold", "hammocks"], "openWhen": "hand-free" },
+    { "id": "light", "between": ["hammocks", "port"] },
+    { "id": "coat", "between": ["hammocks", "cabin"] },
+    { "id": "charts", "between": ["cabin", "chest"], "openWhen": "wolf-beaten" }
   ]
 }

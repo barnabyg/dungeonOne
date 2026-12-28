@@ -5,8 +5,10 @@
 
 ## Fresh start
 
-These results use the 20-room adventure with both optional potion
+The original readings used the 20-room adventure with both optional potion
 finds from [#764](https://github.com/barnabyg/dungeonOne/issues/764).
+The walkthrough now follows the [19-room layout](../iron-maw.md#walk-the-checked-map)
+and includes the outcome for taking the ransom.
 
 From the repository root in PowerShell 7 with Node 24 and dependencies
 installed (`npm.cmd ci`), use a fresh copy of level-two Fighter Ada.
@@ -125,7 +127,7 @@ Take both optional healing finds without drinking them.
    flees. Take the belt silver. Enter Hollow Fang, examine the mounting,
    then search the bags and drawrod separately. Take the money and cap.
    Return via the gaol, bend and cistern to Daylight Overflow. Restart,
-   recall all four and leave. Expect **Out of the jaws**, level 3,
+   recall all four and leave. Expect **The price of the fang**, level 3,
    1,012 XP, 130 gp, both valuables, the three stowed items and 20 arrows.
 
 ## What was measured

@@ -41,7 +41,6 @@ test("the sure descent takes the free trough and only wins on departure", () => 
     "shelter",
     "band",
     "catches",
-    "stair",
     "head",
     "trough",
     "landing",
@@ -61,6 +60,141 @@ test("the sure descent takes the free trough and only wins on departure", () => 
 
 // Session checks use the same sheet as the disposable browser library.
 const play = (seed = 1) => expedition(maw, seed, { sheet: testFighterAt(2) });
+
+test("the winch holds the stairs closed until solved and then allows return", () => {
+  const game = play();
+  const { move, blocked, operate } = game;
+  move("shelter", "band", "catches");
+  blocked("head");
+  operate("Test the winch");
+  blocked("head");
+  operate("Lower right pin");
+  operate("Raise left pin");
+  operate("Test the winch");
+  move("head", "catches", "head");
+});
+
+test("both approaches to the trough reveal the duplicate demand even if the name is lost", () => {
+  for (const [seed, approach, readable] of [
+    [0, "investigation", false],
+    [1, "perception", true],
+  ]) {
+    const game = play(seed);
+    const { run, move, click } = game;
+    reachHead(game);
+    move("trough");
+    if (readable) {
+      move("landing", "trough");
+    }
+    click({ type: "examine", targetId: "tally", approach });
+    const text = run.trace.turns.at(-1).card.text;
+    assert.match(text, /fresh demand.*Paid in full/u);
+    assert.match(text, readable ? /Vale family/u : /blurred the family name/u);
+    assert.equal(
+      run.session.runtime.discoveryMade(run.session.state, "tally"),
+      readable,
+    );
+    move("landing", "cistern");
+  }
+});
+
+test("the landing warns of both an unmet patrol and one met before the signal", () => {
+  for (const patrol of ["present", "withdrawn", "met"]) {
+    const game = play();
+    const { move, click, run } = game;
+    reachHead(game);
+    if (patrol === "met") {
+      click({ type: "sneak", destinationId: "span" });
+      move("head");
+    }
+    if (patrol !== "present") {
+      move("gallery", "rope");
+      click({ type: "take", itemId: "toggle" });
+      click({ type: "use-on", itemId: "toggle", featureId: "pull" });
+      move("gallery", "head");
+    }
+    move("trough", "landing");
+    const exit = run.session.runtime
+      .projectRoom(run.session.state)
+      .exits.find((v) => v.id === "span");
+    assert.equal(
+      exit.description.includes("longsword"),
+      patrol !== "withdrawn",
+    );
+    move("trough", "head");
+  }
+});
+
+test("the names protect a claim only when the money stays, independent of the cap", async () => {
+  for (const [ending, items] of [
+    ["victory", []],
+    ["names", ["bags"]],
+    ["names", ["cap", "bags"]],
+    ["claimed", ["cap", "bags", "ransom"]],
+    ["claimed", ["bags", "ransom", "cap"]],
+  ]) {
+    const game = play(0);
+    const { move, run, click, actions, fight, recover } = game;
+    const room = () => run.session.runtime.projectRoom(run.session.state);
+    reachHead(game);
+    move("trough", "landing", "cistern", "bend");
+    assert.match(room().description, /one target.*no way to raise/u);
+    assert.match(
+      room().exits.find((v) => v.id === "gaol").description,
+      /gaoler.*wolf.*either/iu,
+    );
+    fight("gaol");
+    move("fang");
+    const bags = () => room().features.find((v) => v.id === "bags").description;
+    assert.match(bags(), /If you take the ransom/u);
+    for (const item of items) {
+      if (item === "cap") {
+        recover("drawrod", "cap");
+      }
+      if (item === "bags") {
+        click({ type: "examine", targetId: "bags" });
+      }
+      if (item === "ransom") {
+        assert.match(bags(), /Taking the ransom would cost/u);
+        click({ type: "take", itemId: "ransom" });
+        click({ type: "examine", targetId: "bags" });
+        assert.match(bags(), /taken the families/u);
+      }
+    }
+    move("gaol", "bend", "cistern", "overflow");
+    assert.equal(run.session.state.status, "playing");
+    const preview = actions().find((v) => v.action === "leave").leaving;
+    assert.equal(preview.ending.id, ending);
+    assert.equal(preview.warning, undefined);
+    click({ type: "leave", roomId: "overflow" });
+    const { state } = await replayFifthTrace(
+      JSON.parse(JSON.stringify(run.trace)),
+      [maw],
+    );
+    assert.deepEqual(state, run.session.state);
+    assert.equal(state.endingId, ending);
+    const { xp, possessions, finds } =
+      run.session.runtime.projectSettlement(state);
+    assert.equal(xp.at(-1).xp, 600);
+    assert.equal(possessions.purse, ending === "claimed" ? 7400 : 0);
+    assert.deepEqual(
+      finds.map((f) => f.value),
+      items.includes("cap") ? [2500] : [],
+    );
+  }
+});
+
+test("cautious collectors take the ransom on either route", () => {
+  for (const route of maw.routes) {
+    const trial = playAdventure(
+      createFifthRuntime(maw, testFighterAt(2)),
+      "cautious",
+      0,
+      { route },
+    );
+    assert.equal(trial.endingId, "claimed", route.id);
+  }
+});
 
 test("a long peal leaves the watch in place once it has been met, even by sneaking", async () => {
   const game = play();
@@ -147,7 +281,7 @@ test("turning back from the winch with no loot is an escape without XP", () => {
 });
 
 test("no detour, successful check or healing find is necessary for any class", () => {
-  const seed = 41;
+  const seed = 2;
   const missing = scarceItemIds(maw, seed);
   assert.ok(missing.has("medic-potion") && missing.has("guard-potion"));
   for (const classId of ["fighter", "rogue", "cleric", "wizard"]) {
@@ -218,7 +352,6 @@ test("a failed drop still permits an empty-handed victory via Upper Shelter and 
     "landing",
     "trough",
     "head",
-    "stair",
     "catches",
     "band",
     "shelter",

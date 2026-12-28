@@ -40,16 +40,13 @@ async function journey(t, mode) {
     read,
   } = await handoutJourney(t, mode, { seed: 1, evidence, width: 1280 });
   const button = (name) => page.getByRole("button", { name, exact: true });
-  async function leave() {
+  async function leave(ending = /A break in the dark/u) {
     await walk("keeper", "bucket", "wick", "bluff");
     await page.locator("#leave-controls button").click();
     assert.ok(await page.locator("#leave-warning").isHidden());
     await page.locator("#confirm-leave").click();
     await page.locator("#ending").waitFor();
-    assert.match(
-      await page.locator("#ending").innerText(),
-      /A break in the dark/u,
-    );
+    assert.match(await page.locator("#ending").innerText(), ending);
     await page.locator("#ending-next").click();
     await page.locator("#sheet-name").waitFor();
     return JSON.parse(await readFile(libraryPath, "utf8")).characters[0].sheet;
@@ -68,7 +65,7 @@ async function journey(t, mode) {
   await read("sample");
   await walk("flour");
   await read("tracks");
-  await walk("arch", "gallery");
+  await walk("gallery");
   assert.match(
     await room.innerText(),
     /clipped top right.*ring.*middle of its top edge/su,
@@ -118,7 +115,7 @@ async function journey(t, mode) {
     await page.locator("#log li").last().innerText(),
     /outside the ring/u,
   );
-  await walk("arch");
+  await walk("flour");
   await resume();
   const count = await page.locator("#log li").count();
   await button("Journal").press("Enter");
@@ -165,6 +162,10 @@ async function journey(t, mode) {
   await walk("wick", "bucket", "keeper");
   await fight(page);
   await walk("lens");
+  assert.match(
+    await page.locator("#log li").last().innerText(),
+    /wick back to the cliff path/u,
+  );
   await read("ruby");
   await click("examine", "drawer");
   await click("take", "wages");
@@ -179,7 +180,10 @@ async function journey(t, mode) {
   );
   if (mode === "visible") {
     await startAdventure(page, lantern.id);
-    await walk("beach", "boats", "flour", "arch", "gallery");
+    await walk("beach", "line");
+    await click("examine", "snag");
+    await click("take", "pilot-line");
+    await walk("locker", "boats", "flour", "gallery");
     await operate(forward);
     await operate(cast);
     await walk("wick", "bucket", "keeper");
@@ -189,7 +193,8 @@ async function journey(t, mode) {
     assert.equal(await actionButton(page, "take", "wages").count(), 0);
     await click("examine", "clips");
     await click("take", "lantern-lens");
-    const second = await leave();
+    await click("use-on", "hood");
+    const second = await leave(/One last flash/u);
     assert.deepEqual(second.xpAwards, first.xpAwards);
     assert.equal(second.xp, first.xp);
     assert.equal(second.purse, first.purse);

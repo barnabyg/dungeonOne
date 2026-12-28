@@ -259,7 +259,7 @@ test(
     await press("Lower right pin");
     await press("Raise left pin");
     await press("Test the winch");
-    await walk("stair", "head", "gallery", "rope");
+    await walk("head", "gallery", "rope");
     await click("take", "toggle");
     await click("use-on", "pull");
     await walk("gallery", "head", "span");

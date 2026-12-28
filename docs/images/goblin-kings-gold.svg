@@ -2,7 +2,7 @@
 <title>The Goblin King's Gold (goblin-kings-gold)</title>
 <rect width="1092" height="2056" fill="#ffffff"/>
 <text x="48" y="28" font-size="20" font-weight="700">The Goblin King's Gold</text>
-<text x="48" y="46" font-size="12" fill="#666666">goblin-kings-gold · sketch · 26 rooms, 28 passages</text>
+<text x="48" y="46" font-size="12" fill="#666666">goblin-kings-gold · module · 25 rooms, 27 passages</text>
 <g class="floor" data-floor="0">
 <text x="48" y="80" font-size="16" font-weight="700">Floor 0</text>
 <text x="133" y="104" font-size="10" fill="#999999" text-anchor="middle">0</text>
@@ -43,7 +43,7 @@
 <line class="passage" data-passage="ore-chute" x1="303" y1="410" x2="473" y2="290" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="haul-line" x1="473" y1="290" x2="473" y2="410" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage hidden" data-passage="inspection-walk" x1="303" y1="410" x2="473" y2="410" stroke="#8e6fbf" stroke-dasharray="7 6" stroke-width="4" stroke-linecap="round"/>
-<line class="passage" data-passage="wages-hatch" x1="303" y1="410" x2="303" y2="530" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
+<line class="passage flagged" data-passage="wages-hatch" x1="303" y1="410" x2="303" y2="530" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="condemned-spur" x1="473" y1="290" x2="473" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="webs" x1="473" y1="170" x2="643" y2="170" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <rect class="door locked" data-passage="wages-hatch" x="296" y="463" width="14" height="14" fill="#6d4c41" stroke="#6d4c41" stroke-width="2"/>
@@ -107,12 +107,10 @@
 <line class="passage" data-passage="king-road" x1="643" y1="950" x2="813" y2="950" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="frayed-ropes" x1="813" y1="950" x2="813" y2="1070" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
 <line class="passage" data-passage="offerings" x1="813" y1="1070" x2="813" y2="1190" stroke="#777777" stroke-width="4" stroke-linecap="round"/>
-<line class="passage flagged" data-passage="drawbridge" x1="813" y1="950" x2="983" y2="950" stroke="#3f7fbf" stroke-dasharray="2 6" stroke-width="4" stroke-linecap="round"/>
 <g class="room exit" data-room="landing"><rect x="405" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="411" y="922" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="473" y="948" font-size="13" font-weight="600" text-anchor="middle">Lift Landing</text><text x="473" y="964" font-size="10" fill="#666666" text-anchor="middle">landing</text><text x="473" y="980" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▲ shaft</text></g>
 <g class="room" data-room="guard-post"><rect x="575" y="790" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="828" font-size="13" font-weight="600" text-anchor="middle">Guard Post</text><text x="643" y="844" font-size="10" fill="#666666" text-anchor="middle">guard-post</text></g>
 <g class="room" data-room="warrens-crossing"><rect x="575" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="948" font-size="13" font-weight="600" text-anchor="middle">Warrens</text><text x="643" y="964" font-size="10" fill="#666666" text-anchor="middle">warrens-crossing</text></g>
-<g class="room" data-room="chasm"><rect x="745" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="948" font-size="13" font-weight="600" text-anchor="middle">Great Chasm</text><text x="813" y="964" font-size="10" fill="#666666" text-anchor="middle">chasm</text></g>
-<g class="room" data-room="gate"><rect x="915" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="983" y="948" font-size="13" font-weight="600" text-anchor="middle">Dwarven Gate</text><text x="983" y="964" font-size="10" fill="#666666" text-anchor="middle">gate</text><text x="983" y="980" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
+<g class="room" data-room="chasm"><rect x="745" y="910" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="813" y="948" font-size="13" font-weight="600" text-anchor="middle">Great Chasm</text><text x="813" y="964" font-size="10" fill="#666666" text-anchor="middle">chasm</text><text x="813" y="980" font-size="10" font-weight="600" fill="#1d4f91" text-anchor="middle">▼ stairs</text></g>
 <g class="room" data-room="barracks"><rect x="575" y="670" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="708" font-size="13" font-weight="600" text-anchor="middle">Barracks</text><text x="643" y="724" font-size="10" fill="#666666" text-anchor="middle">barracks</text></g>
 <g class="room exit" data-room="pens"><rect x="405" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="411" y="1042" font-size="9" font-weight="700" fill="#2e7d32">EXIT</text><text x="473" y="1068" font-size="13" font-weight="600" text-anchor="middle">Prison Pens</text><text x="473" y="1084" font-size="10" fill="#666666" text-anchor="middle">pens</text></g>
 <g class="room" data-room="farm"><rect x="575" y="1030" width="136" height="80" rx="6" fill="#fbeccb" stroke="#4a4a4a" stroke-width="1.5"/><text x="643" y="1068" font-size="13" font-weight="600" text-anchor="middle">Mushroom Farm</text><text x="643" y="1084" font-size="10" fill="#666666" text-anchor="middle">farm</text></g>
@@ -171,11 +169,11 @@
 <g class="legend">
 <text x="48" y="1700" font-size="13" font-weight="700">Regions</text>
 <rect class="swatch" x="48" y="1712" width="22" height="14" fill="#dce9f9" stroke="#4a4a4a"/>
-<text x="80" y="1724" font-size="12">Abandoned Mine</text>
+<text x="80" y="1724" font-size="12">Abandoned Mine (ruin backdrop)</text>
 <rect class="swatch" x="48" y="1732" width="22" height="14" fill="#fbeccb" stroke="#4a4a4a"/>
-<text x="80" y="1744" font-size="12">Goblin Warrens</text>
+<text x="80" y="1744" font-size="12">Goblin Warrens (cellar backdrop)</text>
 <rect class="swatch" x="48" y="1752" width="22" height="14" fill="#dcf0dc" stroke="#4a4a4a"/>
-<text x="80" y="1764" font-size="12">Halls of Stone</text>
+<text x="80" y="1764" font-size="12">Halls of Stone (hall backdrop)</text>
 <text x="48" y="1788" font-size="13" font-weight="700">Key</text>
 <rect x="48" y="1800" width="22" height="14" rx="3" fill="#ffffff" stroke="#2e7d32" stroke-width="3"/>
 <text x="80" y="1812" font-size="12">start room (START); exit room (EXIT)</text>
@@ -195,6 +193,6 @@
 <text x="80" y="1952" font-size="12">stairs, a ladder or a shaft up or down (listed below)</text>
 <text x="48" y="1976" font-size="13" font-weight="700">Between floors</text>
 <text x="48" y="2000" font-size="12">Loading Bay and Mine Lift ▼ shaft to Lift Landing (floor -1): opens on flag lift-ready</text>
-<text x="48" y="2020" font-size="12">Dwarven Gate ▼ stairs to Hall of Kings (floor -2)</text>
+<text x="48" y="2020" font-size="12">Great Chasm ▼ stairs to Hall of Kings (floor -2): opens on flag bridge-down</text>
 </g>
 </svg>
