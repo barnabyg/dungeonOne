@@ -199,13 +199,13 @@ older format with a message naming it and asking you to move it aside.
 
 ## Testing and evaluation tools
 
-These are for development, not play. Run each with `--help` for its options.
+These are for development, not play. For tools that support help, pass `-- --help` after the npm script name.
 
 - `npm.cmd run cli` plays a module on the command line with Ada, a fixed
   level-1 Fighter. It defaults to Gold and can record and replay traces.
 - `npm.cmd run balance` runs the balance harness and gate over every module
   (see [balance](docs/rules/balance-gate.md)).
-- `npm.cmd run gate:verdicts` (no options) records the gate's verdicts in
+- `npm.cmd run gate:verdicts` takes no arguments and overwrites
   `adventures/5e/gate-verdicts.json`; run it after changing a shipped module.
 - `npm.cmd run career` checks whether a new character reaches level 5 through the four main dungeons.
 - `npm.cmd run estimate` estimates a fight from bestiary ids before you write

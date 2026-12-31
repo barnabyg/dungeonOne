@@ -14,7 +14,7 @@ import {
   recordedOrGated,
   recordGateVerdicts,
 } from "../dist/gate-verdicts-5e.js";
-import { renderGateVerdicts } from "../scripts/gate-verdicts-5e.mjs";
+import { main, renderGateVerdicts } from "../scripts/gate-verdicts-5e.mjs";
 import {
   loneGoblin,
   ratlessTunnels,
@@ -29,6 +29,34 @@ const withDirectory = async (work) => {
     await rm(directory, { recursive: true, force: true });
   }
 };
+
+test("only the no-argument command starts gate workers and writes verdicts", async () => {
+  const run = () => assert.fail("unexpected regeneration");
+  for (const [args, status, channel] of [
+    [["--help"], 0, "stdout"],
+    [["--unknown"], 2, "stderr"],
+    [["--help", "extra"], 2, "stderr"],
+  ]) {
+    const messages = [];
+    const output = {
+      stdout: { write: (text) => messages.push(["stdout", text]) },
+      stderr: { write: (text) => messages.push(["stderr", text]) },
+    };
+    assert.equal(await main(args, run, output), status);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0][0], channel);
+    assert.match(messages[0][1], /Usage: npm run gate:verdicts/u);
+  }
+  let runs = 0;
+  assert.equal(
+    await main([], () => {
+      runs += 1;
+      return 0;
+    }),
+    0,
+  );
+  assert.equal(runs, 1);
+});
 
 test("a module's hash follows its content", () => {
   assert.match(moduleHash(sealedCrypt), /^[0-9a-f]{64}$/u);
