@@ -83,8 +83,11 @@ export function selectForChanges(paths, contentTests = CONTENT_TESTS) {
       files.add(path);
       reasons.push(`${path}: itself`);
     } else if (path.startsWith("tests/fixtures/")) {
-      tiers.add("quick").add("browser");
-      reasons.push(`${path}: the tests on fixtures`);
+      // Unregistered fixtures can also feed content-only tests, even
+      // when a module edit in the same change would narrow the gate.
+      tiers.add("quick").add("browser").add("content");
+      allModules = true;
+      reasons.push(path + ": shared fixture, all tiers");
     } else if (
       path === "src/browser-5e-page.ts" ||
       path === "src/browser-town-5e.ts" ||

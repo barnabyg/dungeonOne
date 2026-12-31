@@ -98,7 +98,6 @@ test("a change picks the tiers it can break, and anything else runs every test",
   const ui = selectForChanges([
     "src/browser-5e-page.ts",
     "src/browser-town-5e.ts",
-    "tests/fixtures/modules.mjs",
     "tests/issue-335-browser.test.mjs",
     "README.md",
     "docs/rules/README.md",
@@ -447,6 +446,24 @@ test("one adventure, picture or owned test selects its journeys, shared checks a
       assert.deepEqual(changed.files, focused.files, path);
       assert.deepEqual(changed.modules, [id], path);
     }
+  }
+});
+
+test("shared fixtures select their content consumers even alongside a module edit", () => {
+  const files = testFiles();
+  for (const changes of [
+    ["tests/fixtures/bestiary.mjs"],
+    ["tests/fixtures/modules.mjs"],
+    ["tests/fixtures/modules.mjs", "adventures/5e/iron-maw.json"],
+  ]) {
+    const selected = plan(parseArguments(["--changed"]), files, () => changes);
+    assert.ok(selected.files.includes("tests/goblin-kings-gold.test.mjs"));
+    assert.ok(selected.files.includes("tests/shipped-modules.test.mjs"));
+    assert.deepEqual(selected.modules, []);
+    assert.deepEqual(
+      selected.files,
+      files.map(({ path }) => path),
+    );
   }
 });
 
