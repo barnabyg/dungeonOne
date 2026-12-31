@@ -240,6 +240,25 @@ These are for development, not play. For tools that support help, pass `-- --hel
 
 ## Verification
 
+For development, install the locked dependencies from the repository root
+with `npm.cmd ci` on Windows or `npm ci` elsewhere. Browser tests need one
+additional setup step. Playing the game does not require Playwright.
+
+- **Windows** — Open Microsoft Edge from the Start menu to check that it
+  is installed. The tests launch Edge directly.
+- **Linux and macOS** — Run `npx playwright install --with-deps chromium`
+  to install the Chromium version matched to the project and its system
+  dependencies. Installing system packages may require administrator access.
+
+Check the browser setup with one headless test from the repository root.
+It needs no API key. Outside Windows, use `npm` in place of `npm.cmd`.
+
+```powershell
+npm.cmd test -- tests/initial-navigation-browser.test.mjs
+```
+
+Run all verification gates with
+
 ```powershell
 npm.cmd run verify
 ```
