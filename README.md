@@ -199,13 +199,13 @@ older format with a message naming it and asking you to move it aside.
 
 ## Testing and evaluation tools
 
-These are for development, not play. Run each with `--help` for its options.
+These are for development, not play. For tools that support help, pass `-- --help` after the npm script name.
 
 - `npm.cmd run cli` plays a module on the command line with Ada, a fixed
   level-1 Fighter. It defaults to Gold and can record and replay traces.
 - `npm.cmd run balance` runs the balance harness and gate over every module
   (see [balance](docs/rules/balance-gate.md)).
-- `npm.cmd run gate:verdicts` (no options) records the gate's verdicts in
+- `npm.cmd run gate:verdicts` takes no arguments and overwrites
   `adventures/5e/gate-verdicts.json`; run it after changing a shipped module.
 - `npm.cmd run career` checks whether a new character reaches level 5 through the four main dungeons.
 - `npm.cmd run estimate` estimates a fight from bestiary ids before you write
@@ -239,6 +239,25 @@ These are for development, not play. Run each with `--help` for its options.
   modules must not import the 5e game (see `AGENTS.md`).
 
 ## Verification
+
+For development, install the locked dependencies from the repository root
+with `npm.cmd ci` on Windows or `npm ci` elsewhere. Browser tests need one
+additional setup step. Playing the game does not require Playwright.
+
+- **Windows** — Open Microsoft Edge from the Start menu to check that it
+  is installed. The tests launch Edge directly.
+- **Linux and macOS** — Run `npx playwright install --with-deps chromium`
+  to install the Chromium version matched to the project and its system
+  dependencies. Installing system packages may require administrator access.
+
+Check the browser setup with one headless test from the repository root.
+It needs no API key. Outside Windows, use `npm` in place of `npm.cmd`.
+
+```powershell
+npm.cmd test -- tests/initial-navigation-browser.test.mjs
+```
+
+Run all verification gates with
 
 ```powershell
 npm.cmd run verify

@@ -22,6 +22,8 @@ const PAGE_GLOBALS = Object.fromEntries(
 export default tseslint.config(
   {
     ignores: [
+      // Nested Git worktrees have their own source, build and verification.
+      ".claude/worktrees/**",
       ".scratch/**",
       ".verify-artifacts/**",
       "dist/**",

@@ -25,7 +25,7 @@ export async function renderGateVerdicts(adventures, qualifies) {
   );
 }
 
-export async function main(write = (text) => process.stdout.write(text)) {
+async function regenerate() {
   const adventures = await loadBuiltInFifthAdventures();
   // Use the same bounded class workers and earlier-module rules as verify.
   const gates = await gateInWorkers(adventures);
@@ -34,10 +34,24 @@ export async function main(write = (text) => process.stdout.write(text)) {
     ({ id }) => gates.get(id).qualified,
   );
   await writeFile(GATE_VERDICTS_PATH, text);
-  write(`Recorded the gate's verdicts on ${adventures.length} modules.\n`);
+  process.stdout.write(
+    `Recorded the gate's verdicts on ${adventures.length} modules.\n`,
+  );
   return 0;
 }
 
+export function main(args, run = regenerate, output = process) {
+  if (args.length === 0) {
+    return run();
+  }
+  const help = args.length === 1 && args[0] === "--help";
+  const stream = help ? output.stdout : output.stderr;
+  stream.write(
+    "Usage: npm run gate:verdicts\nRecalculate and write adventures/5e/gate-verdicts.json for all shipped modules.\n",
+  );
+  return help ? 0 : 2;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = await main();
+  process.exitCode = await main(process.argv.slice(2));
 }
